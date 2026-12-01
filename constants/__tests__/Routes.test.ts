@@ -103,8 +103,8 @@ describe('Routes', () => {
       expect(Routes.DRAFT_TRIAGE).toBe('/draft-triage');
     });
 
-    it('should have 23 static route definitions', () => {
-      expect(Object.keys(Routes)).toHaveLength(23);
+    it('should have 24 static route definitions', () => {
+      expect(Object.keys(Routes)).toHaveLength(24);
     });
 
     it('should have all route values starting with /', () => {

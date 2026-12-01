@@ -63,14 +63,16 @@ interface FormDateFieldProps {
  * date shown can therefore be off by a day — pre-existing for timed events and
  * unchanged here.
  */
-function formatDateForDisplay(date: Date): string {
+function formatDayForDisplay(date: Date): string {
   const day = String(date.getDate()).padStart(2, '0');
   const month = String(date.getMonth() + 1).padStart(2, '0');
-  const year = date.getFullYear();
+  return `${day}/${month}/${date.getFullYear()}`;
+}
+
+function formatDateForDisplay(date: Date): string {
   const hours = String(date.getHours()).padStart(2, '0');
   const minutes = String(date.getMinutes()).padStart(2, '0');
-
-  return `${day}/${month}/${year} - ${hours}:${minutes}`;
+  return `${formatDayForDisplay(date)}, ${hours}:${minutes}`;
 }
 
 /** Safely parse a date string, returning a valid Date or the fallback. */
@@ -232,7 +234,7 @@ export default function FormDateField({
         displayValue = formatValue(value);
       } else {
         displayValue = showingAllDay
-          ? `${formatDateForDisplay(parsed).split(' - ')[0]} - ${allDayLabel}`
+          ? `${formatDayForDisplay(parsed)}, ${allDayLabel}`
           : formatDateForDisplay(parsed);
       }
     }

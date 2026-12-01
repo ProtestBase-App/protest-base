@@ -151,7 +151,7 @@ export default function MoreScreen() {
         disclaimer: 'This event is fictional and created for testing purposes only.',
         help_needed: true,
         help_description:
-          'Yes. We request assistance in ensuring participant safety, managing pedestrian flow around Gare du Nord, and providing coordination support for accessibility and first-aid needs.',
+          'Yes. We request assistance in ensuring participant safety, managing pedestrian flow around Gare du Nord, and providing coordination support for accessibility and first aid needs.',
         co_organizers: [],
       };
 

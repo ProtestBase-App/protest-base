@@ -47,6 +47,19 @@ export interface MfaSignInData {
   recoveryCodesRemaining?: number;
   /** After enrolment: the recovery codes, shown once. */
   recoveryCodes?: string[];
+  reauthToken?: string;
+  reauthExpiresIn?: number;
+}
+
+export interface AddFactorProof {
+  token: string;
+  expiresAt: number;
+}
+
+export interface MfaSignInResult {
+  user: User;
+  recoveryCodesRemaining?: number;
+  addFactorProof?: AddFactorProof;
 }
 
 export interface MfaSignInResponse {
@@ -120,4 +133,9 @@ export interface MfaMethodRemoveResponse {
 export interface RecoveryCodesResponse {
   success: true;
   data: { recoveryCodes: string[] };
+}
+
+export interface EnrollPasskeyOptionsResponse {
+  success: true;
+  data: { options: PasskeyCreationOptions };
 }

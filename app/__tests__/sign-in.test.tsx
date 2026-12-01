@@ -666,6 +666,55 @@ describe('SignIn Screen', () => {
       );
     });
 
+    it('offers an authenticator app after a recovery code on a passkey-only account', async () => {
+      (login as jest.Mock).mockRejectedValue(
+        secondStepError('MFA_REQUIRED', {
+          challengeId: 'c'.repeat(43),
+          methods: ['webauthn'],
+          expiresIn: 300,
+        })
+      );
+      (verifyMfaCode as jest.Mock).mockResolvedValue({
+        user,
+        recoveryCodesRemaining: 1,
+        addFactorProof: { token: 'proof', expiresAt: Date.now() + 300_000 },
+      });
+      const utils = renderSignIn();
+
+      await submitPassword(utils);
+      fireEvent.changeText(await utils.findByTestId('mfa-challenge-input'), 'ABCDE-23456');
+      fireEvent.press(utils.getByTestId('mfa-challenge-submit'));
+
+      expect(await utils.findByText('mfa.backupOfferNoPasskey')).toBeTruthy();
+      expect(utils.setIsLogged).not.toHaveBeenCalled();
+
+      fireEvent.press(utils.getByTestId('mfa-backup-later'));
+
+      await waitFor(() => expect(utils.setIsLogged).toHaveBeenCalledWith(true));
+      expect(utils.setUser).toHaveBeenCalledWith(user);
+      expect(router.replace).toHaveBeenCalled();
+      expect(Alert.alert).toHaveBeenCalledWith(
+        'mfa.recoveryCodesLowTitle',
+        'mfa.recoveryCodesLowPasskey'
+      );
+    });
+
+    it('signs straight in after an authenticator code, even with a proof', async () => {
+      (login as jest.Mock).mockRejectedValue(challengeError());
+      (verifyMfaCode as jest.Mock).mockResolvedValue({
+        user,
+        addFactorProof: { token: 'proof', expiresAt: Date.now() + 300_000 },
+      });
+      const utils = renderSignIn();
+
+      await submitPassword(utils);
+      fireEvent.changeText(await utils.findByTestId('mfa-challenge-input'), '123456');
+      fireEvent.press(utils.getByTestId('mfa-challenge-submit'));
+
+      await waitFor(() => expect(utils.setIsLogged).toHaveBeenCalledWith(true));
+      expect(utils.queryByTestId('mfa-backup-later')).toBeNull();
+    });
+
     it('stays on the code step while a code is being checked', async () => {
       const parent = { setOptions: jest.fn() };
       const navigation = jest.mocked(useNavigation);

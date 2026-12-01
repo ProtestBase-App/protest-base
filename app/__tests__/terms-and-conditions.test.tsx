@@ -43,7 +43,7 @@ describe('Terms and Conditions screen', () => {
     setLocale('en');
     const { getByText, queryByText } = renderWithProviders(<TermsAndConditionsScreen />);
 
-    expect(getByText(/you can report it to us by e-mail at:/)).toBeTruthy();
+    expect(getByText(/you can report it to us by email at:/)).toBeTruthy();
     expect(queryByText(/directly through the App/)).toBeNull();
   });
 

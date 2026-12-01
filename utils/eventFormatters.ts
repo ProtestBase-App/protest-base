@@ -341,7 +341,7 @@ export interface FormattedEventListItem {
   description: string;
   city: string;
   image: string;
-  start_time: string; // Formatted: "Monday 15/03 - 14:30", or "- All day" when all_day
+  start_time: string; // Formatted: "Monday 15/03, 14:30", or ", All day" when all_day
   startDateNoFormat: string; // ISO date format: "2025-10-26"
   startDateFull: string; // Full ISO DateTime: "2025-10-26T14:30:00Z" (for ongoing checks)
   endDateFull: string | null; // Full ISO DateTime or null (for ongoing checks)
@@ -381,7 +381,7 @@ export function formatEventForList(event: Event, locale: string = 'en'): Formatt
   const isAllDay = event.all_day === true;
   const timeSegment = isAllDay ? getAllDayLabel(locale) : `${hours}:${minutes}`;
 
-  const formattedStartTime = `${dayOfWeek} ${dayOfMonth}/${month} - ${timeSegment}`;
+  const formattedStartTime = `${dayOfWeek} ${dayOfMonth}/${month}, ${timeSegment}`;
   const startDateNoFormat = event.start_time.split('T')[0];
 
   return {

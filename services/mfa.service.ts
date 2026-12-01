@@ -3,6 +3,8 @@ import { SECURE_STORE_KEYS } from '@/constants/StorageConfig';
 import api from '@/services/api';
 import { storeSession } from '@/services/auth.service';
 import type {
+  AddFactorProof,
+  EnrollPasskeyOptionsResponse,
   MfaCodeMethod,
   MfaEnrollment,
   MfaFactorChange,
@@ -13,6 +15,7 @@ import type {
   MfaPasskeyOptionsResponse,
   MfaSignInData,
   MfaSignInResponse,
+  MfaSignInResult,
   PasskeyRegisterOptionsResponse,
   PasskeySignInOptionsResponse,
   ReauthResponse,
@@ -53,12 +56,33 @@ function isSignInData(data: Partial<MfaSignInData> | undefined): data is MfaSign
   return !!(data?.accessToken && data.refreshToken && data.session?.$id && data.user);
 }
 
+export function addFactorProofFrom(
+  data: Partial<MfaSignInData> | undefined,
+  now: number = Date.now()
+): AddFactorProof | undefined {
+  if (!data?.reauthToken) return undefined;
+  const seconds =
+    typeof data.reauthExpiresIn === 'number' && data.reauthExpiresIn > 0
+      ? data.reauthExpiresIn
+      : 300;
+  return { token: data.reauthToken, expiresAt: now + seconds * 1000 };
+}
+
+function signInResult(user: User, data: Partial<MfaSignInData> | undefined): MfaSignInResult {
+  const proof = addFactorProofFrom(data);
+  return {
+    user,
+    recoveryCodesRemaining: data?.recoveryCodesRemaining,
+    ...(proof ? { addFactorProof: proof } : {}),
+  };
+}
+
 /** The second step of a sign-in: a code from the authenticator app or a recovery code. */
 export async function verifyMfaCode(
   challengeId: string,
   method: MfaCodeMethod,
   code: string
-): Promise<{ user: User; recoveryCodesRemaining?: number }> {
+): Promise<MfaSignInResult> {
   try {
     const response = await api.post<MfaSignInResponse>('/auth/mfa/verify', {
       challengeId,
@@ -67,7 +91,7 @@ export async function verifyMfaCode(
     });
     const data = response.data?.data;
     const user = await storeSession(data);
-    return { user, recoveryCodesRemaining: data.recoveryCodesRemaining };
+    return signInResult(user, data);
   } catch (error) {
     throw toMfaError(error, 'Verification failed');
   }
@@ -91,7 +115,7 @@ export async function getMfaPasskeyOptions(challengeId: string): Promise<Passkey
 export async function verifyMfaPasskey(
   challengeId: string,
   response: PasskeyAssertion
-): Promise<{ user: User; recoveryCodesRemaining?: number }> {
+): Promise<MfaSignInResult> {
   try {
     const answer = await api.post<MfaSignInResponse>('/auth/mfa/verify', {
       challengeId,
@@ -100,7 +124,7 @@ export async function verifyMfaPasskey(
     });
     const data = answer.data?.data;
     const user = await storeSession(data);
-    return { user, recoveryCodesRemaining: data.recoveryCodesRemaining };
+    return signInResult(user, data);
   } catch (error) {
     throw toMfaError(error, 'Verification failed');
   }
@@ -121,7 +145,7 @@ export async function getPasskeySignInOptions(): Promise<{
     }
     return { challengeId: data.challengeId, options: data.options };
   } catch (error) {
-    throw toMfaError(error, 'Could not start the passkey sign-in');
+    throw toMfaError(error, 'Could not start signing in with a passkey');
   }
 }
 
@@ -136,7 +160,7 @@ export async function signInWithPasskey(
     });
     return await storeSession(answer.data?.data);
   } catch (error) {
-    throw toMfaError(error, 'Passkey sign-in failed');
+    throw toMfaError(error, 'Signing in with a passkey failed');
   }
 }
 
@@ -322,7 +346,7 @@ export async function getMfaOverview(): Promise<MfaOverview> {
     }
     return data;
   } catch (error) {
-    throw toMfaError(error, 'Could not load your sign-in methods');
+    throw toMfaError(error, 'Could not load your ways to sign in');
   }
 }
 
@@ -420,5 +444,42 @@ export async function regenerateRecoveryCodes(reauthToken: string): Promise<stri
     return codes;
   } catch (error) {
     throw toMfaError(error, 'Could not create new recovery codes');
+  }
+}
+
+export async function getEnrollPasskeyOptions(
+  enrollmentToken: string
+): Promise<PasskeyCreationOptions> {
+  try {
+    const response = await api.post<EnrollPasskeyOptionsResponse>(
+      '/auth/mfa/enroll/webauthn/register/options',
+      { enrollmentToken }
+    );
+    const options = response.data?.data?.options;
+    if (!options?.challenge) {
+      throw new Error('Invalid passkey options from server');
+    }
+    return options;
+  } catch (error) {
+    throw toMfaError(error, 'Could not start the passkey setup');
+  }
+}
+
+export async function confirmPasskeyEnrollment(
+  enrollmentToken: string,
+  response: PasskeyRegistration
+): Promise<MfaSignInData> {
+  try {
+    const answer = await api.post<MfaSignInResponse>('/auth/mfa/enroll/webauthn/register/verify', {
+      enrollmentToken,
+      response,
+    });
+    const data = answer.data?.data;
+    if (!isSignInData(data)) {
+      throw new Error('Invalid login response from server');
+    }
+    return data;
+  } catch (error) {
+    throw toMfaError(error, 'Could not set up the passkey');
   }
 }

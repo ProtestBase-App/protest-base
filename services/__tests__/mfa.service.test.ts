@@ -13,9 +13,12 @@ import { SECURE_STORE_KEYS } from '@/constants/StorageConfig';
 import api from '@/services/api';
 import { storeSession } from '@/services/auth.service';
 import {
+  addFactorProofFrom,
   clearPendingEnrollment,
+  confirmPasskeyEnrollment,
   confirmTotpEnrollment,
   confirmTotpSetup,
+  getEnrollPasskeyOptions,
   getMfaOverview,
   getPasskeyRegistrationOptions,
   getReauthPasskeyOptions,
@@ -292,6 +295,88 @@ describe('mfa.service', () => {
       await expect(signInWithPasskey(SIGN_IN_ID, assertion)).rejects.toMatchObject({
         code: 'ACCOUNT_DISABLED',
       });
+    });
+  });
+
+  describe('add-factor proof', () => {
+    it('comes back with a sign-in that included the password and a second factor', async () => {
+      jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
+      mockPost.mockResolvedValueOnce({
+        data: {
+          success: true,
+          data: {
+            ...signInData,
+            recoveryCodesRemaining: 3,
+            reauthToken: 'proof',
+            reauthExpiresIn: 300,
+          },
+        },
+      });
+
+      await expect(verifyMfaCode(CHALLENGE_ID, 'recovery', 'ABCDE23456')).resolves.toEqual({
+        user,
+        recoveryCodesRemaining: 3,
+        addFactorProof: { token: 'proof', expiresAt: 1_300_000 },
+      });
+      (Date.now as jest.Mock).mockRestore();
+    });
+
+    it('is absent when the backend sends none', () => {
+      expect(addFactorProofFrom({ ...signInData } as never)).toBeUndefined();
+    });
+
+    it('falls back to five minutes without a lifetime', () => {
+      expect(addFactorProofFrom({ reauthToken: 'proof' } as never, 0)).toEqual({
+        token: 'proof',
+        expiresAt: 300_000,
+      });
+    });
+  });
+
+  describe('passkey enrolment at sign-in', () => {
+    const options = {
+      challenge: 'c',
+      rp: { id: 'protestbase.be', name: 'ProtestBase' },
+      user: { id: 'u', name: 'organizer@example.org', displayName: '' },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
+    };
+    const registration: PasskeyRegistration = {
+      id: 'credential-1',
+      rawId: 'credential-1',
+      type: 'public-key',
+      response: { clientDataJSON: 'c', attestationObject: 'a' },
+      clientExtensionResults: {},
+    };
+
+    it('asks for options with the enrolment token', async () => {
+      mockPost.mockResolvedValueOnce({ data: { success: true, data: { options } } });
+
+      await expect(getEnrollPasskeyOptions(ENROLLMENT_TOKEN)).resolves.toEqual(options);
+      expect(mockPost).toHaveBeenCalledWith('/auth/mfa/enroll/webauthn/register/options', {
+        enrollmentToken: ENROLLMENT_TOKEN,
+      });
+    });
+
+    it('keeps MFA_AUTHENTICATOR_REQUIRED for the step', async () => {
+      mockPost.mockRejectedValueOnce(
+        httpError(409, { code: 'MFA_AUTHENTICATOR_REQUIRED', error: 'Set up an authenticator app' })
+      );
+
+      await expect(getEnrollPasskeyOptions(ENROLLMENT_TOKEN)).rejects.toMatchObject({
+        code: 'MFA_AUTHENTICATOR_REQUIRED',
+      });
+    });
+
+    it('returns the sign-in with its recovery codes, and stores nothing yet', async () => {
+      const data = { ...signInData, secondFactor: 'webauthn', recoveryCodes: ['AAAAA-BBBBB'] };
+      mockPost.mockResolvedValueOnce({ data: { success: true, data } });
+
+      await expect(confirmPasskeyEnrollment(ENROLLMENT_TOKEN, registration)).resolves.toEqual(data);
+      expect(mockPost).toHaveBeenCalledWith('/auth/mfa/enroll/webauthn/register/verify', {
+        enrollmentToken: ENROLLMENT_TOKEN,
+        response: registration,
+      });
+      expect(mockStoreSession).not.toHaveBeenCalled();
     });
   });
 

@@ -225,7 +225,7 @@ const en: LocaleData = {
     blankTitle: 'Plan a new action',
     blankSubtitle: 'Start from a blank event',
     templateTitle: 'Use a template',
-    templateSubtitle: 'Pre-fill with saved event details',
+    templateSubtitle: 'Start from saved event details',
   },
 
   // ============================================
@@ -323,13 +323,27 @@ const en: LocaleData = {
   // Two-step verification: sign-in step, setup, step-up
   // ============================================
   mfa: {
-    challengeTitle: 'Two-step verification',
-    challengeIntro: 'Enter the 6-digit code from your authenticator app.',
+    challengeTitle: 'Two step verification',
+    challengeIntro: 'Enter the 6 digits from your authenticator app.',
     recoveryIntro: 'Enter one of your recovery codes. Each code works once.',
-    settingsTitle: 'Two-step verification',
+    enrollPasskeyIntro:
+      'ProtestBase now asks for a second step when you sign in. Use a passkey on this phone: there are no codes to type.',
+    enrollWithPasskey: 'Use a passkey',
+    enrollWithAuthenticator: 'Use an authenticator app instead',
+    enrollPasskeyFailed: "The passkey couldn't be set up. Try again, or use an authenticator app.",
+    backupOfferTitle: 'Add an authenticator app?',
+    backupOfferNoPasskey:
+      "Your passkey isn't on this phone, so you signed in with a recovery code. Add an authenticator app to this phone and you won't need one next time.",
+    backupOfferAfterPasskey:
+      'Your passkey is set up. Add an authenticator app as a backup in case you lose this phone.',
+    backupOfferLater: 'Not now',
+    backupOfferLaterTitle: 'You can add it later',
+    backupOfferLaterMessage:
+      'Add an authenticator app any time under More, Account, Two step verification.',
+    settingsTitle: 'Two step verification',
     settingsIntro:
       'After your password, ProtestBase asks for a second step. Keep a backup method in case you lose this phone.',
-    settingsOff: 'Two-step verification is off for your account.',
+    settingsOff: 'Two step verification is off for your account.',
     methodAuthenticator: 'Authenticator app',
     methodPasskey: 'Passkey',
     passkeySynced: 'Synced to your other devices',
@@ -352,7 +366,7 @@ const en: LocaleData = {
     regenerateTitle: 'Get new recovery codes?',
     regenerateMessage: 'Your current recovery codes will stop working.',
     lastFactorRequired:
-      'Two-step verification is required for your account. Add another method before you remove this one.',
+      'Two step verification is required for your account. Add another method before you remove this one.',
     lastAuthenticatorRequired:
       'This is your only authenticator app next to your passkeys. Remove the passkeys first, or add another authenticator app.',
     authenticatorRequiredTitle: 'Add an authenticator app first',
@@ -372,7 +386,7 @@ const en: LocaleData = {
     noticeRemoved: 'The method was removed.',
     noticeNewCodes: 'Your new recovery codes are active.',
     noticeOtherSessions: 'You were signed out on your other devices.',
-    loadFailed: "Your sign-in methods couldn't be loaded.",
+    loadFailed: "Your ways to sign in couldn't be loaded.",
     usePasskey: 'Use your passkey',
     orEnterCode: 'Or enter a code',
     passkeyFailed: "The passkey couldn't be used. Try again, or enter a code.",
@@ -405,14 +419,14 @@ const en: LocaleData = {
       other:
         'This account is locked after too many incorrect codes, which may have come from someone else who uses it. Try again in {{count}} minutes.',
     },
-    expiredTitle: 'Sign-in expired',
-    expiredMessage: 'This sign-in took too long. Sign in again.',
+    expiredTitle: 'Sign in timed out',
+    expiredMessage: 'Signing in took too long. Sign in again.',
     setupExpiredMessage:
       "This setup took too long. Sign in again to start over. If you added ProtestBase to your authenticator app, delete that entry: its codes won't work.",
     alreadyEnrolledTitle: 'Already set up',
     // Codes from an entry that was never confirmed count as wrong, and enough of them lock the account.
     alreadyEnrolledMessage:
-      "Two-step verification was just set up for this account, perhaps by someone else who uses it. Sign in again with a code from the authenticator app used for that setup, or with a recovery code. If you added ProtestBase to your app here, delete that entry: its codes won't work.",
+      "Two step verification was just set up for this account, perhaps by someone else who uses it. Sign in again with a code from the authenticator app used for that setup, or with a recovery code. If you added ProtestBase to your app here, delete that entry: its codes won't work.",
     recoveryCodesLowTitle: 'Few recovery codes left',
     recoveryCodesLow: {
       zero: "You've used your last recovery code. From now on, you can only sign in with your authenticator app.",
@@ -426,7 +440,7 @@ const en: LocaleData = {
       other:
         "You have {{count}} recovery codes left, and your passkey isn't available on this phone. Create new recovery codes on the ProtestBase website before they run out.",
     },
-    enrollTitle: 'Set up two-step verification',
+    enrollTitle: 'Set up two step verification',
     enrollIntro:
       "ProtestBase now asks for a code from an authenticator app when you sign in. Set it up once on this phone. If your app already has a ProtestBase entry for this account from an earlier setup, delete it: its codes won't work.",
     stepAddTitle: '1. Add ProtestBase to your authenticator app',
@@ -439,7 +453,7 @@ const en: LocaleData = {
     manualKeyLabel: 'Setup key',
     manualKeyHelp:
       'Press and hold the key to copy it, then paste it where your authenticator app lets you enter a key manually.',
-    stepCodeTitle: '2. Enter the 6-digit code your app shows',
+    stepCodeTitle: '2. Enter the 6 digits your app shows',
     confirm: 'Confirm',
     setupFailed: "Couldn't start the setup. Check your connection and try again.",
     recoveryCodesTitle: 'Save your recovery codes',
@@ -449,7 +463,7 @@ const en: LocaleData = {
     recoveryCodesShareTitle: 'ProtestBase recovery codes',
     savedRecoveryCodes: "I've saved them",
     reauthTitle: "Confirm it's you",
-    reauthIntro: 'To delete your account, enter the 6-digit code from your authenticator app.',
+    reauthIntro: 'To delete your account, enter the 6 digits from your authenticator app.',
     reauthRecoveryIntro: 'To delete your account, enter one of your recovery codes.',
     reauthExpired: 'That took too long. Enter a new code.',
   },
@@ -581,7 +595,7 @@ const en: LocaleData = {
     category: 'Category',
     attendees: 'Attendees',
     waysToHelp: 'Ways to Help',
-    coOrganizers: 'Co-Organizers',
+    coOrganizers: 'Organized with',
     attention: 'Attention',
     moreInfo: 'More Info',
 
@@ -731,7 +745,7 @@ const en: LocaleData = {
     uploadImage: 'Photos',
     addCoverPhoto: 'Add a cover photo',
     eventLink: 'Event link',
-    coOrganizers: 'Co-organizers',
+    coOrganizers: 'Organized with',
     volunteering: 'Volunteers',
     volunteerRoles: 'How can people help?',
     disclaimer: 'Good to know',
@@ -770,7 +784,7 @@ const en: LocaleData = {
     contactEmailPlaceholder: 'contact@example.com',
     helpDescriptionPlaceholder: 'Describe what volunteers or help you need...',
     eventLinkPlaceholder: 'https://www.example.com',
-    selectCoOrganizers: 'Select co-organizing groups',
+    selectCoOrganizers: 'Select the groups organizing with you',
     volunteerRolesPlaceholder:
       'Example:\n\nWAYS TO HELP\n\n  WATER DISTRIBUTION\n    Role: Distribute water.\n    Arrive: 1:30 PM\n    Meet: Station B\nNo signup needed, just show up!',
     disclaimerPlaceholder: 'Important safety info, accessibility details, what to bring...',
@@ -785,7 +799,7 @@ const en: LocaleData = {
     imageHelper: "Add up to 5 images. The first one is your event's cover photo",
     eventLinkHelper: 'Share a link to your event page, registration form, or more information',
     coOrganizersHelper: 'Organizations collaborating on this event',
-    maxCoOrganizers: 'You can add up to {{max}} co-organizers.',
+    maxCoOrganizers: 'You can add up to {{max}} groups organizing with you.',
     volunteerHelper: 'Let volunteers know how they can support your event',
     disclaimerHelper:
       'Important information attendees should know (safety, accessibility, requirements, etc.)',
@@ -832,7 +846,7 @@ const en: LocaleData = {
     brusselsTime: '{{time}}, Brussels time',
     namePlaceholder: 'Name your action',
     byOrganization: 'by {{name}}',
-    ownerCoOrganizerQuestion: 'Is {{name}} a co-organizer of this event?',
+    ownerCoOrganizerQuestion: 'Is {{name}} also organizing this event?',
     ownerCoOrganizerHelper:
       'This only changes what people see. With No, {{name}} is not listed as an organizer. Its members can still edit the event either way.',
     addDateTime: 'Add date and time',
@@ -882,7 +896,7 @@ const en: LocaleData = {
     moveImageLeftAccessibilityLabel: 'Move image earlier',
     moveImageRightAccessibilityLabel: 'Move image later',
     clearPostalCodeAccessibilityLabel: 'Clear postal code selection',
-    clearCoOrganizersAccessibilityLabel: 'Clear co-organizers selection',
+    clearCoOrganizersAccessibilityLabel: 'Clear the groups organizing with you',
 
     // Error messages for data loading
     postalCodeLoadError: 'Failed to load postal codes. Please try again.',
@@ -970,7 +984,7 @@ const en: LocaleData = {
     orReusePastEvent: 'Or reuse a past event',
     use: 'Use',
     placeholderCard: 'Your saved templates will appear here',
-    hintDefault: 'Tap a template to create an event with its details pre-filled.',
+    hintDefault: 'Tap a template to create an event with its details already filled in.',
     hintEmpty: 'Using a past event creates a template from it automatically.',
   },
 
@@ -1009,7 +1023,7 @@ const en: LocaleData = {
       orgKept:
         'Keep {{name}} for its other members, with all its events, their photos and its templates, including the ones you created',
       nameReplaced: 'Show {{name}} instead of your name on the events you created',
-      ownerTransfer: 'Make the longest-standing member of {{name}} its owner',
+      ownerTransfer: 'Make the member who joined {{name}} first its owner',
       orgUnknown:
         "Delete your organization, with all its events, their photos and its templates, if you're its last member. If it has other members, it stays with them, with everything in it, and its name replaces yours",
       sharedHint:
@@ -1183,7 +1197,7 @@ const en: LocaleData = {
       'For Users: We are not collecting any personal data from users who do not log in. Any data you save (like your protest calendar) is stored locally on your phone and belongs to you.',
     aboutCreators: 'About the creators',
     creatorsDescription:
-      "ProtestBase was founded by two Brussels-based activists who believe in the power of collective action. Even if we're all protesting for different things, our struggles are all connected and by empowering each other, we can change the world.",
+      "ProtestBase was founded by two activists based in Brussels who believe in the power of collective action. Even if we're all protesting for different things, our struggles are all connected and by empowering each other, we can change the world.",
     joinUs: 'Join Us in Building a Better ProtestBase',
     joinUsDescription:
       "Together, we can create a tool that supports protest, fosters community, and upholds our democratic rights and values. Thank you for being part of the ProtestBase community. Let's make collective action more accessible and impactful!",
@@ -1292,33 +1306,33 @@ const en: LocaleData = {
     section2Conclusion:
       'ProtestBase is designed to support these rights by helping users find and participate in peaceful protests. We believe in the power of collective action and strive to make protest accessible to all.',
 
-    // Section 3: For Users (Without Log-In)
-    section3Title: '3. For Users (Without Log-In)',
+    // Section 3: For Users (Without an Account)
+    section3Title: '3. For Users (Without an Account)',
     section3Intro:
       "If you're using ProtestBase as a guest (without logging in), here's what you need to know:",
     section3_1Title: '3.1. Data Privacy',
     section3_1Bullet1:
-      "We respect your privacy. You don't need an account, and we don't ask for your name, e-mail address or location to browse events.",
+      "We respect your privacy. You don't need an account, and we don't ask for your name, email address or location to browse events.",
     section3_1Bullet2:
       'The protests you save, like or follow are stored on your device. Our Privacy Policy explains exactly what reaches our servers and why.',
     privacyPolicyLink: 'Read our Privacy Policy',
     section3_2Title: '3.2. Reporting Events or Organisations',
     section3_2Bullet1:
-      'If you come across an event or organisation that violates local laws or organises unsafe events, you can report it to us by e-mail at:',
+      'If you come across an event or organisation that violates local laws or organises unsafe events, you can report it to us by email at:',
     section3_2Bullet2:
       'We will review all reports and take appropriate action, which may include removing the event or organisation from the App.',
     section3_3Title: '3.3. Your Responsibility',
     section3_3Bullet1:
-      'While we strive to provide accurate and up-to-date information, ProtestBase cannot guarantee the safety or legality of any event listed on the App.',
+      'While we strive to provide accurate and current information, ProtestBase cannot guarantee the safety or legality of any event listed on the App.',
     section3_3Bullet2:
       'It is your responsibility to ensure that your participation in any protest is lawful and safe for yourself and those around you.',
 
-    // Section 4: For Organisations (With Log-In)
-    section4Title: '4. For Organisations (With Log-In)',
+    // Section 4: For Organisations (With an Account)
+    section4Title: '4. For Organisations (With an Account)',
     section4Intro:
       "If you're an organisation using ProtestBase to promote your events, here's what applies to you:",
     section4_1Title: '4.1. Account Registration',
-    section4_1Bullet1: 'To post events on ProtestBase, you must apply for a log-in.',
+    section4_1Bullet1: 'To post events on ProtestBase, you must apply for an account.',
     section4_1Bullet2:
       'You must be at least 18 years old or have the legal authority to represent your organisation.',
     section4_1Bullet3:
@@ -1327,7 +1341,7 @@ const en: LocaleData = {
     section4_2Bullet1:
       'To check that your organisation is legitimate, we need some information about you and your organisation. Our Privacy Policy explains what we keep, for how long, and how to delete your account.',
     section4_2Bullet2:
-      'By creating an account, you agree to provide accurate and up-to-date information about your organisation.',
+      'By creating an account, you agree to provide accurate and current information about your organisation.',
     section4_3Title: '4.3. Responsibility for Content',
     section4_3Bullet1:
       'You are solely responsible for the content you post on ProtestBase, including event details, descriptions, and any linked materials.',
@@ -1412,7 +1426,7 @@ const en: LocaleData = {
     discard: 'Discard',
     saveDraft: 'Keep and close',
     keepEditing: 'Keep editing',
-    saveWarningTitle: 'Auto-Save Issue',
+    saveWarningTitle: 'Autosave Issue',
     saveWarningMessage:
       'Your draft could not be saved automatically. Your changes may be lost if you leave this screen. Please try saving manually or check your device storage.',
   },
@@ -1500,12 +1514,12 @@ const en: LocaleData = {
     batchPastDated: '{{count}} with a past date',
     batchPastSubtitle: 'Cannot be published as they are',
     batchRemovePast: 'Remove',
-    batchDeleteConfirmTitle: 'Delete {{count}} past-dated drafts?',
+    batchDeleteConfirmTitle: 'Delete {{count}} drafts with a past date?',
     batchDeleteConfirmMessage:
       'This permanently deletes every draft dated in the past, across your whole list, not just the ones on screen. It cannot be undone.',
     batchDeleteConfirmCta: 'Delete permanently',
     batchDeleteResult: 'Deleted {{deleted}} of {{total}}.',
-    batchDeleteNone: 'No past-dated drafts left to delete.',
+    batchDeleteNone: 'No drafts with a past date left to delete.',
     batchCappedNotice: 'Deleting the first {{count}}. Run it again for the rest.',
     batchConfirmTitle: 'Publish {{count}} drafts?',
     batchConfirmMessage: 'These drafts are complete and dated in the future. They go public now.',
@@ -1570,9 +1584,9 @@ const en: LocaleData = {
       other: '{{count}} events already on ProtestBase look like this draft.',
     },
     relationshipOwn: 'You already created this event.',
-    relationshipCoOrganized: 'You are already co-organizing this event.',
+    relationshipCoOrganized: 'You already help organize this event.',
     relationshipOtherOrg:
-      'Already listed by another organization. Ask them to add you as a co-organizer, or list yours separately.',
+      'Already listed by another organization. Ask them to add you as an organizer, or list yours separately.',
     open: 'Open',
     view: 'View',
     createAnyway: 'Create anyway',
@@ -1980,15 +1994,18 @@ const en: LocaleData = {
       signInWithPasskey: "Opens your phone's prompt to sign in with your passkey",
       addAuthenticator: 'Starts adding an authenticator app',
       addPasskey: 'Starts adding a passkey on this phone',
-      removeMethod: 'Removes this sign-in method after you confirm',
+      removeMethod: 'Removes this way to sign in after you confirm',
       newRecoveryCodes: 'Creates new recovery codes after you confirm',
       cancelSetup: 'Stops the setup and goes back',
+      enrollWithPasskey: "Opens your phone's prompt to create a passkey",
+      enrollWithAuthenticator: 'Sets up an authenticator app instead of a passkey',
+      backupOfferLater: 'Skips this and finishes signing in',
       openAuthenticator: 'Opens an authenticator app on this phone to add your account',
       shareRecoveryCodes: 'Opens the share sheet with your recovery codes',
       cancelCodeStep: 'Returns to the password step',
       goBack: 'Returns to the previous screen',
       closeScreen: 'Closes this screen',
-      ownerCoOrganizerYes: 'Lists {{name}} among the co-organizers of this event',
+      ownerCoOrganizerYes: 'Lists {{name}} among the organizers of this event',
       ownerCoOrganizerNo: 'Leaves {{name}} out of the organizers shown on this event',
       closeDialog: 'Closes this dialog',
       closeMenu: 'Closes the menu',
@@ -2005,7 +2022,7 @@ const en: LocaleData = {
       openSettings: 'Opens the app settings on your device',
       openExternalLink: 'Opens the link outside the app',
       openPrivacyPolicy: 'Opens the privacy policy in a browser',
-      sendEmail: 'Opens your e-mail app to write to us',
+      sendEmail: 'Opens your email app to write to us',
       zoomInMap: 'Zooms in on the map',
       zoomOutMap: 'Zooms out on the map',
       selectOnMap: 'Selects this event on the map',

@@ -8,6 +8,16 @@ jest.mock('@/services/mfa.service', () => ({
   startTotpEnrollment: jest.fn(),
   confirmTotpEnrollment: jest.fn(),
   clearPendingEnrollment: jest.fn(() => Promise.resolve()),
+  getEnrollPasskeyOptions: jest.fn(),
+  confirmPasskeyEnrollment: jest.fn(),
+  addFactorProofFrom: jest.fn((data?: { reauthToken?: string }) =>
+    data?.reauthToken ? { token: data.reauthToken, expiresAt: 9_999_999_999_999 } : undefined
+  ),
+}));
+jest.mock('@/utils/passkey', () => ({
+  ...jest.requireActual('@/utils/passkey'),
+  deviceMaySupportPasskeys: jest.fn(() => true),
+  createPasskey: jest.fn(),
 }));
 jest.mock('@/services/auth.service', () => ({ storeSession: jest.fn() }));
 jest.mock('@/utils/urlSafety', () => ({ openTotpSetupUri: jest.fn() }));
@@ -19,9 +29,12 @@ import MfaEnrollmentStep from '@/components/auth/MfaEnrollmentStep';
 import { storeSession } from '@/services/auth.service';
 import {
   clearPendingEnrollment,
+  confirmPasskeyEnrollment,
   confirmTotpEnrollment,
+  getEnrollPasskeyOptions,
   startTotpEnrollment,
 } from '@/services/mfa.service';
+import { createPasskey, PasskeyError } from '@/utils/passkey';
 import type { MfaEnrollment } from '@/types/mfa.types';
 import { AuthError } from '@/utils/authError';
 import { openTotpSetupUri } from '@/utils/urlSafety';
@@ -55,14 +68,14 @@ const signIn = {
   recoveryCodes: ['ABCDE-23456', 'FGHJK-78923'],
 };
 
-function renderStep() {
+function renderStep(override: Partial<MfaEnrollment> = {}) {
   const onSignedIn = jest.fn();
   const onRestart = jest.fn();
   const onCodesShownChange = jest.fn();
   const onBusyChange = jest.fn();
   render(
     <MfaEnrollmentStep
-      enrollment={enrollment}
+      enrollment={{ ...enrollment, ...override }}
       onSignedIn={onSignedIn}
       onRestart={onRestart}
       onCodesShownChange={onCodesShownChange}
@@ -286,5 +299,110 @@ describe('MfaEnrollmentStep', () => {
     expect(await screen.findByText('ABCDE-23456')).toBeTruthy();
     expect(onCodesShownChange).toHaveBeenLastCalledWith(true);
     expect(onBusyChange).toHaveBeenLastCalledWith(false);
+  });
+});
+
+describe('MfaEnrollmentStep with a passkey first', () => {
+  const passkeyFirst = { methods: ['webauthn', 'totp'] };
+  const creation = {
+    challenge: 'c',
+    rp: { id: 'protestbase.be', name: 'ProtestBase' },
+    user: { id: 'u', name: 'organizer@example.org', displayName: '' },
+    pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
+  };
+  const passkeySignIn = {
+    ...signIn,
+    secondFactor: 'webauthn',
+    reauthToken: 'proof',
+    reauthExpiresIn: 300,
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  });
+
+  it('offers the passkey first and fetches no authenticator setup', () => {
+    renderStep(passkeyFirst);
+
+    expect(screen.getByTestId('mfa-enroll-passkey')).toBeTruthy();
+    expect(screen.getByTestId('mfa-enroll-use-authenticator')).toBeTruthy();
+    expect(mockStart).not.toHaveBeenCalled();
+  });
+
+  it('sets up the passkey, shows the codes, then signs in with the add-factor proof', async () => {
+    (getEnrollPasskeyOptions as jest.Mock).mockResolvedValueOnce(creation);
+    (createPasskey as jest.Mock).mockResolvedValueOnce({ id: 'credential-1' });
+    (confirmPasskeyEnrollment as jest.Mock).mockResolvedValueOnce(passkeySignIn);
+    mockStoreSession.mockResolvedValueOnce(user);
+    const { onSignedIn, onCodesShownChange } = renderStep(passkeyFirst);
+
+    fireEvent.press(screen.getByTestId('mfa-enroll-passkey'));
+
+    expect(await screen.findByText('ABCDE-23456')).toBeTruthy();
+    expect(confirmPasskeyEnrollment).toHaveBeenCalledWith(enrollment.enrollmentToken, {
+      id: 'credential-1',
+    });
+    expect(mockClearPending).toHaveBeenCalled();
+    expect(onCodesShownChange).toHaveBeenCalledWith(true);
+
+    fireEvent.press(screen.getByTestId('mfa-recovery-codes-saved'));
+
+    await waitFor(() =>
+      expect(onSignedIn).toHaveBeenCalledWith(user, {
+        token: 'proof',
+        expiresAt: 9_999_999_999_999,
+      })
+    );
+  });
+
+  it('stays on the passkey step when the sheet is closed', async () => {
+    (getEnrollPasskeyOptions as jest.Mock).mockResolvedValueOnce(creation);
+    (createPasskey as jest.Mock).mockRejectedValueOnce(
+      new PasskeyError('cancelled', 'UserCancelled')
+    );
+    const { onBusyChange } = renderStep(passkeyFirst);
+
+    fireEvent.press(screen.getByTestId('mfa-enroll-passkey'));
+
+    await waitFor(() => expect(onBusyChange).toHaveBeenLastCalledWith(false));
+    expect(screen.getByTestId('mfa-enroll-passkey')).toBeTruthy();
+    expect(screen.queryByTestId('mfa-enroll-passkey-message')).toBeNull();
+  });
+
+  it('moves to the authenticator app when the backend needs one first', async () => {
+    (getEnrollPasskeyOptions as jest.Mock).mockRejectedValueOnce(
+      new AuthError('Set up an authenticator app', {
+        code: 'MFA_AUTHENTICATOR_REQUIRED',
+        status: 409,
+      })
+    );
+    mockStart.mockResolvedValueOnce(setup);
+    renderStep(passkeyFirst);
+
+    fireEvent.press(screen.getByTestId('mfa-enroll-passkey'));
+
+    expect(await screen.findByTestId('mfa-manual-key')).toBeTruthy();
+    expect(mockStart).toHaveBeenCalledWith(enrollment.enrollmentToken);
+  });
+
+  it('switches to the authenticator app on request', async () => {
+    mockStart.mockResolvedValueOnce(setup);
+    renderStep(passkeyFirst);
+
+    fireEvent.press(screen.getByTestId('mfa-enroll-use-authenticator'));
+
+    expect(await screen.findByTestId('mfa-manual-key')).toBeTruthy();
+    expect(getEnrollPasskeyOptions).not.toHaveBeenCalled();
+  });
+
+  it('keeps the authenticator app when this phone cannot use passkeys', async () => {
+    const { deviceMaySupportPasskeys } = jest.requireMock('@/utils/passkey');
+    (deviceMaySupportPasskeys as jest.Mock).mockReturnValueOnce(false);
+    mockStart.mockResolvedValueOnce(setup);
+    renderStep(passkeyFirst);
+
+    expect(await screen.findByTestId('mfa-manual-key')).toBeTruthy();
+    expect(screen.queryByTestId('mfa-enroll-passkey')).toBeNull();
   });
 });

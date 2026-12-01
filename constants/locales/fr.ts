@@ -75,8 +75,8 @@ const fr: LocaleData = {
     today: "Aujourd'hui",
     tomorrow: 'Demain',
     thisWeek: 'Cette semaine',
-    thisWeekend: 'Ce week-end',
-    thisMonth: 'Ce mois-ci',
+    thisWeekend: 'Ce weekend',
+    thisMonth: 'Ce mois',
     confirmFilters: 'Confirmer les filtres',
     searchPlaceholder: 'Tapez au moins 2 caractères pour rechercher...',
     searchOrganizations: 'Rechercher des organisations...',
@@ -156,7 +156,7 @@ const fr: LocaleData = {
   connectivity: {
     banner: 'Vous êtes hors ligne. Contenu enregistré affiché.',
     actionUnavailableOffline:
-      'Vous êtes hors ligne. Connectez-vous à Internet pour effectuer cette action.',
+      'Vous êtes hors ligne. Une connexion à Internet est nécessaire pour effectuer cette action.',
     cannotRefreshOffline:
       "Impossible d'actualiser hors ligne. Les événements déjà chargés sont affichés.",
   },
@@ -176,7 +176,7 @@ const fr: LocaleData = {
     eventDetailsHelper:
       "Remplissez les détails de l'événement que vous souhaitez réutiliser. Tous les champs sont facultatifs.",
     imageHelper:
-      "Ajoutez jusqu'à 5 images. Elles sont enregistrées avec ce modèle et ajoutées aux événements créés à partir de celui-ci",
+      "Ajoutez jusqu'à 5 images. Elles sont enregistrées avec ce modèle et ajoutées aux événements créés à partir de ce modèle",
 
     // Field labels
     nameLabel: 'Nom du modèle *',
@@ -209,8 +209,7 @@ const fr: LocaleData = {
 
     // Delete confirmation
     deleteConfirmTitle: 'Supprimer le modèle',
-    deleteConfirmMessage:
-      'Êtes-vous sûr de vouloir supprimer "{{name}}" ? Cette action est irréversible.',
+    deleteConfirmMessage: 'Supprimer "{{name}}" définitivement ? Cette action est irréversible.',
 
     // Loading states
     deleting: 'Suppression du modèle...',
@@ -228,7 +227,7 @@ const fr: LocaleData = {
     blankTitle: 'Planifier une nouvelle action',
     blankSubtitle: "Partir d'un événement vierge",
     templateTitle: 'Utiliser un modèle',
-    templateSubtitle: "Pré-remplir avec les détails d'un événement enregistré",
+    templateSubtitle: "Partir des détails d'un événement enregistré",
   },
 
   // ============================================
@@ -247,7 +246,7 @@ const fr: LocaleData = {
     discardConfirm: 'Abandonner',
     // Under the date field of a date-only event. Picking a clock time is what
     // turns it into a normal timed event — there is no toggle.
-    allDayHint: 'Aucune heure de début. Choisissez-en une pour donner une heure à cet événement.',
+    allDayHint: 'Aucune heure de début. Choisissez une heure pour cet événement.',
   },
 
   // ============================================
@@ -257,66 +256,66 @@ const fr: LocaleData = {
     signIn: 'Connexion',
     signOut: 'Se déconnecter',
     signUp: "S'inscrire",
-    email: 'E-mail',
+    email: 'Adresse électronique',
     password: 'Mot de passe',
     forgotPassword: 'Mot de passe oublié ?',
     resetPassword: 'Réinitialiser le mot de passe',
-    emailPlaceholder: 'Entrez votre e-mail',
+    emailPlaceholder: 'Entrez votre adresse électronique',
     passwordPlaceholder: 'Entrez votre mot de passe',
     signInButton: 'Se connecter',
     signInWithPasskey: "Se connecter avec une clé d'accès",
     passkeyNoneOnPhone:
-      "Ce téléphone n'a pas de clé d'accès ProtestBase. Connectez-vous avec votre adresse e-mail.",
+      "Ce téléphone n'a pas de clé d'accès ProtestBase. Utilisez plutôt votre adresse électronique et votre mot de passe.",
     passkeyUnsupported:
-      "Ce téléphone ne prend pas en charge les clés d'accès. Connectez-vous avec votre adresse e-mail.",
+      "Ce téléphone ne prend pas en charge les clés d'accès. Utilisez plutôt votre adresse électronique et votre mot de passe.",
     passkeyFailed:
-      "La clé d'accès n'a pas pu être utilisée. Réessayez ou connectez-vous avec votre adresse e-mail.",
+      "La clé d'accès n'a pas pu être utilisée. Réessayez, ou utilisez votre adresse électronique et votre mot de passe.",
     passkeyNotRecognized:
-      "Cette clé d'accès n'a pas permis de vous connecter. Réessayez ou connectez-vous avec votre adresse e-mail.",
+      "Cette clé d'accès n'a pas permis de vous connecter. Réessayez, ou utilisez votre adresse électronique et votre mot de passe.",
     signInSuccess: 'Connexion réussie !',
     signInError: 'Échec de la connexion. Veuillez vérifier vos identifiants.',
     logoutSuccess: 'Déconnexion réussie',
     logoutError: 'Échec de la déconnexion. Veuillez réessayer.',
     sessionExpired: 'Session expirée',
-    invalidCredentials: 'E-mail ou mot de passe invalide',
-    emailRequired: "L'e-mail est obligatoire",
+    invalidCredentials: 'Adresse électronique ou mot de passe invalide',
+    emailRequired: "L'adresse électronique est obligatoire",
     passwordRequired: 'Le mot de passe est obligatoire',
-    invalidEmail: 'Veuillez entrer une adresse e-mail valide',
+    invalidEmail: 'Veuillez entrer une adresse électronique valide',
     fillAllFields: 'Veuillez remplir tous les champs',
     accountDisabledMessage:
       "Ce compte a été désactivé. Si vous pensez qu'il s'agit d'une erreur, contactez ProtestBase.",
     resetPasswordTitle: 'Réinitialiser le mot de passe',
     resetPasswordDescription:
-      'Nous vous enverrons un e-mail avec les instructions pour réinitialiser votre mot de passe',
+      'Nous vous enverrons un courriel avec les instructions pour réinitialiser votre mot de passe',
     resetPasswordPlaceholder: 'votre.email@exemple.com',
     resetPasswordSend: 'Envoyer',
     resetPasswordSending: 'Envoi...',
-    resetPasswordSuccess: 'Instructions de réinitialisation envoyées à votre e-mail',
+    resetPasswordSuccess: 'Instructions de réinitialisation envoyées à votre adresse électronique',
     resetPasswordError: "Échec de l'envoi des instructions. Veuillez réessayer.",
     tryAgainIn: 'Réessayer dans {{seconds}}s',
     noAccount: "Vous n'avez pas de compte ?",
-    requestAccess: 'Demandez-le ici',
-    resetPasswordCheckEmail: 'Vérifiez votre e-mail',
+    requestAccess: 'Faites la demande ici',
+    resetPasswordCheckEmail: 'Vérifiez votre boîte de réception',
     resetPasswordHowItWorks: 'Voici comment ça fonctionne :',
-    resetPasswordStep1: '1. Entrez votre e-mail ci-dessous',
+    resetPasswordStep1: '1. Entrez votre adresse électronique plus bas',
     resetPasswordStep2: '2. Vérifiez votre boîte de réception pour un lien de réinitialisation',
     resetPasswordStep3: '3. Ouvrez le lien pour définir un nouveau mot de passe sur notre site web',
-    resetPasswordStep4: '4. Revenez ici et connectez-vous',
+    resetPasswordStep4: '4. Revenez ici pour vous connecter',
     resetPasswordSentTo: 'Nous avons envoyé un lien de réinitialisation à :',
     resetPasswordNextSteps:
-      'Ouvrez le lien pour définir un nouveau mot de passe sur notre site web. Une fois terminé, revenez ici et connectez-vous.',
+      'Ouvrez le lien pour définir un nouveau mot de passe sur notre site web. Une fois terminé, revenez ici pour vous connecter.',
     resetPasswordCheckSpam: "Vous ne l'avez pas reçu ? Vérifiez votre dossier spam.",
     resetPasswordGotIt: "C'est compris",
     firstTimeLogin: 'Première connexion ?',
     firstTimeTitle: 'Définir votre mot de passe',
     firstTimeHowItWorks: 'Voici comment commencer :',
-    firstTimeStep1: "1. Entrez l'e-mail lié à votre compte ci-dessous",
+    firstTimeStep1: "1. Entrez plus bas l'adresse électronique liée à votre compte",
     firstTimeStep2: '2. Vérifiez votre boîte de réception pour un lien de configuration',
     firstTimeStep3: '3. Ouvrez le lien pour créer votre mot de passe sur notre site web',
-    firstTimeStep4: '4. Revenez ici et connectez-vous',
+    firstTimeStep4: '4. Revenez ici pour vous connecter',
     firstTimeSentTo: 'Nous avons envoyé un lien de configuration à :',
     firstTimeNextSteps:
-      'Ouvrez le lien pour créer votre mot de passe sur notre site web. Une fois terminé, revenez ici et connectez-vous.',
+      'Ouvrez le lien pour créer votre mot de passe sur notre site web. Une fois terminé, revenez ici pour vous connecter.',
     troubleSigningInTitle: 'Un problème pour vous connecter ?',
     troubleSigningInBody: 'Réinitialisez votre mot de passe pour vous reconnecter.',
     migrationBannerTitle: 'Réinitialisation du mot de passe requise',
@@ -333,6 +332,21 @@ const fr: LocaleData = {
     challengeIntro: "Saisissez le code à 6 chiffres de votre application d'authentification.",
     recoveryIntro:
       "Saisissez un de vos codes de secours. Chaque code ne fonctionne qu'une seule fois.",
+    enrollPasskeyIntro:
+      "ProtestBase demande maintenant une deuxième étape à la connexion. Utilisez une clé d'accès sur ce téléphone : aucun code à saisir.",
+    enrollWithPasskey: "Utiliser une clé d'accès",
+    enrollWithAuthenticator: "Utiliser plutôt une application d'authentification",
+    enrollPasskeyFailed:
+      "La clé d'accès n'a pas pu être configurée. Réessayez, ou utilisez une application d'authentification.",
+    backupOfferTitle: "Ajouter une application d'authentification ?",
+    backupOfferNoPasskey:
+      "Votre clé d'accès n'est pas sur ce téléphone, vous vous êtes donc connecté avec un code de secours. Ajoutez une application d'authentification sur ce téléphone pour ne plus en avoir besoin la prochaine fois.",
+    backupOfferAfterPasskey:
+      "Votre clé d'accès est configurée. Ajoutez une application d'authentification en secours, au cas où vous perdriez ce téléphone.",
+    backupOfferLater: 'Plus tard',
+    backupOfferLaterTitle: 'Vous pourrez l’ajouter plus tard',
+    backupOfferLaterMessage:
+      "Ajoutez une application d'authentification à tout moment dans Plus, Compte, Validation en deux étapes.",
     settingsTitle: 'Validation en deux étapes',
     settingsIntro:
       'Après votre mot de passe, ProtestBase demande une deuxième étape. Gardez une méthode de secours au cas où vous perdriez ce téléphone.',
@@ -360,7 +374,7 @@ const fr: LocaleData = {
     regenerateTitle: 'Obtenir de nouveaux codes de secours ?',
     regenerateMessage: 'Vos codes de secours actuels ne fonctionneront plus.',
     lastFactorRequired:
-      'La validation en deux étapes est obligatoire pour votre compte. Ajoutez une autre méthode avant de supprimer celle-ci.',
+      'La validation en deux étapes est obligatoire pour votre compte. Ajoutez une autre méthode avant de supprimer cette méthode.',
     lastAuthenticatorRequired:
       "C'est votre seule application d'authentification à côté de vos clés d'accès. Supprimez d'abord les clés d'accès, ou ajoutez une autre application d'authentification.",
     authenticatorRequiredTitle: "Ajoutez d'abord une application d'authentification",
@@ -409,19 +423,19 @@ const fr: LocaleData = {
       other: 'Il reste {{count}} essais.',
     },
     blocked:
-      "Ce compte est temporairement bloqué après trop de codes incorrects, peut-être saisis par une autre personne qui l'utilise. Réessayez plus tard.",
+      "Ce compte est temporairement bloqué après trop de codes incorrects, éventuellement saisis par une autre personne qui l'utilise. Réessayez plus tard.",
     lockedFor: {
-      one: "Ce compte est bloqué après trop de codes incorrects, peut-être saisis par une autre personne qui l'utilise. Réessayez dans 1 minute.",
+      one: "Ce compte est bloqué après trop de codes incorrects, éventuellement saisis par une autre personne qui l'utilise. Réessayez dans 1 minute.",
       other:
-        "Ce compte est bloqué après trop de codes incorrects, peut-être saisis par une autre personne qui l'utilise. Réessayez dans {{count}} minutes.",
+        "Ce compte est bloqué après trop de codes incorrects, éventuellement saisis par une autre personne qui l'utilise. Réessayez dans {{count}} minutes.",
     },
     expiredTitle: 'Connexion expirée',
-    expiredMessage: 'Cette connexion a pris trop de temps. Reconnectez-vous.',
+    expiredMessage: 'Cette connexion a pris trop de temps. Il faut vous reconnecter.',
     setupExpiredMessage:
-      "Cette configuration a pris trop de temps. Reconnectez-vous pour recommencer. Si vous avez ajouté ProtestBase à votre application d'authentification, supprimez cette entrée : ses codes ne fonctionneront pas.",
+      "Cette configuration a pris trop de temps. Il faut vous reconnecter pour recommencer. Si vous avez ajouté ProtestBase à votre application d'authentification, supprimez cette entrée : ses codes ne fonctionneront pas.",
     alreadyEnrolledTitle: 'Déjà activée',
     alreadyEnrolledMessage:
-      "La validation en deux étapes vient d'être activée pour ce compte, peut-être par une autre personne qui l'utilise. Reconnectez-vous avec un code de l'application d'authentification utilisée pour cette activation, ou avec un code de secours. Si vous avez ajouté ProtestBase à votre application ici, supprimez cette entrée : ses codes ne fonctionneront pas.",
+      "La validation en deux étapes vient d'être activée pour ce compte, éventuellement par une autre personne qui l'utilise. Il faut vous reconnecter avec un code de l'application d'authentification utilisée pour cette activation, ou avec un code de secours. Si vous avez ajouté ProtestBase à votre application ici, supprimez cette entrée : ses codes ne fonctionneront pas.",
     recoveryCodesLowTitle: 'Peu de codes de secours',
     recoveryCodesLow: {
       zero: "Vous avez utilisé votre dernier code de secours. Désormais, vous ne pourrez vous connecter qu'avec votre application d'authentification.",
@@ -437,23 +451,23 @@ const fr: LocaleData = {
     },
     enrollTitle: 'Activer la validation en deux étapes',
     enrollIntro:
-      "ProtestBase demande désormais, à la connexion, un code fourni par une application d'authentification. À configurer une fois sur ce téléphone. Si votre application contient déjà une entrée ProtestBase pour ce compte, issue d'une configuration précédente, supprimez-la : ses codes ne fonctionneront pas.",
+      "ProtestBase demande désormais, à la connexion, un code fourni par une application d'authentification. À configurer une fois sur ce téléphone. Si votre application contient déjà une entrée ProtestBase pour ce compte, issue d'une configuration précédente, supprimez cette entrée : ses codes ne fonctionneront pas.",
     stepAddTitle: "1. Ajoutez ProtestBase à votre application d'authentification",
     openAuthenticator: "Ajouter à l'application d'authentification",
     openAuthenticatorHelp:
-      "Ce bouton ouvre l'application que votre téléphone utilise pour les codes de vérification. Si ProtestBase n'y apparaît pas, ou si vous utilisez une autre application, ajoutez-le avec la clé de configuration ci-dessous.",
+      "Ce bouton ouvre l'application que votre téléphone utilise pour les codes de vérification. Si ProtestBase n'y apparaît pas, ou si vous utilisez une autre application, ajoutez ProtestBase avec la clé de configuration affichée plus bas.",
     noAuthenticatorTitle: "Aucune application d'authentification",
     noAuthenticatorMessage:
-      "Aucune application de ce téléphone n'a pu ouvrir le lien de configuration. Installez une application d'authentification, ou ajoutez-y ProtestBase avec la clé de configuration ci-dessous.",
+      "Aucune application de ce téléphone n'a pu ouvrir le lien de configuration. Installez une application d'authentification, ou ajoutez ProtestBase à votre application avec la clé de configuration affichée plus bas.",
     manualKeyLabel: 'Clé de configuration',
     manualKeyHelp:
-      "Appuyez longuement sur la clé pour la copier, puis collez-la là où votre application d'authentification permet de saisir une clé manuellement.",
+      "Appuyez longuement sur la clé pour la copier, puis collez la clé là où votre application d'authentification permet de saisir une clé manuellement.",
     stepCodeTitle: '2. Saisissez le code à 6 chiffres affiché par votre application',
     confirm: 'Confirmer',
     setupFailed: 'Impossible de lancer la configuration. Vérifiez votre connexion et réessayez.',
     recoveryCodesTitle: 'Enregistrez vos codes de secours',
     recoveryCodesIntro:
-      "Si vous perdez votre application d'authentification, chaque code vous permet de vous connecter une fois. Gardez-les en lieu sûr, par exemple dans un gestionnaire de mots de passe : ils ne seront plus affichés.",
+      "Si vous perdez votre application d'authentification, chaque code vous permet de vous connecter une fois. Gardez ces codes en lieu sûr, par exemple dans un gestionnaire de mots de passe : ils ne seront plus affichés.",
     shareRecoveryCodes: 'Partager les codes',
     recoveryCodesShareTitle: 'Codes de secours ProtestBase',
     savedRecoveryCodes: 'Je les ai enregistrés',
@@ -517,7 +531,7 @@ const fr: LocaleData = {
     organization: 'Organisation',
     helpTitle: 'Comment utiliser Explorer',
     helpDescription:
-      'Utilisez la barre de recherche pour trouver des événements par mot-clé, ou appliquez des filtres pour affiner vos résultats par catégorie, date, lieu ou organisateur.',
+      'Utilisez la barre de recherche pour trouver des événements par mots clés, ou appliquez des filtres pour affiner vos résultats par catégorie, date, lieu ou organisateur.',
     refreshFailed: "Échec de l'actualisation",
     refreshFailedMessage:
       "Impossible d'actualiser les événements. Veuillez vérifier votre connexion et réessayer.",
@@ -566,7 +580,7 @@ const fr: LocaleData = {
     alreadyOrganizing: 'Déjà organisateur ?',
     signIn: 'Se connecter',
     logoutConfirmTitle: 'Déconnexion',
-    logoutConfirmMessage: 'Voulez-vous vraiment vous déconnecter ?',
+    logoutConfirmMessage: 'Vous déconnecter maintenant ?',
     versionLabel: 'Protestbase v{{version}}',
 
     // Alerts
@@ -594,7 +608,7 @@ const fr: LocaleData = {
     category: 'Catégorie',
     attendees: 'Participants',
     waysToHelp: 'Comment aider',
-    coOrganizers: 'Co-organisateurs',
+    coOrganizers: 'Coorganisateurs',
     attention: 'Attention',
     moreInfo: "Plus d'infos",
 
@@ -618,8 +632,7 @@ const fr: LocaleData = {
     // Delete
     deleteButton: "Supprimer l'événement",
     deleteConfirmTitle: "Supprimer l'événement",
-    deleteConfirmMessage:
-      'Êtes-vous sûr de vouloir supprimer "{{name}}" ? Cette action est irréversible.',
+    deleteConfirmMessage: 'Supprimer "{{name}}" définitivement ? Cette action est irréversible.',
     deleting: "Suppression de l'événement...",
 
     // Badges & Labels
@@ -668,7 +681,7 @@ const fr: LocaleData = {
     cancelError: "Impossible d'annuler l'événement. Veuillez réessayer.",
 
     // Event detail loading
-    detailNotFound: 'Événement introuvable. Il a peut-être été supprimé.',
+    detailNotFound: 'Événement introuvable. Il a pu être supprimé.',
     detailNetworkError:
       'Impossible de joindre le serveur. Vérifiez votre connexion internet et réessayez.',
     detailLoadError: "L'événement n'a pas pu être chargé. Veuillez réessayer.",
@@ -732,20 +745,20 @@ const fr: LocaleData = {
     postalCode: 'Code postal',
     streetAddress: 'Adresse',
     organizerName: "Nom de l'organisateur",
-    contactEmail: 'E-mail de contact',
+    contactEmail: 'Courriel de contact',
     helpNeeded: 'Aide nécessaire',
-    helpDescription: 'De quelle aide avez-vous besoin ?',
+    helpDescription: 'Quelle aide vous serait utile ?',
     uploadImage: 'Photos',
     addCoverPhoto: 'Ajouter une photo de couverture',
     eventLink: "Lien de l'événement",
-    coOrganizers: 'Co-organisateurs',
+    coOrganizers: 'Coorganisateurs',
     volunteering: 'Bénévoles',
     volunteerRoles: 'Comment aider ?',
     disclaimer: 'Bon à savoir',
 
     // Placeholders
     titlePlaceholder: "Titre de l'événement",
-    descriptionPlaceholder: "De quoi s'agit-il, qui devrait venir ?",
+    descriptionPlaceholder: 'Quel est le sujet, qui devrait venir ?',
     selectCategory: 'Sélectionnez une catégorie',
     categoryPlaceholder: 'Sélectionnez une catégorie',
     pickDateTime: 'Choisir date/heure',
@@ -778,7 +791,7 @@ const fr: LocaleData = {
     contactEmailPlaceholder: 'contact@exemple.com',
     helpDescriptionPlaceholder: "Décrivez les bénévoles ou l'aide dont vous avez besoin...",
     eventLinkPlaceholder: 'https://www.exemple.com',
-    selectCoOrganizers: 'Sélectionnez les groupes co-organisateurs',
+    selectCoOrganizers: 'Sélectionnez les groupes coorganisateurs',
     volunteerRolesPlaceholder:
       "Exemple:\n\nCOMMENT AIDER\n\n  DISTRIBUTION D'EAU\n    Rôle: Distribuer de l'eau.\n    Arrivée: 13h30\n    Point de rencontre: Station B\nPas d'inscription nécessaire, venez simplement !",
     disclaimerPlaceholder:
@@ -789,14 +802,14 @@ const fr: LocaleData = {
     endTimeHelper: "Laissez vide si la durée de l'événement est flexible",
     locationHelper:
       "Commencez par l'adresse : le code postal se remplit automatiquement. Vous pouvez aussi le définir manuellement.",
-    locationHelperLu: "Recherchez l'adresse, ou choisissez la localité ci-dessous.",
+    locationHelperLu: "Recherchez l'adresse, ou choisissez la localité dans la liste.",
     locationHelperFr: "Choisissez la commune, ou recherchez l'adresse.",
     imageHelper:
       "Ajoutez jusqu'à 5 images. La première est la photo de couverture de votre événement",
     eventLinkHelper:
       "Partagez un lien vers la page de votre événement, le formulaire d'inscription ou plus d'informations",
     coOrganizersHelper: 'Organisations qui collaborent sur cet événement',
-    maxCoOrganizers: "Vous pouvez ajouter jusqu'à {{max}} co-organisateurs.",
+    maxCoOrganizers: "Vous pouvez ajouter jusqu'à {{max}} coorganisateurs.",
     volunteerHelper:
       'Informez les bénévoles de la manière dont ils peuvent soutenir votre événement',
     disclaimerHelper:
@@ -818,8 +831,8 @@ const fr: LocaleData = {
     postalCodeRequired: 'Le code postal est obligatoire',
     streetAddressRequired: "L'adresse est obligatoire",
     organizerNameRequired: "Le nom de l'organisateur est obligatoire",
-    contactEmailRequired: "L'e-mail de contact est obligatoire",
-    contactEmailInvalid: 'Veuillez entrer une adresse e-mail valide',
+    contactEmailRequired: 'Le courriel de contact est obligatoire',
+    contactEmailInvalid: 'Veuillez entrer une adresse électronique valide',
     invalidUrlFormat: 'Saisissez un lien valide, comme example.com.',
     disclaimerTooLong: 'Limitez ce texte à {{max}} caractères.',
     volunteerTooLong: 'Limitez ce texte à {{max}} caractères.',
@@ -844,7 +857,7 @@ const fr: LocaleData = {
     brusselsTime: '{{time}}, heure de Bruxelles',
     namePlaceholder: 'Nommez votre action',
     byOrganization: 'par {{name}}',
-    ownerCoOrganizerQuestion: '{{name}} co-organise-t-il cet événement ?',
+    ownerCoOrganizerQuestion: '{{name}} fait partie des organisateurs de cet événement ?',
     ownerCoOrganizerHelper:
       'Cela ne change que ce que les gens voient. Avec Non, {{name}} n’apparaît pas comme organisateur. Ses membres peuvent toujours modifier l’événement.',
     addDateTime: "Ajouter la date et l'heure",
@@ -894,15 +907,15 @@ const fr: LocaleData = {
     moveImageLeftAccessibilityLabel: "Déplacer l'image vers l'avant",
     moveImageRightAccessibilityLabel: "Déplacer l'image vers l'arrière",
     clearPostalCodeAccessibilityLabel: 'Effacer la sélection du code postal',
-    clearCoOrganizersAccessibilityLabel: 'Effacer la sélection des co-organisateurs',
+    clearCoOrganizersAccessibilityLabel: 'Effacer la sélection des coorganisateurs',
 
     // Error messages for data loading
     postalCodeLoadError: 'Échec du chargement des codes postaux. Veuillez réessayer.',
     imagePickerError: "Échec de la sélection de l'image. Veuillez réessayer.",
     imageProcessingError: {
-      one: "Nous n'avons pas pu traiter une photo, elle n'a donc pas été ajoutée. Essayez-en une autre.",
+      one: "Nous n'avons pas pu traiter une photo, elle n'a donc pas été ajoutée. Essayez avec une autre photo.",
       other:
-        "Nous n'avons pas pu traiter {{count}} photos, elles n'ont donc pas été ajoutées. Essayez-en d'autres.",
+        "Nous n'avons pas pu traiter {{count}} photos, elles n'ont donc pas été ajoutées. Essayez avec d'autres photos.",
     },
     maxImagesReached: "Vous pouvez ajouter jusqu'à {{max}} images.",
   },
@@ -971,8 +984,7 @@ const fr: LocaleData = {
   templates: {
     editTemplate: 'Modifier le modèle',
     deleteTemplate: 'Supprimer le modèle',
-    confirmDelete:
-      'Êtes-vous sûr de vouloir supprimer ce modèle ? Cette action ne peut pas être annulée.',
+    confirmDelete: 'Supprimer ce modèle définitivement ? Cette action ne peut pas être annulée.',
     loadingTemplates: 'Chargement des modèles',
     loadError: 'Échec du chargement des modèles',
     loadingTemplate: 'Chargement du modèle...',
@@ -980,7 +992,7 @@ const fr: LocaleData = {
     // Launchpad redesign (June 2026)
     subtitle: 'Créez un nouvel événement en quelques secondes',
     newTemplateTile: 'Nouveau modèle',
-    newTemplateTileSub: 'Enregistrez les détails une fois, réutilisez-les à chaque fois',
+    newTemplateTileSub: 'Des détails enregistrés une fois, réutilisés à chaque fois',
     newEventAction: 'Nouvel événement',
     duplicate: 'Dupliquer',
     copySuffix: '{{name}} (copie)',
@@ -999,7 +1011,7 @@ const fr: LocaleData = {
   account: {
     title: 'Détails du compte',
     fullName: 'Nom complet',
-    email: 'E-mail',
+    email: 'Adresse électronique',
     status: 'Statut',
     accountStatus: 'Statut du compte',
     verified: 'Vérifié',
@@ -1032,13 +1044,13 @@ const fr: LocaleData = {
       orgUnknown:
         "La suppression de votre organisation, avec tous ses événements, leurs photos et ses modèles, si vous en êtes le dernier membre. Si elle a d'autres membres, elle leur reste, avec tout son contenu, et son nom remplace le vôtre",
       sharedHint:
-        'Pour retirer de {{name}} vos événements à venir et vos brouillons, supprimez-les avant de supprimer votre compte. Les événements passés ne peuvent pas être supprimés : ils restent au nom de {{name}}.',
+        'Pour retirer de {{name}} vos événements à venir et vos brouillons, supprimez ces événements et ces brouillons avant de supprimer votre compte. Les événements passés ne peuvent pas être supprimés : ils restent au nom de {{name}}.',
     },
-    deleteConfirmation: 'Entrez votre e-mail pour confirmer',
+    deleteConfirmation: 'Entrez votre adresse électronique pour confirmer',
     deletePasswordConfirmation: 'Entrez votre mot de passe pour confirmer',
     confirmButton: 'Supprimer mon compte',
-    enterEmailConfirm: 'Veuillez entrer votre e-mail pour confirmer',
-    incorrectEmail: 'E-mail incorrect. Veuillez réessayer',
+    enterEmailConfirm: 'Veuillez entrer votre adresse électronique pour confirmer',
+    incorrectEmail: 'Adresse électronique incorrecte. Veuillez réessayer',
     incorrectPassword: 'Mot de passe incorrect. Veuillez réessayer.',
     passwordRequired: 'Veuillez entrer votre mot de passe pour confirmer',
     deleteSuccess: 'Compte supprimé avec succès',
@@ -1169,7 +1181,7 @@ const fr: LocaleData = {
     signInAgain: 'Se reconnecter',
     unreachable: 'Déconnecté',
     unreachableMessage:
-      'ProtestBase était injoignable pour garder votre session ouverte. Vos brouillons et vos événements enregistrés sont toujours sur ce téléphone. Reconnectez-vous une fois de retour en ligne.',
+      'ProtestBase était injoignable pour garder votre session ouverte. Vos brouillons et vos événements enregistrés sont toujours sur ce téléphone. Il faudra vous reconnecter une fois de retour en ligne.',
     securityAlert: 'Alerte de sécurité',
     securityAlertMessage:
       'Votre session a été interrompue pour des raisons de sécurité. Veuillez vous reconnecter.',
@@ -1209,7 +1221,7 @@ const fr: LocaleData = {
     aboutCreators: 'À propos des créateurs',
     creatorsDescription:
       "ProtestBase a été fondé par deux militants basés à Bruxelles qui croient au pouvoir de l'action collective. Même si nous manifestons tous pour des causes différentes, nos luttes sont toutes connectées et en nous donnant mutuellement du pouvoir, nous pouvons changer le monde.",
-    joinUs: 'Rejoignez-nous pour construire un meilleur ProtestBase',
+    joinUs: 'Rejoignez notre équipe pour construire un meilleur ProtestBase',
     joinUsDescription:
       "Ensemble, nous pouvons créer un outil qui soutient les manifestations, favorise la communauté et défend nos droits et valeurs démocratiques. Merci de faire partie de la communauté ProtestBase. Rendons l'action collective plus accessible et percutante !",
   },
@@ -1297,7 +1309,7 @@ const fr: LocaleData = {
     intro1:
       "Bienvenue sur ProtestBase ! Nous sommes ravis de vous accueillir. Ces Conditions Générales (« Conditions ») régissent votre utilisation de ProtestBase, une application de calendrier de manifestations. L'application est conçue pour vous aider à trouver facilement des manifestations et les organisations qui les organisent. En utilisant l'Application, vous acceptez ces Conditions. Si vous n'êtes pas d'accord, veuillez vous abstenir d'utiliser l'Application.",
     intro2:
-      "Notre mission est de soutenir les manifestations pacifiques et l'action collective, et nous nous engageons à créer un espace sûr, accueillant et convivial pour tous. Allons-y !",
+      "Notre mission est de soutenir les manifestations pacifiques et l'action collective, et nous nous engageons à créer un espace sûr, accueillant et convivial pour tous. En avant !",
 
     // Section 1: Acceptance of Terms
     section1Title: '1. Acceptation des conditions',
@@ -1327,20 +1339,20 @@ const fr: LocaleData = {
       "Si vous utilisez ProtestBase en tant qu'invité (sans vous connecter), voici ce que vous devez savoir :",
     section3_1Title: '3.1. Confidentialité des données',
     section3_1Bullet1:
-      "Nous respectons votre vie privée. Vous n'avez pas besoin de compte, et nous ne vous demandons ni votre nom, ni votre adresse e-mail, ni votre localisation pour parcourir les événements.",
+      "Nous respectons votre vie privée. Vous n'avez pas besoin de compte, et nous ne vous demandons ni votre nom, ni votre adresse électronique, ni votre localisation pour parcourir les événements.",
     section3_1Bullet2:
       'Les manifestations que vous enregistrez, aimez ou suivez sont stockées sur votre appareil. Notre Politique de confidentialité explique précisément ce qui parvient à nos serveurs et pourquoi.',
     privacyPolicyLink: 'Lire notre Politique de confidentialité',
     section3_2Title: "3.2. Signalement d'événements ou d'organisations",
     section3_2Bullet1:
-      'Si vous rencontrez un événement ou une organisation qui enfreint les lois locales ou organise des événements dangereux, vous pouvez nous le signaler par e-mail à :',
+      'Si vous rencontrez un événement ou une organisation qui enfreint les lois locales ou organise des événements dangereux, vous pouvez nous le signaler par courriel à :',
     section3_2Bullet2:
       "Nous examinerons tous les signalements et prendrons les mesures appropriées, ce qui peut inclure la suppression de l'événement ou de l'organisation de l'Application.",
     section3_3Title: '3.3. Votre responsabilité',
     section3_3Bullet1:
       "Bien que nous nous efforcions de fournir des informations exactes et à jour, ProtestBase ne peut garantir la sécurité ou la légalité de tout événement répertorié dans l'Application.",
     section3_3Bullet2:
-      'Il vous incombe de vous assurer que votre participation à toute manifestation est légale et sûre pour vous-même et ceux qui vous entourent.',
+      'Il vous incombe de vous assurer que votre participation à toute manifestation est légale et sûre pour vous et pour les personnes qui vous entourent.',
 
     // Section 4: For Organisations (With Log-In)
     section4Title: '4. Pour les organisations (avec connexion)',
@@ -1378,7 +1390,7 @@ const fr: LocaleData = {
       'Prendre des mesures pour minimiser les risques et assurer un environnement pacifique.',
 
     // Section 5: Disclaimer of Responsibility
-    section5Title: '5. Clause de non-responsabilité',
+    section5Title: '5. Exclusion de responsabilité',
     section5Intro:
       'ProtestBase est une plateforme pour découvrir et promouvoir des manifestations, mais nous ne pouvons être tenus responsables de :',
     section5Bullet1: "Les actions des individus ou organisations utilisant l'Application.",
@@ -1398,7 +1410,7 @@ const fr: LocaleData = {
     // Section 7: Changes to These Terms
     section7Title: '7. Modifications de ces conditions',
     section7Text:
-      "Nous pouvons mettre à jour ces Conditions de temps en temps. Si nous apportons des modifications significatives, nous vous en informerons via l'Application ou par e-mail. Votre utilisation continue de ProtestBase après l'entrée en vigueur des modifications signifie que vous acceptez les Conditions mises à jour.",
+      "Nous pouvons mettre à jour ces Conditions de temps en temps. Si nous apportons des modifications significatives, nous vous en informerons via l'Application ou par courriel. Votre utilisation continue de ProtestBase après l'entrée en vigueur des modifications signifie que vous acceptez les Conditions mises à jour.",
 
     // Section 8: Governing Law
     section8Title: '8. Droit applicable',
@@ -1433,15 +1445,15 @@ const fr: LocaleData = {
     replaceConfirm: 'Nouveau',
     photosMissingTitle: 'Des photos ont disparu',
     photosMissingMessage:
-      'Votre téléphone a effacé des photos de cet événement. Ajoutez-les à nouveau.',
+      'Votre téléphone a effacé des photos de cet événement. Ajoutez ces photos à nouveau.',
     checkingDraft: 'Vérification du brouillon enregistré...',
     resumeTitle: 'Reprendre le brouillon ?',
     resumeMessage:
-      "Vous avez un brouillon d'événement non enregistré. Voulez-vous reprendre où vous vous êtes arrêté ?",
+      "Vous avez un brouillon d'événement non enregistré. Reprendre là où vous vous êtes arrêté ?",
     resumeDraft: 'Reprendre le brouillon',
     startFresh: 'Recommencer',
     closeTitle: 'Modifications non enregistrées',
-    closeMessage: 'Vous avez des modifications non enregistrées. Que souhaitez-vous faire ?',
+    closeMessage: 'Vous avez des modifications non enregistrées. Que faire de ces modifications ?',
     discard: 'Supprimer',
     saveDraft: 'Garder et fermer',
     keepEditing: 'Continuer à modifier',
@@ -1507,7 +1519,7 @@ const fr: LocaleData = {
       'Les brouillons sont triés par dernière modification. Balayez une carte pour la supprimer.',
     emptyTitle: 'Aucun brouillon',
     emptyHelp:
-      'Commencez à créer un événement et enregistrez-le comme brouillon pour le terminer plus tard.',
+      'Commencez à créer un événement et enregistrez ce brouillon pour le terminer plus tard.',
 
     // Filtres côté serveur + origine du brouillon (août 2026)
     searchPlaceholder: 'Rechercher parmi {{count}} brouillons',
@@ -1555,7 +1567,7 @@ const fr: LocaleData = {
     batchResult: '{{published}} publiés sur {{total}}.',
     batchStoppedRateLimit: 'Arrêt anticipé : trop de requêtes. Les autres sont inchangés.',
     batchStoppedBackground:
-      "Arrêt lorsque l'application est passée en arrière-plan. Les autres sont inchangés.",
+      "Arrêt quand l'application n'était plus à l'écran. Les autres sont inchangés.",
     swipeHint: 'Balayez une ligne pour publier ou supprimer',
     accessibilityPublish: 'Publier le brouillon',
     accessibilityRowHint: "Ouvre l'éditeur. Actions : publier, supprimer.",
@@ -1614,9 +1626,9 @@ const fr: LocaleData = {
       other: '{{count}} événements déjà sur ProtestBase ressemblent à ce brouillon.',
     },
     relationshipOwn: 'Vous avez déjà créé cet événement.',
-    relationshipCoOrganized: 'Vous co-organisez déjà cet événement.',
+    relationshipCoOrganized: 'Vous coorganisez déjà cet événement.',
     relationshipOtherOrg:
-      'Déjà publié par une autre organisation. Demandez-leur de vous ajouter comme co-organisateur, ou publiez le vôtre séparément.',
+      'Déjà publié par une autre organisation. Demandez à cette organisation de vous ajouter comme coorganisateur, ou publiez le vôtre séparément.',
     open: 'Ouvrir',
     view: 'Voir',
     createAnyway: 'Créer quand même',
@@ -1651,7 +1663,7 @@ const fr: LocaleData = {
       timeHint:
         "Heure de Bruxelles. Une heure de fin antérieure à l'heure de début tombe le lendemain.",
       startsOn: 'À partir du',
-      startsOnHint: 'La première date est le premier jour correspondant à partir de celle-ci.',
+      startsOnHint: 'La première date est le premier jour correspondant à partir de cette date.',
       ends: 'Fin',
       endsAfter: 'Après un nombre de fois',
       endsOn: 'À une date',
@@ -1885,7 +1897,7 @@ const fr: LocaleData = {
     // Transparency section
     transparencyTitle: 'Transparence',
     transparencyDescription:
-      'Notre code source est publiquement disponible, comme ça tu peux vérifier toi-même. Fais confiance, mais vérifie.',
+      'Notre code source est publiquement disponible, comme ça tu peux le vérifier sans nous croire sur parole. Fais confiance, mais vérifie.',
 
     // For organizations section
     forOrgsTitle: 'Pour les orgas',
@@ -1983,17 +1995,17 @@ const fr: LocaleData = {
     // alternative wordings of one situation; the card shows one per event.
     tips: {
       thunder: 'Orages possibles. Garde un œil sur les infos des organisateur·ices.',
-      thunder_rain_1: 'Orage et pluie : prends un k-way ou un poncho.',
-      thunder_rain_2: "Orage et pluie : mets-toi à l'abri à temps si besoin.",
+      thunder_rain_1: 'Orage et pluie : prends un imperméable ou un poncho.',
+      thunder_rain_2: "Orage et pluie : pense à t'abriter à temps si besoin.",
       heat_1: 'Il fait fort chaud : prends au moins une gourde.',
-      heat_2: 'Il fait fort chaud : couvre-toi la tête.',
+      heat_2: 'Il fait fort chaud : protège ta tête.',
       heat_3: 'Il fait fort chaud : mets des vêtements légers en lin ou en coton.',
-      freezing_1: 'Ça caille : mets des sous-vêtements thermiques.',
+      freezing_1: 'Ça caille : mets une couche thermique sous tes vêtements.',
       freezing_2: 'Ça caille : prends une écharpe et des gants.',
       freezing_3: "Ça caille : rien ne peut t'arrêter !",
       freezing_4: 'Ça caille : prends un thermos !',
       wind_strong:
-        'Fortes rafales : ta banderole risque de se transformer en voile. Fixe-la bien ou vois plus petit.',
+        'Fortes rafales : ta banderole risque de se transformer en voile. Attache bien ta banderole ou choisis plus petit.',
       cold_rain_1: 'Froid et pluie : ne te décourage pas. Marcher, ça réchauffe.',
       cold_rain_2: "Froid et pluie : rien ne t'arrête ! Descends dans la rue !",
       cold_rain_3: 'Froid et pluie : mets de grosses chaussettes et des chaussures imperméables.',
@@ -2002,20 +2014,20 @@ const fr: LocaleData = {
       cold_rain_6: 'Froid et pluie : enfile un pantalon de pluie !',
       cold_rain_7: "Froid et pluie : un keffieh peut te protéger d'une petite pluie.",
       cold_rain_8: 'Froid et pluie : avec un parapluie, tu te fais vite des ami·es.',
-      wind_rain: 'Vent et pluie : prends un k-way ou un poncho.',
+      wind_rain: 'Vent et pluie : prends un imperméable ou un poncho.',
       sun_rain_1: 'Soleil et averses : viens paré·e à tout !',
-      sun_rain_2: 'Soleil et averses : gourde + k-way + lunettes de soleil.',
+      sun_rain_2: 'Soleil et averses : gourde + imperméable + lunettes de soleil.',
       rain_1: "Ça drache : au moins, c'est bon pour les plantes.",
-      rain_2: 'Ça drache : prends un k-way ou un poncho.',
+      rain_2: 'Ça drache : prends un imperméable ou un poncho.',
       rain_3: 'Ça drache : mets des chaussures imperméables.',
-      showers: 'Risque de crachin : glisse un k-way dans ton sac.',
+      showers: 'Risque de crachin : glisse un imperméable dans ton sac.',
       uv_high: 'Soleil costaud : crème solaire. Seule ta détermination doit brûler.',
       sunny_warm_1: "Soleil et chaleur : n'oublie pas ta gourde. Scander, ça donne soif.",
       sunny_warm_2: 'Soleil et chaleur : un keffieh peut te protéger du soleil.',
       sunny_warm_3: 'Soleil et chaleur : prends tes lunettes de soleil.',
       sunny_warm_4: 'Soleil et chaleur : attention aux coups de soleil !',
       warm: 'Il fait chaud : prends une gourde. Scander, ça donne soif.',
-      wind_1: "Du vent : accroche-toi, ne t'envole pas !",
+      wind_1: "Du vent : tiens bon, ne t'envole pas !",
       wind_2: 'Du vent : tiens bien ta banderole.',
       wind_3: 'Du vent : rien ne peut te faire vaciller.',
       cold_1: 'Froid : ne te décourage pas. Marcher, ça réchauffe.',
@@ -2036,7 +2048,7 @@ const fr: LocaleData = {
     hints: {
       useRecoveryCode: "Demande un de vos codes de secours au lieu du code de l'application",
       useAuthenticatorCode: "Demande le code de votre application d'authentification",
-      backToSignIn: "Revient à l'étape de l'e-mail et du mot de passe",
+      backToSignIn: "Revient à l'étape de l'adresse électronique et du mot de passe",
       usePasskey: "Ouvre la demande du téléphone pour confirmer avec votre clé d'accès",
       signInWithPasskey: "Ouvre la demande du téléphone pour vous connecter avec votre clé d'accès",
       addAuthenticator: "Commence l'ajout d'une application d'authentification",
@@ -2044,13 +2056,17 @@ const fr: LocaleData = {
       removeMethod: 'Supprime cette méthode de connexion après confirmation',
       newRecoveryCodes: 'Crée de nouveaux codes de secours après confirmation',
       cancelSetup: 'Arrête la configuration et revient en arrière',
+      enrollWithPasskey: "Ouvre la demande du téléphone pour créer une clé d'accès",
+      enrollWithAuthenticator:
+        "Configure une application d'authentification au lieu d'une clé d'accès",
+      backupOfferLater: 'Passe cette étape et termine la connexion',
       openAuthenticator:
         "Ouvre une application d'authentification de ce téléphone pour y ajouter votre compte",
       shareRecoveryCodes: 'Ouvre le menu de partage avec vos codes de secours',
       cancelCodeStep: "Revient à l'étape du mot de passe",
       goBack: "Revient à l'écran précédent",
       closeScreen: 'Ferme cet écran',
-      ownerCoOrganizerYes: 'Affiche {{name}} parmi les co-organisateurs de cet événement',
+      ownerCoOrganizerYes: 'Affiche {{name}} parmi les coorganisateurs de cet événement',
       ownerCoOrganizerNo: 'Retire {{name}} des organisateurs affichés pour cet événement',
       closeDialog: 'Ferme cette fenêtre',
       closeMenu: 'Ferme le menu',
@@ -2119,7 +2135,7 @@ const fr: LocaleData = {
       createTemplate: 'Commence un nouveau modèle',
       applyTemplateAction: 'Applique cette action au modèle',
       addLocation: "Ouvre l'éditeur pour ajouter le lieu",
-      repeatOnDay: "Répète l'événement ce jour-là",
+      repeatOnDay: "Répète l'événement ce jour",
       createEvent: 'Commence un nouvel événement',
     },
   },

@@ -463,14 +463,14 @@ describe('FormDateField', () => {
       const input = screen.getByPlaceholderText('Select date');
       // Format should be DD/MM/YYYY - HH:MM
       const displayValue = input.props.value;
-      expect(displayValue).toMatch(/\d{2}\/\d{2}\/\d{4} - \d{2}:\d{2}/);
+      expect(displayValue).toMatch(/\d{2}\/\d{2}\/\d{4}, \d{2}:\d{2}/);
     });
 
     it('displays valid formatted date for end-of-year date', () => {
       render(<FormDateField {...defaultProps} value="2025-12-31T12:00:00.000Z" />);
       const input = screen.getByPlaceholderText('Select date');
       // The exact output depends on timezone, just verify it's a valid formatted date
-      expect(input.props.value).toMatch(/\d{2}\/\d{2}\/\d{4} - \d{2}:\d{2}/);
+      expect(input.props.value).toMatch(/\d{2}\/\d{2}\/\d{4}, \d{2}:\d{2}/);
     });
   });
 
@@ -817,11 +817,21 @@ describe('FormDateField', () => {
         expect(screen.getByPlaceholderText('Select date').props.value).toBe('Nov 4');
       });
 
+      it('shows the day and the all-day wording, separated by a comma', () => {
+        render(
+          <FormDateField {...defaultProps} value="2025-07-14T14:30:00.000Z" allDayLabel="All day" />
+        );
+
+        expect(screen.getByPlaceholderText('Select date').props.value).toMatch(
+          /^\d{2}\/\d{2}\/\d{4}, All day$/
+        );
+      });
+
       it('leaves the default text alone when there is none', () => {
         render(<FormDateField {...defaultProps} value="2025-07-14T14:30:00.000Z" />);
 
         expect(screen.getByPlaceholderText('Select date').props.value).toMatch(
-          /^\d{2}\/\d{2}\/\d{4} - \d{2}:\d{2}$/
+          /^\d{2}\/\d{2}\/\d{4}, \d{2}:\d{2}$/
         );
       });
     });
