@@ -119,6 +119,21 @@ describe('SignIn Screen', () => {
     });
   });
 
+  describe('Password manager autofill', () => {
+    it('marks the email as the login username and the password as the current password', () => {
+      const { getByTestId } = renderWithProviders(<SignIn />);
+
+      expect(getByTestId('input-sign-in-email').props).toMatchObject({
+        autoComplete: 'username',
+        textContentType: 'username',
+      });
+      expect(getByTestId('input-sign-in-password').props).toMatchObject({
+        autoComplete: 'current-password',
+        textContentType: 'password',
+      });
+    });
+  });
+
   describe('Form Validation', () => {
     it('disables submit button when email is not a valid email', () => {
       const { getByText, getByPlaceholderText, UNSAFE_root } = renderWithProviders(<SignIn />);

@@ -480,10 +480,10 @@ export default function SignIn() {
                   handleChangeText={handleLoginEmailChange}
                   otherStyles={styles.margintop}
                   keyboardType="email-address"
-                  textContentType="emailAddress"
+                  textContentType="username"
                   hasError={emptyFields.email}
                   autoCapitalize="none"
-                  autoComplete="email"
+                  autoComplete="username"
                   autoCorrect={false}
                   testID="input-sign-in-email"
                 />
@@ -494,6 +494,7 @@ export default function SignIn() {
                   handleChangeText={(e) => setForm({ ...form, password: e })}
                   otherStyles={styles.margintop}
                   textContentType="password"
+                  autoComplete="current-password"
                   hasError={emptyFields.password}
                   isPassword={true}
                   maxLength={128}

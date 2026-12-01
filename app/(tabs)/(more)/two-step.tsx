@@ -559,6 +559,7 @@ export default function TwoStepScreen() {
               }}
               isPassword
               textContentType="password"
+              autoComplete="current-password"
               errorText={passwordError ?? undefined}
               onSubmitEditing={submitPassword}
               testID="two-step-password"
