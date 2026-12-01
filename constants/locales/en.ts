@@ -260,6 +260,13 @@ const en: LocaleData = {
     emailPlaceholder: 'Enter your email',
     passwordPlaceholder: 'Enter your password',
     signInButton: 'Sign In',
+    signInWithPasskey: 'Sign in with a passkey',
+    passkeyNoneOnPhone:
+      "There's no ProtestBase passkey on this phone. Sign in with your email address.",
+    passkeyUnsupported: "This phone can't use passkeys. Sign in with your email address.",
+    passkeyFailed: "The passkey couldn't be used. Try again, or sign in with your email address.",
+    passkeyNotRecognized:
+      "That passkey couldn't sign you in. Try again, or sign in with your email address.",
     signInSuccess: 'User signed in successfully',
     signInError: 'Failed to sign in. Please check your credentials.',
     logoutSuccess: 'Successfully signed out',
@@ -1923,6 +1930,7 @@ const en: LocaleData = {
       useAuthenticatorCode: 'Asks for the code from your authenticator app instead',
       backToSignIn: 'Returns to the email and password step',
       usePasskey: "Opens your phone's prompt to confirm with your passkey",
+      signInWithPasskey: "Opens your phone's prompt to sign in with your passkey",
       openAuthenticator: 'Opens an authenticator app on this phone to add your account',
       shareRecoveryCodes: 'Opens the share sheet with your recovery codes',
       cancelCodeStep: 'Returns to the password step',

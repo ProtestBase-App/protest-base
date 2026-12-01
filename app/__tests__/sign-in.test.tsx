@@ -11,8 +11,15 @@ jest.mock('@/services/mfa.service', () => ({
   savePendingEnrollment: jest.fn(() => Promise.resolve()),
   loadPendingEnrollment: jest.fn(() => Promise.resolve(null)),
   clearPendingEnrollment: jest.fn(() => Promise.resolve()),
+  getPasskeySignInOptions: jest.fn(),
+  signInWithPasskey: jest.fn(),
 }));
 jest.mock('@/utils/i18n', () => ({ t: jest.fn((key) => key) }));
+jest.mock('@/utils/passkey', () => ({
+  ...jest.requireActual('@/utils/passkey'),
+  deviceMaySupportPasskeys: jest.fn(() => true),
+  getPasskeyAssertion: jest.fn(),
+}));
 
 import React from 'react';
 import { Alert } from 'react-native';
@@ -25,12 +32,15 @@ import { login, forgotPassword, storeSession } from '@/services/auth.service';
 import {
   clearPendingEnrollment,
   confirmTotpEnrollment,
+  getPasskeySignInOptions,
   loadPendingEnrollment,
   savePendingEnrollment,
+  signInWithPasskey,
   startTotpEnrollment,
   verifyMfaCode,
 } from '@/services/mfa.service';
 import { AuthError } from '@/utils/authError';
+import { getPasskeyAssertion } from '@/utils/passkey';
 
 // Helper: wait for email validation debounce (300ms) to complete
 const waitForDebounce = () =>
@@ -873,6 +883,47 @@ describe('SignIn Screen', () => {
       fireEvent.press(backButton);
 
       expect(router.back).toHaveBeenCalled();
+    });
+  });
+  describe('passkey sign-in', () => {
+    const user = { $id: 'user-1', email: 'organizer@example.org' };
+
+    function renderSignIn(passkeySignIn: boolean) {
+      const setUser = jest.fn();
+      const setIsLogged = jest.fn();
+      const utils = renderWithProviders(<SignIn />, {
+        providerOverrides: {
+          globalContext: { setUser, setIsLogged },
+          versionCheckContext: {
+            features: { recurringEvents: false, titleOnlyDrafts: false, passkeySignIn },
+          },
+        },
+      });
+      return { ...utils, setUser, setIsLogged };
+    }
+
+    it('is not offered while the backend has it off', () => {
+      const { queryByTestId } = renderSignIn(false);
+
+      expect(queryByTestId('btn-sign-in-passkey')).toBeNull();
+    });
+
+    it('signs in with a passkey and opens Explore', async () => {
+      (getPasskeySignInOptions as jest.Mock).mockResolvedValueOnce({
+        challengeId: 's'.repeat(43),
+        options: { challenge: 'server-challenge', rpId: 'protestbase.be' },
+      });
+      (getPasskeyAssertion as jest.Mock).mockResolvedValueOnce({ id: 'credential-1' });
+      (signInWithPasskey as jest.Mock).mockResolvedValueOnce(user);
+      const { getByTestId, setUser, setIsLogged } = renderSignIn(true);
+
+      fireEvent.press(getByTestId('btn-sign-in-passkey'));
+
+      await waitFor(() => expect(setUser).toHaveBeenCalledWith(user));
+      expect(setIsLogged).toHaveBeenCalledWith(true);
+      expect(router.replace).toHaveBeenCalled();
+      expect(clearPendingEnrollment).toHaveBeenCalled();
+      expect(login).not.toHaveBeenCalled();
     });
   });
 });

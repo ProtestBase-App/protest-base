@@ -30,7 +30,7 @@ const FAIL_OPEN_RESULT: VersionCheckResult = {
   maintenanceMessage: null,
   updateMessage: null,
   updateUrl: '',
-  features: { recurringEvents: false, titleOnlyDrafts: false },
+  features: { recurringEvents: false, titleOnlyDrafts: false, passkeySignIn: false },
 };
 
 /**
@@ -58,6 +58,7 @@ export async function checkAppVersion(): Promise<VersionCheckResult> {
     const features: AppFeatures = {
       recurringEvents: data.features?.recurringEvents === true,
       titleOnlyDrafts: data.features?.titleOnlyDrafts === true,
+      passkeySignIn: data.features?.passkeySignIn === true,
     };
 
     const installedVersion = getInstalledAppVersion() ?? '0.0.0';

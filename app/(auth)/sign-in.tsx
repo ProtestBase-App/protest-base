@@ -19,8 +19,10 @@ import FormField from '@/components/FormField';
 import CustomButton from '@/components/CustomButton';
 import MfaChallengeStep from '@/components/auth/MfaChallengeStep';
 import MfaEnrollmentStep from '@/components/auth/MfaEnrollmentStep';
+import PasskeySignInButton from '@/components/auth/PasskeySignInButton';
 import { BrandLoader } from '@/components/ui/loaders/BrandLoader';
 import { useGlobalContext } from '@/context/GlobalProvider';
+import { usePasskeySignInEnabled } from '@/context/VersionCheckProvider';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import { forgotPassword, login } from '@/services/auth.service';
 import {
@@ -76,6 +78,8 @@ export default function SignIn() {
       ? require('@/assets/images/auth-icon-dark.png')
       : require('@/assets/images/auth-icon-light.png');
   const [isSubmitting, setSubmitting] = useState(false);
+  const passkeySignInEnabled = usePasskeySignInEnabled();
+  const [passkeyBusy, setPasskeyBusy] = useState(false);
   const [canSubmit, setCanSubmit] = useState(false);
   const [form, setForm] = useState({
     email: '',
@@ -476,9 +480,17 @@ export default function SignIn() {
                       ? styles.margintop
                       : { backgroundColor: 'rgba(128, 128, 128, 0.4)', marginTop: 24 }
                   }
-                  isLoading={!canSubmit || isSubmitting || cooldownRemaining > 0}
+                  isLoading={!canSubmit || isSubmitting || passkeyBusy || cooldownRemaining > 0}
                   testID="btn-sign-in-submit"
                 />
+
+                {passkeySignInEnabled ? (
+                  <PasskeySignInButton
+                    onSignedIn={completeSignIn}
+                    disabled={isSubmitting}
+                    onBusyChange={setPasskeyBusy}
+                  />
+                ) : null}
 
                 {failedAttempts >= NUDGE_AFTER_FAILURES && (
                   <TouchableOpacity

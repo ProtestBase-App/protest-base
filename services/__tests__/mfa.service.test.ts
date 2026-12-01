@@ -16,9 +16,11 @@ import {
   clearPendingEnrollment,
   confirmTotpEnrollment,
   getMfaPasskeyOptions,
+  getPasskeySignInOptions,
   loadPendingEnrollment,
   reauthenticate,
   savePendingEnrollment,
+  signInWithPasskey,
   startTotpEnrollment,
   verifyMfaCode,
   verifyMfaPasskey,
@@ -204,6 +206,81 @@ describe('mfa.service', () => {
         details: { attemptsRemaining: 4 },
       });
       expect(mockStoreSession).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('passkey sign-in', () => {
+    const SIGN_IN_ID = 's'.repeat(43);
+    const options = { challenge: 'server-challenge', rpId: 'protestbase.be', timeout: 300000 };
+    const assertion: PasskeyAssertion = {
+      id: 'credential-1',
+      rawId: 'credential-1',
+      type: 'public-key',
+      response: {
+        authenticatorData: 'auth-data',
+        clientDataJSON: 'client-data',
+        signature: 'signature',
+        userHandle: 'user-handle',
+      },
+      clientExtensionResults: {},
+    };
+
+    it('asks for options with an empty body and returns the challenge id with them', async () => {
+      mockPost.mockResolvedValueOnce({
+        data: { success: true, data: { challengeId: SIGN_IN_ID, options } },
+      });
+
+      await expect(getPasskeySignInOptions()).resolves.toEqual({
+        challengeId: SIGN_IN_ID,
+        options,
+      });
+      expect(mockPost).toHaveBeenCalledWith('/auth/mfa/passkey-sign-in/options', {});
+    });
+
+    it('refuses options without a challenge id', async () => {
+      mockPost.mockResolvedValueOnce({ data: { success: true, data: { options } } });
+
+      await expect(getPasskeySignInOptions()).rejects.toThrow();
+    });
+
+    it('signs in with the answer and stores the session', async () => {
+      mockPost.mockResolvedValueOnce({
+        data: { success: true, data: { ...signInData, secondFactor: 'webauthn' } },
+      });
+
+      await expect(signInWithPasskey(SIGN_IN_ID, assertion)).resolves.toEqual(user);
+      expect(mockPost).toHaveBeenCalledWith('/auth/mfa/passkey-sign-in/verify', {
+        challengeId: SIGN_IN_ID,
+        response: assertion,
+      });
+      expect(mockStoreSession).toHaveBeenCalledWith(
+        expect.objectContaining({ accessToken: 'access', secondFactor: 'webauthn' })
+      );
+    });
+
+    it("keeps the backend's code when the passkey proves nothing", async () => {
+      mockPost.mockRejectedValueOnce(
+        httpError(401, {
+          code: 'PASSKEY_SIGN_IN_FAILED',
+          error: 'This passkey could not sign you in.',
+        })
+      );
+
+      await expect(signInWithPasskey(SIGN_IN_ID, assertion)).rejects.toMatchObject({
+        code: 'PASSKEY_SIGN_IN_FAILED',
+        status: 401,
+      });
+      expect(mockStoreSession).not.toHaveBeenCalled();
+    });
+
+    it('keeps ACCOUNT_DISABLED', async () => {
+      mockPost.mockRejectedValueOnce(
+        httpError(403, { code: 'ACCOUNT_DISABLED', error: 'Account is disabled' })
+      );
+
+      await expect(signInWithPasskey(SIGN_IN_ID, assertion)).rejects.toMatchObject({
+        code: 'ACCOUNT_DISABLED',
+      });
     });
   });
 

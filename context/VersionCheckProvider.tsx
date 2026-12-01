@@ -63,6 +63,10 @@ export function useTitleOnlyDraftsEnabled(): boolean {
   return useContext(VersionCheckContext)?.features.titleOnlyDrafts === true;
 }
 
+export function usePasskeySignInEnabled(): boolean {
+  return useContext(VersionCheckContext)?.features.passkeySignIn === true;
+}
+
 interface VersionCheckProviderProps {
   children: ReactNode;
 }
@@ -83,7 +87,7 @@ export function VersionCheckProvider({ children }: VersionCheckProviderProps): R
     maintenanceMessage: null,
     updateMessage: null,
     updateUrl: '',
-    features: { recurringEvents: false, titleOnlyDrafts: false },
+    features: { recurringEvents: false, titleOnlyDrafts: false, passkeySignIn: false },
   });
 
   /**

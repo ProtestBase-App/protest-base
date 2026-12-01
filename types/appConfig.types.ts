@@ -58,6 +58,7 @@ export interface AppFeatures {
   recurringEvents: boolean;
   /** The backend accepts a draft with no description or start time. */
   titleOnlyDrafts: boolean;
+  passkeySignIn: boolean;
 }
 
 /**

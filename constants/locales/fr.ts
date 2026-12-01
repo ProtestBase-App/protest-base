@@ -264,6 +264,15 @@ const fr: LocaleData = {
     emailPlaceholder: 'Entrez votre e-mail',
     passwordPlaceholder: 'Entrez votre mot de passe',
     signInButton: 'Se connecter',
+    signInWithPasskey: "Se connecter avec une clé d'accès",
+    passkeyNoneOnPhone:
+      "Ce téléphone n'a pas de clé d'accès ProtestBase. Connectez-vous avec votre adresse e-mail.",
+    passkeyUnsupported:
+      "Ce téléphone ne prend pas en charge les clés d'accès. Connectez-vous avec votre adresse e-mail.",
+    passkeyFailed:
+      "La clé d'accès n'a pas pu être utilisée. Réessayez ou connectez-vous avec votre adresse e-mail.",
+    passkeyNotRecognized:
+      "Cette clé d'accès n'a pas permis de vous connecter. Réessayez ou connectez-vous avec votre adresse e-mail.",
     signInSuccess: 'Connexion réussie !',
     signInError: 'Échec de la connexion. Veuillez vérifier vos identifiants.',
     logoutSuccess: 'Déconnexion réussie',
@@ -1981,6 +1990,7 @@ const fr: LocaleData = {
       useAuthenticatorCode: "Demande le code de votre application d'authentification",
       backToSignIn: "Revient à l'étape de l'e-mail et du mot de passe",
       usePasskey: "Ouvre la demande du téléphone pour confirmer avec votre clé d'accès",
+      signInWithPasskey: "Ouvre la demande du téléphone pour vous connecter avec votre clé d'accès",
       openAuthenticator:
         "Ouvre une application d'authentification de ce téléphone pour y ajouter votre compte",
       shareRecoveryCodes: 'Ouvre le menu de partage avec vos codes de secours',

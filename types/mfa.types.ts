@@ -70,3 +70,8 @@ export interface MfaPasskeyOptionsResponse {
   success: true;
   data: { options: PasskeyRequestOptions };
 }
+
+export interface PasskeySignInOptionsResponse {
+  success: true;
+  data: { challengeId: string; options: PasskeyRequestOptions };
+}

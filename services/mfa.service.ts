@@ -8,6 +8,7 @@ import type {
   MfaPasskeyOptionsResponse,
   MfaSignInData,
   MfaSignInResponse,
+  PasskeySignInOptionsResponse,
   ReauthResponse,
   TotpSetup,
   TotpSetupResponse,
@@ -90,6 +91,40 @@ export async function verifyMfaPasskey(
     return { user, recoveryCodesRemaining: data.recoveryCodesRemaining };
   } catch (error) {
     throw toMfaError(error, 'Verification failed');
+  }
+}
+
+export async function getPasskeySignInOptions(): Promise<{
+  challengeId: string;
+  options: PasskeyRequestOptions;
+}> {
+  try {
+    const response = await api.post<PasskeySignInOptionsResponse>(
+      '/auth/mfa/passkey-sign-in/options',
+      {}
+    );
+    const data = response.data?.data;
+    if (!data?.challengeId || !data.options?.challenge) {
+      throw new Error('Invalid passkey options from server');
+    }
+    return { challengeId: data.challengeId, options: data.options };
+  } catch (error) {
+    throw toMfaError(error, 'Could not start the passkey sign-in');
+  }
+}
+
+export async function signInWithPasskey(
+  challengeId: string,
+  response: PasskeyAssertion
+): Promise<User> {
+  try {
+    const answer = await api.post<MfaSignInResponse>('/auth/mfa/passkey-sign-in/verify', {
+      challengeId,
+      response,
+    });
+    return await storeSession(answer.data?.data);
+  } catch (error) {
+    throw toMfaError(error, 'Passkey sign-in failed');
   }
 }
 

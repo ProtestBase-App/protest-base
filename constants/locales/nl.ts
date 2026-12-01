@@ -278,6 +278,15 @@ const nl = {
     emailPlaceholder: 'Voer je e-mail in',
     passwordPlaceholder: 'Voer je wachtwoord in',
     signInButton: 'Aanmelden',
+    signInWithPasskey: 'Aanmelden met een toegangssleutel',
+    passkeyNoneOnPhone:
+      'Er staat geen ProtestBase-toegangssleutel op deze telefoon. Meld je aan met je e-mailadres.',
+    passkeyUnsupported:
+      'Deze telefoon kan geen toegangssleutels gebruiken. Meld je aan met je e-mailadres.',
+    passkeyFailed:
+      'De toegangssleutel kon niet worden gebruikt. Probeer het opnieuw of meld je aan met je e-mailadres.',
+    passkeyNotRecognized:
+      'Met deze toegangssleutel kon je niet aanmelden. Probeer het opnieuw of meld je aan met je e-mailadres.',
     signInSuccess: 'Succesvol aangemeld',
     signInError: 'Aanmelden mislukt',
     logoutSuccess: 'Succesvol afgemeld',
@@ -2244,6 +2253,8 @@ const nl = {
       useAuthenticatorCode: 'Vraagt om de code uit je authenticator-app',
       backToSignIn: 'Gaat terug naar de stap met e-mail en wachtwoord',
       usePasskey: 'Opent de vraag van je telefoon om te bevestigen met je toegangssleutel',
+      signInWithPasskey:
+        'Opent de vraag van je telefoon om je aan te melden met je toegangssleutel',
       openAuthenticator: 'Opent een authenticator-app op deze telefoon om je account toe te voegen',
       shareRecoveryCodes: 'Opent het deelmenu met je herstelcodes',
       cancelCodeStep: 'Gaat terug naar de stap met het wachtwoord',
