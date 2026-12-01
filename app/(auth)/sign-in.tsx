@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { KeyboardAvoidingView, KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { useAutofillRemountKey } from '@/hooks/useAutofillRemountKey';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { router, useNavigation } from 'expo-router';
@@ -80,6 +81,7 @@ export default function SignIn() {
   const [modalMode, setModalMode] = useState<'forgot' | 'firstTime'>('forgot');
   const colorScheme = useColorScheme();
   const themeColors = getThemeColors(colorScheme);
+  const autofillKey = useAutofillRemountKey();
   const logoSource =
     colorScheme === 'dark'
       ? require('@/assets/images/auth-icon-dark.png')
@@ -473,33 +475,35 @@ export default function SignIn() {
                 <ThemedText type="title" style={styles.text1}>
                   {t('auth.signIn')}
                 </ThemedText>
-                <FormField
-                  title={t('auth.email')}
-                  value={form.email}
-                  placeholder={t('auth.emailPlaceholder')}
-                  handleChangeText={handleLoginEmailChange}
-                  otherStyles={styles.margintop}
-                  keyboardType="email-address"
-                  textContentType="username"
-                  hasError={emptyFields.email}
-                  autoCapitalize="none"
-                  autoComplete="username"
-                  autoCorrect={false}
-                  testID="input-sign-in-email"
-                />
-                <FormField
-                  title={t('auth.password')}
-                  value={form.password}
-                  placeholder={t('auth.passwordPlaceholder')}
-                  handleChangeText={(e) => setForm({ ...form, password: e })}
-                  otherStyles={styles.margintop}
-                  textContentType="password"
-                  autoComplete="current-password"
-                  hasError={emptyFields.password}
-                  isPassword={true}
-                  maxLength={128}
-                  testID="input-sign-in-password"
-                />
+                <React.Fragment key={autofillKey}>
+                  <FormField
+                    title={t('auth.email')}
+                    value={form.email}
+                    placeholder={t('auth.emailPlaceholder')}
+                    handleChangeText={handleLoginEmailChange}
+                    otherStyles={styles.margintop}
+                    keyboardType="email-address"
+                    textContentType="username"
+                    hasError={emptyFields.email}
+                    autoCapitalize="none"
+                    autoComplete="username"
+                    autoCorrect={false}
+                    testID="input-sign-in-email"
+                  />
+                  <FormField
+                    title={t('auth.password')}
+                    value={form.password}
+                    placeholder={t('auth.passwordPlaceholder')}
+                    handleChangeText={(e) => setForm({ ...form, password: e })}
+                    otherStyles={styles.margintop}
+                    textContentType="password"
+                    autoComplete="current-password"
+                    hasError={emptyFields.password}
+                    isPassword={true}
+                    maxLength={128}
+                    testID="input-sign-in-password"
+                  />
+                </React.Fragment>
                 <CustomButton
                   title={
                     cooldownRemaining > 0
