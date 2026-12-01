@@ -333,6 +333,54 @@ const fr: LocaleData = {
     challengeIntro: "Saisissez le code à 6 chiffres de votre application d'authentification.",
     recoveryIntro:
       "Saisissez un de vos codes de secours. Chaque code ne fonctionne qu'une seule fois.",
+    settingsTitle: 'Validation en deux étapes',
+    settingsIntro:
+      'Après votre mot de passe, ProtestBase demande une deuxième étape. Gardez une méthode de secours au cas où vous perdriez ce téléphone.',
+    settingsOff: 'La validation en deux étapes est désactivée pour votre compte.',
+    methodAuthenticator: "Application d'authentification",
+    methodPasskey: "Clé d'accès",
+    passkeySynced: 'Synchronisée sur vos autres appareils',
+    passkeyOneDevice: 'Sur un seul appareil',
+    addedOn: 'Ajoutée le {{date}}',
+    remove: 'Supprimer',
+    recoveryCodesLeft: {
+      zero: 'Plus aucun code de secours',
+      one: 'Il reste 1 code de secours',
+      other: 'Il reste {{count}} codes de secours',
+    },
+    newRecoveryCodes: 'Obtenir de nouveaux codes de secours',
+    addAuthenticator: "Ajouter une application d'authentification",
+    addPasskey: "Ajouter une clé d'accès",
+    stepUpTitle: "Confirmez qu'il s'agit bien de vous",
+    stepUpPasswordIntro:
+      'Saisissez votre mot de passe pour modifier votre façon de vous connecter.',
+    removeTitle: 'Supprimer cette méthode ?',
+    removeMessage:
+      'Vous ne pourrez plus l’utiliser pour vous connecter. Vos autres appareils seront déconnectés.',
+    regenerateTitle: 'Obtenir de nouveaux codes de secours ?',
+    regenerateMessage: 'Vos codes de secours actuels ne fonctionneront plus.',
+    lastFactorRequired:
+      'La validation en deux étapes est obligatoire pour votre compte. Ajoutez une autre méthode avant de supprimer celle-ci.',
+    lastAuthenticatorRequired:
+      "C'est votre seule application d'authentification à côté de vos clés d'accès. Supprimez d'abord les clés d'accès, ou ajoutez une autre application d'authentification.",
+    authenticatorRequiredTitle: "Ajoutez d'abord une application d'authentification",
+    authenticatorRequiredMessage:
+      "Vous pourrez ajouter une clé d'accès dès que votre compte aura une application d'authentification.",
+    passkeyAlreadyOnPhone: "Ce téléphone a déjà une clé d'accès pour votre compte.",
+    passkeyCannotCreate: "Ce téléphone ne peut pas créer de clés d'accès.",
+    passkeyAddFailed: "La clé d'accès n'a pas pu être ajoutée. Réessayez.",
+    addAuthenticatorTitle: "Ajouter une application d'authentification",
+    addAuthenticatorIntro:
+      "Ajoutez ProtestBase à votre application d'authentification, puis saisissez le code qu'elle affiche pour terminer.",
+    addPasskeyTitle: "Ajouter une clé d'accès",
+    addPasskeyIntro:
+      "Votre téléphone vous demande de confirmer avec Face ID, votre empreinte digitale ou le verrouillage de l'écran.",
+    noticeAuthenticatorAdded: "Votre application d'authentification est configurée.",
+    noticePasskeyAdded: "Votre clé d'accès est configurée.",
+    noticeRemoved: 'La méthode a été supprimée.',
+    noticeNewCodes: 'Vos nouveaux codes de secours sont actifs.',
+    noticeOtherSessions: 'Vous avez été déconnecté de vos autres appareils.',
+    loadFailed: "Vos méthodes de connexion n'ont pas pu être chargées.",
     usePasskey: "Utiliser votre clé d'accès",
     orEnterCode: 'Ou saisissez un code',
     passkeyFailed: "La clé d'accès n'a pas pu être utilisée. Réessayez ou saisissez un code.",
@@ -1991,6 +2039,11 @@ const fr: LocaleData = {
       backToSignIn: "Revient à l'étape de l'e-mail et du mot de passe",
       usePasskey: "Ouvre la demande du téléphone pour confirmer avec votre clé d'accès",
       signInWithPasskey: "Ouvre la demande du téléphone pour vous connecter avec votre clé d'accès",
+      addAuthenticator: "Commence l'ajout d'une application d'authentification",
+      addPasskey: "Commence l'ajout d'une clé d'accès sur ce téléphone",
+      removeMethod: 'Supprime cette méthode de connexion après confirmation',
+      newRecoveryCodes: 'Crée de nouveaux codes de secours après confirmation',
+      cancelSetup: 'Arrête la configuration et revient en arrière',
       openAuthenticator:
         "Ouvre une application d'authentification de ce téléphone pour y ajouter votre compte",
       shareRecoveryCodes: 'Ouvre le menu de partage avec vos codes de secours',

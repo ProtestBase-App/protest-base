@@ -8,14 +8,17 @@ import type { PasskeyRequestOptions } from '@/types/passkey.types';
 import { logger } from '@/utils/logger';
 import {
   classifyPasskeyError,
+  createPasskey,
   deviceMaySupportPasskeys,
   getPasskeyAssertion,
   normalizeAssertion,
+  normalizeRegistration,
   PasskeyError,
   toBase64Url,
 } from '@/utils/passkey';
 
 const mockGet = Passkey.get as jest.Mock;
+const mockCreate = Passkey.create as jest.Mock;
 
 const options: PasskeyRequestOptions = {
   challenge: 'server-challenge',
@@ -65,6 +68,7 @@ describe('classifyPasskeyError', () => {
     [{ error: 'NoCredentials' }, 'noPasskey'],
     [{ error: 'NotSupported' }, 'unsupported'],
     [{ error: 'NoCreateOption' }, 'unsupported'],
+    [{ error: 'CredentialAlreadyExists' }, 'alreadyExists'],
     [{ error: 'RequestFailed' }, 'failed'],
     [{ error: 'UnknownError' }, 'failed'],
     [new Error('boom'), 'failed'],
@@ -202,5 +206,116 @@ describe('getPasskeyAssertion', () => {
 
     await expect(getPasskeyAssertion(options)).rejects.toMatchObject({ reason: 'unsupported' });
     expect(mockGet).not.toHaveBeenCalled();
+  });
+});
+
+describe('createPasskey', () => {
+  const originalVersion = Object.getOwnPropertyDescriptor(Platform, 'Version');
+  const creation = {
+    challenge: 'server-challenge',
+    rp: { id: 'protestbase.be', name: 'ProtestBase' },
+    user: { id: 'user-handle', name: 'organizer@example.org', displayName: 'Organizer' },
+    pubKeyCredParams: [{ type: 'public-key' as const, alg: -7 }],
+    authenticatorSelection: {
+      residentKey: 'preferred' as const,
+      userVerification: 'required' as const,
+    },
+  };
+  const created = {
+    id: STANDARD,
+    rawId: STANDARD,
+    type: 'public-key',
+    response: {
+      clientDataJSON: STANDARD,
+      attestationObject: STANDARD,
+      transports: ['internal', 'hybrid'],
+    },
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    Object.defineProperty(Platform, 'Version', { get: () => '18.0', configurable: true });
+  });
+
+  afterAll(() => {
+    if (originalVersion) Object.defineProperty(Platform, 'Version', originalVersion);
+  });
+
+  it("passes the server's options unchanged and normalizes the registration", async () => {
+    mockCreate.mockResolvedValueOnce(created);
+
+    const result = await createPasskey(creation);
+
+    expect(mockCreate).toHaveBeenCalledWith(creation);
+    expect(result).toEqual({
+      id: URL_SAFE,
+      rawId: URL_SAFE,
+      type: 'public-key',
+      response: {
+        clientDataJSON: URL_SAFE,
+        attestationObject: URL_SAFE,
+        transports: ['internal', 'hybrid'],
+      },
+      clientExtensionResults: {},
+    });
+  });
+
+  it('reports a passkey this phone already holds for the account', async () => {
+    mockCreate.mockRejectedValueOnce({ error: 'CredentialAlreadyExists', message: 'exists' });
+
+    await expect(createPasskey(creation)).rejects.toMatchObject({ reason: 'alreadyExists' });
+  });
+
+  it('turns a closed sheet into a quiet cancellation', async () => {
+    mockCreate.mockRejectedValueOnce({ error: 'UserCancelled', message: 'cancelled' });
+
+    await expect(createPasskey(creation)).rejects.toMatchObject({ reason: 'cancelled' });
+    expect(logger.warn).not.toHaveBeenCalled();
+  });
+
+  it('refuses a registration without an attestation', async () => {
+    mockCreate.mockResolvedValueOnce({ id: 'x', response: { clientDataJSON: 'c' } });
+
+    await expect(createPasskey(creation)).rejects.toMatchObject({ reason: 'failed' });
+  });
+
+  it('does not ask the platform when the options name no relying party', async () => {
+    await expect(createPasskey({ ...creation, rp: { name: 'ProtestBase' } })).rejects.toMatchObject(
+      { reason: 'failed' }
+    );
+    expect(mockCreate).not.toHaveBeenCalled();
+  });
+});
+
+describe('normalizeRegistration', () => {
+  it('keeps the optional fields a provider sends', () => {
+    expect(
+      normalizeRegistration({
+        id: 'credential-1',
+        rawId: 'credential-1',
+        authenticatorAttachment: 'platform',
+        response: {
+          clientDataJSON: 'c',
+          attestationObject: 'a',
+          authenticatorData: STANDARD,
+          publicKey: STANDARD,
+          publicKeyAlgorithm: -7,
+        },
+        clientExtensionResults: { credProps: { rk: true } } as never,
+      })
+    ).toEqual({
+      id: 'credential-1',
+      rawId: 'credential-1',
+      type: 'public-key',
+      authenticatorAttachment: 'platform',
+      response: {
+        clientDataJSON: 'c',
+        attestationObject: 'a',
+        authenticatorData: URL_SAFE,
+        publicKey: URL_SAFE,
+        publicKeyAlgorithm: -7,
+      },
+      clientExtensionResults: { credProps: { rk: true } },
+    });
   });
 });

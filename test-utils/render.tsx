@@ -176,7 +176,14 @@ export interface MockVersionCheckContext {
   maintenanceMessage?: string | null;
   updateMessage?: string | null;
   updateUrl?: string;
-  features?: { recurringEvents: boolean; titleOnlyDrafts?: boolean; passkeySignIn?: boolean };
+  features?: {
+    recurringEvents: boolean;
+    titleOnlyDrafts?: boolean;
+    passkeySignIn?: boolean;
+    mfa?: boolean;
+    passkeys?: boolean;
+    passkeysStandalone?: boolean;
+  };
   isLoading?: boolean;
   dismissUpdatePrompt?: jest.Mock;
   openStore?: jest.Mock;
@@ -351,7 +358,14 @@ const defaultVersionCheckContext: Required<MockVersionCheckContext> = {
   maintenanceMessage: null,
   updateMessage: null,
   updateUrl: '',
-  features: { recurringEvents: false, titleOnlyDrafts: false, passkeySignIn: false },
+  features: {
+    recurringEvents: false,
+    titleOnlyDrafts: false,
+    passkeySignIn: false,
+    mfa: false,
+    passkeys: false,
+    passkeysStandalone: false,
+  },
   isLoading: false,
   dismissUpdatePrompt: jest.fn(),
   openStore: jest.fn(),
@@ -444,6 +458,15 @@ function applyContextMocks(overrides: ProviderOverrides = {}) {
   jest
     .spyOn(require('@/context/VersionCheckProvider'), 'usePasskeySignInEnabled')
     .mockReturnValue(version.features.passkeySignIn === true);
+  jest
+    .spyOn(require('@/context/VersionCheckProvider'), 'useMfaEnabled')
+    .mockReturnValue(version.features.mfa === true);
+  jest
+    .spyOn(require('@/context/VersionCheckProvider'), 'usePasskeysEnabled')
+    .mockReturnValue(version.features.passkeys === true);
+  jest
+    .spyOn(require('@/context/VersionCheckProvider'), 'usePasskeysStandalone')
+    .mockReturnValue(version.features.passkeysStandalone === true);
 }
 
 // ============================================================================

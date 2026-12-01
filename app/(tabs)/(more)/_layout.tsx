@@ -83,6 +83,14 @@ export default function MoreLayout() {
           }}
         />
         <Stack.Screen
+          name="two-step"
+          options={{
+            headerShown: true,
+            headerBackVisible: true,
+            headerTitle: t('mfa.settingsTitle'),
+          }}
+        />
+        <Stack.Screen
           name="delete-account"
           options={{
             presentation: 'modal',

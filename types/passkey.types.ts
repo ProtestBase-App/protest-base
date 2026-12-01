@@ -27,4 +27,38 @@ export interface PasskeyAssertion {
   clientExtensionResults: Record<string, unknown>;
 }
 
-export type PasskeyFailureReason = 'cancelled' | 'noPasskey' | 'unsupported' | 'failed';
+export interface PasskeyCreationOptions {
+  challenge: string;
+  rp: { id?: string; name: string };
+  user: { id: string; name: string; displayName: string };
+  pubKeyCredParams: { type: 'public-key'; alg: number }[];
+  timeout?: number;
+  excludeCredentials?: PasskeyCredentialDescriptor[];
+  authenticatorSelection?: {
+    authenticatorAttachment?: 'platform' | 'cross-platform';
+    residentKey?: 'discouraged' | 'preferred' | 'required';
+    requireResidentKey?: boolean;
+    userVerification?: 'discouraged' | 'preferred' | 'required';
+  };
+  attestation?: 'none' | 'indirect' | 'direct' | 'enterprise';
+  extensions?: Record<string, unknown>;
+}
+
+export interface PasskeyRegistration {
+  id: string;
+  rawId: string;
+  type: 'public-key';
+  authenticatorAttachment?: string;
+  response: {
+    clientDataJSON: string;
+    attestationObject: string;
+    transports?: string[];
+    authenticatorData?: string;
+    publicKey?: string;
+    publicKeyAlgorithm?: number;
+  };
+  clientExtensionResults: Record<string, unknown>;
+}
+
+export type PasskeyFailureReason =
+  'cancelled' | 'noPasskey' | 'unsupported' | 'alreadyExists' | 'failed';

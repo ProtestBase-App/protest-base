@@ -274,6 +274,9 @@ describe('version.service', () => {
         recurringEvents: true,
         titleOnlyDrafts: false,
         passkeySignIn: false,
+        mfa: false,
+        passkeys: false,
+        passkeysStandalone: false,
       });
     });
 
@@ -286,6 +289,9 @@ describe('version.service', () => {
         recurringEvents: false,
         titleOnlyDrafts: true,
         passkeySignIn: false,
+        mfa: false,
+        passkeys: false,
+        passkeysStandalone: false,
       });
     });
 
@@ -312,6 +318,17 @@ describe('version.service', () => {
       expect((await checkAppVersion()).features.passkeySignIn).toBe(false);
     });
 
+    it.each(['mfa', 'passkeys', 'passkeysStandalone'] as const)(
+      'turns %s on only when the backend says true',
+      async (flag) => {
+        mockApi.get.mockResolvedValueOnce(makeConfigResponse({ features: { [flag]: true } }));
+        expect((await checkAppVersion()).features[flag]).toBe(true);
+
+        mockApi.get.mockResolvedValueOnce(makeConfigResponse({ features: { [flag]: 'true' } }));
+        expect((await checkAppVersion()).features[flag]).toBe(false);
+      }
+    );
+
     it('stays off on a backend without features', async () => {
       mockApi.get.mockResolvedValueOnce(makeConfigResponse());
 
@@ -319,6 +336,9 @@ describe('version.service', () => {
         recurringEvents: false,
         titleOnlyDrafts: false,
         passkeySignIn: false,
+        mfa: false,
+        passkeys: false,
+        passkeysStandalone: false,
       });
     });
 
@@ -331,6 +351,9 @@ describe('version.service', () => {
         recurringEvents: false,
         titleOnlyDrafts: false,
         passkeySignIn: false,
+        mfa: false,
+        passkeys: false,
+        passkeysStandalone: false,
       });
     });
 
@@ -343,6 +366,9 @@ describe('version.service', () => {
         recurringEvents: false,
         titleOnlyDrafts: false,
         passkeySignIn: false,
+        mfa: false,
+        passkeys: false,
+        passkeysStandalone: false,
       });
     });
 
@@ -356,6 +382,9 @@ describe('version.service', () => {
         recurringEvents: false,
         titleOnlyDrafts: false,
         passkeySignIn: false,
+        mfa: false,
+        passkeys: false,
+        passkeysStandalone: false,
       });
     });
 
@@ -366,6 +395,9 @@ describe('version.service', () => {
         recurringEvents: false,
         titleOnlyDrafts: false,
         passkeySignIn: false,
+        mfa: false,
+        passkeys: false,
+        passkeysStandalone: false,
       });
     });
 
@@ -381,6 +413,9 @@ describe('version.service', () => {
         recurringEvents: false,
         titleOnlyDrafts: false,
         passkeySignIn: false,
+        mfa: false,
+        passkeys: false,
+        passkeysStandalone: false,
       });
     });
 
@@ -400,6 +435,9 @@ describe('version.service', () => {
         recurringEvents: true,
         titleOnlyDrafts: false,
         passkeySignIn: false,
+        mfa: false,
+        passkeys: false,
+        passkeysStandalone: false,
       });
     });
   });

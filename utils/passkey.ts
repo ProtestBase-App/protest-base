@@ -1,8 +1,16 @@
 import { Platform } from 'react-native';
-import { Passkey, type PasskeyGetRequest, type PasskeyGetResult } from 'react-native-passkey';
+import {
+  Passkey,
+  type PasskeyCreateRequest,
+  type PasskeyCreateResult,
+  type PasskeyGetRequest,
+  type PasskeyGetResult,
+} from 'react-native-passkey';
 import type {
   PasskeyAssertion,
+  PasskeyCreationOptions,
   PasskeyFailureReason,
+  PasskeyRegistration,
   PasskeyRequestOptions,
 } from '@/types/passkey.types';
 import { logger } from '@/utils/logger';
@@ -49,6 +57,8 @@ export function classifyPasskeyError(
       return 'cancelled';
     case 'NoCredentials':
       return 'noPasskey';
+    case 'CredentialAlreadyExists':
+      return 'alreadyExists';
     case 'NotSupported':
     case 'NoCreateOption':
       return 'unsupported';
@@ -105,4 +115,51 @@ export async function getPasskeyAssertion(
     throw new PasskeyError('failed', 'IncompleteAnswer');
   }
   return normalizeAssertion(result);
+}
+
+export function normalizeRegistration(result: PasskeyCreateResult): PasskeyRegistration {
+  const id = toBase64Url(result.id || result.rawId || '');
+  const { clientDataJSON, attestationObject, transports, authenticatorData, publicKey } =
+    result.response;
+  return {
+    id,
+    rawId: id,
+    type: 'public-key',
+    ...(typeof result.authenticatorAttachment === 'string' && {
+      authenticatorAttachment: result.authenticatorAttachment,
+    }),
+    response: {
+      clientDataJSON: toBase64Url(clientDataJSON),
+      attestationObject: toBase64Url(attestationObject),
+      ...(Array.isArray(transports) && { transports: transports.map(String) }),
+      ...(authenticatorData ? { authenticatorData: toBase64Url(authenticatorData) } : {}),
+      ...(publicKey ? { publicKey: toBase64Url(publicKey) } : {}),
+      ...(typeof result.response.publicKeyAlgorithm === 'number' && {
+        publicKeyAlgorithm: result.response.publicKeyAlgorithm,
+      }),
+    },
+    clientExtensionResults: (result.clientExtensionResults ?? {}) as Record<string, unknown>,
+  };
+}
+
+export async function createPasskey(options: PasskeyCreationOptions): Promise<PasskeyRegistration> {
+  if (!deviceMaySupportPasskeys()) throw new PasskeyError('unsupported', null);
+  if (!options.challenge || !options.rp?.id || !options.user?.id) {
+    throw new PasskeyError('failed', 'InvalidOptions');
+  }
+
+  let result: PasskeyCreateResult;
+  try {
+    result = await Passkey.create(options as unknown as PasskeyCreateRequest);
+  } catch (error) {
+    const reason = classifyPasskeyError(error);
+    const code = libraryCode(error);
+    if (reason !== 'cancelled') logger.warn('[Passkey] Not created', { reason, code });
+    throw new PasskeyError(reason, code);
+  }
+  if (!result?.id || !result.response?.attestationObject || !result.response.clientDataJSON) {
+    logger.warn('[Passkey] Incomplete registration from the platform');
+    throw new PasskeyError('failed', 'IncompleteAnswer');
+  }
+  return normalizeRegistration(result);
 }

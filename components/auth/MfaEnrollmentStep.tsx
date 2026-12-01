@@ -36,7 +36,7 @@ export interface MfaEnrollmentStepProps {
 
 type RestartReason = Extract<MfaFailure, { kind: 'restart' }>['reason'];
 
-type Stage = 'loading' | 'setupFailed' | 'setup' | 'codes';
+export type Stage = 'loading' | 'setupFailed' | 'setup' | 'codes';
 
 /**
  * Enrolment the backend demands at sign-in: add the account to an authenticator app, confirm
@@ -189,7 +189,7 @@ export default function MfaEnrollmentStep({
   );
 }
 
-interface SetupViewProps {
+export interface SetupViewProps {
   stage: Stage;
   setup: TotpSetup | null;
   submitting: boolean;
@@ -200,10 +200,14 @@ interface SetupViewProps {
   onEdit: () => void;
   onRestart: () => void;
   themeColors: ReturnType<typeof getThemeColors>;
+  title?: string;
+  intro?: string;
+  backLabel?: string;
+  backHint?: string;
 }
 
 // Its own component so the heading takes the screen reader's focus when the step opens.
-function SetupView({
+export function SetupView({
   stage,
   setup,
   submitting,
@@ -214,17 +218,19 @@ function SetupView({
   onEdit,
   onRestart,
   themeColors,
+  title = t('mfa.enrollTitle'),
+  intro = t('mfa.enrollIntro'),
+  backLabel = t('mfa.backToSignIn'),
+  backHint = t('a11y.hints.backToSignIn'),
 }: SetupViewProps) {
   const headingRef = useOverlayFocus();
 
   return (
     <ThemedView style={styles.container}>
       <View ref={headingRef} accessible accessibilityRole="header" style={styles.heading}>
-        <ThemedText type="title">{t('mfa.enrollTitle')}</ThemedText>
+        <ThemedText type="title">{title}</ThemedText>
       </View>
-      <ThemedText style={[styles.text, { color: themeColors.secondaryText }]}>
-        {t('mfa.enrollIntro')}
-      </ThemedText>
+      <ThemedText style={[styles.text, { color: themeColors.secondaryText }]}>{intro}</ThemedText>
 
       {stage === 'loading' ? (
         <ActivityIndicator style={styles.loader} color={themeColors.tint} />
@@ -300,15 +306,13 @@ function SetupView({
 
       <TouchableOpacity
         accessibilityRole="button"
-        accessibilityHint={t('a11y.hints.backToSignIn')}
+        accessibilityHint={backHint}
         onPress={onRestart}
         disabled={submitting}
         style={[styles.back, submitting && styles.disabled]}
         testID="mfa-back-to-sign-in"
       >
-        <ThemedText style={[styles.backText, { color: themeColors.tint }]}>
-          {t('mfa.backToSignIn')}
-        </ThemedText>
+        <ThemedText style={[styles.backText, { color: themeColors.tint }]}>{backLabel}</ThemedText>
       </TouchableOpacity>
     </ThemedView>
   );

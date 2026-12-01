@@ -1,6 +1,6 @@
 jest.mock('@/services/api', () => ({
   __esModule: true,
-  default: { post: jest.fn() },
+  default: { post: jest.fn(), get: jest.fn(), delete: jest.fn() },
 }));
 
 jest.mock('@/services/auth.service', () => ({
@@ -15,23 +15,34 @@ import { storeSession } from '@/services/auth.service';
 import {
   clearPendingEnrollment,
   confirmTotpEnrollment,
+  confirmTotpSetup,
+  getMfaOverview,
+  getPasskeyRegistrationOptions,
+  getReauthPasskeyOptions,
   getMfaPasskeyOptions,
   getPasskeySignInOptions,
   loadPendingEnrollment,
   reauthenticate,
+  reauthenticateWithPasskey,
+  regenerateRecoveryCodes,
+  registerPasskey,
+  removeMfaMethod,
   savePendingEnrollment,
   signInWithPasskey,
   startTotpEnrollment,
+  startTotpSetup,
   verifyMfaCode,
   verifyMfaPasskey,
 } from '@/services/mfa.service';
 import type { User } from '@/types/auth.types';
-import type { PasskeyAssertion } from '@/types/passkey.types';
+import type { PasskeyAssertion, PasskeyRegistration } from '@/types/passkey.types';
 import { AuthError } from '@/utils/authError';
 import { logger } from '@/utils/logger';
 import { SECURE_STORE_OPTIONS } from '@/utils/secureStoreOptions';
 
 const mockPost = api.post as jest.Mock;
+const mockGet = api.get as jest.Mock;
+const mockDelete = api.delete as jest.Mock;
 const mockStoreSession = storeSession as jest.Mock;
 const mockGetItem = SecureStore.getItemAsync as jest.Mock;
 const mockSetItem = SecureStore.setItemAsync as jest.Mock;
@@ -351,6 +362,172 @@ describe('mfa.service', () => {
       await expect(
         confirmTotpEnrollment(ENROLLMENT_TOKEN, 'method-1', '123456')
       ).rejects.toMatchObject({ code: 'INVALID_MFA_CODE', details: { attemptsRemaining: 4 } });
+    });
+  });
+
+  describe('settings', () => {
+    const PROOF = 'p'.repeat(43);
+    const registration: PasskeyRegistration = {
+      id: 'credential-1',
+      rawId: 'credential-1',
+      type: 'public-key',
+      response: { clientDataJSON: 'client-data', attestationObject: 'attestation' },
+      clientExtensionResults: {},
+    };
+
+    it('reads the overview of methods', async () => {
+      const overview = {
+        methods: [
+          {
+            id: 'm1',
+            type: 'totp',
+            label: null,
+            confirmed: true,
+            createdAt: '2026-11-01T00:00:00Z',
+            lastUsedAt: null,
+          },
+        ],
+        recoveryCodesRemaining: 8,
+        policy: { policy: 'optional', required: false, requiredFrom: null },
+      };
+      mockGet.mockResolvedValueOnce({ data: { success: true, data: overview } });
+
+      await expect(getMfaOverview()).resolves.toEqual(overview);
+      expect(mockGet).toHaveBeenCalledWith('/auth/mfa/methods');
+    });
+
+    it('steps up with the password alone when no code is given', async () => {
+      mockPost.mockResolvedValueOnce({ data: { success: true, data: { reauthToken: PROOF } } });
+
+      await expect(reauthenticate('pw')).resolves.toBe(PROOF);
+      expect(mockPost).toHaveBeenCalledWith('/auth/reauth', { password: 'pw' });
+    });
+
+    it('steps up with a passkey answer', async () => {
+      const options = { challenge: 'c', rpId: 'protestbase.be' };
+      const assertion = {
+        id: 'credential-1',
+        rawId: 'credential-1',
+        type: 'public-key',
+        response: { authenticatorData: 'a', clientDataJSON: 'c', signature: 's' },
+        clientExtensionResults: {},
+      } as PasskeyAssertion;
+      mockPost
+        .mockResolvedValueOnce({ data: { success: true, data: { options } } })
+        .mockResolvedValueOnce({ data: { success: true, data: { reauthToken: PROOF } } });
+
+      await expect(getReauthPasskeyOptions()).resolves.toEqual(options);
+      await expect(reauthenticateWithPasskey('pw', assertion)).resolves.toBe(PROOF);
+      expect(mockPost).toHaveBeenNthCalledWith(1, '/auth/mfa/webauthn/reauth-options', {});
+      expect(mockPost).toHaveBeenNthCalledWith(2, '/auth/reauth', {
+        password: 'pw',
+        method: 'webauthn',
+        response: assertion,
+      });
+    });
+
+    it('adds an authenticator app with the proof, then confirms it', async () => {
+      mockPost
+        .mockResolvedValueOnce({
+          data: {
+            success: true,
+            data: {
+              methodId: 'm2',
+              otpauthUri: 'otpauth://totp/x',
+              manualKey: 'KEY',
+              qrDataUri: '',
+            },
+          },
+        })
+        .mockResolvedValueOnce({
+          data: {
+            success: true,
+            data: { confirmed: true, recoveryCodes: ['AAAAA-BBBBB'], otherSessionsRevoked: 2 },
+          },
+        });
+
+      await expect(startTotpSetup(PROOF)).resolves.toMatchObject({ methodId: 'm2' });
+      await expect(confirmTotpSetup('m2', '123456')).resolves.toEqual({
+        recoveryCodes: ['AAAAA-BBBBB'],
+        otherSessionsRevoked: 2,
+      });
+      expect(mockPost).toHaveBeenNthCalledWith(1, '/auth/mfa/totp/setup', { reauthToken: PROOF });
+      expect(mockPost).toHaveBeenNthCalledWith(2, '/auth/mfa/totp/confirm', {
+        methodId: 'm2',
+        code: '123456',
+      });
+    });
+
+    it('adds a passkey with the proof', async () => {
+      const options = {
+        challenge: 'c',
+        rp: { id: 'protestbase.be', name: 'ProtestBase' },
+        user: { id: 'u', name: 'organizer@example.org', displayName: 'Organizer' },
+        pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
+      };
+      mockPost
+        .mockResolvedValueOnce({ data: { success: true, data: { options } } })
+        .mockResolvedValueOnce({
+          data: {
+            success: true,
+            data: { methodId: 'm3', confirmed: true, otherSessionsRevoked: 0 },
+          },
+        });
+
+      await expect(getPasskeyRegistrationOptions(PROOF)).resolves.toEqual(options);
+      await expect(registerPasskey(registration)).resolves.toEqual({ otherSessionsRevoked: 0 });
+      expect(mockPost).toHaveBeenNthCalledWith(1, '/auth/mfa/webauthn/register/options', {
+        reauthToken: PROOF,
+      });
+      expect(mockPost).toHaveBeenNthCalledWith(2, '/auth/mfa/webauthn/register/verify', {
+        response: registration,
+      });
+    });
+
+    it('keeps MFA_AUTHENTICATOR_REQUIRED for the screen', async () => {
+      mockPost.mockRejectedValueOnce(
+        httpError(409, { code: 'MFA_AUTHENTICATOR_REQUIRED', error: 'Set up an authenticator app' })
+      );
+
+      await expect(getPasskeyRegistrationOptions(PROOF)).rejects.toMatchObject({
+        code: 'MFA_AUTHENTICATOR_REQUIRED',
+        status: 409,
+      });
+    });
+
+    it('removes a method with the proof in the request body', async () => {
+      mockDelete.mockResolvedValueOnce({
+        data: { success: true, data: { remainingFactors: 1, otherSessionsRevoked: 3 } },
+      });
+
+      await expect(removeMfaMethod('m1', PROOF)).resolves.toEqual({
+        remainingFactors: 1,
+        otherSessionsRevoked: 3,
+      });
+      expect(mockDelete).toHaveBeenCalledWith('/auth/mfa/methods/m1', {
+        data: { reauthToken: PROOF },
+      });
+    });
+
+    it('keeps MFA_LAST_FACTOR_REQUIRED for the screen', async () => {
+      mockDelete.mockRejectedValueOnce(
+        httpError(409, { code: 'MFA_LAST_FACTOR_REQUIRED', error: 'Add another method first' })
+      );
+
+      await expect(removeMfaMethod('m1', PROOF)).rejects.toMatchObject({
+        code: 'MFA_LAST_FACTOR_REQUIRED',
+      });
+    });
+
+    it('creates new recovery codes with the proof', async () => {
+      mockPost.mockResolvedValueOnce({
+        data: { success: true, data: { recoveryCodes: ['AAAAA-BBBBB', 'CCCCC-DDDDD'] } },
+      });
+
+      await expect(regenerateRecoveryCodes(PROOF)).resolves.toEqual(['AAAAA-BBBBB', 'CCCCC-DDDDD']);
+      expect(mockPost).toHaveBeenCalledWith('/auth/mfa/recovery-codes/regenerate', {
+        reauthToken: PROOF,
+      });
     });
   });
 

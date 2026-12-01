@@ -1,5 +1,5 @@
 import type { User } from '@/types/auth.types';
-import type { PasskeyRequestOptions } from '@/types/passkey.types';
+import type { PasskeyCreationOptions, PasskeyRequestOptions } from '@/types/passkey.types';
 
 export type MfaCodeMethod = 'totp' | 'recovery';
 
@@ -74,4 +74,50 @@ export interface MfaPasskeyOptionsResponse {
 export interface PasskeySignInOptionsResponse {
   success: true;
   data: { challengeId: string; options: PasskeyRequestOptions };
+}
+
+export interface MfaMethodView {
+  id: string;
+  type: 'totp' | 'webauthn';
+  label: string | null;
+  confirmed: boolean;
+  createdAt: string;
+  lastUsedAt: string | null;
+  passkey?: { deviceType: string | null; backedUp: boolean; transports: string[] };
+}
+
+export interface MfaOverview {
+  methods: MfaMethodView[];
+  recoveryCodesRemaining: number;
+  policy: { policy: string; required: boolean; requiredFrom: string | null };
+}
+
+export interface MfaOverviewResponse {
+  success: true;
+  data: MfaOverview;
+}
+
+export interface MfaFactorChange {
+  recoveryCodes?: string[];
+  otherSessionsRevoked: number;
+}
+
+export interface MfaFactorChangeResponse {
+  success: true;
+  data: MfaFactorChange & { confirmed?: boolean; methodId?: string };
+}
+
+export interface PasskeyRegisterOptionsResponse {
+  success: true;
+  data: { options: PasskeyCreationOptions };
+}
+
+export interface MfaMethodRemoveResponse {
+  success: true;
+  data: { remainingFactors: number; otherSessionsRevoked: number };
+}
+
+export interface RecoveryCodesResponse {
+  success: true;
+  data: { recoveryCodes: string[] };
 }

@@ -61,7 +61,14 @@ function makeResult(overrides: Partial<VersionCheckResult> = {}): VersionCheckRe
     maintenanceMessage: null,
     updateMessage: null,
     updateUrl: 'https://example.com/update',
-    features: { recurringEvents: false, titleOnlyDrafts: false, passkeySignIn: false },
+    features: {
+      recurringEvents: false,
+      titleOnlyDrafts: false,
+      passkeySignIn: false,
+      mfa: false,
+      passkeys: false,
+      passkeysStandalone: false,
+    },
     ...overrides,
   };
 }
@@ -283,7 +290,14 @@ describe('VersionCheckProvider', () => {
     it('follows the result of the check', async () => {
       mockCheckAppVersion.mockResolvedValue(
         makeResult({
-          features: { recurringEvents: true, titleOnlyDrafts: false, passkeySignIn: false },
+          features: {
+            recurringEvents: true,
+            titleOnlyDrafts: false,
+            passkeySignIn: false,
+            mfa: false,
+            passkeys: false,
+            passkeysStandalone: false,
+          },
         })
       );
 
@@ -295,7 +309,14 @@ describe('VersionCheckProvider', () => {
     it('is exposed on useVersionCheck too', async () => {
       mockCheckAppVersion.mockResolvedValue(
         makeResult({
-          features: { recurringEvents: true, titleOnlyDrafts: false, passkeySignIn: false },
+          features: {
+            recurringEvents: true,
+            titleOnlyDrafts: false,
+            passkeySignIn: false,
+            mfa: false,
+            passkeys: false,
+            passkeysStandalone: false,
+          },
         })
       );
 
@@ -307,7 +328,14 @@ describe('VersionCheckProvider', () => {
     it('goes back off when a retry says so', async () => {
       mockCheckAppVersion.mockResolvedValueOnce(
         makeResult({
-          features: { recurringEvents: true, titleOnlyDrafts: false, passkeySignIn: false },
+          features: {
+            recurringEvents: true,
+            titleOnlyDrafts: false,
+            passkeySignIn: false,
+            mfa: false,
+            passkeys: false,
+            passkeysStandalone: false,
+          },
         })
       );
       mockCheckAppVersion.mockResolvedValueOnce(makeResult());
@@ -325,7 +353,14 @@ describe('VersionCheckProvider', () => {
     it('reports title-only drafts from the result of the check', async () => {
       mockCheckAppVersion.mockResolvedValue(
         makeResult({
-          features: { recurringEvents: false, titleOnlyDrafts: true, passkeySignIn: false },
+          features: {
+            recurringEvents: false,
+            titleOnlyDrafts: true,
+            passkeySignIn: false,
+            mfa: false,
+            passkeys: false,
+            passkeysStandalone: false,
+          },
         })
       );
 
@@ -337,7 +372,14 @@ describe('VersionCheckProvider', () => {
     it('reports passkey sign-in from the result of the check', async () => {
       mockCheckAppVersion.mockResolvedValue(
         makeResult({
-          features: { recurringEvents: false, titleOnlyDrafts: false, passkeySignIn: true },
+          features: {
+            recurringEvents: false,
+            titleOnlyDrafts: false,
+            passkeySignIn: true,
+            mfa: false,
+            passkeys: false,
+            passkeysStandalone: false,
+          },
         })
       );
 

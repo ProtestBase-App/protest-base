@@ -6,9 +6,12 @@ import { ThemedView } from '@/components/ThemedView';
 import { CTAButton } from '@/components/ui/CTAButton';
 import { Spacing } from '@/constants/DesignTokens';
 import { Routes } from '@/constants/Routes';
+import { useMfaEnabled } from '@/context/VersionCheckProvider';
 import { t } from '@/utils/i18n';
 
 export default function AccountScreen() {
+  const mfaEnabled = useMfaEnabled();
+
   return (
     <ThemedView style={styles.wrapper}>
       <SafeAreaView style={styles.safeArea} edges={['left', 'right']}>
@@ -19,6 +22,16 @@ export default function AccountScreen() {
             variant="secondary"
             onPress={() => router.push(Routes.ACCOUNT_INFO)}
           />
+
+          {mfaEnabled ? (
+            <CTAButton
+              text={t('mfa.settingsTitle')}
+              leftIcon="lock.shield"
+              variant="secondary"
+              onPress={() => router.push(Routes.TWO_STEP)}
+              testID="btn-account-two-step"
+            />
+          ) : null}
 
           <CTAButton
             text={t('more.deleteAccount')}

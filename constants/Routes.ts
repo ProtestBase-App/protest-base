@@ -15,6 +15,7 @@ export const Routes = {
   ACCOUNT: '/account',
   ACCOUNT_INFO: '/account-info',
   DELETE_ACCOUNT: '/delete-account',
+  TWO_STEP: '/two-step',
   TERMS_AND_CONDITIONS: '/terms-and-conditions',
   PRIVACY_CENTER: '/privacy-center',
   HOME_AREA: '/home-area',

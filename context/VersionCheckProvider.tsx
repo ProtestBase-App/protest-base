@@ -67,6 +67,18 @@ export function usePasskeySignInEnabled(): boolean {
   return useContext(VersionCheckContext)?.features.passkeySignIn === true;
 }
 
+export function useMfaEnabled(): boolean {
+  return useContext(VersionCheckContext)?.features.mfa === true;
+}
+
+export function usePasskeysEnabled(): boolean {
+  return useContext(VersionCheckContext)?.features.passkeys === true;
+}
+
+export function usePasskeysStandalone(): boolean {
+  return useContext(VersionCheckContext)?.features.passkeysStandalone === true;
+}
+
 interface VersionCheckProviderProps {
   children: ReactNode;
 }
@@ -87,7 +99,14 @@ export function VersionCheckProvider({ children }: VersionCheckProviderProps): R
     maintenanceMessage: null,
     updateMessage: null,
     updateUrl: '',
-    features: { recurringEvents: false, titleOnlyDrafts: false, passkeySignIn: false },
+    features: {
+      recurringEvents: false,
+      titleOnlyDrafts: false,
+      passkeySignIn: false,
+      mfa: false,
+      passkeys: false,
+      passkeysStandalone: false,
+    },
   });
 
   /**
