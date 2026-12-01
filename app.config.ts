@@ -88,6 +88,7 @@ export default (): ExpoConfig => {
   const appEnv = (process.env.APP_ENV as 'development' | 'preview' | 'production') || 'development';
   const { name, bundleIdentifier, icon, adaptiveIcon, packageName, scheme } =
     getDynamicAppConfig(appEnv);
+  const passkeyDevDomain = process.env.PASSKEY_DEV_DOMAIN?.trim();
 
   const config: ExpoConfig = {
     name: name,
@@ -104,7 +105,11 @@ export default (): ExpoConfig => {
       // builds talk to non-production APIs, so letting them intercept
       // production website links renders a broken event screen on tester
       // devices (June 2026 deep-link incident).
-      ...(appEnv === 'production' ? { associatedDomains: ['applinks:protestbase.be'] } : {}),
+      ...(appEnv === 'production'
+        ? { associatedDomains: ['applinks:protestbase.be', 'webcredentials:protestbase.be'] }
+        : passkeyDevDomain
+          ? { associatedDomains: [`webcredentials:${passkeyDevDomain}?mode=developer`] }
+          : {}),
       infoPlist: {
         ITSAppUsesNonExemptEncryption: false,
         // Non-production builds talk to test backends over cleartext HTTP, which

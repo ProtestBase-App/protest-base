@@ -17,6 +17,7 @@ interface CustomButtonProps {
   pill?: boolean;
   /** Test ID for E2E testing (Maestro, etc.) */
   testID?: string;
+  accessibilityHint?: string;
 }
 
 export default function CustomButton({
@@ -28,6 +29,7 @@ export default function CustomButton({
   disabled = false,
   pill = false,
   testID,
+  accessibilityHint,
 }: CustomButtonProps) {
   const colorScheme = useColorScheme();
   const backgroundColor = getThemeColors(colorScheme).cta;
@@ -39,6 +41,7 @@ export default function CustomButton({
     <>
       <TouchableOpacity
         accessibilityRole="button"
+        accessibilityHint={accessibilityHint}
         testID={testID}
         onPress={handlePress}
         activeOpacity={0.7}

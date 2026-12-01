@@ -15,13 +15,16 @@ import { storeSession } from '@/services/auth.service';
 import {
   clearPendingEnrollment,
   confirmTotpEnrollment,
+  getMfaPasskeyOptions,
   loadPendingEnrollment,
   reauthenticate,
   savePendingEnrollment,
   startTotpEnrollment,
   verifyMfaCode,
+  verifyMfaPasskey,
 } from '@/services/mfa.service';
 import type { User } from '@/types/auth.types';
+import type { PasskeyAssertion } from '@/types/passkey.types';
 import { AuthError } from '@/utils/authError';
 import { logger } from '@/utils/logger';
 import { SECURE_STORE_OPTIONS } from '@/utils/secureStoreOptions';
@@ -116,6 +119,91 @@ describe('mfa.service', () => {
 
       await expect(verifyMfaCode(CHALLENGE_ID, 'totp', '123456')).rejects.toBe(locked);
       await expect(verifyMfaCode(CHALLENGE_ID, 'totp', '123456')).rejects.toBe(offline);
+    });
+  });
+
+  describe('getMfaPasskeyOptions', () => {
+    const options = {
+      challenge: 'server-challenge',
+      rpId: 'protestbase.be',
+      allowCredentials: [{ id: 'credential-1', type: 'public-key', transports: ['internal'] }],
+      userVerification: 'required',
+      timeout: 300000,
+    };
+
+    it("returns the server's request options unchanged", async () => {
+      mockPost.mockResolvedValueOnce({ data: { success: true, data: { options } } });
+
+      await expect(getMfaPasskeyOptions(CHALLENGE_ID)).resolves.toEqual(options);
+      expect(mockPost).toHaveBeenCalledWith('/auth/mfa/webauthn/options', {
+        challengeId: CHALLENGE_ID,
+      });
+    });
+
+    it('refuses an answer without a challenge', async () => {
+      mockPost.mockResolvedValueOnce({ data: { success: true, data: {} } });
+
+      await expect(getMfaPasskeyOptions(CHALLENGE_ID)).rejects.toThrow();
+    });
+
+    it("keeps the backend's code when the account has no passkey any more", async () => {
+      mockPost.mockRejectedValueOnce(
+        httpError(404, { code: 'MFA_METHOD_NOT_FOUND', error: 'No passkey is registered' })
+      );
+
+      await expect(getMfaPasskeyOptions(CHALLENGE_ID)).rejects.toMatchObject({
+        code: 'MFA_METHOD_NOT_FOUND',
+        status: 404,
+      });
+    });
+  });
+
+  describe('verifyMfaPasskey', () => {
+    const assertion: PasskeyAssertion = {
+      id: 'credential-1',
+      rawId: 'credential-1',
+      type: 'public-key',
+      response: {
+        authenticatorData: 'auth-data',
+        clientDataJSON: 'client-data',
+        signature: 'signature',
+        userHandle: 'user-handle',
+      },
+      clientExtensionResults: {},
+    };
+
+    it('sends the answer as a webauthn proof and stores the session', async () => {
+      mockPost.mockResolvedValueOnce({
+        data: { success: true, data: { ...signInData, secondFactor: 'webauthn' } },
+      });
+
+      const result = await verifyMfaPasskey(CHALLENGE_ID, assertion);
+
+      expect(mockPost).toHaveBeenCalledWith('/auth/mfa/verify', {
+        challengeId: CHALLENGE_ID,
+        method: 'webauthn',
+        response: assertion,
+      });
+      expect(mockStoreSession).toHaveBeenCalledWith(
+        expect.objectContaining({ accessToken: 'access', secondFactor: 'webauthn' })
+      );
+      expect(result).toEqual({ user, recoveryCodesRemaining: undefined });
+    });
+
+    it('keeps the attempts left when the passkey is not accepted', async () => {
+      mockPost.mockRejectedValueOnce(
+        httpError(401, {
+          code: 'INVALID_MFA_CODE',
+          error: 'That code is incorrect or has expired',
+          attemptsRemaining: 4,
+        })
+      );
+
+      await expect(verifyMfaPasskey(CHALLENGE_ID, assertion)).rejects.toMatchObject({
+        code: 'INVALID_MFA_CODE',
+        details: { attemptsRemaining: 4 },
+      });
+      expect(mockStoreSession).not.toHaveBeenCalled();
     });
   });
 

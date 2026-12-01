@@ -463,6 +463,14 @@ jest.mock('@react-native-community/datetimepicker', () => {
 // ============================================================================
 // Alert mock (must be after other RN mocks)
 // ============================================================================
+jest.mock('react-native-passkey', () => ({
+  Passkey: {
+    get: jest.fn(),
+    create: jest.fn(),
+    isSupported: jest.fn(() => true),
+  },
+}));
+
 jest.mock('react-native/Libraries/Alert/Alert', () => ({
   alert: jest.fn(),
 }));

@@ -8,7 +8,13 @@ import { useColorScheme } from '@/hooks/useColorScheme';
 import { Spacing, Typography } from '@/constants/DesignTokens';
 import type { MfaCodeMethod } from '@/types/mfa.types';
 import { t } from '@/utils/i18n';
-import { isMfaBlocked, isWellFormedMfaCode, normalizeMfaCode, type MfaFailure } from '@/utils/mfa';
+import {
+  isMfaBlocked,
+  isWellFormedMfaCode,
+  mfaFailureMessage,
+  normalizeMfaCode,
+  type MfaFailure,
+} from '@/utils/mfa';
 import { getThemeColors } from '@/utils/themeColors';
 
 // The lock countdown is shown in whole minutes.
@@ -28,30 +34,6 @@ export interface MfaCodeFormProps {
   /** The user typed or switched codes: a stale failure can go. */
   onEdit?: () => void;
   testID: string;
-}
-
-function failureMessage(failure: MfaFailure | null, now: number): string | null {
-  if (!failure) return null;
-  switch (failure.kind) {
-    case 'wrongCode':
-      if (failure.attemptsRemaining === 0) return t('mfa.blocked');
-      return failure.attemptsRemaining === null
-        ? t('mfa.wrongCode')
-        : `${t('mfa.wrongCode')} ${t('mfa.attemptsLeft', { count: failure.attemptsRemaining })}`;
-    case 'locked': {
-      if (failure.until === null) return t('mfa.blocked');
-      const minutes = Math.ceil((failure.until - now) / 60_000);
-      return minutes > 0 ? t('mfa.lockedFor', { count: minutes }) : null;
-    }
-    case 'rateLimited':
-      return t('errors.rateLimit.message');
-    case 'network':
-      return t('errors.network');
-    case 'other':
-      return failure.message || t('errors.unknownError');
-    case 'restart':
-      return null;
-  }
 }
 
 /** One code field for every second-factor step: sign-in, setup and step-up. */
@@ -87,12 +69,12 @@ export default function MfaCodeForm({
 
   // The field's label carries the message, but a screen reader only reads it on focus.
   useEffect(() => {
-    const message = formatError ?? failureMessage(failure, Date.now());
+    const message = formatError ?? mfaFailureMessage(failure, Date.now());
     if (message) AccessibilityInfo.announceForAccessibility(message);
   }, [failure, formatError]);
 
   const blocked = isMfaBlocked(failure, now);
-  const message = formatError ?? failureMessage(failure, now);
+  const message = formatError ?? mfaFailureMessage(failure, now);
   const isAuthenticator = method === 'totp';
 
   const handleChange = (text: string) => {

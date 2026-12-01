@@ -58,7 +58,7 @@ const fr: LocaleData = {
     pickerPlaceholder: 'Rechercher une ville, province ou région…',
     clear: 'Effacer ma zone',
     empty:
-      'Choisissez votre zone pour afficher d’abord les actions à proximité et y centrer la carte. Sans GPS — votre choix reste sur cet appareil.',
+      'Choisissez votre zone pour afficher d’abord les actions à proximité et y centrer la carte. Sans GPS : votre choix reste sur cet appareil.',
   },
 
   // ============================================
@@ -82,8 +82,7 @@ const fr: LocaleData = {
     searchOrganizations: 'Rechercher des organisations...',
     loadingOrganizations: 'Chargement des organisations…',
     postalCodesCount: '{{count}} codes postaux',
-    selectionTooBroad:
-      'Sélection trop large — choisissez moins de zones ou des zones plus petites.',
+    selectionTooBroad: 'Sélection trop large. Choisissez moins de zones ou des zones plus petites.',
   },
 
   // ============================================
@@ -177,7 +176,7 @@ const fr: LocaleData = {
     eventDetailsHelper:
       "Remplissez les détails de l'événement que vous souhaitez réutiliser. Tous les champs sont facultatifs.",
     imageHelper:
-      "Ajoutez jusqu'à 5 images — elles sont enregistrées avec ce modèle et ajoutées aux événements créés à partir de celui-ci",
+      "Ajoutez jusqu'à 5 images. Elles sont enregistrées avec ce modèle et ajoutées aux événements créés à partir de celui-ci",
 
     // Field labels
     nameLabel: 'Nom du modèle *',
@@ -325,8 +324,16 @@ const fr: LocaleData = {
     challengeIntro: "Saisissez le code à 6 chiffres de votre application d'authentification.",
     recoveryIntro:
       "Saisissez un de vos codes de secours. Chaque code ne fonctionne qu'une seule fois.",
-    passkeyOnly:
-      "Ce compte se connecte avec une clé d'accès, que cette version de l'application ne prend pas encore en charge. Saisissez plutôt un de vos codes de secours.",
+    usePasskey: "Utiliser votre clé d'accès",
+    orEnterCode: 'Ou saisissez un code',
+    passkeyFailed: "La clé d'accès n'a pas pu être utilisée. Réessayez ou saisissez un code.",
+    passkeyRejected: "Cette clé d'accès n'a pas été acceptée.",
+    passkeyUnsupported:
+      "Ce compte a une clé d'accès, mais ce téléphone ne prend pas en charge les clés d'accès. Saisissez plutôt un code.",
+    passkeyNotOnDevice:
+      "Ce téléphone n'a pas de clé d'accès pour ce compte. Saisissez plutôt un code.",
+    passkeyUnavailable:
+      "La clé d'accès de ce compte ne peut pas être utilisée pour le moment. Saisissez plutôt un code.",
     codeLabel: 'Code',
     codePlaceholder: '123456',
     recoveryCodeLabel: 'Code de secours',
@@ -366,10 +373,10 @@ const fr: LocaleData = {
         "Il vous reste {{count}} codes de secours. Une fois utilisés, vous ne pourrez vous connecter qu'avec votre application d'authentification.",
     },
     recoveryCodesLowPasskey: {
-      zero: "Vous avez utilisé votre dernier code de secours, et cette application ne prend pas encore en charge votre clé d'accès. Pour vous reconnecter ici, créez de nouveaux codes de secours sur le site de ProtestBase.",
-      one: "Il vous reste 1 code de secours, et cette application ne prend pas encore en charge votre clé d'accès. Créez de nouveaux codes de secours sur le site de ProtestBase avant de l'utiliser.",
+      zero: "Vous avez utilisé votre dernier code de secours, et votre clé d'accès n'est pas disponible sur ce téléphone. Pour vous reconnecter ici, créez de nouveaux codes de secours sur le site de ProtestBase.",
+      one: "Il vous reste 1 code de secours, et votre clé d'accès n'est pas disponible sur ce téléphone. Créez de nouveaux codes de secours sur le site de ProtestBase avant de l'utiliser.",
       other:
-        "Il vous reste {{count}} codes de secours, et cette application ne prend pas encore en charge votre clé d'accès. Créez de nouveaux codes de secours sur le site de ProtestBase avant qu'ils ne soient épuisés.",
+        "Il vous reste {{count}} codes de secours, et votre clé d'accès n'est pas disponible sur ce téléphone. Créez de nouveaux codes de secours sur le site de ProtestBase avant qu'ils ne soient épuisés.",
     },
     enrollTitle: 'Activer la validation en deux étapes',
     enrollIntro:
@@ -498,7 +505,7 @@ const fr: LocaleData = {
     identitySubtitleOrganizer: 'Organisateur · Compte et profil',
     identitySubtitle: 'Compte et profil',
     becomeOrganizerBody:
-      'Créez des actions, mobilisez des sympathisant·es et gérez vos événements — gratuit pour les organisations de terrain.',
+      'Créez des actions, mobilisez des sympathisant·es et gérez vos événements. Gratuit pour les organisations de terrain.',
     alreadyOrganizing: 'Déjà organisateur ?',
     signIn: 'Se connecter',
     logoutConfirmTitle: 'Déconnexion',
@@ -724,11 +731,11 @@ const fr: LocaleData = {
     categoryHelper: 'Aide les gens à découvrir votre événement grâce aux filtres',
     endTimeHelper: "Laissez vide si la durée de l'événement est flexible",
     locationHelper:
-      "Commencez par l'adresse — le code postal se remplit automatiquement. Vous pouvez aussi le définir manuellement.",
+      "Commencez par l'adresse : le code postal se remplit automatiquement. Vous pouvez aussi le définir manuellement.",
     locationHelperLu: "Recherchez l'adresse, ou choisissez la localité ci-dessous.",
     locationHelperFr: "Choisissez la commune, ou recherchez l'adresse.",
     imageHelper:
-      "Ajoutez jusqu'à 5 images — la première est la photo de couverture de votre événement",
+      "Ajoutez jusqu'à 5 images. La première est la photo de couverture de votre événement",
     eventLinkHelper:
       "Partagez un lien vers la page de votre événement, le formulaire d'inscription ou plus d'informations",
     coOrganizersHelper: 'Organisations qui collaborent sur cet événement',
@@ -1070,7 +1077,7 @@ const fr: LocaleData = {
     dayOf: {
       title: "C'est aujourd'hui",
       digestTitle: "{{count}} manifestations aujourd'hui",
-      body: '{{name}} · {{time}} — {{place}}.',
+      body: '{{name}} · {{time}} · {{place}}.',
       bodyNoPlace: '{{name}} · {{time}}.',
       digestItem: '{{name}} à {{time}}',
       more: {
@@ -1080,7 +1087,7 @@ const fr: LocaleData = {
     },
     remind1h: {
       title: 'Dans 1 heure',
-      body: '{{name}} commence dans 1 heure — {{place}}.',
+      body: '{{name}} commence dans 1 heure · {{place}}.',
       bodyNoPlace: '{{name}} commence dans 1 heure.',
     },
     permissionNotice: 'Activez les notifications pour être prévenu·e le jour J',
@@ -1131,7 +1138,7 @@ const fr: LocaleData = {
     howToJoinDescription: "Si vous faites partie d'une organisation, vous pouvez remplir le",
     onboardingForm: "formulaire d'inscription",
     howToJoinDescriptionContinued:
-      "et nous vous contacterons pour commencer le processus d'intégration - nous devrons vérifier que vous avez l'autorisation de l'organisation pour créer un compte ProtestBase. Une fois votre compte approuvé, vous pourrez librement ajouter des événements au calendrier ProtestBase.",
+      "et nous vous contacterons pour commencer le processus d'intégration. Nous devrons vérifier que vous avez l'autorisation de l'organisation pour créer un compte ProtestBase. Une fois votre compte approuvé, vous pourrez librement ajouter des événements au calendrier ProtestBase.",
     feedbackMatters: 'Votre avis compte',
     feedbackDescriptionStart:
       'Nous serions ravis de vous entendre ! Si vous avez des idées, des suggestions ou si vous repérez des problèmes, veuillez utiliser',
@@ -1437,7 +1444,7 @@ const fr: LocaleData = {
     fieldCategory: 'catégorie',
     fieldLocation: 'lieu',
     fieldDate: 'date',
-    pastDateWarning: 'Date passée — choisissez une nouvelle date pour publier',
+    pastDateWarning: 'Date passée. Choisissez une nouvelle date pour publier',
     continueEditing: 'Continuer la modification',
     sortHint:
       'Les brouillons sont triés par dernière modification. Balayez une carte pour la supprimer.',
@@ -1470,7 +1477,7 @@ const fr: LocaleData = {
     sortDate: 'Date',
     sortConfidence: 'Correspondance',
     sourceLabel: 'Origine',
-    pastDateShort: 'La date est passée — il faut une nouvelle date',
+    pastDateShort: 'La date est passée, il faut une nouvelle date',
     confidenceLabel: '{{score}} % de correspondance',
     batchReady: '{{count}} prêts à publier',
     batchSubtitle: 'Vérifiés et complets',
@@ -1480,16 +1487,16 @@ const fr: LocaleData = {
     batchRemovePast: 'Supprimer',
     batchDeleteConfirmTitle: 'Supprimer {{count}} brouillons datés dans le passé ?',
     batchDeleteConfirmMessage:
-      'Ceci supprime définitivement tous les brouillons dont la date est passée, dans toute votre liste — pas seulement ceux affichés. Cette action est irréversible.',
+      'Ceci supprime définitivement tous les brouillons dont la date est passée, dans toute votre liste, pas seulement ceux affichés. Cette action est irréversible.',
     batchDeleteConfirmCta: 'Supprimer définitivement',
     batchDeleteResult: '{{deleted}} supprimés sur {{total}}.',
     batchDeleteNone: 'Plus aucun brouillon daté dans le passé à supprimer.',
-    batchCappedNotice: 'Suppression des {{count}} premiers — relancez pour les suivants.',
+    batchCappedNotice: 'Suppression des {{count}} premiers. Relancez pour les suivants.',
     batchConfirmTitle: 'Publier {{count}} brouillons ?',
     batchConfirmMessage:
       'Ces brouillons sont complets et datés dans le futur. Ils deviennent publics maintenant.',
     batchResult: '{{published}} publiés sur {{total}}.',
-    batchStoppedRateLimit: 'Arrêt anticipé — trop de requêtes. Les autres sont inchangés.',
+    batchStoppedRateLimit: 'Arrêt anticipé : trop de requêtes. Les autres sont inchangés.',
     batchStoppedBackground:
       "Arrêt lorsque l'application est passée en arrière-plan. Les autres sont inchangés.",
     swipeHint: 'Balayez une ligne pour publier ou supprimer',
@@ -1507,7 +1514,7 @@ const fr: LocaleData = {
     triageOpenEditor: "Ouvrir l'éditeur complet",
     triageCorroborated: 'Ce que le robot a corroboré',
     triageChecksRan: '{{ran}} vérifications sur {{total}}',
-    triageNotScored: 'Vous avez créé ce brouillon — aucun score de correspondance',
+    triageNotScored: 'Vous avez créé ce brouillon : aucun score de correspondance',
     triageDatePassed: '{{date}} est passée',
     triagePickDate: 'Choisir…',
     triageCappedByDate: "La date n'a pas été trouvée sur la page source.",
@@ -1802,10 +1809,10 @@ const fr: LocaleData = {
 
     // What we don't collect section
     notCollectedTitle: "Ce qu'on ne collecte pas",
-    noIpAddresses: 'Adresses IP - on ne trace pas ta connexion',
-    noTrackingCookies: 'Cookies de tracking - zéro analytics, zéro fingerprinting',
-    noPersonalData: 'Données perso - pas besoin de compte',
-    noBehavioralData: 'Données comportementales - on sait pas ce que tu regardes ou sauvegardes',
+    noIpAddresses: 'Adresses IP : on ne trace pas ta connexion',
+    noTrackingCookies: 'Cookies de tracking : zéro analytics, zéro fingerprinting',
+    noPersonalData: 'Données perso : pas besoin de compte',
+    noBehavioralData: 'Données comportementales : on sait pas ce que tu regardes ou sauvegardes',
 
     // What stays on device section
     onDeviceTitle: 'Ce qui reste sur ton gsm',
@@ -1918,7 +1925,7 @@ const fr: LocaleData = {
     // throughout ("tu", dracher, fort chaud, GSM…). Keys ending in _N are
     // alternative wordings of one situation; the card shows one per event.
     tips: {
-      thunder: 'Orages possibles — garde un œil sur les infos des organisateur·ices.',
+      thunder: 'Orages possibles. Garde un œil sur les infos des organisateur·ices.',
       thunder_rain_1: 'Orage et pluie : prends un k-way ou un poncho.',
       thunder_rain_2: "Orage et pluie : mets-toi à l'abri à temps si besoin.",
       heat_1: 'Il fait fort chaud : prends au moins une gourde.',
@@ -1929,8 +1936,8 @@ const fr: LocaleData = {
       freezing_3: "Ça caille : rien ne peut t'arrêter !",
       freezing_4: 'Ça caille : prends un thermos !',
       wind_strong:
-        'Fortes rafales : ta banderole risque de se transformer en voile — fixe-la bien ou vois plus petit.',
-      cold_rain_1: 'Froid et pluie : ne te décourage pas — marcher, ça réchauffe.',
+        'Fortes rafales : ta banderole risque de se transformer en voile. Fixe-la bien ou vois plus petit.',
+      cold_rain_1: 'Froid et pluie : ne te décourage pas. Marcher, ça réchauffe.',
       cold_rain_2: "Froid et pluie : rien ne t'arrête ! Descends dans la rue !",
       cold_rain_3: 'Froid et pluie : mets de grosses chaussettes et des chaussures imperméables.',
       cold_rain_4: "Froid et pluie : n'oublie pas ton thermos.",
@@ -1945,19 +1952,19 @@ const fr: LocaleData = {
       rain_2: 'Ça drache : prends un k-way ou un poncho.',
       rain_3: 'Ça drache : mets des chaussures imperméables.',
       showers: 'Risque de crachin : glisse un k-way dans ton sac.',
-      uv_high: 'Soleil costaud : crème solaire — seule ta détermination doit brûler.',
-      sunny_warm_1: "Soleil et chaleur : n'oublie pas ta gourde — scander, ça donne soif.",
+      uv_high: 'Soleil costaud : crème solaire. Seule ta détermination doit brûler.',
+      sunny_warm_1: "Soleil et chaleur : n'oublie pas ta gourde. Scander, ça donne soif.",
       sunny_warm_2: 'Soleil et chaleur : un keffieh peut te protéger du soleil.',
       sunny_warm_3: 'Soleil et chaleur : prends tes lunettes de soleil.',
       sunny_warm_4: 'Soleil et chaleur : attention aux coups de soleil !',
-      warm: 'Il fait chaud : prends une gourde — scander, ça donne soif.',
+      warm: 'Il fait chaud : prends une gourde. Scander, ça donne soif.',
       wind_1: "Du vent : accroche-toi, ne t'envole pas !",
       wind_2: 'Du vent : tiens bien ta banderole.',
       wind_3: 'Du vent : rien ne peut te faire vaciller.',
-      cold_1: 'Froid : ne te décourage pas — marcher, ça réchauffe.',
+      cold_1: 'Froid : ne te décourage pas. Marcher, ça réchauffe.',
       cold_2: 'Froid : mets un gros manteau.',
       cold_3: 'Froid : un thermos peut bien servir.',
-      dark: "Il fera noir à {{time}} — un gilet réfléchissant ou la lampe de ton GSM, c'est malin.",
+      dark: "Il fera noir à {{time}}. Un gilet réfléchissant ou la lampe de ton GSM, c'est malin.",
       sunny_1: 'Temps parfait pour manifester : aucune excuse pour ne pas venir !',
       sunny_2: 'Temps parfait pour manifester : prends tes lunettes de soleil.',
       sunny_3: 'Temps parfait pour manifester : attention aux coups de soleil !',
@@ -1973,6 +1980,7 @@ const fr: LocaleData = {
       useRecoveryCode: "Demande un de vos codes de secours au lieu du code de l'application",
       useAuthenticatorCode: "Demande le code de votre application d'authentification",
       backToSignIn: "Revient à l'étape de l'e-mail et du mot de passe",
+      usePasskey: "Ouvre la demande du téléphone pour confirmer avec votre clé d'accès",
       openAuthenticator:
         "Ouvre une application d'authentification de ce téléphone pour y ajouter votre compte",
       shareRecoveryCodes: 'Ouvre le menu de partage avec vos codes de secours',

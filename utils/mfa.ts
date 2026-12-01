@@ -1,4 +1,5 @@
 import type { MfaCodeMethod, MfaSecondStep } from '@/types/mfa.types';
+import { t } from '@/utils/i18n';
 import { isNetworkError } from '@/utils/networkError';
 
 // The backend's defaults, used only if an answer leaves them out.
@@ -25,6 +26,15 @@ export function isWellFormedMfaCode(method: MfaCodeMethod, input: string): boole
 /** Whether the authenticator code can answer: a passkey-only account has only its recovery codes here. */
 export function acceptsAuthenticatorCode(methods: string[]): boolean {
   return methods.includes('totp');
+}
+
+export function acceptsPasskey(methods: string[]): boolean {
+  return methods.includes('webauthn');
+}
+
+export function isPasskeyGone(error: unknown): boolean {
+  const code = (error as { code?: unknown } | null)?.code;
+  return code === 'MFA_METHOD_NOT_FOUND' || code === 'WEBAUTHN_NOT_CONFIGURED';
 }
 
 /** The second sign-in step a login error asks for, or null when it isn't one. */
@@ -125,4 +135,28 @@ export function isMfaBlocked(failure: MfaFailure | null, now: number = Date.now(
   if (failure.kind === 'wrongCode') return failure.attemptsRemaining === 0;
   if (failure.kind === 'locked') return failure.until === null || now < failure.until;
   return false;
+}
+
+export function mfaFailureMessage(failure: MfaFailure | null, now: number): string | null {
+  if (!failure) return null;
+  switch (failure.kind) {
+    case 'wrongCode':
+      if (failure.attemptsRemaining === 0) return t('mfa.blocked');
+      return failure.attemptsRemaining === null
+        ? t('mfa.wrongCode')
+        : `${t('mfa.wrongCode')} ${t('mfa.attemptsLeft', { count: failure.attemptsRemaining })}`;
+    case 'locked': {
+      if (failure.until === null) return t('mfa.blocked');
+      const minutes = Math.ceil((failure.until - now) / 60_000);
+      return minutes > 0 ? t('mfa.lockedFor', { count: minutes }) : null;
+    }
+    case 'rateLimited':
+      return t('errors.rateLimit.message');
+    case 'network':
+      return t('errors.network');
+    case 'other':
+      return failure.message || t('errors.unknownError');
+    case 'restart':
+      return null;
+  }
 }

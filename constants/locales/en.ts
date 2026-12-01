@@ -58,7 +58,7 @@ const en: LocaleData = {
     pickerPlaceholder: 'Search a city, province or region…',
     clear: 'Clear home area',
     empty:
-      'Pick your area to sort nearby protests first and center the map there. No GPS — your choice is stored only on this device.',
+      'Pick your area to sort nearby protests first and center the map there. No GPS. Your choice is stored only on this device.',
   },
 
   // ============================================
@@ -82,7 +82,7 @@ const en: LocaleData = {
     searchOrganizations: 'Search organizations...',
     loadingOrganizations: 'Loading organizations…',
     postalCodesCount: '{{count}} postal codes',
-    selectionTooBroad: 'Selection too broad — pick fewer or smaller areas.',
+    selectionTooBroad: 'Selection too broad. Pick fewer or smaller areas.',
   },
 
   // ============================================
@@ -173,7 +173,7 @@ const en: LocaleData = {
     eventDetailsSection: 'Event Details to Save',
     eventDetailsHelper: 'Fill in the event details you want to reuse. All fields are optional.',
     imageHelper:
-      'Add up to 5 images — they are saved with this template and added to events you create from it',
+      'Add up to 5 images. They are saved with this template and added to events you create from it',
 
     // Field labels
     nameLabel: 'Template name *',
@@ -319,8 +319,15 @@ const en: LocaleData = {
     challengeTitle: 'Two-step verification',
     challengeIntro: 'Enter the 6-digit code from your authenticator app.',
     recoveryIntro: 'Enter one of your recovery codes. Each code works once.',
-    passkeyOnly:
-      "This account signs in with a passkey, which this version of the app can't use yet. Enter one of your recovery codes instead.",
+    usePasskey: 'Use your passkey',
+    orEnterCode: 'Or enter a code',
+    passkeyFailed: "The passkey couldn't be used. Try again, or enter a code.",
+    passkeyRejected: "That passkey wasn't accepted.",
+    passkeyUnsupported:
+      "This account has a passkey, but this phone can't use passkeys. Enter a code instead.",
+    passkeyNotOnDevice: "There's no passkey for this account on this phone. Enter a code instead.",
+    passkeyUnavailable:
+      "The passkey for this account can't be used right now. Enter a code instead.",
     codeLabel: 'Code',
     codePlaceholder: '123456',
     recoveryCodeLabel: 'Recovery code',
@@ -359,12 +366,11 @@ const en: LocaleData = {
       other:
         "You have {{count}} recovery codes left. Once they're used, you can only sign in with your authenticator app.",
     },
-    // For an account whose only other method is a passkey, which the app can't use.
     recoveryCodesLowPasskey: {
-      zero: "You've used your last recovery code, and this app can't use your passkey yet. To sign in here again, create new recovery codes on the ProtestBase website.",
-      one: "You have 1 recovery code left, and this app can't use your passkey yet. Create new recovery codes on the ProtestBase website before you use it.",
+      zero: "You've used your last recovery code, and your passkey isn't available on this phone. To sign in here again, create new recovery codes on the ProtestBase website.",
+      one: "You have 1 recovery code left, and your passkey isn't available on this phone. Create new recovery codes on the ProtestBase website before you use it.",
       other:
-        "You have {{count}} recovery codes left, and this app can't use your passkey yet. Create new recovery codes on the ProtestBase website before they run out.",
+        "You have {{count}} recovery codes left, and your passkey isn't available on this phone. Create new recovery codes on the ProtestBase website before they run out.",
     },
     enrollTitle: 'Set up two-step verification',
     enrollIntro:
@@ -489,7 +495,7 @@ const en: LocaleData = {
     identitySubtitleOrganizer: 'Organizer · Account & profile',
     identitySubtitle: 'Account & profile',
     becomeOrganizerBody:
-      'Create actions, rally supporters and manage your events — free for grassroots organizations.',
+      'Create actions, rally supporters and manage your events. Free for grassroots organizations.',
     alreadyOrganizing: 'Already organizing?',
     signIn: 'Sign in',
     logoutConfirmTitle: 'Log Out',
@@ -719,10 +725,10 @@ const en: LocaleData = {
     categoryHelper: 'Helps people discover your event through filters',
     endTimeHelper: 'Leave blank if the event duration is flexible',
     locationHelper:
-      'Search for the address — the postal code fills in automatically. You can also set it manually.',
+      'Search for the address and the postal code fills in automatically. You can also set it manually.',
     locationHelperLu: 'Search for the address, or pick the town or village below.',
     locationHelperFr: 'Pick the town or village, or search for the address.',
-    imageHelper: "Add up to 5 images — the first one is your event's cover photo",
+    imageHelper: "Add up to 5 images. The first one is your event's cover photo",
     eventLinkHelper: 'Share a link to your event page, registration form, or more information',
     coOrganizersHelper: 'Organizations collaborating on this event',
     maxCoOrganizers: 'You can add up to {{max}} co-organizers.',
@@ -1052,7 +1058,7 @@ const en: LocaleData = {
     dayOf: {
       title: "It's today",
       digestTitle: '{{count}} protests today',
-      body: '{{name}} · {{time}} — {{place}}.',
+      body: '{{name}} · {{time}} · {{place}}.',
       bodyNoPlace: '{{name}} · {{time}}.',
       digestItem: '{{name}} at {{time}}',
       more: {
@@ -1062,7 +1068,7 @@ const en: LocaleData = {
     },
     remind1h: {
       title: 'In 1 hour',
-      body: '{{name}} starts in 1 hour — {{place}}.',
+      body: '{{name}} starts in 1 hour · {{place}}.',
       bodyNoPlace: '{{name}} starts in 1 hour.',
     },
     permissionNotice: 'Enable notifications to be reminded on the day',
@@ -1110,7 +1116,7 @@ const en: LocaleData = {
     howToJoinDescription: 'If you are part of an organisation, you can fill in the',
     onboardingForm: 'onboarding form',
     howToJoinDescriptionContinued:
-      'and we will contact you to start the onboarding process - we will need to verify that you have permission from the organisation to create a ProtestBase account. Once your account is approved, you can freely add events to the ProtestBase calendar.',
+      'and we will contact you to start the onboarding process. We will need to verify that you have permission from the organisation to create a ProtestBase account. Once your account is approved, you can freely add events to the ProtestBase calendar.',
     feedbackMatters: 'Your Feedback Matters',
     feedbackDescriptionStart:
       'We would love to hear from you! If you have ideas, suggestions, or spot any issues, please use',
@@ -1402,7 +1408,7 @@ const en: LocaleData = {
     fieldCategory: 'category',
     fieldLocation: 'location',
     fieldDate: 'date',
-    pastDateWarning: 'Date has passed — pick a new date to publish',
+    pastDateWarning: 'Date has passed. Pick a new date to publish',
     continueEditing: 'Continue editing',
     sortHint: 'Drafts are sorted by last edited. Swipe a card to delete.',
     emptyTitle: 'No drafts',
@@ -1432,7 +1438,7 @@ const en: LocaleData = {
     sortDate: 'Date',
     sortConfidence: 'Confidence',
     sourceLabel: 'Source',
-    pastDateShort: 'Date has passed — needs a new date',
+    pastDateShort: 'Date has passed, needs a new date',
     confidenceLabel: '{{score}}% confidence',
     batchReady: '{{count}} ready to publish',
     batchSubtitle: 'Reviewed and complete',
@@ -1442,15 +1448,15 @@ const en: LocaleData = {
     batchRemovePast: 'Remove',
     batchDeleteConfirmTitle: 'Delete {{count}} past-dated drafts?',
     batchDeleteConfirmMessage:
-      'This permanently deletes every draft dated in the past, across your whole list — not just the ones on screen. It cannot be undone.',
+      'This permanently deletes every draft dated in the past, across your whole list, not just the ones on screen. It cannot be undone.',
     batchDeleteConfirmCta: 'Delete permanently',
     batchDeleteResult: 'Deleted {{deleted}} of {{total}}.',
     batchDeleteNone: 'No past-dated drafts left to delete.',
-    batchCappedNotice: 'Deleting the first {{count}} — run it again for the rest.',
+    batchCappedNotice: 'Deleting the first {{count}}. Run it again for the rest.',
     batchConfirmTitle: 'Publish {{count}} drafts?',
     batchConfirmMessage: 'These drafts are complete and dated in the future. They go public now.',
     batchResult: 'Published {{published}} of {{total}}.',
-    batchStoppedRateLimit: 'Stopped early — too many requests. The rest are unchanged.',
+    batchStoppedRateLimit: 'Stopped early: too many requests. The rest are unchanged.',
     batchStoppedBackground: 'Stopped when the app went to the background. The rest are unchanged.',
     swipeHint: 'Swipe a row for publish and delete',
     accessibilityPublish: 'Publish draft',
@@ -1467,7 +1473,7 @@ const en: LocaleData = {
     triageOpenEditor: 'Open full editor',
     triageCorroborated: 'What the crawler corroborated',
     triageChecksRan: '{{ran}} of {{total}} ran',
-    triageNotScored: 'You created this draft — no confidence score',
+    triageNotScored: 'You created this draft, so it has no confidence score',
     triageDatePassed: '{{date}} has passed',
     triagePickDate: 'Pick…',
     triageCappedByDate: 'The date could not be found on the source page.',
@@ -1750,10 +1756,10 @@ const en: LocaleData = {
 
     // What we don't collect section
     notCollectedTitle: "What We Don't Collect",
-    noIpAddresses: "IP addresses - we don't log your connection",
-    noTrackingCookies: 'Tracking cookies - zero analytics, zero fingerprinting',
-    noPersonalData: 'Personal data - no account needed',
-    noBehavioralData: "Behavioral data - we don't know what you view or save",
+    noIpAddresses: "IP addresses: we don't log your connection",
+    noTrackingCookies: 'Tracking cookies: zero analytics, zero fingerprinting',
+    noPersonalData: 'Personal data: no account needed',
+    noBehavioralData: "Behavioral data: we don't know what you view or save",
 
     // What stays on device section
     onDeviceTitle: 'What Stays on Your Phone',
@@ -1862,7 +1868,7 @@ const en: LocaleData = {
     // Never discourage attending or imply safety. Keys ending in _N are
     // alternative wordings of one situation; the card shows one per event.
     tips: {
-      thunder: "Thunderstorms possible — keep an eye on the organizers' updates.",
+      thunder: "Thunderstorms possible. Keep an eye on the organizers' updates.",
       thunder_rain_1: 'Thunder and rain: bring a rain jacket or poncho.',
       thunder_rain_2: 'Thunder and rain: take shelter in time if needed.',
       heat_1: 'Hot: bring at least one water bottle.',
@@ -1872,8 +1878,8 @@ const en: LocaleData = {
       freezing_2: 'Very cold: bring a scarf and gloves.',
       freezing_3: 'Very cold: nothing can stop you!',
       freezing_4: 'Very cold: bring a thermos!',
-      wind_strong: 'Strong gusts: big banners turn into sails — secure them or go small.',
-      cold_rain_1: "Cold and rainy: don't let it get you down — marching warms you up.",
+      wind_strong: 'Strong gusts: big banners turn into sails. Secure them or go small.',
+      cold_rain_1: "Cold and rainy: don't let it get you down. Marching warms you up.",
       cold_rain_2: 'Cold and rainy: nothing stops you! Take to the streets!',
       cold_rain_3: 'Cold and rainy: wear thick socks and waterproof shoes.',
       cold_rain_4: "Cold and rainy: don't forget your thermos.",
@@ -1888,19 +1894,19 @@ const en: LocaleData = {
       rain_2: 'Rain: bring a rain jacket or poncho.',
       rain_3: 'Rain: wear waterproof shoes.',
       showers: 'Might drizzle: pack a light rain jacket, just in case.',
-      uv_high: 'Strong sun: suncream on — the only thing that should burn is your passion.',
-      sunny_warm_1: "Sunny and warm: don't forget your water bottle — chanting is thirsty work.",
+      uv_high: 'Strong sun: suncream on. The only thing that should burn is your passion.',
+      sunny_warm_1: "Sunny and warm: don't forget your water bottle. Chanting is thirsty work.",
       sunny_warm_2: 'Sunny and warm: a keffiyeh can shield you from the sun.',
       sunny_warm_3: 'Sunny and warm: bring your sunglasses.',
       sunny_warm_4: "Sunny and warm: don't get sunburnt!",
-      warm: 'Warm: bring a water bottle — chanting is thirsty work.',
+      warm: 'Warm: bring a water bottle. Chanting is thirsty work.',
       wind_1: "Windy: don't get blown away!",
       wind_2: 'Windy: hold on tight to your banner.',
       wind_3: 'Windy: nothing can knock you off your feet.',
-      cold_1: "Cold: don't let it get you down — marching warms you up.",
+      cold_1: "Cold: don't let it get you down. Marching warms you up.",
       cold_2: 'Cold: wear a thick coat.',
       cold_3: 'Cold: a thermos can come in handy.',
-      dark: 'It gets dark at {{time}} — something reflective or a small light helps.',
+      dark: 'It gets dark at {{time}}. Something reflective or a small light helps.',
       sunny_1: 'Perfect protest weather: no excuses not to come!',
       sunny_2: 'Perfect protest weather: bring your sunglasses.',
       sunny_3: "Perfect protest weather: don't get sunburnt!",
@@ -1916,6 +1922,7 @@ const en: LocaleData = {
       useRecoveryCode: 'Asks for one of your recovery codes instead of the code from your app',
       useAuthenticatorCode: 'Asks for the code from your authenticator app instead',
       backToSignIn: 'Returns to the email and password step',
+      usePasskey: "Opens your phone's prompt to confirm with your passkey",
       openAuthenticator: 'Opens an authenticator app on this phone to add your account',
       shareRecoveryCodes: 'Opens the share sheet with your recovery codes',
       cancelCodeStep: 'Returns to the password step',

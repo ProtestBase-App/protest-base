@@ -4,17 +4,31 @@ jest.mock('@/utils/i18n', () => ({
     options?.count === undefined ? key : `${key}:${options.count}`
   ),
 }));
-jest.mock('@/services/mfa.service', () => ({ verifyMfaCode: jest.fn() }));
+jest.mock('@/services/mfa.service', () => ({
+  verifyMfaCode: jest.fn(),
+  getMfaPasskeyOptions: jest.fn(),
+  verifyMfaPasskey: jest.fn(),
+}));
+jest.mock('@/utils/passkey', () => ({
+  ...jest.requireActual('@/utils/passkey'),
+  deviceMaySupportPasskeys: jest.fn(() => true),
+  getPasskeyAssertion: jest.fn(),
+}));
 
 import React from 'react';
 import { Alert } from 'react-native';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import MfaChallengeStep from '@/components/auth/MfaChallengeStep';
-import { verifyMfaCode } from '@/services/mfa.service';
+import { getMfaPasskeyOptions, verifyMfaCode, verifyMfaPasskey } from '@/services/mfa.service';
 import type { MfaChallenge } from '@/types/mfa.types';
 import { AuthError } from '@/utils/authError';
+import { deviceMaySupportPasskeys, getPasskeyAssertion, PasskeyError } from '@/utils/passkey';
 
 const mockVerify = verifyMfaCode as jest.Mock;
+const mockPasskeyOptions = getMfaPasskeyOptions as jest.Mock;
+const mockVerifyPasskey = verifyMfaPasskey as jest.Mock;
+const mockAssertion = getPasskeyAssertion as jest.Mock;
+const mockDeviceSupport = deviceMaySupportPasskeys as jest.Mock;
 
 const challenge: MfaChallenge = { challengeId: 'c'.repeat(43), methods: ['totp'], expiresIn: 300 };
 const user = { $id: 'user-1', email: 'organizer@example.org' };
@@ -44,6 +58,7 @@ describe('MfaChallengeStep', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockDeviceSupport.mockReturnValue(true);
     alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   });
 
@@ -68,7 +83,7 @@ describe('MfaChallengeStep', () => {
     const { onSignedIn } = renderStep({ methods: ['totp', 'webauthn'] });
 
     expect(screen.getByText('mfa.challengeTitle')).toBeTruthy();
-    expect(screen.queryByText('mfa.passkeyOnly')).toBeNull();
+    expect(screen.getByTestId('mfa-challenge-passkey')).toBeTruthy();
     // Recovery codes stay one tap away, as with ["totp"].
     expect(screen.getByTestId('mfa-challenge-switch')).toBeTruthy();
     enterCode('123456');
@@ -131,12 +146,22 @@ describe('MfaChallengeStep', () => {
     expect(alertSpy).toHaveBeenCalledWith('mfa.expiredTitle', 'mfa.expiredMessage');
   });
 
-  it('offers only recovery codes to an account that has just a passkey', () => {
+  it('offers the passkey and recovery codes to an account that has just a passkey', () => {
     renderStep({ methods: ['webauthn'] });
 
-    expect(screen.getByText('mfa.passkeyOnly')).toBeTruthy();
+    expect(screen.getByTestId('mfa-challenge-passkey')).toBeTruthy();
     expect(screen.getByText('mfa.recoveryCodeLabel')).toBeTruthy();
     expect(screen.queryByTestId('mfa-challenge-switch')).toBeNull();
+    expect(screen.queryByTestId('mfa-challenge-passkey-note')).toBeNull();
+  });
+
+  it("offers only recovery codes when this phone cannot use the account's passkey", () => {
+    mockDeviceSupport.mockReturnValue(false);
+    renderStep({ methods: ['webauthn'] });
+
+    expect(screen.queryByTestId('mfa-challenge-passkey')).toBeNull();
+    expect(screen.getByText('mfa.passkeyUnsupported')).toBeTruthy();
+    expect(screen.getByText('mfa.recoveryCodeLabel')).toBeTruthy();
   });
 
   // methods: [] is a passkey-only account on a backend that can't run the passkey ceremony.
@@ -214,5 +239,156 @@ describe('MfaChallengeStep', () => {
     await waitFor(() => expect(onRestart).toHaveBeenCalled());
     expect(alertSpy).toHaveBeenCalledWith('session.accountDisabled', 'auth.accountDisabledMessage');
     expect(screen.queryByText('Account is disabled')).toBeNull();
+  });
+
+  describe('with a passkey', () => {
+    const options = { challenge: 'server-challenge', rpId: 'protestbase.be' };
+    const assertion = { id: 'credential-1', rawId: 'credential-1', type: 'public-key' };
+
+    function pressPasskey() {
+      fireEvent.press(screen.getByTestId('mfa-challenge-passkey'));
+    }
+
+    it('signs in with the passkey', async () => {
+      mockPasskeyOptions.mockResolvedValueOnce(options);
+      mockAssertion.mockResolvedValueOnce(assertion);
+      mockVerifyPasskey.mockResolvedValueOnce({ user });
+      const { onSignedIn, onBusyChange } = renderStep({ methods: ['totp', 'webauthn'] });
+
+      pressPasskey();
+
+      await waitFor(() => expect(onSignedIn).toHaveBeenCalledWith({ user }));
+      expect(mockPasskeyOptions).toHaveBeenCalledWith(challenge.challengeId);
+      expect(mockAssertion).toHaveBeenCalledWith(options);
+      expect(mockVerifyPasskey).toHaveBeenCalledWith(challenge.challengeId, assertion);
+      expect(onBusyChange).toHaveBeenCalledWith(true);
+      expect(onBusyChange).toHaveBeenLastCalledWith(false);
+    });
+
+    it('asks the server for a new request on every attempt', async () => {
+      mockPasskeyOptions.mockResolvedValue(options);
+      mockAssertion.mockRejectedValueOnce(new PasskeyError('failed', 'RequestFailed'));
+      mockAssertion.mockResolvedValueOnce(assertion);
+      mockVerifyPasskey.mockResolvedValueOnce({ user });
+      const { onSignedIn } = renderStep({ methods: ['webauthn'] });
+
+      pressPasskey();
+      expect(await screen.findByText('mfa.passkeyFailed')).toBeTruthy();
+      pressPasskey();
+
+      await waitFor(() => expect(onSignedIn).toHaveBeenCalledWith({ user }));
+      expect(mockPasskeyOptions).toHaveBeenCalledTimes(2);
+    });
+
+    it('says nothing when the person closes the system sheet', async () => {
+      mockPasskeyOptions.mockResolvedValueOnce(options);
+      mockAssertion.mockRejectedValueOnce(new PasskeyError('cancelled', 'UserCancelled'));
+      const { onBusyChange } = renderStep({ methods: ['totp', 'webauthn'] });
+
+      pressPasskey();
+
+      await waitFor(() => expect(onBusyChange).toHaveBeenLastCalledWith(false));
+      expect(screen.queryByTestId('mfa-challenge-passkey-message')).toBeNull();
+      expect(screen.getByTestId('mfa-challenge-passkey')).toBeTruthy();
+      expect(mockVerifyPasskey).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['noPasskey', 'mfa.passkeyNotOnDevice'],
+      ['unsupported', 'mfa.passkeyUnsupported'],
+    ] as const)('leaves the codes when the phone answers %s', async (reason, note) => {
+      mockPasskeyOptions.mockResolvedValueOnce(options);
+      mockAssertion.mockRejectedValueOnce(new PasskeyError(reason, null));
+      renderStep({ methods: ['totp', 'webauthn'] });
+
+      pressPasskey();
+
+      expect(await screen.findByText(note)).toBeTruthy();
+      expect(screen.queryByTestId('mfa-challenge-passkey')).toBeNull();
+      expect(screen.getByTestId('mfa-challenge-input')).toBeTruthy();
+    });
+
+    it('leaves the codes when the account no longer has a passkey', async () => {
+      mockPasskeyOptions.mockRejectedValueOnce(
+        new AuthError('No passkey is registered', { code: 'MFA_METHOD_NOT_FOUND', status: 404 })
+      );
+      const { onRestart } = renderStep({ methods: ['totp', 'webauthn'] });
+
+      pressPasskey();
+
+      expect(await screen.findByText('mfa.passkeyUnavailable')).toBeTruthy();
+      expect(screen.queryByTestId('mfa-challenge-passkey')).toBeNull();
+      expect(onRestart).not.toHaveBeenCalled();
+      expect(mockAssertion).not.toHaveBeenCalled();
+    });
+
+    it('says the passkey was not accepted, with the attempts left', async () => {
+      mockPasskeyOptions.mockResolvedValueOnce(options);
+      mockAssertion.mockResolvedValueOnce(assertion);
+      mockVerifyPasskey.mockRejectedValueOnce(
+        new AuthError('That code is incorrect or has expired', {
+          code: 'INVALID_MFA_CODE',
+          status: 401,
+          details: { attemptsRemaining: 3 },
+        })
+      );
+      renderStep({ methods: ['totp', 'webauthn'] });
+
+      pressPasskey();
+
+      expect(await screen.findByText('mfa.passkeyRejected mfa.attemptsLeft:3')).toBeTruthy();
+      expect(screen.queryByText(/mfa\.wrongCode/)).toBeNull();
+    });
+
+    it('stops taking codes and the passkey once the account is locked', async () => {
+      mockPasskeyOptions.mockResolvedValueOnce(options);
+      mockAssertion.mockResolvedValueOnce(assertion);
+      mockVerifyPasskey.mockRejectedValueOnce(
+        new AuthError('That code is incorrect or has expired', {
+          code: 'INVALID_MFA_CODE',
+          status: 401,
+          details: { attemptsRemaining: 0 },
+        })
+      );
+      renderStep({ methods: ['totp', 'webauthn'] });
+
+      pressPasskey();
+
+      expect(await screen.findByText('mfa.blocked')).toBeTruthy();
+      expect(screen.getByTestId('mfa-challenge-passkey')).toBeDisabled();
+    });
+
+    it('offers the passkey again once the lock is over', async () => {
+      jest.useFakeTimers();
+      mockPasskeyOptions.mockRejectedValueOnce(
+        Object.assign(new Error('Too many requests.'), {
+          code: 'MFA_LOCKED',
+          isRateLimited: true,
+          retryAfter: 60,
+        })
+      );
+      renderStep({ methods: ['totp', 'webauthn'], expiresIn: 600 });
+
+      pressPasskey();
+
+      expect(await screen.findByText(/mfa\.lockedFor/)).toBeTruthy();
+      expect(screen.getByTestId('mfa-challenge-passkey')).toBeDisabled();
+      await act(async () => {
+        jest.advanceTimersByTime(61_000);
+      });
+      expect(screen.getByTestId('mfa-challenge-passkey')).toBeEnabled();
+    });
+
+    it('goes back to the password when the challenge has run out', async () => {
+      mockPasskeyOptions.mockRejectedValueOnce(
+        new AuthError('This step has expired', { code: 'MFA_CHALLENGE_INVALID', status: 401 })
+      );
+      const { onRestart } = renderStep({ methods: ['totp', 'webauthn'] });
+
+      pressPasskey();
+
+      await waitFor(() => expect(onRestart).toHaveBeenCalled());
+      expect(alertSpy).toHaveBeenCalledWith('mfa.expiredTitle', 'mfa.expiredMessage');
+    });
   });
 });

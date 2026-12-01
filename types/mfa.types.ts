@@ -1,6 +1,6 @@
 import type { User } from '@/types/auth.types';
+import type { PasskeyRequestOptions } from '@/types/passkey.types';
 
-/** The ways this app can answer a second-factor challenge (passkeys come later). */
 export type MfaCodeMethod = 'totp' | 'recovery';
 
 /** 403 MFA_REQUIRED at login: the account has a factor, so the password was only the first step. */
@@ -64,4 +64,9 @@ export interface TotpSetupResponse {
 export interface ReauthResponse {
   success: true;
   data: { reauthToken: string; expiresIn: number };
+}
+
+export interface MfaPasskeyOptionsResponse {
+  success: true;
+  data: { options: PasskeyRequestOptions };
 }

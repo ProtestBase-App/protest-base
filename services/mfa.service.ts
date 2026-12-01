@@ -5,12 +5,14 @@ import { storeSession } from '@/services/auth.service';
 import type {
   MfaCodeMethod,
   MfaEnrollment,
+  MfaPasskeyOptionsResponse,
   MfaSignInData,
   MfaSignInResponse,
   ReauthResponse,
   TotpSetup,
   TotpSetupResponse,
 } from '@/types/mfa.types';
+import type { PasskeyAssertion, PasskeyRequestOptions } from '@/types/passkey.types';
 import type { User } from '@/types/auth.types';
 import { toAuthError } from '@/utils/authError';
 import { logger } from '@/utils/logger';
@@ -51,6 +53,39 @@ export async function verifyMfaCode(
       code,
     });
     const data = response.data?.data;
+    const user = await storeSession(data);
+    return { user, recoveryCodesRemaining: data.recoveryCodesRemaining };
+  } catch (error) {
+    throw toMfaError(error, 'Verification failed');
+  }
+}
+
+export async function getMfaPasskeyOptions(challengeId: string): Promise<PasskeyRequestOptions> {
+  try {
+    const response = await api.post<MfaPasskeyOptionsResponse>('/auth/mfa/webauthn/options', {
+      challengeId,
+    });
+    const options = response.data?.data?.options;
+    if (!options?.challenge) {
+      throw new Error('Invalid passkey options from server');
+    }
+    return options;
+  } catch (error) {
+    throw toMfaError(error, 'Could not start the passkey step');
+  }
+}
+
+export async function verifyMfaPasskey(
+  challengeId: string,
+  response: PasskeyAssertion
+): Promise<{ user: User; recoveryCodesRemaining?: number }> {
+  try {
+    const answer = await api.post<MfaSignInResponse>('/auth/mfa/verify', {
+      challengeId,
+      method: 'webauthn',
+      response,
+    });
+    const data = answer.data?.data;
     const user = await storeSession(data);
     return { user, recoveryCodesRemaining: data.recoveryCodesRemaining };
   } catch (error) {
