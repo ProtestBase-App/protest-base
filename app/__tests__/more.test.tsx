@@ -20,7 +20,7 @@ import { renderWithProviders, fireEvent, waitFor, act, createMockUser } from '@/
 import MoreScreen from '@/app/(tabs)/(more)/more';
 import { logout } from '@/services/auth.service';
 import { useAuth } from '@/hooks/useAuth';
-import { Routes } from '@/constants/Routes';
+import { Routes, SIGN_IN_RETURN_TO_MORE } from '@/constants/Routes';
 
 /** Presses the destructive button of the logout confirmation alert. */
 function confirmLogoutAlert() {
@@ -374,7 +374,10 @@ describe('More Screen', () => {
 
       fireEvent.press(getByTestId('btn-more-sign-in'));
 
-      expect(router.push).toHaveBeenCalledWith(Routes.SIGN_IN);
+      expect(router.push).toHaveBeenCalledWith({
+        pathname: Routes.SIGN_IN,
+        params: { returnTo: SIGN_IN_RETURN_TO_MORE },
+      });
     });
 
     it('navigates to become organizer from the hero CTA', () => {
@@ -555,7 +558,7 @@ describe('More Screen', () => {
       });
     });
 
-    it('shows success message on successful logout', async () => {
+    it('goes to Explore after logging out, with no second dialog', async () => {
       (useAuth as jest.Mock).mockReturnValue({
         isLogged: true,
         loading: false,
@@ -580,8 +583,9 @@ describe('More Screen', () => {
       confirmLogoutAlert();
 
       await waitFor(() => {
-        expect(Alert.alert).toHaveBeenCalledWith('common.success', 'more.logoutSuccess');
+        expect(router.replace).toHaveBeenCalledWith(Routes.EXPLORE);
       });
+      expect(Alert.alert).toHaveBeenCalledTimes(1);
     });
 
     it('shows error message on logout failure', async () => {

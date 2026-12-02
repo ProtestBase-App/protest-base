@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import MfaCodeForm from '@/components/auth/MfaCodeForm';
 import RecoveryCodesPanel from '@/components/auth/RecoveryCodesPanel';
 import CustomButton from '@/components/CustomButton';
@@ -381,6 +381,7 @@ export function SetupView({
 }: SetupViewProps) {
   const headingRef = useOverlayFocus();
   const keyCopy = useCopySecret(t('mfa.keyCopied'));
+  const [showQr, setShowQr] = useState(false);
 
   return (
     <ThemedView style={styles.container}>
@@ -406,7 +407,6 @@ export function SetupView({
         </ThemedView>
       ) : null}
 
-      {/* No QR code: the authenticator app is on this same phone, so there's nothing to scan with. */}
       {stage === 'setup' && setup ? (
         <ThemedView style={styles.section}>
           <ThemedText type="defaultSemiBold" accessibilityRole="header" style={styles.stepTitle}>
@@ -449,6 +449,34 @@ export function SetupView({
           <ThemedText style={[styles.help, { color: themeColors.subtleText }]}>
             {t('mfa.manualKeyHelp')}
           </ThemedText>
+          {setup.qrDataUri ? (
+            <>
+              <TouchableOpacity
+                onPress={() => setShowQr((shown) => !shown)}
+                accessibilityRole="button"
+                accessibilityLabel={showQr ? t('mfa.hideQrCode') : t('mfa.showQrCode')}
+                accessibilityHint={t('a11y.hints.toggleQrCode')}
+                accessibilityState={{ expanded: showQr }}
+                style={styles.qrToggle}
+                testID="mfa-toggle-qr"
+              >
+                <ThemedText style={[styles.qrToggleText, { color: themeColors.tint }]}>
+                  {showQr ? t('mfa.hideQrCode') : t('mfa.showQrCode')}
+                </ThemedText>
+              </TouchableOpacity>
+              {showQr ? (
+                <View style={styles.qrBox}>
+                  <Image
+                    source={{ uri: setup.qrDataUri }}
+                    style={styles.qr}
+                    accessibilityIgnoresInvertColors
+                    aria-label={t('mfa.qrCodeLabel')}
+                    testID="mfa-qr-code"
+                  />
+                </View>
+              ) : null}
+            </>
+          ) : null}
 
           <ThemedText
             type="defaultSemiBold"
@@ -465,6 +493,7 @@ export function SetupView({
             failure={failure}
             onSubmit={onConfirm}
             onEdit={onEdit}
+            autoSubmit
             testID="mfa-enroll"
           />
         </ThemedView>
@@ -541,6 +570,27 @@ const styles = StyleSheet.create({
   },
   copyKey: {
     marginTop: Spacing.sm,
+  },
+  qrToggle: {
+    alignSelf: 'flex-start',
+    minHeight: 44,
+    justifyContent: 'center',
+    marginTop: Spacing.xs,
+  },
+  qrToggleText: {
+    fontFamily: Typography.families.semiBold,
+    fontSize: Typography.sizes.sm,
+  },
+  qrBox: {
+    alignSelf: 'center',
+    backgroundColor: 'white',
+    borderRadius: BorderRadius.md,
+    padding: Spacing.md,
+    marginTop: Spacing.xs,
+  },
+  qr: {
+    width: 200,
+    height: 200,
   },
   back: {
     alignSelf: 'center',

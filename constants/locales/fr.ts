@@ -388,7 +388,8 @@ const fr: LocaleData = {
       "Ajoutez ProtestBase à votre application d'authentification, puis saisissez le code qu'elle affiche pour terminer.",
     addPasskeyTitle: "Ajouter une clé d'accès",
     addPasskeyIntro:
-      "Votre téléphone vous demande de confirmer avec Face ID, votre empreinte digitale ou le verrouillage de l'écran.",
+      'Votre téléphone vous demande de confirmer votre identité, comme pour le déverrouiller.',
+    createPasskey: "Créer la clé d'accès",
     noticeAuthenticatorAdded: "Votre application d'authentification est configurée.",
     noticePasskeyAdded: "Votre clé d'accès est configurée.",
     noticeRemoved: 'La méthode a été supprimée.',
@@ -449,6 +450,13 @@ const fr: LocaleData = {
       other:
         "Il vous reste {{count}} codes de secours, et votre clé d'accès n'est pas disponible sur ce téléphone. Créez de nouveaux codes de secours sur le site de ProtestBase avant qu'ils ne soient épuisés.",
     },
+    recoveryCodeUsedTitle: 'Vous avez utilisé un code de secours',
+    recoveryCodeUsed: {
+      zero: "Vous avez utilisé votre dernier code de secours. Si vous n'avez plus votre application d'authentification, ajoutez une nouvelle application dans Validation en deux étapes.",
+      one: "Il vous reste 1 code de secours. Si vous n'avez plus votre application d'authentification, ajoutez une nouvelle application dans Validation en deux étapes.",
+      other:
+        "Il vous reste {{count}} codes de secours. Si vous n'avez plus votre application d'authentification, ajoutez une nouvelle application dans Validation en deux étapes.",
+    },
     enrollTitle: 'Activer la validation en deux étapes',
     enrollIntro:
       "ProtestBase demande désormais, à la connexion, un code fourni par une application d'authentification. À configurer une fois sur ce téléphone. Si votre application contient déjà une entrée ProtestBase pour ce compte, issue d'une configuration précédente, supprimez cette entrée : ses codes ne fonctionneront pas.",
@@ -461,8 +469,11 @@ const fr: LocaleData = {
       "Aucune application de ce téléphone n'a pu ouvrir le lien de configuration. Installez une application d'authentification, ou ajoutez ProtestBase à votre application avec la clé de configuration affichée plus bas.",
     manualKeyLabel: 'Clé de configuration',
     manualKeyHelp:
-      "Copiez la clé, puis collez la clé là où votre application d'authentification permet de saisir une clé manuellement.",
+      "Copiez la clé, puis collez la clé là où votre application d'authentification permet de saisir une clé manuellement. Si votre application demande un nom, indiquez ProtestBase.",
     copyKey: 'Copier la clé',
+    showQrCode: 'Afficher un code QR pour un autre appareil',
+    hideQrCode: 'Masquer le code QR',
+    qrCodeLabel: "Code QR pour ajouter ProtestBase à une application d'authentification",
     keyCopied: 'Clé copiée',
     copyFailed: 'Impossible de copier. Réessayez.',
     stepCodeTitle: '2. Saisissez le code à 6 chiffres affiché par votre application',
@@ -586,10 +597,9 @@ const fr: LocaleData = {
     signIn: 'Se connecter',
     logoutConfirmTitle: 'Déconnexion',
     logoutConfirmMessage: 'Vous déconnecter maintenant ?',
-    versionLabel: 'Protestbase v{{version}}',
+    versionLabel: 'ProtestBase v{{version}}',
 
     // Alerts
-    logoutSuccess: 'Vous avez été déconnecté avec succès.',
     logoutError: 'Échec de la déconnexion. Veuillez réessayer.',
     privacyCenter: 'Centre de confidentialité',
   },
@@ -2071,6 +2081,8 @@ const fr: LocaleData = {
       copyKey:
         "Copie la clé de configuration pour la coller dans votre application d'authentification",
       copyRecoveryCodes: 'Copie vos codes de secours pour les coller en lieu sûr',
+      toggleQrCode:
+        "Affiche ou masque un code QR à scanner avec une application d'authentification sur un autre appareil",
       cancelCodeStep: "Revient à l'étape du mot de passe",
       goBack: "Revient à l'écran précédent",
       closeScreen: 'Ferme cet écran',
@@ -2100,6 +2112,9 @@ const fr: LocaleData = {
       resetPassword: 'Ouvre la réinitialisation du mot de passe',
       togglePassword: 'Affiche ou masque le mot de passe',
       openAccount: 'Ouvre votre compte',
+      openAccountInfo: 'Ouvre les informations de votre compte',
+      openTwoStep: 'Ouvre les réglages de la validation en deux étapes',
+      openDeleteAccount: 'Ouvre la page de suppression de votre compte',
       deleteDraft: 'Supprime ce brouillon',
       undoDelete: 'Annule la suppression de ce brouillon',
       skipDraft: 'Garde ce brouillon pour plus tard',

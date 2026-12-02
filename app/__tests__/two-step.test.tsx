@@ -300,12 +300,35 @@ describe('TwoStepScreen', () => {
     fireEvent.press(await utils.findByTestId('two-step-add-passkey'));
     await enterPassword(utils);
     await enterCode(utils);
+    expect(await utils.findByText('common.tryAgain')).toBeTruthy();
+    expect(utils.queryByText('mfa.createPasskey')).toBeNull();
     fireEvent.press(await utils.findByTestId('two-step-passkey-retry'));
 
     await waitFor(() => expect(registerPasskey).toHaveBeenCalled());
     expect(createPasskey).toHaveBeenCalledTimes(2);
     expect(mockReauth).toHaveBeenCalledTimes(1);
     expect(getPasskeyRegistrationOptions).toHaveBeenCalledTimes(1);
+  });
+
+  it('says "Create passkey" while the first sheet is open, not "Try again"', async () => {
+    mockOverview.mockResolvedValue(overviewWith([totp]));
+    mockReauth.mockResolvedValueOnce(PROOF);
+    (getPasskeyRegistrationOptions as jest.Mock).mockResolvedValueOnce({
+      challenge: 'c3',
+      rp: { id: 'protestbase.be', name: 'ProtestBase' },
+      user: { id: 'u', name: 'organizer@example.org', displayName: 'Organizer' },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
+    });
+    (createPasskey as jest.Mock).mockReturnValueOnce(new Promise(() => {}));
+    const utils = renderScreen();
+
+    fireEvent.press(await utils.findByTestId('two-step-add-passkey'));
+    await enterPassword(utils);
+    await enterCode(utils);
+
+    expect(await utils.findByText('mfa.createPasskey')).toBeTruthy();
+    expect(utils.queryByText('common.tryAgain')).toBeNull();
+    expect(utils.getByText('mfa.addPasskeyIntro')).toBeTruthy();
   });
 
   it('offers an authenticator app with the same proof when a passkey needs one first', async () => {

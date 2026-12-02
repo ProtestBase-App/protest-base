@@ -217,6 +217,7 @@ export default function MfaChallengeStep({
         failure={failure}
         onSubmit={submit}
         onEdit={() => setFailure(null)}
+        autoSubmit
         testID="mfa-challenge"
       />
       <TouchableOpacity

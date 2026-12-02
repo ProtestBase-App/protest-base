@@ -24,7 +24,7 @@ jest.mock('@/utils/passkey', () => ({
 import React from 'react';
 import { Alert } from 'react-native';
 import { act } from '@testing-library/react-native';
-import { router, useNavigation } from 'expo-router';
+import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { renderWithProviders, fireEvent, waitFor } from '@/test-utils/render';
 import { spyOnBackHandler } from '@/test-utils/backHandler';
 import SignIn from '@/app/(auth)/sign-in';
@@ -39,6 +39,7 @@ import {
   startTotpEnrollment,
   verifyMfaCode,
 } from '@/services/mfa.service';
+import { Routes, SIGN_IN_RETURN_TO_MORE } from '@/constants/Routes';
 import { AuthError } from '@/utils/authError';
 import { getPasskeyAssertion } from '@/utils/passkey';
 
@@ -258,6 +259,52 @@ describe('SignIn Screen', () => {
         expect(mockSetUser).toHaveBeenCalledWith(mockSession);
         expect(mockSetIsLogged).toHaveBeenCalledWith(true);
         expect(router.replace).toHaveBeenCalled();
+      });
+    });
+
+    describe('where signing in leads', () => {
+      const mockSearchParams = useLocalSearchParams as jest.Mock;
+
+      afterEach(() => {
+        mockSearchParams.mockReturnValue({});
+      });
+
+      async function signIn() {
+        (login as jest.Mock).mockResolvedValue({ $id: 'session-123', userId: 'user-123' });
+        const utils = renderWithProviders(<SignIn />, {
+          providerOverrides: { globalContext: { setUser: jest.fn(), setIsLogged: jest.fn() } },
+        });
+        fireEvent.changeText(utils.getByPlaceholderText('auth.emailPlaceholder'), 'a@b.be');
+        fireEvent.changeText(utils.getByPlaceholderText('auth.passwordPlaceholder'), 'password123');
+        await waitForDebounce();
+        fireEvent.press(utils.getByText('auth.signInButton'));
+        await waitFor(() => expect(login).toHaveBeenCalled());
+      }
+
+      it('goes back to More when sign in was opened from there', async () => {
+        mockSearchParams.mockReturnValue({ returnTo: SIGN_IN_RETURN_TO_MORE });
+
+        await signIn();
+
+        await waitFor(() => expect(router.back).toHaveBeenCalled());
+        expect(router.replace).not.toHaveBeenCalledWith(Routes.EXPLORE);
+      });
+
+      it('opens Explore when sign in was opened from anywhere else', async () => {
+        await signIn();
+
+        await waitFor(() => expect(router.replace).toHaveBeenCalledWith(Routes.EXPLORE));
+        expect(router.back).not.toHaveBeenCalled();
+      });
+
+      it('opens Explore when there is nothing to go back to', async () => {
+        mockSearchParams.mockReturnValue({ returnTo: SIGN_IN_RETURN_TO_MORE });
+        (router.canGoBack as jest.Mock).mockReturnValueOnce(false);
+
+        await signIn();
+
+        await waitFor(() => expect(router.replace).toHaveBeenCalledWith(Routes.EXPLORE));
+        expect(router.back).not.toHaveBeenCalled();
       });
     });
 
@@ -661,10 +708,36 @@ describe('SignIn Screen', () => {
       await waitFor(() =>
         expect(Alert.alert).toHaveBeenCalledWith(
           'mfa.recoveryCodesLowTitle',
-          'mfa.recoveryCodesLow'
+          'mfa.recoveryCodesLow',
+          expect.any(Array)
         )
       );
       expect(utils.setIsLogged).toHaveBeenCalledWith(true);
+    });
+
+    it('says a recovery code was used, how many are left, and offers the settings', async () => {
+      (login as jest.Mock).mockRejectedValue(challengeError());
+      (verifyMfaCode as jest.Mock).mockResolvedValue({ user, recoveryCodesRemaining: 8 });
+      const utils = renderSignIn();
+
+      await submitPassword(utils);
+      fireEvent.press(await utils.findByTestId('mfa-challenge-switch'));
+      fireEvent.changeText(utils.getByTestId('mfa-challenge-input'), 'ABCDE-23456');
+      fireEvent.press(utils.getByTestId('mfa-challenge-submit'));
+
+      await waitFor(() =>
+        expect(Alert.alert).toHaveBeenCalledWith(
+          'mfa.recoveryCodeUsedTitle',
+          'mfa.recoveryCodeUsed',
+          expect.any(Array)
+        )
+      );
+      const buttons = (Alert.alert as jest.Mock).mock.calls.find(
+        (call) => call[0] === 'mfa.recoveryCodeUsedTitle'
+      )[2];
+      expect(buttons[0]).toMatchObject({ text: 'mfa.backupOfferLater', style: 'cancel' });
+      buttons[1].onPress();
+      expect(router.push).toHaveBeenCalledWith(Routes.TWO_STEP);
     });
 
     // Its only other method is a passkey, which this app can't use: new codes come from the website.
@@ -865,6 +938,44 @@ describe('SignIn Screen', () => {
 
       backHandler.restore();
       if (defaultNavigation) navigation.mockImplementation(defaultNavigation);
+    });
+
+    it('goes back to More after the setup when sign in was opened from there', async () => {
+      (useLocalSearchParams as jest.Mock).mockReturnValue({ returnTo: SIGN_IN_RETURN_TO_MORE });
+      (login as jest.Mock).mockRejectedValue(
+        secondStepError('MFA_ENROLLMENT_REQUIRED', {
+          enrollmentToken: 'e'.repeat(43),
+          methods: ['totp'],
+          expiresIn: 900,
+        })
+      );
+      (startTotpEnrollment as jest.Mock).mockResolvedValue({
+        methodId: 'method-1',
+        otpauthUri: 'otpauth://totp/ProtestBase?secret=AAAABBBBCCCCDDDD',
+        qrDataUri: 'data:image/png;base64,AAAA',
+        manualKey: 'AAAABBBBCCCCDDDD',
+      });
+      (confirmTotpEnrollment as jest.Mock).mockResolvedValue({
+        accessToken: 'access',
+        refreshToken: 'refresh',
+        user,
+        session: { $id: 'session-1' },
+        secondFactor: 'totp',
+        recoveryCodes: ['ABCDE-23456'],
+      });
+      (storeSession as jest.Mock).mockResolvedValue(user);
+      const utils = renderSignIn();
+
+      try {
+        await submitPassword(utils);
+        fireEvent.changeText(await utils.findByTestId('mfa-enroll-input'), '123456');
+        fireEvent.press(await utils.findByTestId('mfa-recovery-codes-saved'));
+
+        await waitFor(() => expect(router.back).toHaveBeenCalled());
+        expect(router.replace).not.toHaveBeenCalledWith(Routes.EXPLORE);
+      } finally {
+        (useLocalSearchParams as jest.Mock).mockReturnValue({});
+      }
     });
 
     describe('setup interrupted by a restart', () => {

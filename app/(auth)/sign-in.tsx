@@ -14,7 +14,7 @@ import { useColorScheme } from '@/hooks/useColorScheme';
 import { useAutofillRemountKey } from '@/hooks/useAutofillRemountKey';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
-import { router, useNavigation } from 'expo-router';
+import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import FormField from '@/components/FormField';
 import CustomButton from '@/components/CustomButton';
@@ -37,7 +37,7 @@ import type { AddFactorProof, MfaSecondStep, MfaSignInResult } from '@/types/mfa
 import { acceptsAuthenticatorCode, secondStepFromError } from '@/utils/mfa';
 import { ExternalLink } from '@/components/ExternalLink';
 import { Colors } from '@/constants/Colors';
-import { Routes } from '@/constants/Routes';
+import { Routes, SIGN_IN_RETURN_TO_MORE } from '@/constants/Routes';
 import { ExternalLinks } from '@/constants/ExternalLinks';
 import { isValidEmail, getEmailValidationError } from '@/utils/validation';
 import { t } from '@/utils/i18n';
@@ -64,6 +64,7 @@ const LOW_RECOVERY_CODES = 2;
 
 export default function SignIn() {
   const { setUser, setIsLogged } = useGlobalContext();
+  const { returnTo } = useLocalSearchParams<{ returnTo?: string }>();
   const navigation = useNavigation();
   const [secondStep, setSecondStep] = useState<MfaSecondStep | null>(null);
   // While new recovery codes are on screen, nothing may leave it.
@@ -229,6 +230,10 @@ export default function SignIn() {
     // Event counts are refreshed by UserOrganizationsProvider once the
     // user's organizations finish loading.
 
+    if (returnTo === SIGN_IN_RETURN_TO_MORE && router.canGoBack()) {
+      router.back();
+      return;
+    }
     router.replace(Routes.EXPLORE);
   };
 
@@ -251,7 +256,18 @@ export default function SignIn() {
       return;
     }
     completeSignIn(user);
-    if (lowCodesWarning) Alert.alert(t('mfa.recoveryCodesLowTitle'), lowCodesWarning);
+    if (recoveryCodesRemaining !== undefined && !passkeyOnly) {
+      Alert.alert(
+        lowCodesWarning ? t('mfa.recoveryCodesLowTitle') : t('mfa.recoveryCodeUsedTitle'),
+        lowCodesWarning ?? t('mfa.recoveryCodeUsed', { count: recoveryCodesRemaining }),
+        [
+          { text: t('mfa.backupOfferLater'), style: 'cancel' },
+          { text: t('mfa.settingsTitle'), onPress: () => router.push(Routes.TWO_STEP) },
+        ]
+      );
+    } else if (lowCodesWarning) {
+      Alert.alert(t('mfa.recoveryCodesLowTitle'), lowCodesWarning);
+    }
   };
 
   const handleEnrolled = (user: User, proof?: AddFactorProof) => {

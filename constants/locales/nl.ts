@@ -402,7 +402,8 @@ const nl = {
       'Voeg ProtestBase toe aan je authenticatorapp en voer daarna de code in die de app toont.',
     addPasskeyTitle: 'Toegangssleutel toevoegen',
     addPasskeyIntro:
-      'Je telefoon vraagt je te bevestigen met Face ID, je vingerafdruk of je schermvergrendeling.',
+      'Je telefoon vraagt je te bevestigen dat jij het bent, zoals bij het ontgrendelen.',
+    createPasskey: 'Toegangssleutel maken',
     noticeAuthenticatorAdded: 'Je authenticatorapp is ingesteld.',
     noticePasskeyAdded: 'Je toegangssleutel is ingesteld.',
     noticeRemoved: 'De methode is verwijderd.',
@@ -462,6 +463,13 @@ const nl = {
       other:
         'Je hebt nog {{count}} herstelcodes en je toegangssleutel is niet beschikbaar op deze telefoon. Maak nieuwe herstelcodes aan op de website van ProtestBase voordat ze op zijn.',
     },
+    recoveryCodeUsedTitle: 'Je hebt een herstelcode gebruikt',
+    recoveryCodeUsed: {
+      zero: 'Je hebt je laatste herstelcode gebruikt. Heb je je authenticatorapp niet meer? Stel dan een nieuwe in bij Verificatie in twee stappen.',
+      one: 'Je hebt nog 1 herstelcode. Heb je je authenticatorapp niet meer? Stel dan een nieuwe in bij Verificatie in twee stappen.',
+      other:
+        'Je hebt nog {{count}} herstelcodes. Heb je je authenticatorapp niet meer? Stel dan een nieuwe in bij Verificatie in twee stappen.',
+    },
     enrollTitle: 'Verificatie in twee stappen instellen',
     enrollIntro:
       'ProtestBase vraagt nu bij het inloggen een code uit een authenticatorapp. Stel dit één keer in op deze telefoon. Staat er in je app al een item van ProtestBase voor dit account van een eerdere instelling? Verwijder het: de codes ervan werken niet.',
@@ -474,8 +482,11 @@ const nl = {
       'Geen enkele app op deze telefoon kon de instellink openen. Installeer een authenticatorapp, of voeg ProtestBase aan je app toe met de instelsleutel hieronder.',
     manualKeyLabel: 'Instelsleutel',
     manualKeyHelp:
-      'Kopieer de sleutel en plak hem waar je authenticatorapp je een sleutel handmatig laat invoeren.',
+      'Kopieer de sleutel en plak hem waar je authenticatorapp je een sleutel handmatig laat invoeren. Vraagt je app om een naam? Gebruik dan ProtestBase.',
     copyKey: 'Sleutel kopiëren',
+    showQrCode: 'Toon een code om te scannen met een ander apparaat',
+    hideQrCode: 'Verberg de code om te scannen',
+    qrCodeLabel: 'Code om te scannen om ProtestBase aan een authenticatorapp toe te voegen',
     keyCopied: 'Sleutel gekopieerd',
     copyFailed: 'Kopiëren is niet gelukt. Probeer het opnieuw.',
     stepCodeTitle: '2. Voer de code van 6 cijfers in die je app toont',
@@ -602,10 +613,9 @@ const nl = {
     signIn: 'Inloggen',
     logoutConfirmTitle: 'Afmelden',
     logoutConfirmMessage: 'Weet je zeker dat je je wilt afmelden?',
-    versionLabel: 'Protestbase v{{version}}',
+    versionLabel: 'ProtestBase v{{version}}',
 
     // Alerts
-    logoutSuccess: 'Je bent succesvol afgemeld.',
     logoutError: 'Afmelden mislukt. Probeer het opnieuw.',
     privacyCenter: 'Privacycentrum',
   },
@@ -2333,6 +2343,8 @@ const nl = {
       openAuthenticator: 'Opent een authenticatorapp op deze telefoon om je account toe te voegen',
       shareRecoveryCodes: 'Opent het deelmenu met je herstelcodes',
       copyKey: 'Kopieert de instelsleutel zodat je hem in je authenticatorapp kunt plakken',
+      toggleQrCode:
+        'Toont of verbergt een code om te scannen met een authenticatorapp op een ander apparaat',
       copyRecoveryCodes: 'Kopieert je herstelcodes zodat je ze op een veilige plek kunt plakken',
       cancelCodeStep: 'Gaat terug naar de stap met het wachtwoord',
       goBack: 'Gaat terug naar het vorige scherm',
@@ -2363,6 +2375,9 @@ const nl = {
       resetPassword: 'Opent het herstellen van je wachtwoord',
       togglePassword: 'Toont of verbergt het wachtwoord',
       openAccount: 'Opent je account',
+      openAccountInfo: 'Opent je accountgegevens',
+      openTwoStep: 'Opent de instellingen voor verificatie in twee stappen',
+      openDeleteAccount: 'Opent de pagina om je account te verwijderen',
       deleteDraft: 'Verwijdert dit concept',
       undoDelete: 'Maakt het verwijderen van dit concept ongedaan',
       skipDraft: 'Bewaart dit concept voor later',

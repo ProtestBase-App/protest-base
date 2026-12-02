@@ -379,8 +379,8 @@ const en: LocaleData = {
     addAuthenticatorIntro:
       'Add ProtestBase to your authenticator app, then enter the code it shows to finish.',
     addPasskeyTitle: 'Add a passkey',
-    addPasskeyIntro:
-      'Your phone asks you to confirm with Face ID, your fingerprint or your screen lock.',
+    addPasskeyIntro: "Your phone asks you to confirm it's you, the same way you unlock it.",
+    createPasskey: 'Create passkey',
     noticeAuthenticatorAdded: 'Your authenticator app is set up.',
     noticePasskeyAdded: 'Your passkey is set up.',
     noticeRemoved: 'The method was removed.',
@@ -440,6 +440,13 @@ const en: LocaleData = {
       other:
         "You have {{count}} recovery codes left, and your passkey isn't available on this phone. Create new recovery codes on the ProtestBase website before they run out.",
     },
+    recoveryCodeUsedTitle: 'You used a recovery code',
+    recoveryCodeUsed: {
+      zero: "You've used your last recovery code. If you no longer have your authenticator app, set up a new one in Two step verification.",
+      one: 'You have 1 recovery code left. If you no longer have your authenticator app, set up a new one in Two step verification.',
+      other:
+        'You have {{count}} recovery codes left. If you no longer have your authenticator app, set up a new one in Two step verification.',
+    },
     enrollTitle: 'Set up two step verification',
     enrollIntro:
       "ProtestBase now asks for a code from an authenticator app when you sign in. Set it up once on this phone. If your app already has a ProtestBase entry for this account from an earlier setup, delete it: its codes won't work.",
@@ -452,8 +459,11 @@ const en: LocaleData = {
       'No app on this phone could open the setup link. Install an authenticator app, or add ProtestBase to yours with the setup key below.',
     manualKeyLabel: 'Setup key',
     manualKeyHelp:
-      'Copy the key, then paste it where your authenticator app lets you enter a key manually.',
+      'Copy the key, then paste it where your authenticator app lets you enter a key manually. If it asks for a name, use ProtestBase.',
     copyKey: 'Copy key',
+    showQrCode: 'Show a QR code for another device',
+    hideQrCode: 'Hide the QR code',
+    qrCodeLabel: 'QR code to add ProtestBase to an authenticator app',
     keyCopied: 'Key copied',
     copyFailed: "Couldn't copy. Try again.",
     stepCodeTitle: '2. Enter the 6 digits your app shows',
@@ -573,10 +583,9 @@ const en: LocaleData = {
     signIn: 'Sign in',
     logoutConfirmTitle: 'Log Out',
     logoutConfirmMessage: 'Are you sure you want to log out?',
-    versionLabel: 'Protestbase v{{version}}',
+    versionLabel: 'ProtestBase v{{version}}',
 
     // Alerts
-    logoutSuccess: 'You have been logged out successfully.',
     logoutError: 'Failed to log out. Please try again.',
     privacyCenter: 'Privacy Center',
   },
@@ -2008,6 +2017,7 @@ const en: LocaleData = {
       openAuthenticator: 'Opens an authenticator app on this phone to add your account',
       shareRecoveryCodes: 'Opens the share sheet with your recovery codes',
       copyKey: 'Copies the setup key so you can paste it into your authenticator app',
+      toggleQrCode: 'Shows or hides a QR code to scan with an authenticator app on another device',
       copyRecoveryCodes: 'Copies your recovery codes so you can paste them somewhere safe',
       cancelCodeStep: 'Returns to the password step',
       goBack: 'Returns to the previous screen',
@@ -2038,6 +2048,9 @@ const en: LocaleData = {
       resetPassword: 'Opens the password reset',
       togglePassword: 'Shows or hides the password',
       openAccount: 'Opens your account',
+      openAccountInfo: 'Opens your account information',
+      openTwoStep: 'Opens your two step verification settings',
+      openDeleteAccount: 'Opens the page to delete your account',
       deleteDraft: 'Deletes this draft',
       undoDelete: 'Cancels the deletion of this draft',
       skipDraft: 'Leaves this draft for later',

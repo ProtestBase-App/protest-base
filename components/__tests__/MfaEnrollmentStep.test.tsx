@@ -124,7 +124,7 @@ describe('MfaEnrollmentStep', () => {
     );
   });
 
-  it('lays out the two steps with no QR code, since the authenticator is on this phone', async () => {
+  it('lays out the two steps with the QR code hidden, since the authenticator is usually on this phone', async () => {
     renderStep();
 
     expect(await screen.findByText('mfa.stepAddTitle')).toBeTruthy();
@@ -132,6 +132,30 @@ describe('MfaEnrollmentStep', () => {
     expect(screen.getByText('mfa.manualKeyHelp')).toBeTruthy();
     expect(screen.getByText('mfa.stepCodeTitle')).toBeTruthy();
     expect(JSON.stringify(screen.toJSON())).not.toContain(setup.qrDataUri);
+  });
+
+  it('shows the QR code for an authenticator on another device, and hides it again', async () => {
+    renderStep();
+
+    fireEvent.press(await screen.findByTestId('mfa-toggle-qr'));
+
+    expect(screen.getByTestId('mfa-qr-code').props.source).toEqual({ uri: setup.qrDataUri });
+    expect(screen.getByTestId('mfa-toggle-qr').props.accessibilityState).toEqual(
+      expect.objectContaining({ expanded: true })
+    );
+    expect(screen.getByText('mfa.hideQrCode')).toBeTruthy();
+
+    fireEvent.press(screen.getByTestId('mfa-toggle-qr'));
+
+    expect(screen.queryByTestId('mfa-qr-code')).toBeNull();
+  });
+
+  it('offers no QR code when the backend sends none', async () => {
+    mockStart.mockResolvedValueOnce({ ...setup, qrDataUri: '' });
+    renderStep();
+
+    expect(await screen.findByTestId('mfa-copy-key')).toBeTruthy();
+    expect(screen.queryByTestId('mfa-toggle-qr')).toBeNull();
   });
 
   it('forgets the stored setup once a code is accepted, not after a wrong one', async () => {

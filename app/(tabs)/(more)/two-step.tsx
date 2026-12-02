@@ -91,6 +91,7 @@ export default function TwoStepScreen() {
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [failure, setFailure] = useState<MfaFailure | null>(null);
   const [passkeyMessage, setPasskeyMessage] = useState<string | null>(null);
+  const [passkeyTried, setPasskeyTried] = useState(false);
 
   const [loadAttempt, setLoadAttempt] = useState(0);
   const load = useCallback(() => setLoadAttempt((attempt) => attempt + 1), []);
@@ -194,6 +195,7 @@ export default function TwoStepScreen() {
       }
     } finally {
       setBusy(false);
+      setPasskeyTried(true);
     }
   };
 
@@ -217,6 +219,7 @@ export default function TwoStepScreen() {
         ]);
         return;
       }
+      setPasskeyTried(false);
       setStep({ name: 'passkey', options });
       await createAndRegister(options);
     } else if (action.kind === 'remove') {
@@ -633,7 +636,7 @@ export default function TwoStepScreen() {
               </ThemedText>
             ) : null}
             <CustomButton
-              title={t('common.tryAgain')}
+              title={passkeyTried ? t('common.tryAgain') : t('mfa.createPasskey')}
               handlePress={() => void createAndRegister(step.options)}
               isLoading={busy}
               containerStyles={styles.action}

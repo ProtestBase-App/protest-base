@@ -26,6 +26,17 @@ describe('CTAButton', () => {
       render(<CTAButton {...defaultProps} />);
       expect(screen.getByRole('button')).toBeTruthy();
     });
+
+    it('is named by its text alone, so icon glyphs are not read out', () => {
+      render(<CTAButton {...defaultProps} accessibilityHint="Opens the event form" />);
+      expect(screen.getByRole('button').props.accessibilityLabel).toBe('Create Event');
+      expect(screen.getByRole('button').props.accessibilityHint).toBe('Opens the event form');
+    });
+
+    it('adds a visible badge to its name', () => {
+      render(<CTAButton {...defaultProps} badge={3} />);
+      expect(screen.getByRole('button').props.accessibilityLabel).toBe('Create Event, 3');
+    });
   });
 
   describe('Variants', () => {

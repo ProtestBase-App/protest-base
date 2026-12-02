@@ -522,6 +522,26 @@ describe('Delete Account Screen', () => {
       );
     });
 
+    it('never deletes on the 6th digit alone: the person must press the button', async () => {
+      (deleteAccount as jest.Mock)
+        .mockRejectedValueOnce(reauthRequired())
+        .mockResolvedValueOnce(undefined);
+      (reauthenticate as jest.Mock).mockResolvedValue('proof-token');
+      const utils = await reachCodeStep();
+
+      fireEvent.changeText(utils.getByTestId('mfa-reauth-input'), '123456');
+      await act(async () => {
+        await Promise.resolve();
+      });
+
+      expect(reauthenticate).not.toHaveBeenCalled();
+      expect(deleteAccount).toHaveBeenCalledTimes(1);
+
+      fireEvent.press(utils.getByTestId('mfa-reauth-submit'));
+
+      await waitFor(() => expect(utils.clearAuthState).toHaveBeenCalled());
+    });
+
     // The backend takes a code from any app on the account; a recovery code is the other way.
     it('deletes with a recovery code instead of an app code', async () => {
       (deleteAccount as jest.Mock)

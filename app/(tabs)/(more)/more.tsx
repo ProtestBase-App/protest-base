@@ -1,5 +1,13 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { Alert, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  Alert,
+  Linking,
+  Pressable,
+  ScrollView,
+  type ScrollViewInstance,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
 import Animated, { Easing, withTiming } from 'react-native-reanimated';
@@ -23,7 +31,7 @@ import { createEventBackend, DuplicateEventError } from '@/services/event.servic
 import { eventCategories } from '@/constants/EventCategories';
 import { BorderRadius, IconSizes, Spacing, Typography } from '@/constants/DesignTokens';
 import { ExternalLinks } from '@/constants/ExternalLinks';
-import { Routes } from '@/constants/Routes';
+import { DynamicRoutes, Routes } from '@/constants/Routes';
 import { getThemeColors } from '@/utils/themeColors';
 import { getInstalledAppVersion } from '@/utils/appVersion';
 import { logger } from '@/utils/logger';
@@ -64,6 +72,11 @@ export default function MoreScreen() {
   const { templates, isStale: isTemplatesStale, refreshTemplates } = useTemplates();
   const { isLogged, loading } = useAuth();
   const [isCreatingFake, setCreatingFake] = React.useState(false);
+  const scrollRef = useRef<ScrollViewInstance>(null);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [isLogged]);
 
   // null means counts haven't loaded yet.
   const eventCounts = userEventCounts ?? { upcoming: 0, past: 0, draft: 0 };
@@ -181,7 +194,6 @@ export default function MoreScreen() {
     try {
       await logout();
       await clearAuthState();
-      Alert.alert(t('common.success'), t('more.logoutSuccess'));
       router.replace(Routes.EXPLORE);
     } catch (error) {
       logger.warn('[MoreScreen] Logout failed', {
@@ -274,6 +286,7 @@ export default function MoreScreen() {
     <ThemedView style={styles.wrapper}>
       <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
         <ScrollView
+          ref={scrollRef}
           style={styles.scrollView}
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
@@ -438,7 +451,7 @@ export default function MoreScreen() {
                       <ThemedText
                         testID="btn-more-sign-in"
                         accessibilityRole="link"
-                        onPress={() => router.push(Routes.SIGN_IN)}
+                        onPress={() => router.push(DynamicRoutes.signInFromMore())}
                         style={[styles.heroSignInLink, { color: themeColors.tint }]}
                       >
                         {t('more.signIn')}

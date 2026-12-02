@@ -21,6 +21,7 @@ export default function AccountScreen() {
             leftIcon="doc.text"
             variant="secondary"
             onPress={() => router.push(Routes.ACCOUNT_INFO)}
+            accessibilityHint={t('a11y.hints.openAccountInfo')}
           />
 
           {mfaEnabled ? (
@@ -29,6 +30,7 @@ export default function AccountScreen() {
               leftIcon="lock.shield"
               variant="secondary"
               onPress={() => router.push(Routes.TWO_STEP)}
+              accessibilityHint={t('a11y.hints.openTwoStep')}
               testID="btn-account-two-step"
             />
           ) : null}
@@ -38,6 +40,7 @@ export default function AccountScreen() {
             leftIcon="trash"
             variant="secondary"
             onPress={() => router.push(Routes.DELETE_ACCOUNT)}
+            accessibilityHint={t('a11y.hints.openDeleteAccount')}
           />
         </ThemedView>
       </SafeAreaView>
