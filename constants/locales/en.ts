@@ -349,6 +349,10 @@ const en: LocaleData = {
     passkeySynced: 'Synced to your other devices',
     passkeyOneDevice: 'On one device only',
     addedOn: 'Added {{date}}',
+    addedOnAt: 'Added {{date}} at {{time}}',
+    lastUsedToday: 'Last used today at {{time}}',
+    lastUsedOn: 'Last used {{date}}',
+    notUsedYet: 'Not used yet',
     remove: 'Remove',
     recoveryCodesLeft: {
       zero: 'No recovery codes left',

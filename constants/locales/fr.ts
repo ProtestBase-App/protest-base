@@ -356,6 +356,10 @@ const fr: LocaleData = {
     passkeySynced: 'Synchronisée sur vos autres appareils',
     passkeyOneDevice: 'Sur un seul appareil',
     addedOn: 'Ajoutée le {{date}}',
+    addedOnAt: 'Ajoutée le {{date}} à {{time}}',
+    lastUsedToday: "Dernière utilisation aujourd'hui à {{time}}",
+    lastUsedOn: 'Dernière utilisation le {{date}}',
+    notUsedYet: 'Pas encore utilisée',
     remove: 'Supprimer',
     recoveryCodesLeft: {
       zero: 'Plus aucun code de secours',

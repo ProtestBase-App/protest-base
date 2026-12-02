@@ -372,6 +372,10 @@ const nl = {
     passkeySynced: 'Gesynchroniseerd met je andere apparaten',
     passkeyOneDevice: 'Op één apparaat',
     addedOn: 'Toegevoegd op {{date}}',
+    addedOnAt: 'Toegevoegd op {{date}} om {{time}}',
+    lastUsedToday: 'Laatst gebruikt vandaag om {{time}}',
+    lastUsedOn: 'Laatst gebruikt op {{date}}',
+    notUsedYet: 'Nog niet gebruikt',
     remove: 'Verwijderen',
     recoveryCodesLeft: {
       zero: 'Geen herstelcodes meer',

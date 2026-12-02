@@ -92,6 +92,7 @@ export default function TwoStepScreen() {
   const [failure, setFailure] = useState<MfaFailure | null>(null);
   const [passkeyMessage, setPasskeyMessage] = useState<string | null>(null);
   const [passkeyTried, setPasskeyTried] = useState(false);
+  const [today] = useState(() => new Date().toDateString());
 
   const [loadAttempt, setLoadAttempt] = useState(0);
   const load = useCallback(() => setLoadAttempt((attempt) => attempt + 1), []);
@@ -385,6 +386,33 @@ export default function TwoStepScreen() {
       year: 'numeric',
     });
 
+  const formatTime = (iso: string) =>
+    new Date(iso).toLocaleTimeString(userLanguage, { hour: '2-digit', minute: '2-digit' });
+
+  const dayOf = (iso: string) => new Date(iso).toDateString();
+
+  const addedText = (method: MfaMethodView, methods: MfaMethodView[]) => {
+    const sharesDay = methods.some(
+      (other) =>
+        other.id !== method.id &&
+        other.type === method.type &&
+        dayOf(other.createdAt) === dayOf(method.createdAt)
+    );
+    return sharesDay
+      ? t('mfa.addedOnAt', {
+          date: formatDate(method.createdAt),
+          time: formatTime(method.createdAt),
+        })
+      : t('mfa.addedOn', { date: formatDate(method.createdAt) });
+  };
+
+  const lastUsedText = (method: MfaMethodView) => {
+    if (!method.lastUsedAt) return t('mfa.notUsedYet');
+    return dayOf(method.lastUsedAt) === today
+      ? t('mfa.lastUsedToday', { time: formatTime(method.lastUsedAt) })
+      : t('mfa.lastUsedOn', { date: formatDate(method.lastUsedAt) });
+  };
+
   const renderOverview = () => {
     if (loadFailed) {
       return (
@@ -440,7 +468,7 @@ export default function TwoStepScreen() {
                     ? t('mfa.passkeySynced')
                     : t('mfa.passkeyOneDevice')
                   : null,
-                t('mfa.addedOn', { date: formatDate(method.createdAt) }),
+                addedText(method, confirmed),
               ].filter(Boolean);
               return (
                 <View
@@ -460,6 +488,12 @@ export default function TwoStepScreen() {
                     <ThemedText type="defaultSemiBold">{methodTitle(method)}</ThemedText>
                     <ThemedText style={[styles.detail, { color: themeColors.secondaryText }]}>
                       {details.join(' · ')}
+                    </ThemedText>
+                    <ThemedText
+                      style={[styles.detail, { color: themeColors.secondaryText }]}
+                      testID={`two-step-last-used-${method.id}`}
+                    >
+                      {lastUsedText(method)}
                     </ThemedText>
                   </View>
                   <TouchableOpacity

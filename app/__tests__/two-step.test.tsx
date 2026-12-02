@@ -40,6 +40,7 @@ import {
   startTotpSetup,
 } from '@/services/mfa.service';
 import type { MfaMethodView, MfaOverview } from '@/types/mfa.types';
+import { t } from '@/utils/i18n';
 import { AuthError } from '@/utils/authError';
 import { createPasskey, getPasskeyAssertion, PasskeyError } from '@/utils/passkey';
 
@@ -131,6 +132,35 @@ describe('TwoStepScreen', () => {
     expect(utils.getByText('mfa.recoveryCodesLeft:6')).toBeTruthy();
     expect(utils.getByText('mfa.passkeySynced · mfa.addedOn')).toBeTruthy();
     expect(utils.getByTestId('two-step-add-passkey')).toBeTruthy();
+  });
+
+  it('tells two authenticator apps apart without names: time added and last use', async () => {
+    const usedToday: MfaMethodView = {
+      ...totp,
+      id: 'totp-a',
+      createdAt: '2026-12-01T09:00:00Z',
+      lastUsedAt: new Date().toISOString(),
+    };
+    const neverUsed: MfaMethodView = {
+      ...totp,
+      id: 'totp-b',
+      createdAt: '2026-12-01T13:30:00Z',
+      lastUsedAt: null,
+    };
+    const usedBefore: MfaMethodView = { ...passkey, lastUsedAt: '2026-11-15T10:00:00Z' };
+    mockOverview.mockResolvedValue(overviewWith([usedToday, neverUsed, usedBefore]));
+    const utils = renderScreen();
+
+    expect(await utils.findByTestId('two-step-method-totp-a')).toBeTruthy();
+    expect(utils.getAllByText('mfa.addedOnAt')).toHaveLength(2);
+    expect(utils.getByText('mfa.passkeySynced · mfa.addedOn')).toBeTruthy();
+    expect(utils.getByTestId('two-step-last-used-totp-a')).toHaveTextContent('mfa.lastUsedToday');
+    expect(utils.getByTestId('two-step-last-used-totp-b')).toHaveTextContent('mfa.notUsedYet');
+    expect(utils.getByTestId('two-step-last-used-passkey-1')).toHaveTextContent('mfa.lastUsedOn');
+    expect(t).toHaveBeenCalledWith(
+      'mfa.addedOnAt',
+      expect.objectContaining({ date: expect.any(String), time: expect.any(String) })
+    );
   });
 
   it('offers a passkey only next to an authenticator app while passkeys cannot stand alone', async () => {
