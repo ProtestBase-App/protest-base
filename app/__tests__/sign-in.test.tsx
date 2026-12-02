@@ -132,6 +132,20 @@ describe('SignIn Screen', () => {
         textContentType: 'password',
       });
     });
+
+    it('keeps both values when a password manager fills the two fields at once', () => {
+      const { getByTestId } = renderWithProviders(<SignIn />);
+      const email = getByTestId('input-sign-in-email');
+      const password = getByTestId('input-sign-in-password');
+
+      act(() => {
+        email.props.onChangeText('organizer@test.be');
+        password.props.onChangeText('secret123');
+      });
+
+      expect(getByTestId('input-sign-in-email').props.value).toBe('organizer@test.be');
+      expect(getByTestId('input-sign-in-password').props.value).toBe('secret123');
+    });
   });
 
   describe('Form Validation', () => {

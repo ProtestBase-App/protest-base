@@ -494,7 +494,7 @@ export default function SignIn() {
                     title={t('auth.password')}
                     value={form.password}
                     placeholder={t('auth.passwordPlaceholder')}
-                    handleChangeText={(e) => setForm({ ...form, password: e })}
+                    handleChangeText={(e) => setForm((prev) => ({ ...prev, password: e }))}
                     otherStyles={styles.margintop}
                     textContentType="password"
                     autoComplete="current-password"
