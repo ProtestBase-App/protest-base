@@ -461,13 +461,18 @@ const fr: LocaleData = {
       "Aucune application de ce téléphone n'a pu ouvrir le lien de configuration. Installez une application d'authentification, ou ajoutez ProtestBase à votre application avec la clé de configuration affichée plus bas.",
     manualKeyLabel: 'Clé de configuration',
     manualKeyHelp:
-      "Appuyez longuement sur la clé pour la copier, puis collez la clé là où votre application d'authentification permet de saisir une clé manuellement.",
+      "Copiez la clé, puis collez la clé là où votre application d'authentification permet de saisir une clé manuellement.",
+    copyKey: 'Copier la clé',
+    keyCopied: 'Clé copiée',
+    copyFailed: 'Impossible de copier. Réessayez.',
     stepCodeTitle: '2. Saisissez le code à 6 chiffres affiché par votre application',
     confirm: 'Confirmer',
     setupFailed: 'Impossible de lancer la configuration. Vérifiez votre connexion et réessayez.',
     recoveryCodesTitle: 'Enregistrez vos codes de secours',
     recoveryCodesIntro:
       "Si vous perdez votre application d'authentification, chaque code vous permet de vous connecter une fois. Gardez ces codes en lieu sûr, par exemple dans un gestionnaire de mots de passe : ils ne seront plus affichés.",
+    copyRecoveryCodes: 'Copier les codes',
+    recoveryCodesCopied: 'Codes copiés',
     shareRecoveryCodes: 'Partager les codes',
     recoveryCodesShareTitle: 'Codes de secours ProtestBase',
     savedRecoveryCodes: 'Je les ai enregistrés',
@@ -2063,6 +2068,9 @@ const fr: LocaleData = {
       openAuthenticator:
         "Ouvre une application d'authentification de ce téléphone pour y ajouter votre compte",
       shareRecoveryCodes: 'Ouvre le menu de partage avec vos codes de secours',
+      copyKey:
+        "Copie la clé de configuration pour la coller dans votre application d'authentification",
+      copyRecoveryCodes: 'Copie vos codes de secours pour les coller en lieu sûr',
       cancelCodeStep: "Revient à l'étape du mot de passe",
       goBack: "Revient à l'écran précédent",
       closeScreen: 'Ferme cet écran',

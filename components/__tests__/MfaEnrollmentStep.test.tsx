@@ -21,8 +21,10 @@ jest.mock('@/utils/passkey', () => ({
 }));
 jest.mock('@/services/auth.service', () => ({ storeSession: jest.fn() }));
 jest.mock('@/utils/urlSafety', () => ({ openTotpSetupUri: jest.fn() }));
+jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(() => Promise.resolve(true)) }));
 
 import React from 'react';
+import * as Clipboard from 'expo-clipboard';
 import { Alert, Share } from 'react-native';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import MfaEnrollmentStep from '@/components/auth/MfaEnrollmentStep';
@@ -110,6 +112,18 @@ describe('MfaEnrollmentStep', () => {
     expect(mockStart).toHaveBeenCalledTimes(1);
   });
 
+  it('copies the setup key in one tap, as a secret', async () => {
+    renderStep();
+
+    fireEvent.press(await screen.findByTestId('mfa-copy-key'));
+
+    await waitFor(() => expect(screen.getByText('mfa.keyCopied')).toBeTruthy());
+    expect(Clipboard.setStringAsync).toHaveBeenCalledWith(
+      'AAAABBBBCCCCDDDD',
+      expect.objectContaining({ android: { isSensitive: true } })
+    );
+  });
+
   it('lays out the two steps with no QR code, since the authenticator is on this phone', async () => {
     renderStep();
 
@@ -195,6 +209,21 @@ describe('MfaEnrollmentStep', () => {
       })
     );
     shareSpy.mockRestore();
+  });
+
+  it('copies the recovery codes in one tap, one per line', async () => {
+    mockConfirm.mockResolvedValueOnce(signIn);
+    renderStep();
+
+    await confirmWithCode();
+    fireEvent.press(await screen.findByTestId('mfa-copy-recovery-codes'));
+
+    await waitFor(() => expect(screen.getByText('mfa.recoveryCodesCopied')).toBeTruthy());
+    expect(Clipboard.setStringAsync).toHaveBeenCalledWith(
+      'ABCDE-23456\nFGHJK-78923',
+      expect.objectContaining({ android: { isSensitive: true } })
+    );
+    expect(screen.getByTestId('mfa-recovery-codes-saved')).toBeTruthy();
   });
 
   it('keeps the codes on screen when the session cannot be stored', async () => {

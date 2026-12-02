@@ -7,6 +7,7 @@ import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { PillButton } from '@/components/ui/PillButton';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { useCopySecret } from '@/hooks/useCopySecret';
 import { useOverlayFocus } from '@/hooks/useOverlayFocus';
 import { BorderRadius, Spacing, Typography } from '@/constants/DesignTokens';
 import { storeSession } from '@/services/auth.service';
@@ -379,6 +380,7 @@ export function SetupView({
   backHint = t('a11y.hints.backToSignIn'),
 }: SetupViewProps) {
   const headingRef = useOverlayFocus();
+  const keyCopy = useCopySecret(t('mfa.keyCopied'));
 
   return (
     <ThemedView style={styles.container}>
@@ -435,6 +437,15 @@ export function SetupView({
               {setup.manualKey}
             </ThemedText>
           </ThemedView>
+          <PillButton
+            label={keyCopy.copied ? t('mfa.keyCopied') : t('mfa.copyKey')}
+            onPress={() => void keyCopy.copy(setup.manualKey)}
+            variant="outline"
+            leftIcon={keyCopy.copied ? 'checkmark.circle.fill' : 'doc.on.doc'}
+            accessibilityHint={t('a11y.hints.copyKey')}
+            style={styles.copyKey}
+            testID="mfa-copy-key"
+          />
           <ThemedText style={[styles.help, { color: themeColors.subtleText }]}>
             {t('mfa.manualKeyHelp')}
           </ThemedText>
@@ -527,6 +538,9 @@ const styles = StyleSheet.create({
     fontSize: Typography.sizes.xs,
     lineHeight: 16,
     marginTop: Spacing.xs,
+  },
+  copyKey: {
+    marginTop: Spacing.sm,
   },
   back: {
     alignSelf: 'center',
