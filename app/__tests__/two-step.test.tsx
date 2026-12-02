@@ -161,6 +161,9 @@ describe('TwoStepScreen', () => {
       'mfa.addedOnAt',
       expect.objectContaining({ date: expect.any(String), time: expect.any(String) })
     );
+    expect(utils.getByTestId('two-step-remove-totp-a').props.accessibilityLabel).toBe(
+      'mfa.remove mfa.methodAuthenticator, mfa.addedOnAt'
+    );
   });
 
   it('offers a passkey only next to an authenticator app while passkeys cannot stand alone', async () => {

@@ -462,13 +462,14 @@ export default function TwoStepScreen() {
             ]}
           >
             {confirmed.map((method, index) => {
+              const added = addedText(method, confirmed);
               const details = [
                 method.passkey
                   ? method.passkey.backedUp
                     ? t('mfa.passkeySynced')
                     : t('mfa.passkeyOneDevice')
                   : null,
-                addedText(method, confirmed),
+                added,
               ].filter(Boolean);
               return (
                 <View
@@ -498,7 +499,7 @@ export default function TwoStepScreen() {
                   </View>
                   <TouchableOpacity
                     accessibilityRole="button"
-                    accessibilityLabel={`${t('mfa.remove')} ${methodTitle(method)}`}
+                    accessibilityLabel={`${t('mfa.remove')} ${methodTitle(method)}, ${added}`}
                     accessibilityHint={t('a11y.hints.removeMethod')}
                     onPress={() => start({ kind: 'remove', method })}
                     style={styles.remove}
