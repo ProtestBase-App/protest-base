@@ -714,7 +714,8 @@ const styles = StyleSheet.create({
   },
   container: {
     paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.xl,
+    paddingTop: Spacing.xl,
+    paddingBottom: Spacing.xl + Spacing.bottomTabOffset,
   },
   text: {
     fontFamily: Typography.families.regular,
