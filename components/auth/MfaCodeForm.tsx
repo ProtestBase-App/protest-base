@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { AccessibilityInfo, StyleSheet, TouchableOpacity } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Platform, StyleSheet, TouchableOpacity } from 'react-native';
 import FormField from '@/components/FormField';
 import CustomButton from '@/components/CustomButton';
 import { ThemedText } from '@/components/ThemedText';
@@ -8,7 +8,13 @@ import { useColorScheme } from '@/hooks/useColorScheme';
 import { Spacing, Typography } from '@/constants/DesignTokens';
 import type { MfaCodeMethod } from '@/types/mfa.types';
 import { t } from '@/utils/i18n';
-import { isMfaBlocked, isWellFormedMfaCode, normalizeMfaCode, type MfaFailure } from '@/utils/mfa';
+import {
+  isMfaBlocked,
+  isWellFormedMfaCode,
+  mfaFailureMessage,
+  normalizeMfaCode,
+  type MfaFailure,
+} from '@/utils/mfa';
 import { getThemeColors } from '@/utils/themeColors';
 
 // The lock countdown is shown in whole minutes.
@@ -27,31 +33,8 @@ export interface MfaCodeFormProps {
   onSubmit: (method: MfaCodeMethod, code: string) => void;
   /** The user typed or switched codes: a stale failure can go. */
   onEdit?: () => void;
+  autoSubmit?: boolean;
   testID: string;
-}
-
-function failureMessage(failure: MfaFailure | null, now: number): string | null {
-  if (!failure) return null;
-  switch (failure.kind) {
-    case 'wrongCode':
-      if (failure.attemptsRemaining === 0) return t('mfa.blocked');
-      return failure.attemptsRemaining === null
-        ? t('mfa.wrongCode')
-        : `${t('mfa.wrongCode')} ${t('mfa.attemptsLeft', { count: failure.attemptsRemaining })}`;
-    case 'locked': {
-      if (failure.until === null) return t('mfa.blocked');
-      const minutes = Math.ceil((failure.until - now) / 60_000);
-      return minutes > 0 ? t('mfa.lockedFor', { count: minutes }) : null;
-    }
-    case 'rateLimited':
-      return t('errors.rateLimit.message');
-    case 'network':
-      return t('errors.network');
-    case 'other':
-      return failure.message || t('errors.unknownError');
-    case 'restart':
-      return null;
-  }
 }
 
 /** One code field for every second-factor step: sign-in, setup and step-up. */
@@ -64,6 +47,7 @@ export default function MfaCodeForm({
   failure,
   onSubmit,
   onEdit,
+  autoSubmit = false,
   testID,
 }: MfaCodeFormProps) {
   const themeColors = getThemeColors(useColorScheme());
@@ -71,6 +55,16 @@ export default function MfaCodeForm({
   const [code, setCode] = useState('');
   const [formatError, setFormatError] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  const autoSentRef = useRef<string | null>(null);
+  const awaitingRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!submitting) awaitingRef.current = null;
+  }, [submitting]);
+
+  useEffect(() => {
+    if (failure) awaitingRef.current = null;
+  }, [failure]);
 
   const lockUntil = failure?.kind === 'locked' ? failure.until : null;
   useEffect(() => {
@@ -87,18 +81,29 @@ export default function MfaCodeForm({
 
   // The field's label carries the message, but a screen reader only reads it on focus.
   useEffect(() => {
-    const message = formatError ?? failureMessage(failure, Date.now());
+    const message = formatError ?? mfaFailureMessage(failure, Date.now());
     if (message) AccessibilityInfo.announceForAccessibility(message);
   }, [failure, formatError]);
 
   const blocked = isMfaBlocked(failure, now);
-  const message = formatError ?? failureMessage(failure, now);
+  const message = formatError ?? mfaFailureMessage(failure, now);
   const isAuthenticator = method === 'totp';
+
+  const send = (sent: MfaCodeMethod, normalized: string) => {
+    awaitingRef.current = normalized;
+    onSubmit(sent, normalized);
+  };
 
   const handleChange = (text: string) => {
     setCode(text);
     setFormatError(null);
     onEdit?.();
+    if (!autoSubmit || !isAuthenticator || submitting || blocked) return;
+    if (!isWellFormedMfaCode('totp', text)) return;
+    const normalized = normalizeMfaCode('totp', text);
+    if (autoSentRef.current === normalized) return;
+    autoSentRef.current = normalized;
+    send('totp', normalized);
   };
 
   const switchMethod = () => {
@@ -115,7 +120,9 @@ export default function MfaCodeForm({
       setFormatError(isAuthenticator ? t('mfa.invalidCodeFormat') : t('mfa.invalidRecoveryFormat'));
       return;
     }
-    onSubmit(method, normalizeMfaCode(method, code));
+    const normalized = normalizeMfaCode(method, code);
+    if (awaitingRef.current === normalized) return;
+    send(method, normalized);
   };
 
   const introText = intro?.[method];
@@ -137,7 +144,9 @@ export default function MfaCodeForm({
         keyboardType={isAuthenticator ? 'number-pad' : 'default'}
         autoCapitalize={isAuthenticator ? 'none' : 'characters'}
         autoCorrect={false}
-        autoComplete={isAuthenticator ? 'one-time-code' : 'off'}
+        autoComplete={
+          isAuthenticator ? (Platform.OS === 'android' ? '2fa-app-otp' : 'one-time-code') : 'off'
+        }
         textContentType={isAuthenticator ? 'oneTimeCode' : 'none'}
         maxLength={isAuthenticator ? 8 : 16}
         returnKeyType="done"

@@ -1563,7 +1563,7 @@ describe('EventForm — co-organizer cap', () => {
     );
     const field = screen.getByTestId('dropdown-event-co-organizers');
     // The limit hint is surfaced...
-    expect(within(field).getByText(/up to 10 co-organizers/i)).toBeTruthy();
+    expect(within(field).getByText(/up to 10 groups organizing with you/i)).toBeTruthy();
     // ...and focusing the search offers no addable options.
     fireEvent(within(field).getByDisplayValue(''), 'focus');
     expect(within(field).queryByLabelText('Org A')).toBeNull();

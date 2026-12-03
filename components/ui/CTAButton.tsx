@@ -14,6 +14,7 @@ interface CTAButtonProps {
   badge?: number | string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
+  accessibilityHint?: string;
 }
 
 export function CTAButton({
@@ -24,6 +25,7 @@ export function CTAButton({
   badge,
   style,
   testID,
+  accessibilityHint,
 }: CTAButtonProps) {
   const isPrimary = variant === 'primary';
   const colorScheme = useColorScheme();
@@ -63,6 +65,8 @@ export function CTAButton({
       ]}
       onPress={onPress}
       accessibilityRole="button"
+      accessibilityLabel={showBadge ? `${text}, ${badgeText}` : text}
+      accessibilityHint={accessibilityHint}
       testID={testID}
     >
       <IconSymbol name={leftIcon} size={IconSizes.md} color={iconColor} />

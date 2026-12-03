@@ -2,8 +2,10 @@ import { AxiosError, AxiosHeaders } from 'axios';
 import { AuthError } from '@/utils/authError';
 import {
   acceptsAuthenticatorCode,
+  acceptsPasskey,
   describeMfaFailure,
   isMfaBlocked,
+  isPasskeyGone,
   isWellFormedMfaCode,
   normalizeMfaCode,
   secondStepFromError,
@@ -219,5 +221,33 @@ describe('isMfaBlocked', () => {
     expect(isMfaBlocked({ kind: 'locked', until: NOW + 1 }, NOW)).toBe(true);
     expect(isMfaBlocked({ kind: 'locked', until: NOW }, NOW)).toBe(false);
     expect(isMfaBlocked({ kind: 'network' }, NOW)).toBe(false);
+  });
+});
+
+describe('acceptsPasskey', () => {
+  it('is true only when the account has a passkey the server takes', () => {
+    expect(acceptsPasskey(['totp', 'webauthn'])).toBe(true);
+    expect(acceptsPasskey(['webauthn'])).toBe(true);
+    expect(acceptsPasskey(['totp'])).toBe(false);
+    expect(acceptsPasskey([])).toBe(false);
+  });
+});
+
+describe('isPasskeyGone', () => {
+  it('is true when the passkey was removed or the server has passkeys off', () => {
+    expect(isPasskeyGone(new AuthError('x', { code: 'MFA_METHOD_NOT_FOUND', status: 404 }))).toBe(
+      true
+    );
+    expect(
+      isPasskeyGone(new AuthError('x', { code: 'WEBAUTHN_NOT_CONFIGURED', status: 503 }))
+    ).toBe(true);
+  });
+
+  it('is false for any other failure', () => {
+    expect(isPasskeyGone(new AuthError('x', { code: 'MFA_CHALLENGE_INVALID', status: 401 }))).toBe(
+      false
+    );
+    expect(isPasskeyGone(new Error('Network Error'))).toBe(false);
+    expect(isPasskeyGone(undefined)).toBe(false);
   });
 });

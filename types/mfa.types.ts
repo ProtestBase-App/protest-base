@@ -1,6 +1,6 @@
 import type { User } from '@/types/auth.types';
+import type { PasskeyCreationOptions, PasskeyRequestOptions } from '@/types/passkey.types';
 
-/** The ways this app can answer a second-factor challenge (passkeys come later). */
 export type MfaCodeMethod = 'totp' | 'recovery';
 
 /** 403 MFA_REQUIRED at login: the account has a factor, so the password was only the first step. */
@@ -47,6 +47,19 @@ export interface MfaSignInData {
   recoveryCodesRemaining?: number;
   /** After enrolment: the recovery codes, shown once. */
   recoveryCodes?: string[];
+  reauthToken?: string;
+  reauthExpiresIn?: number;
+}
+
+export interface AddFactorProof {
+  token: string;
+  expiresAt: number;
+}
+
+export interface MfaSignInResult {
+  user: User;
+  recoveryCodesRemaining?: number;
+  addFactorProof?: AddFactorProof;
 }
 
 export interface MfaSignInResponse {
@@ -64,4 +77,65 @@ export interface TotpSetupResponse {
 export interface ReauthResponse {
   success: true;
   data: { reauthToken: string; expiresIn: number };
+}
+
+export interface MfaPasskeyOptionsResponse {
+  success: true;
+  data: { options: PasskeyRequestOptions };
+}
+
+export interface PasskeySignInOptionsResponse {
+  success: true;
+  data: { challengeId: string; options: PasskeyRequestOptions };
+}
+
+export interface MfaMethodView {
+  id: string;
+  type: 'totp' | 'webauthn';
+  label: string | null;
+  confirmed: boolean;
+  createdAt: string;
+  lastUsedAt: string | null;
+  passkey?: { deviceType: string | null; backedUp: boolean; transports: string[] };
+}
+
+export interface MfaOverview {
+  methods: MfaMethodView[];
+  recoveryCodesRemaining: number;
+  policy: { policy: string; required: boolean; requiredFrom: string | null };
+}
+
+export interface MfaOverviewResponse {
+  success: true;
+  data: MfaOverview;
+}
+
+export interface MfaFactorChange {
+  recoveryCodes?: string[];
+  otherSessionsRevoked: number;
+}
+
+export interface MfaFactorChangeResponse {
+  success: true;
+  data: MfaFactorChange & { confirmed?: boolean; methodId?: string };
+}
+
+export interface PasskeyRegisterOptionsResponse {
+  success: true;
+  data: { options: PasskeyCreationOptions };
+}
+
+export interface MfaMethodRemoveResponse {
+  success: true;
+  data: { remainingFactors: number; otherSessionsRevoked: number };
+}
+
+export interface RecoveryCodesResponse {
+  success: true;
+  data: { recoveryCodes: string[] };
+}
+
+export interface EnrollPasskeyOptionsResponse {
+  success: true;
+  data: { options: PasskeyCreationOptions };
 }

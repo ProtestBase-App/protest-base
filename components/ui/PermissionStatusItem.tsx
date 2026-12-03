@@ -83,7 +83,7 @@ export function PermissionStatusItem({
       case 'denied':
         return statusLabels.denied;
       case 'notUsed':
-        return statusLabels.notUsed ?? '-';
+        return statusLabels.notUsed ?? '';
       case 'undetermined':
       default:
         return statusLabels.undetermined;

@@ -5,6 +5,7 @@ import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { PillButton } from '@/components/ui/PillButton';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { useCopySecret } from '@/hooks/useCopySecret';
 import { useOverlayFocus } from '@/hooks/useOverlayFocus';
 import { BorderRadius, Spacing, Typography } from '@/constants/DesignTokens';
 import { t } from '@/utils/i18n';
@@ -22,6 +23,7 @@ export interface RecoveryCodesPanelProps {
 export default function RecoveryCodesPanel({ codes, saving, onSaved }: RecoveryCodesPanelProps) {
   const themeColors = getThemeColors(useColorScheme());
   const headingRef = useOverlayFocus();
+  const codesCopy = useCopySecret(t('mfa.recoveryCodesCopied'));
 
   const share = async () => {
     try {
@@ -57,6 +59,15 @@ export default function RecoveryCodesPanel({ codes, saving, onSaved }: RecoveryC
           </ThemedText>
         ))}
       </ThemedView>
+      <PillButton
+        label={codesCopy.copied ? t('mfa.recoveryCodesCopied') : t('mfa.copyRecoveryCodes')}
+        onPress={() => void codesCopy.copy(codes.join('\n'))}
+        variant="outline"
+        leftIcon={codesCopy.copied ? 'checkmark.circle.fill' : 'doc.on.doc'}
+        accessibilityHint={t('a11y.hints.copyRecoveryCodes')}
+        style={styles.share}
+        testID="mfa-copy-recovery-codes"
+      />
       <PillButton
         label={t('mfa.shareRecoveryCodes')}
         onPress={share}

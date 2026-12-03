@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import MfaCodeForm from '@/components/auth/MfaCodeForm';
 import RecoveryCodesPanel from '@/components/auth/RecoveryCodesPanel';
 import CustomButton from '@/components/CustomButton';
@@ -7,25 +7,35 @@ import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { PillButton } from '@/components/ui/PillButton';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { useCopySecret } from '@/hooks/useCopySecret';
 import { useOverlayFocus } from '@/hooks/useOverlayFocus';
 import { BorderRadius, Spacing, Typography } from '@/constants/DesignTokens';
 import { storeSession } from '@/services/auth.service';
 import {
+  addFactorProofFrom,
   clearPendingEnrollment,
+  confirmPasskeyEnrollment,
   confirmTotpEnrollment,
+  getEnrollPasskeyOptions,
   startTotpEnrollment,
 } from '@/services/mfa.service';
 import type { User } from '@/types/auth.types';
-import type { MfaEnrollment, MfaSignInData, TotpSetup } from '@/types/mfa.types';
+import type { AddFactorProof, MfaEnrollment, MfaSignInData, TotpSetup } from '@/types/mfa.types';
 import { t } from '@/utils/i18n';
 import { logger } from '@/utils/logger';
-import { describeMfaFailure, type MfaFailure } from '@/utils/mfa';
+import {
+  acceptsPasskey,
+  describeMfaFailure,
+  mfaFailureMessage,
+  type MfaFailure,
+} from '@/utils/mfa';
+import { createPasskey, deviceMaySupportPasskeys, PasskeyError } from '@/utils/passkey';
 import { getThemeColors } from '@/utils/themeColors';
 import { openTotpSetupUri } from '@/utils/urlSafety';
 
 export interface MfaEnrollmentStepProps {
   enrollment: MfaEnrollment;
-  onSignedIn: (user: User) => void;
+  onSignedIn: (user: User, backup?: AddFactorProof) => void;
   /** Back to the password: the user chose to, or the enrolment can't go on. */
   onRestart: () => void;
   /** True while the new recovery codes are on screen, when nothing may leave the step. */
@@ -36,7 +46,7 @@ export interface MfaEnrollmentStepProps {
 
 type RestartReason = Extract<MfaFailure, { kind: 'restart' }>['reason'];
 
-type Stage = 'loading' | 'setupFailed' | 'setup' | 'codes';
+export type Stage = 'loading' | 'setupFailed' | 'setup' | 'codes';
 
 /**
  * Enrolment the backend demands at sign-in: add the account to an authenticator app, confirm
@@ -58,6 +68,15 @@ export default function MfaEnrollmentStep({
   const [submitting, setSubmitting] = useState(false);
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState<MfaFailure | null>(null);
+  const [method, setMethod] = useState<'passkey' | 'totp'>(() =>
+    enrollment.methods[0] === 'webauthn' &&
+    acceptsPasskey(enrollment.methods) &&
+    deviceMaySupportPasskeys()
+      ? 'passkey'
+      : 'totp'
+  );
+  const [passkeyMessage, setPasskeyMessage] = useState<string | null>(null);
+  const [backup, setBackup] = useState<AddFactorProof | undefined>(undefined);
 
   // Read through a ref so a new callback from the parent doesn't fetch the setup again.
   const onRestartRef = useRef(onRestart);
@@ -80,6 +99,7 @@ export default function MfaEnrollmentStep({
   const [setupAttempt, setSetupAttempt] = useState(0);
 
   useEffect(() => {
+    if (method !== 'totp') return;
     let active = true;
     startTotpEnrollment(enrollment.enrollmentToken).then(
       (next) => {
@@ -100,19 +120,20 @@ export default function MfaEnrollmentStep({
     return () => {
       active = false;
     };
-  }, [enrollment.enrollmentToken, restart, setupAttempt]);
+  }, [enrollment.enrollmentToken, method, restart, setupAttempt]);
 
   const retrySetup = () => {
     setStage('loading');
     setSetupAttempt((attempt) => attempt + 1);
   };
 
-  const finish = async (data: MfaSignInData) => {
+  const finish = async (data: MfaSignInData, proof: AddFactorProof | undefined = backup) => {
     setSaving(true);
     try {
       const user = await storeSession(data);
       onCodesShownChange(false);
-      onSignedIn(user);
+      if (proof) onSignedIn(user, proof);
+      else onSignedIn(user);
     } catch (error) {
       logger.warn('[MFA] Could not store the new session', {
         error: error instanceof Error ? error.message : String(error),
@@ -156,6 +177,57 @@ export default function MfaEnrollmentStep({
     }
   };
 
+  const switchToAuthenticator = () => {
+    setPasskeyMessage(null);
+    setStage('loading');
+    setMethod('totp');
+  };
+
+  const enrollWithPasskey = async () => {
+    if (submitting) return;
+    if (Date.now() >= expiresAt) {
+      restart('expired');
+      return;
+    }
+    setSubmitting(true);
+    onBusyChange?.(true);
+    setPasskeyMessage(null);
+    try {
+      const options = await getEnrollPasskeyOptions(enrollment.enrollmentToken);
+      const registration = await createPasskey(options);
+      const data = await confirmPasskeyEnrollment(enrollment.enrollmentToken, registration);
+      void clearPendingEnrollment();
+      const proof = addFactorProofFrom(data);
+      setBackup(proof);
+      if (data.recoveryCodes?.length) {
+        setSignIn(data);
+        setStage('codes');
+        onCodesShownChange(true);
+      } else {
+        await finish(data, proof);
+      }
+    } catch (error) {
+      if (error instanceof PasskeyError) {
+        if (error.reason === 'unsupported') switchToAuthenticator();
+        else if (error.reason !== 'cancelled') setPasskeyMessage(t('mfa.enrollPasskeyFailed'));
+        return;
+      }
+      if ((error as { code?: unknown } | null)?.code === 'MFA_AUTHENTICATOR_REQUIRED') {
+        switchToAuthenticator();
+        return;
+      }
+      const next = describeMfaFailure(error);
+      if (next.kind === 'restart') {
+        restart(next.reason);
+      } else {
+        setPasskeyMessage(mfaFailureMessage(next, Date.now()) ?? t('mfa.enrollPasskeyFailed'));
+      }
+    } finally {
+      setSubmitting(false);
+      onBusyChange?.(false);
+    }
+  };
+
   const openAuthenticator = async () => {
     if (!setup) return;
     if (!(await openTotpSetupUri(setup.otpauthUri))) {
@@ -169,6 +241,19 @@ export default function MfaEnrollmentStep({
         codes={signIn.recoveryCodes}
         saving={saving}
         onSaved={() => finish(signIn)}
+      />
+    );
+  }
+
+  if (method === 'passkey') {
+    return (
+      <PasskeyChoiceView
+        submitting={submitting}
+        message={passkeyMessage}
+        onUsePasskey={() => void enrollWithPasskey()}
+        onUseAuthenticator={switchToAuthenticator}
+        onRestart={onRestart}
+        themeColors={themeColors}
       />
     );
   }
@@ -189,7 +274,78 @@ export default function MfaEnrollmentStep({
   );
 }
 
-interface SetupViewProps {
+interface PasskeyChoiceViewProps {
+  submitting: boolean;
+  message: string | null;
+  onUsePasskey: () => void;
+  onUseAuthenticator: () => void;
+  onRestart: () => void;
+  themeColors: ReturnType<typeof getThemeColors>;
+}
+
+function PasskeyChoiceView({
+  submitting,
+  message,
+  onUsePasskey,
+  onUseAuthenticator,
+  onRestart,
+  themeColors,
+}: PasskeyChoiceViewProps) {
+  const headingRef = useOverlayFocus();
+
+  return (
+    <ThemedView style={styles.container}>
+      <View ref={headingRef} accessible accessibilityRole="header" style={styles.heading}>
+        <ThemedText type="title">{t('mfa.enrollTitle')}</ThemedText>
+      </View>
+      <ThemedText style={[styles.text, { color: themeColors.secondaryText }]}>
+        {t('mfa.enrollPasskeyIntro')}
+      </ThemedText>
+      <CustomButton
+        title={t('mfa.enrollWithPasskey')}
+        handlePress={onUsePasskey}
+        isLoading={submitting}
+        containerStyles={styles.section}
+        accessibilityHint={t('a11y.hints.enrollWithPasskey')}
+        testID="mfa-enroll-passkey"
+      />
+      {message ? (
+        <ThemedText
+          style={[styles.text, styles.message, { color: themeColors.errorText }]}
+          testID="mfa-enroll-passkey-message"
+        >
+          {message}
+        </ThemedText>
+      ) : null}
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityHint={t('a11y.hints.enrollWithAuthenticator')}
+        onPress={onUseAuthenticator}
+        disabled={submitting}
+        style={[styles.back, submitting && styles.disabled]}
+        testID="mfa-enroll-use-authenticator"
+      >
+        <ThemedText style={[styles.backText, { color: themeColors.tint }]}>
+          {t('mfa.enrollWithAuthenticator')}
+        </ThemedText>
+      </TouchableOpacity>
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityHint={t('a11y.hints.backToSignIn')}
+        onPress={onRestart}
+        disabled={submitting}
+        style={[styles.back, submitting && styles.disabled]}
+        testID="mfa-back-to-sign-in"
+      >
+        <ThemedText style={[styles.backText, { color: themeColors.tint }]}>
+          {t('mfa.backToSignIn')}
+        </ThemedText>
+      </TouchableOpacity>
+    </ThemedView>
+  );
+}
+
+export interface SetupViewProps {
   stage: Stage;
   setup: TotpSetup | null;
   submitting: boolean;
@@ -200,10 +356,14 @@ interface SetupViewProps {
   onEdit: () => void;
   onRestart: () => void;
   themeColors: ReturnType<typeof getThemeColors>;
+  title?: string;
+  intro?: string;
+  backLabel?: string;
+  backHint?: string;
 }
 
 // Its own component so the heading takes the screen reader's focus when the step opens.
-function SetupView({
+export function SetupView({
   stage,
   setup,
   submitting,
@@ -214,17 +374,21 @@ function SetupView({
   onEdit,
   onRestart,
   themeColors,
+  title = t('mfa.enrollTitle'),
+  intro = t('mfa.enrollIntro'),
+  backLabel = t('mfa.backToSignIn'),
+  backHint = t('a11y.hints.backToSignIn'),
 }: SetupViewProps) {
   const headingRef = useOverlayFocus();
+  const keyCopy = useCopySecret(t('mfa.keyCopied'));
+  const [showQr, setShowQr] = useState(false);
 
   return (
     <ThemedView style={styles.container}>
       <View ref={headingRef} accessible accessibilityRole="header" style={styles.heading}>
-        <ThemedText type="title">{t('mfa.enrollTitle')}</ThemedText>
+        <ThemedText type="title">{title}</ThemedText>
       </View>
-      <ThemedText style={[styles.text, { color: themeColors.secondaryText }]}>
-        {t('mfa.enrollIntro')}
-      </ThemedText>
+      <ThemedText style={[styles.text, { color: themeColors.secondaryText }]}>{intro}</ThemedText>
 
       {stage === 'loading' ? (
         <ActivityIndicator style={styles.loader} color={themeColors.tint} />
@@ -243,7 +407,6 @@ function SetupView({
         </ThemedView>
       ) : null}
 
-      {/* No QR code: the authenticator app is on this same phone, so there's nothing to scan with. */}
       {stage === 'setup' && setup ? (
         <ThemedView style={styles.section}>
           <ThemedText type="defaultSemiBold" accessibilityRole="header" style={styles.stepTitle}>
@@ -274,9 +437,46 @@ function SetupView({
               {setup.manualKey}
             </ThemedText>
           </ThemedView>
+          <PillButton
+            label={keyCopy.copied ? t('mfa.keyCopied') : t('mfa.copyKey')}
+            onPress={() => void keyCopy.copy(setup.manualKey)}
+            variant="outline"
+            leftIcon={keyCopy.copied ? 'checkmark.circle.fill' : 'doc.on.doc'}
+            accessibilityHint={t('a11y.hints.copyKey')}
+            style={styles.copyKey}
+            testID="mfa-copy-key"
+          />
           <ThemedText style={[styles.help, { color: themeColors.subtleText }]}>
             {t('mfa.manualKeyHelp')}
           </ThemedText>
+          {setup.qrDataUri ? (
+            <>
+              <TouchableOpacity
+                onPress={() => setShowQr((shown) => !shown)}
+                accessibilityRole="button"
+                accessibilityLabel={showQr ? t('mfa.hideQrCode') : t('mfa.showQrCode')}
+                accessibilityHint={t('a11y.hints.toggleQrCode')}
+                accessibilityState={{ expanded: showQr }}
+                style={styles.qrToggle}
+                testID="mfa-toggle-qr"
+              >
+                <ThemedText style={[styles.qrToggleText, { color: themeColors.tint }]}>
+                  {showQr ? t('mfa.hideQrCode') : t('mfa.showQrCode')}
+                </ThemedText>
+              </TouchableOpacity>
+              {showQr ? (
+                <View style={styles.qrBox}>
+                  <Image
+                    source={{ uri: setup.qrDataUri }}
+                    style={styles.qr}
+                    accessibilityIgnoresInvertColors
+                    aria-label={t('mfa.qrCodeLabel')}
+                    testID="mfa-qr-code"
+                  />
+                </View>
+              ) : null}
+            </>
+          ) : null}
 
           <ThemedText
             type="defaultSemiBold"
@@ -293,6 +493,7 @@ function SetupView({
             failure={failure}
             onSubmit={onConfirm}
             onEdit={onEdit}
+            autoSubmit
             testID="mfa-enroll"
           />
         </ThemedView>
@@ -300,15 +501,13 @@ function SetupView({
 
       <TouchableOpacity
         accessibilityRole="button"
-        accessibilityHint={t('a11y.hints.backToSignIn')}
+        accessibilityHint={backHint}
         onPress={onRestart}
         disabled={submitting}
         style={[styles.back, submitting && styles.disabled]}
         testID="mfa-back-to-sign-in"
       >
-        <ThemedText style={[styles.backText, { color: themeColors.tint }]}>
-          {t('mfa.backToSignIn')}
-        </ThemedText>
+        <ThemedText style={[styles.backText, { color: themeColors.tint }]}>{backLabel}</ThemedText>
       </TouchableOpacity>
     </ThemedView>
   );
@@ -329,6 +528,9 @@ const styles = StyleSheet.create({
   },
   loader: {
     marginVertical: Spacing.xl,
+  },
+  message: {
+    marginTop: Spacing.sm,
   },
   section: {
     marginTop: Spacing.lg,
@@ -365,6 +567,30 @@ const styles = StyleSheet.create({
     fontSize: Typography.sizes.xs,
     lineHeight: 16,
     marginTop: Spacing.xs,
+  },
+  copyKey: {
+    marginTop: Spacing.sm,
+  },
+  qrToggle: {
+    alignSelf: 'flex-start',
+    minHeight: 44,
+    justifyContent: 'center',
+    marginTop: Spacing.xs,
+  },
+  qrToggleText: {
+    fontFamily: Typography.families.semiBold,
+    fontSize: Typography.sizes.sm,
+  },
+  qrBox: {
+    alignSelf: 'center',
+    backgroundColor: 'white',
+    borderRadius: BorderRadius.md,
+    padding: Spacing.md,
+    marginTop: Spacing.xs,
+  },
+  qr: {
+    width: 200,
+    height: 200,
   },
   back: {
     alignSelf: 'center',

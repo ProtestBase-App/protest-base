@@ -273,6 +273,10 @@ describe('version.service', () => {
       expect((await checkAppVersion()).features).toEqual({
         recurringEvents: true,
         titleOnlyDrafts: false,
+        passkeySignIn: false,
+        mfa: false,
+        passkeys: false,
+        passkeysStandalone: false,
       });
     });
 
@@ -284,6 +288,10 @@ describe('version.service', () => {
       expect((await checkAppVersion()).features).toEqual({
         recurringEvents: false,
         titleOnlyDrafts: true,
+        passkeySignIn: false,
+        mfa: false,
+        passkeys: false,
+        passkeysStandalone: false,
       });
     });
 
@@ -298,12 +306,39 @@ describe('version.service', () => {
       }
     );
 
+    it('turns passkey sign-in on only when the backend says true', async () => {
+      mockApi.get.mockResolvedValueOnce(makeConfigResponse({ features: { passkeySignIn: true } }));
+
+      expect((await checkAppVersion()).features.passkeySignIn).toBe(true);
+    });
+
+    it.each(['true', 1, null])('keeps passkey sign-in off for %j', async (value) => {
+      mockApi.get.mockResolvedValueOnce(makeConfigResponse({ features: { passkeySignIn: value } }));
+
+      expect((await checkAppVersion()).features.passkeySignIn).toBe(false);
+    });
+
+    it.each(['mfa', 'passkeys', 'passkeysStandalone'] as const)(
+      'turns %s on only when the backend says true',
+      async (flag) => {
+        mockApi.get.mockResolvedValueOnce(makeConfigResponse({ features: { [flag]: true } }));
+        expect((await checkAppVersion()).features[flag]).toBe(true);
+
+        mockApi.get.mockResolvedValueOnce(makeConfigResponse({ features: { [flag]: 'true' } }));
+        expect((await checkAppVersion()).features[flag]).toBe(false);
+      }
+    );
+
     it('stays off on a backend without features', async () => {
       mockApi.get.mockResolvedValueOnce(makeConfigResponse());
 
       expect((await checkAppVersion()).features).toEqual({
         recurringEvents: false,
         titleOnlyDrafts: false,
+        passkeySignIn: false,
+        mfa: false,
+        passkeys: false,
+        passkeysStandalone: false,
       });
     });
 
@@ -315,6 +350,10 @@ describe('version.service', () => {
       expect((await checkAppVersion()).features).toEqual({
         recurringEvents: false,
         titleOnlyDrafts: false,
+        passkeySignIn: false,
+        mfa: false,
+        passkeys: false,
+        passkeysStandalone: false,
       });
     });
 
@@ -326,6 +365,10 @@ describe('version.service', () => {
       expect((await checkAppVersion()).features).toEqual({
         recurringEvents: false,
         titleOnlyDrafts: false,
+        passkeySignIn: false,
+        mfa: false,
+        passkeys: false,
+        passkeysStandalone: false,
       });
     });
 
@@ -335,7 +378,14 @@ describe('version.service', () => {
       const result = await checkAppVersion();
 
       expect(result.canProceed).toBe(true);
-      expect(result.features).toEqual({ recurringEvents: false, titleOnlyDrafts: false });
+      expect(result.features).toEqual({
+        recurringEvents: false,
+        titleOnlyDrafts: false,
+        passkeySignIn: false,
+        mfa: false,
+        passkeys: false,
+        passkeysStandalone: false,
+      });
     });
 
     it('stays off when the config answers success: false', async () => {
@@ -344,6 +394,10 @@ describe('version.service', () => {
       expect((await checkAppVersion()).features).toEqual({
         recurringEvents: false,
         titleOnlyDrafts: false,
+        passkeySignIn: false,
+        mfa: false,
+        passkeys: false,
+        passkeysStandalone: false,
       });
     });
 
@@ -358,6 +412,10 @@ describe('version.service', () => {
       expect((await checkAppVersion()).features).toEqual({
         recurringEvents: false,
         titleOnlyDrafts: false,
+        passkeySignIn: false,
+        mfa: false,
+        passkeys: false,
+        passkeysStandalone: false,
       });
     });
 
@@ -373,7 +431,14 @@ describe('version.service', () => {
       const result = await checkAppVersion();
 
       expect(result.showDismissibleUpdatePrompt).toBe(true);
-      expect(result.features).toEqual({ recurringEvents: true, titleOnlyDrafts: false });
+      expect(result.features).toEqual({
+        recurringEvents: true,
+        titleOnlyDrafts: false,
+        passkeySignIn: false,
+        mfa: false,
+        passkeys: false,
+        passkeysStandalone: false,
+      });
     });
   });
 

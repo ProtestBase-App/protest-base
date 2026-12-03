@@ -135,6 +135,31 @@ describe('services/api.ts with real axios', () => {
     expect(onSessionEnd).not.toHaveBeenCalled();
   });
 
+  it('passes a wrong password at step-up to the caller once, keeping the session', async () => {
+    await seedSession('access-1', 'refresh-1');
+    const onSessionEnd = jest.fn();
+    setTokenExpirationCallback(onSessionEnd);
+    const sent: string[] = [];
+    api.defaults.adapter = (config) => {
+      sent.push(sentAuthorization(config));
+      return reply(config, 401, {
+        success: false,
+        code: 'INVALID_CREDENTIALS',
+        error: 'Invalid email or password',
+      });
+    };
+    const refresh = jest.fn();
+    axios.defaults.adapter = refresh;
+
+    await expect(api.post('/auth/reauth', { password: 'wrong' })).rejects.toMatchObject({
+      response: { status: 401, data: { code: 'INVALID_CREDENTIALS' } },
+    });
+    expect(sent).toEqual(['Bearer access-1']);
+    expect(refresh).not.toHaveBeenCalled();
+    expect(onSessionEnd).not.toHaveBeenCalled();
+    expect(secureStore.__store.size).toBe(3);
+  });
+
   it('refreshes an expired token and retries the request with the new one', async () => {
     await seedSession('access-1', 'refresh-1');
     const sent: string[] = [];

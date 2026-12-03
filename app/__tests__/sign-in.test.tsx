@@ -11,13 +11,20 @@ jest.mock('@/services/mfa.service', () => ({
   savePendingEnrollment: jest.fn(() => Promise.resolve()),
   loadPendingEnrollment: jest.fn(() => Promise.resolve(null)),
   clearPendingEnrollment: jest.fn(() => Promise.resolve()),
+  getPasskeySignInOptions: jest.fn(),
+  signInWithPasskey: jest.fn(),
 }));
 jest.mock('@/utils/i18n', () => ({ t: jest.fn((key) => key) }));
+jest.mock('@/utils/passkey', () => ({
+  ...jest.requireActual('@/utils/passkey'),
+  deviceMaySupportPasskeys: jest.fn(() => true),
+  getPasskeyAssertion: jest.fn(),
+}));
 
 import React from 'react';
 import { Alert } from 'react-native';
 import { act } from '@testing-library/react-native';
-import { router, useNavigation } from 'expo-router';
+import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { renderWithProviders, fireEvent, waitFor } from '@/test-utils/render';
 import { spyOnBackHandler } from '@/test-utils/backHandler';
 import SignIn from '@/app/(auth)/sign-in';
@@ -25,12 +32,16 @@ import { login, forgotPassword, storeSession } from '@/services/auth.service';
 import {
   clearPendingEnrollment,
   confirmTotpEnrollment,
+  getPasskeySignInOptions,
   loadPendingEnrollment,
   savePendingEnrollment,
+  signInWithPasskey,
   startTotpEnrollment,
   verifyMfaCode,
 } from '@/services/mfa.service';
+import { Routes, SIGN_IN_RETURN_TO_MORE } from '@/constants/Routes';
 import { AuthError } from '@/utils/authError';
+import { getPasskeyAssertion } from '@/utils/passkey';
 
 // Helper: wait for email validation debounce (300ms) to complete
 const waitForDebounce = () =>
@@ -106,6 +117,35 @@ describe('SignIn Screen', () => {
       });
 
       expect(queryByText('auth.signIn')).toBeTruthy();
+    });
+  });
+
+  describe('Password manager autofill', () => {
+    it('marks the email as the login username and the password as the current password', () => {
+      const { getByTestId } = renderWithProviders(<SignIn />);
+
+      expect(getByTestId('input-sign-in-email').props).toMatchObject({
+        autoComplete: 'username',
+        textContentType: 'username',
+      });
+      expect(getByTestId('input-sign-in-password').props).toMatchObject({
+        autoComplete: 'current-password',
+        textContentType: 'password',
+      });
+    });
+
+    it('keeps both values when a password manager fills the two fields at once', () => {
+      const { getByTestId } = renderWithProviders(<SignIn />);
+      const email = getByTestId('input-sign-in-email');
+      const password = getByTestId('input-sign-in-password');
+
+      act(() => {
+        email.props.onChangeText('organizer@test.be');
+        password.props.onChangeText('secret123');
+      });
+
+      expect(getByTestId('input-sign-in-email').props.value).toBe('organizer@test.be');
+      expect(getByTestId('input-sign-in-password').props.value).toBe('secret123');
     });
   });
 
@@ -219,6 +259,52 @@ describe('SignIn Screen', () => {
         expect(mockSetUser).toHaveBeenCalledWith(mockSession);
         expect(mockSetIsLogged).toHaveBeenCalledWith(true);
         expect(router.replace).toHaveBeenCalled();
+      });
+    });
+
+    describe('where signing in leads', () => {
+      const mockSearchParams = useLocalSearchParams as jest.Mock;
+
+      afterEach(() => {
+        mockSearchParams.mockReturnValue({});
+      });
+
+      async function signIn() {
+        (login as jest.Mock).mockResolvedValue({ $id: 'session-123', userId: 'user-123' });
+        const utils = renderWithProviders(<SignIn />, {
+          providerOverrides: { globalContext: { setUser: jest.fn(), setIsLogged: jest.fn() } },
+        });
+        fireEvent.changeText(utils.getByPlaceholderText('auth.emailPlaceholder'), 'a@b.be');
+        fireEvent.changeText(utils.getByPlaceholderText('auth.passwordPlaceholder'), 'password123');
+        await waitForDebounce();
+        fireEvent.press(utils.getByText('auth.signInButton'));
+        await waitFor(() => expect(login).toHaveBeenCalled());
+      }
+
+      it('goes back to More when sign in was opened from there', async () => {
+        mockSearchParams.mockReturnValue({ returnTo: SIGN_IN_RETURN_TO_MORE });
+
+        await signIn();
+
+        await waitFor(() => expect(router.back).toHaveBeenCalled());
+        expect(router.replace).not.toHaveBeenCalledWith(Routes.EXPLORE);
+      });
+
+      it('opens Explore when sign in was opened from anywhere else', async () => {
+        await signIn();
+
+        await waitFor(() => expect(router.replace).toHaveBeenCalledWith(Routes.EXPLORE));
+        expect(router.back).not.toHaveBeenCalled();
+      });
+
+      it('opens Explore when there is nothing to go back to', async () => {
+        mockSearchParams.mockReturnValue({ returnTo: SIGN_IN_RETURN_TO_MORE });
+        (router.canGoBack as jest.Mock).mockReturnValueOnce(false);
+
+        await signIn();
+
+        await waitFor(() => expect(router.replace).toHaveBeenCalledWith(Routes.EXPLORE));
+        expect(router.back).not.toHaveBeenCalled();
       });
     });
 
@@ -622,10 +708,36 @@ describe('SignIn Screen', () => {
       await waitFor(() =>
         expect(Alert.alert).toHaveBeenCalledWith(
           'mfa.recoveryCodesLowTitle',
-          'mfa.recoveryCodesLow'
+          'mfa.recoveryCodesLow',
+          expect.any(Array)
         )
       );
       expect(utils.setIsLogged).toHaveBeenCalledWith(true);
+    });
+
+    it('says a recovery code was used, how many are left, and offers the settings', async () => {
+      (login as jest.Mock).mockRejectedValue(challengeError());
+      (verifyMfaCode as jest.Mock).mockResolvedValue({ user, recoveryCodesRemaining: 8 });
+      const utils = renderSignIn();
+
+      await submitPassword(utils);
+      fireEvent.press(await utils.findByTestId('mfa-challenge-switch'));
+      fireEvent.changeText(utils.getByTestId('mfa-challenge-input'), 'ABCDE-23456');
+      fireEvent.press(utils.getByTestId('mfa-challenge-submit'));
+
+      await waitFor(() =>
+        expect(Alert.alert).toHaveBeenCalledWith(
+          'mfa.recoveryCodeUsedTitle',
+          'mfa.recoveryCodeUsed',
+          expect.any(Array)
+        )
+      );
+      const buttons = (Alert.alert as jest.Mock).mock.calls.find(
+        (call) => call[0] === 'mfa.recoveryCodeUsedTitle'
+      )[2];
+      expect(buttons[0]).toMatchObject({ text: 'mfa.backupOfferLater', style: 'cancel' });
+      buttons[1].onPress();
+      expect(router.push).toHaveBeenCalledWith(Routes.TWO_STEP);
     });
 
     // Its only other method is a passkey, which this app can't use: new codes come from the website.
@@ -654,6 +766,55 @@ describe('SignIn Screen', () => {
         'mfa.recoveryCodesLowTitle',
         'mfa.recoveryCodesLow'
       );
+    });
+
+    it('offers an authenticator app after a recovery code on a passkey-only account', async () => {
+      (login as jest.Mock).mockRejectedValue(
+        secondStepError('MFA_REQUIRED', {
+          challengeId: 'c'.repeat(43),
+          methods: ['webauthn'],
+          expiresIn: 300,
+        })
+      );
+      (verifyMfaCode as jest.Mock).mockResolvedValue({
+        user,
+        recoveryCodesRemaining: 1,
+        addFactorProof: { token: 'proof', expiresAt: Date.now() + 300_000 },
+      });
+      const utils = renderSignIn();
+
+      await submitPassword(utils);
+      fireEvent.changeText(await utils.findByTestId('mfa-challenge-input'), 'ABCDE-23456');
+      fireEvent.press(utils.getByTestId('mfa-challenge-submit'));
+
+      expect(await utils.findByText('mfa.backupOfferNoPasskey')).toBeTruthy();
+      expect(utils.setIsLogged).not.toHaveBeenCalled();
+
+      fireEvent.press(utils.getByTestId('mfa-backup-later'));
+
+      await waitFor(() => expect(utils.setIsLogged).toHaveBeenCalledWith(true));
+      expect(utils.setUser).toHaveBeenCalledWith(user);
+      expect(router.replace).toHaveBeenCalled();
+      expect(Alert.alert).toHaveBeenCalledWith(
+        'mfa.recoveryCodesLowTitle',
+        'mfa.recoveryCodesLowPasskey'
+      );
+    });
+
+    it('signs straight in after an authenticator code, even with a proof', async () => {
+      (login as jest.Mock).mockRejectedValue(challengeError());
+      (verifyMfaCode as jest.Mock).mockResolvedValue({
+        user,
+        addFactorProof: { token: 'proof', expiresAt: Date.now() + 300_000 },
+      });
+      const utils = renderSignIn();
+
+      await submitPassword(utils);
+      fireEvent.changeText(await utils.findByTestId('mfa-challenge-input'), '123456');
+      fireEvent.press(utils.getByTestId('mfa-challenge-submit'));
+
+      await waitFor(() => expect(utils.setIsLogged).toHaveBeenCalledWith(true));
+      expect(utils.queryByTestId('mfa-backup-later')).toBeNull();
     });
 
     it('stays on the code step while a code is being checked', async () => {
@@ -779,6 +940,44 @@ describe('SignIn Screen', () => {
       if (defaultNavigation) navigation.mockImplementation(defaultNavigation);
     });
 
+    it('goes back to More after the setup when sign in was opened from there', async () => {
+      (useLocalSearchParams as jest.Mock).mockReturnValue({ returnTo: SIGN_IN_RETURN_TO_MORE });
+      (login as jest.Mock).mockRejectedValue(
+        secondStepError('MFA_ENROLLMENT_REQUIRED', {
+          enrollmentToken: 'e'.repeat(43),
+          methods: ['totp'],
+          expiresIn: 900,
+        })
+      );
+      (startTotpEnrollment as jest.Mock).mockResolvedValue({
+        methodId: 'method-1',
+        otpauthUri: 'otpauth://totp/ProtestBase?secret=AAAABBBBCCCCDDDD',
+        qrDataUri: 'data:image/png;base64,AAAA',
+        manualKey: 'AAAABBBBCCCCDDDD',
+      });
+      (confirmTotpEnrollment as jest.Mock).mockResolvedValue({
+        accessToken: 'access',
+        refreshToken: 'refresh',
+        user,
+        session: { $id: 'session-1' },
+        secondFactor: 'totp',
+        recoveryCodes: ['ABCDE-23456'],
+      });
+      (storeSession as jest.Mock).mockResolvedValue(user);
+      const utils = renderSignIn();
+
+      try {
+        await submitPassword(utils);
+        fireEvent.changeText(await utils.findByTestId('mfa-enroll-input'), '123456');
+        fireEvent.press(await utils.findByTestId('mfa-recovery-codes-saved'));
+
+        await waitFor(() => expect(router.back).toHaveBeenCalled());
+        expect(router.replace).not.toHaveBeenCalledWith(Routes.EXPLORE);
+      } finally {
+        (useLocalSearchParams as jest.Mock).mockReturnValue({});
+      }
+    });
+
     describe('setup interrupted by a restart', () => {
       const enrollment = { enrollmentToken: 'e'.repeat(43), methods: ['totp'], expiresIn: 900 };
       const resumed = { enrollmentToken: 'r'.repeat(43), methods: ['totp'], expiresIn: 600 };
@@ -873,6 +1072,47 @@ describe('SignIn Screen', () => {
       fireEvent.press(backButton);
 
       expect(router.back).toHaveBeenCalled();
+    });
+  });
+  describe('passkey sign-in', () => {
+    const user = { $id: 'user-1', email: 'organizer@example.org' };
+
+    function renderSignIn(passkeySignIn: boolean) {
+      const setUser = jest.fn();
+      const setIsLogged = jest.fn();
+      const utils = renderWithProviders(<SignIn />, {
+        providerOverrides: {
+          globalContext: { setUser, setIsLogged },
+          versionCheckContext: {
+            features: { recurringEvents: false, titleOnlyDrafts: false, passkeySignIn },
+          },
+        },
+      });
+      return { ...utils, setUser, setIsLogged };
+    }
+
+    it('is not offered while the backend has it off', () => {
+      const { queryByTestId } = renderSignIn(false);
+
+      expect(queryByTestId('btn-sign-in-passkey')).toBeNull();
+    });
+
+    it('signs in with a passkey and opens Explore', async () => {
+      (getPasskeySignInOptions as jest.Mock).mockResolvedValueOnce({
+        challengeId: 's'.repeat(43),
+        options: { challenge: 'server-challenge', rpId: 'protestbase.be' },
+      });
+      (getPasskeyAssertion as jest.Mock).mockResolvedValueOnce({ id: 'credential-1' });
+      (signInWithPasskey as jest.Mock).mockResolvedValueOnce(user);
+      const { getByTestId, setUser, setIsLogged } = renderSignIn(true);
+
+      fireEvent.press(getByTestId('btn-sign-in-passkey'));
+
+      await waitFor(() => expect(setUser).toHaveBeenCalledWith(user));
+      expect(setIsLogged).toHaveBeenCalledWith(true);
+      expect(router.replace).toHaveBeenCalled();
+      expect(clearPendingEnrollment).toHaveBeenCalled();
+      expect(login).not.toHaveBeenCalled();
     });
   });
 });

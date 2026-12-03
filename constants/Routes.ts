@@ -15,6 +15,7 @@ export const Routes = {
   ACCOUNT: '/account',
   ACCOUNT_INFO: '/account-info',
   DELETE_ACCOUNT: '/delete-account',
+  TWO_STEP: '/two-step',
   TERMS_AND_CONDITIONS: '/terms-and-conditions',
   PRIVACY_CENTER: '/privacy-center',
   HOME_AREA: '/home-area',
@@ -35,6 +36,8 @@ export const Routes = {
 
   REPORT_EVENT: '/report-event',
 } as const;
+
+export const SIGN_IN_RETURN_TO_MORE = 'more';
 
 /** Dynamic route builders returning objects for Expo Router's typed routes. */
 export const DynamicRoutes = {
@@ -57,6 +60,10 @@ export const DynamicRoutes = {
   editTemplate: (id: string) => ({
     pathname: '/edit-template/[id]' as const,
     params: { id },
+  }),
+  signInFromMore: () => ({
+    pathname: '/sign-in' as const,
+    params: { returnTo: SIGN_IN_RETURN_TO_MORE },
   }),
   // Cast required because the Expo Router typed-routes cache regenerates at dev time.
   organizer: (id: string) =>

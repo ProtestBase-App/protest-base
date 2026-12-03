@@ -80,7 +80,7 @@ describe('PermissionStatusItem', () => {
       expect(screen.getByText('Not Used')).toBeTruthy();
     });
 
-    it('shows dash when notUsed label is missing', () => {
+    it('shows no status text when the notUsed label is missing', () => {
       const labelsWithoutNotUsed = {
         granted: 'Granted',
         denied: 'Denied',
@@ -94,7 +94,9 @@ describe('PermissionStatusItem', () => {
           statusLabels={labelsWithoutNotUsed}
         />
       );
-      expect(screen.getByText('-')).toBeTruthy();
+      expect(screen.queryByText('-')).toBeNull();
+      expect(screen.queryByText('Not Asked')).toBeNull();
+      expect(screen.getByText('Microphone')).toBeTruthy();
     });
 
     it('falls back to undetermined for unknown status', () => {

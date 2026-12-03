@@ -38,6 +38,7 @@ import {
   VersionCheckProvider,
   useRecurringEventsEnabled,
   useTitleOnlyDraftsEnabled,
+  usePasskeySignInEnabled,
   useVersionCheck,
 } from '@/context/VersionCheckProvider';
 import type { VersionCheckResult } from '@/types/appConfig.types';
@@ -60,7 +61,14 @@ function makeResult(overrides: Partial<VersionCheckResult> = {}): VersionCheckRe
     maintenanceMessage: null,
     updateMessage: null,
     updateUrl: 'https://example.com/update',
-    features: { recurringEvents: false, titleOnlyDrafts: false },
+    features: {
+      recurringEvents: false,
+      titleOnlyDrafts: false,
+      passkeySignIn: false,
+      mfa: false,
+      passkeys: false,
+      passkeysStandalone: false,
+    },
     ...overrides,
   };
 }
@@ -281,7 +289,16 @@ describe('VersionCheckProvider', () => {
 
     it('follows the result of the check', async () => {
       mockCheckAppVersion.mockResolvedValue(
-        makeResult({ features: { recurringEvents: true, titleOnlyDrafts: false } })
+        makeResult({
+          features: {
+            recurringEvents: true,
+            titleOnlyDrafts: false,
+            passkeySignIn: false,
+            mfa: false,
+            passkeys: false,
+            passkeysStandalone: false,
+          },
+        })
       );
 
       const { result } = renderHook(() => useRecurringEventsEnabled(), { wrapper });
@@ -291,7 +308,16 @@ describe('VersionCheckProvider', () => {
 
     it('is exposed on useVersionCheck too', async () => {
       mockCheckAppVersion.mockResolvedValue(
-        makeResult({ features: { recurringEvents: true, titleOnlyDrafts: false } })
+        makeResult({
+          features: {
+            recurringEvents: true,
+            titleOnlyDrafts: false,
+            passkeySignIn: false,
+            mfa: false,
+            passkeys: false,
+            passkeysStandalone: false,
+          },
+        })
       );
 
       const { result } = renderHook(() => useVersionCheck(), { wrapper });
@@ -301,7 +327,16 @@ describe('VersionCheckProvider', () => {
 
     it('goes back off when a retry says so', async () => {
       mockCheckAppVersion.mockResolvedValueOnce(
-        makeResult({ features: { recurringEvents: true, titleOnlyDrafts: false } })
+        makeResult({
+          features: {
+            recurringEvents: true,
+            titleOnlyDrafts: false,
+            passkeySignIn: false,
+            mfa: false,
+            passkeys: false,
+            passkeysStandalone: false,
+          },
+        })
       );
       mockCheckAppVersion.mockResolvedValueOnce(makeResult());
 
@@ -317,12 +352,46 @@ describe('VersionCheckProvider', () => {
 
     it('reports title-only drafts from the result of the check', async () => {
       mockCheckAppVersion.mockResolvedValue(
-        makeResult({ features: { recurringEvents: false, titleOnlyDrafts: true } })
+        makeResult({
+          features: {
+            recurringEvents: false,
+            titleOnlyDrafts: true,
+            passkeySignIn: false,
+            mfa: false,
+            passkeys: false,
+            passkeysStandalone: false,
+          },
+        })
       );
 
       const { result } = renderHook(() => useTitleOnlyDraftsEnabled(), { wrapper });
 
       await waitFor(() => expect(result.current).toBe(true));
+    });
+
+    it('reports passkey sign-in from the result of the check', async () => {
+      mockCheckAppVersion.mockResolvedValue(
+        makeResult({
+          features: {
+            recurringEvents: false,
+            titleOnlyDrafts: false,
+            passkeySignIn: true,
+            mfa: false,
+            passkeys: false,
+            passkeysStandalone: false,
+          },
+        })
+      );
+
+      const { result } = renderHook(() => usePasskeySignInEnabled(), { wrapper });
+
+      await waitFor(() => expect(result.current).toBe(true));
+    });
+
+    it('keeps passkey sign-in off, without throwing, outside the provider', () => {
+      const { result } = renderHook(() => usePasskeySignInEnabled());
+
+      expect(result.current).toBe(false);
     });
 
     it('keeps title-only drafts off, without throwing, outside the provider', () => {

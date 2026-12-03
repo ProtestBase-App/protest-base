@@ -11,16 +11,20 @@ import {
 } from 'react-native';
 import { KeyboardAvoidingView, KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { useAutofillRemountKey } from '@/hooks/useAutofillRemountKey';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
-import { router, useNavigation } from 'expo-router';
+import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import FormField from '@/components/FormField';
 import CustomButton from '@/components/CustomButton';
+import BackupAuthenticatorOffer from '@/components/auth/BackupAuthenticatorOffer';
 import MfaChallengeStep from '@/components/auth/MfaChallengeStep';
 import MfaEnrollmentStep from '@/components/auth/MfaEnrollmentStep';
+import PasskeySignInButton from '@/components/auth/PasskeySignInButton';
 import { BrandLoader } from '@/components/ui/loaders/BrandLoader';
 import { useGlobalContext } from '@/context/GlobalProvider';
+import { usePasskeySignInEnabled } from '@/context/VersionCheckProvider';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import { forgotPassword, login } from '@/services/auth.service';
 import {
@@ -29,11 +33,11 @@ import {
   savePendingEnrollment,
 } from '@/services/mfa.service';
 import type { User } from '@/types/auth.types';
-import type { MfaSecondStep } from '@/types/mfa.types';
+import type { AddFactorProof, MfaSecondStep, MfaSignInResult } from '@/types/mfa.types';
 import { acceptsAuthenticatorCode, secondStepFromError } from '@/utils/mfa';
 import { ExternalLink } from '@/components/ExternalLink';
 import { Colors } from '@/constants/Colors';
-import { Routes } from '@/constants/Routes';
+import { Routes, SIGN_IN_RETURN_TO_MORE } from '@/constants/Routes';
 import { ExternalLinks } from '@/constants/ExternalLinks';
 import { isValidEmail, getEmailValidationError } from '@/utils/validation';
 import { t } from '@/utils/i18n';
@@ -60,22 +64,32 @@ const LOW_RECOVERY_CODES = 2;
 
 export default function SignIn() {
   const { setUser, setIsLogged } = useGlobalContext();
+  const { returnTo } = useLocalSearchParams<{ returnTo?: string }>();
   const navigation = useNavigation();
   const [secondStep, setSecondStep] = useState<MfaSecondStep | null>(null);
   // While new recovery codes are on screen, nothing may leave it.
   const [leaveBlocked, setLeaveBlocked] = useState(false);
   // While a code is being checked, leaving would drop the answer.
   const [stepBusy, setStepBusy] = useState(false);
-  const holdStep = leaveBlocked || stepBusy;
+  const [backup, setBackup] = useState<{
+    user: User;
+    proof: AddFactorProof;
+    reason: 'noPasskeyHere' | 'afterPasskey';
+    lowCodesWarning: string | null;
+  } | null>(null);
+  const holdStep = leaveBlocked || stepBusy || backup !== null;
   const [modalVisible, setModalVisible] = useState(false);
   const [modalMode, setModalMode] = useState<'forgot' | 'firstTime'>('forgot');
   const colorScheme = useColorScheme();
   const themeColors = getThemeColors(colorScheme);
+  const autofillKey = useAutofillRemountKey();
   const logoSource =
     colorScheme === 'dark'
       ? require('@/assets/images/auth-icon-dark.png')
       : require('@/assets/images/auth-icon-light.png');
   const [isSubmitting, setSubmitting] = useState(false);
+  const passkeySignInEnabled = usePasskeySignInEnabled();
+  const [passkeyBusy, setPasskeyBusy] = useState(false);
   const [canSubmit, setCanSubmit] = useState(false);
   const [form, setForm] = useState({
     email: '',
@@ -216,28 +230,60 @@ export default function SignIn() {
     // Event counts are refreshed by UserOrganizationsProvider once the
     // user's organizations finish loading.
 
+    if (returnTo === SIGN_IN_RETURN_TO_MORE && router.canGoBack()) {
+      router.back();
+      return;
+    }
     router.replace(Routes.EXPLORE);
   };
 
   const handleSecondStepSignedIn = ({
     user,
     recoveryCodesRemaining,
-  }: {
-    user: User;
-    recoveryCodesRemaining?: number;
-  }) => {
+    addFactorProof,
+  }: MfaSignInResult) => {
     // Read before completeSignIn: an account without an authenticator has only these codes here.
     const passkeyOnly =
       secondStep?.kind === 'challenge' && !acceptsAuthenticatorCode(secondStep.challenge.methods);
-    completeSignIn(user);
-    if (recoveryCodesRemaining !== undefined && recoveryCodesRemaining <= LOW_RECOVERY_CODES) {
-      Alert.alert(
-        t('mfa.recoveryCodesLowTitle'),
-        passkeyOnly
+    const lowCodesWarning =
+      recoveryCodesRemaining !== undefined && recoveryCodesRemaining <= LOW_RECOVERY_CODES
+        ? passkeyOnly
           ? t('mfa.recoveryCodesLowPasskey', { count: recoveryCodesRemaining })
           : t('mfa.recoveryCodesLow', { count: recoveryCodesRemaining })
-      );
+        : null;
+    if (passkeyOnly && recoveryCodesRemaining !== undefined && addFactorProof) {
+      setBackup({ user, proof: addFactorProof, reason: 'noPasskeyHere', lowCodesWarning });
+      return;
     }
+    completeSignIn(user);
+    if (recoveryCodesRemaining !== undefined && !passkeyOnly) {
+      Alert.alert(
+        lowCodesWarning ? t('mfa.recoveryCodesLowTitle') : t('mfa.recoveryCodeUsedTitle'),
+        lowCodesWarning ?? t('mfa.recoveryCodeUsed', { count: recoveryCodesRemaining }),
+        [
+          { text: t('mfa.backupOfferLater'), style: 'cancel' },
+          { text: t('mfa.settingsTitle'), onPress: () => router.push(Routes.TWO_STEP) },
+        ]
+      );
+    } else if (lowCodesWarning) {
+      Alert.alert(t('mfa.recoveryCodesLowTitle'), lowCodesWarning);
+    }
+  };
+
+  const handleEnrolled = (user: User, proof?: AddFactorProof) => {
+    if (proof) {
+      setBackup({ user, proof, reason: 'afterPasskey', lowCodesWarning: null });
+      return;
+    }
+    completeSignIn(user);
+  };
+
+  const finishBackup = () => {
+    if (!backup) return;
+    const { user, lowCodesWarning } = backup;
+    setBackup(null);
+    completeSignIn(user);
+    if (lowCodesWarning) Alert.alert(t('mfa.recoveryCodesLowTitle'), lowCodesWarning);
   };
 
   const submit = async () => {
@@ -416,7 +462,14 @@ export default function SignIn() {
               )}
               <Image accessibilityIgnoresInvertColors source={logoSource} style={styles.logo} />
             </ThemedView>
-            {secondStep?.kind === 'challenge' ? (
+            {backup ? (
+              <BackupAuthenticatorOffer
+                proof={backup.proof}
+                reason={backup.reason}
+                onDone={finishBackup}
+                onBusyChange={setStepBusy}
+              />
+            ) : secondStep?.kind === 'challenge' ? (
               <MfaChallengeStep
                 key={secondStep.challenge.challengeId}
                 challenge={secondStep.challenge}
@@ -428,7 +481,7 @@ export default function SignIn() {
               <MfaEnrollmentStep
                 key={secondStep.enrollment.enrollmentToken}
                 enrollment={secondStep.enrollment}
-                onSignedIn={completeSignIn}
+                onSignedIn={handleEnrolled}
                 onRestart={restartSignIn}
                 onCodesShownChange={setLeaveBlocked}
                 onBusyChange={setStepBusy}
@@ -438,32 +491,35 @@ export default function SignIn() {
                 <ThemedText type="title" style={styles.text1}>
                   {t('auth.signIn')}
                 </ThemedText>
-                <FormField
-                  title={t('auth.email')}
-                  value={form.email}
-                  placeholder={t('auth.emailPlaceholder')}
-                  handleChangeText={handleLoginEmailChange}
-                  otherStyles={styles.margintop}
-                  keyboardType="email-address"
-                  textContentType="emailAddress"
-                  hasError={emptyFields.email}
-                  autoCapitalize="none"
-                  autoComplete="email"
-                  autoCorrect={false}
-                  testID="input-sign-in-email"
-                />
-                <FormField
-                  title={t('auth.password')}
-                  value={form.password}
-                  placeholder={t('auth.passwordPlaceholder')}
-                  handleChangeText={(e) => setForm({ ...form, password: e })}
-                  otherStyles={styles.margintop}
-                  textContentType="password"
-                  hasError={emptyFields.password}
-                  isPassword={true}
-                  maxLength={128}
-                  testID="input-sign-in-password"
-                />
+                <React.Fragment key={autofillKey}>
+                  <FormField
+                    title={t('auth.email')}
+                    value={form.email}
+                    placeholder={t('auth.emailPlaceholder')}
+                    handleChangeText={handleLoginEmailChange}
+                    otherStyles={styles.margintop}
+                    keyboardType="email-address"
+                    textContentType="username"
+                    hasError={emptyFields.email}
+                    autoCapitalize="none"
+                    autoComplete="username"
+                    autoCorrect={false}
+                    testID="input-sign-in-email"
+                  />
+                  <FormField
+                    title={t('auth.password')}
+                    value={form.password}
+                    placeholder={t('auth.passwordPlaceholder')}
+                    handleChangeText={(e) => setForm((prev) => ({ ...prev, password: e }))}
+                    otherStyles={styles.margintop}
+                    textContentType="password"
+                    autoComplete="current-password"
+                    hasError={emptyFields.password}
+                    isPassword={true}
+                    maxLength={128}
+                    testID="input-sign-in-password"
+                  />
+                </React.Fragment>
                 <CustomButton
                   title={
                     cooldownRemaining > 0
@@ -476,9 +532,17 @@ export default function SignIn() {
                       ? styles.margintop
                       : { backgroundColor: 'rgba(128, 128, 128, 0.4)', marginTop: 24 }
                   }
-                  isLoading={!canSubmit || isSubmitting || cooldownRemaining > 0}
+                  isLoading={!canSubmit || isSubmitting || passkeyBusy || cooldownRemaining > 0}
                   testID="btn-sign-in-submit"
                 />
+
+                {passkeySignInEnabled ? (
+                  <PasskeySignInButton
+                    onSignedIn={completeSignIn}
+                    disabled={isSubmitting}
+                    onBusyChange={setPasskeyBusy}
+                  />
+                ) : null}
 
                 {failedAttempts >= NUDGE_AFTER_FAILURES && (
                   <TouchableOpacity

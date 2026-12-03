@@ -56,7 +56,7 @@ const nl = {
     pickerPlaceholder: 'Zoek een stad, provincie of regio…',
     clear: 'Mijn gebied wissen',
     empty:
-      'Kies je gebied om acties in de buurt eerst te tonen en de kaart daar te centreren. Zonder GPS — je keuze blijft op dit apparaat.',
+      'Kies je gebied om acties in de buurt eerst te tonen en de kaart daar te centreren. Zonder GPS: je keuze blijft op dit apparaat.',
   },
 
   // ============================================
@@ -80,7 +80,7 @@ const nl = {
     searchOrganizations: 'Zoek organisaties...',
     loadingOrganizations: 'Organisaties laden…',
     postalCodesCount: '{{count}} postcodes',
-    selectionTooBroad: 'Selectie te breed — kies minder of kleinere gebieden.',
+    selectionTooBroad: 'Selectie te breed. Kies minder of kleinere gebieden.',
   },
 
   // ============================================
@@ -96,7 +96,7 @@ const nl = {
     climateAction: 'Klimaatactie',
     socialJustice: 'Sociale rechtvaardigheid',
     humanRights: 'Mensenrechten',
-    antiWar: 'Anti-oorlog',
+    antiWar: 'Tegen oorlog',
     labor: 'Arbeid',
     education: 'Onderwijs',
     healthcare: 'Gezondheidszorg',
@@ -107,7 +107,7 @@ const nl = {
     immigration: 'Immigratie',
     gender: 'Gender',
     lgbtq: 'LGBTQ+',
-    antiRacism: 'Anti-racisme',
+    antiRacism: 'Antiracisme',
     other: 'Andere',
   },
 
@@ -191,7 +191,7 @@ const nl = {
     eventDetailsHelper:
       'Vul de evenementdetails in die je wilt hergebruiken. Alle velden zijn optioneel.',
     imageHelper:
-      'Voeg tot 5 afbeeldingen toe — ze worden bij dit sjabloon opgeslagen en toegevoegd aan evenementen die je ermee aanmaakt',
+      'Voeg tot 5 afbeeldingen toe. Ze worden bij dit sjabloon opgeslagen en toegevoegd aan evenementen die je ermee aanmaakt',
 
     // Field labels
     nameLabel: 'Sjabloonnaam *',
@@ -256,7 +256,8 @@ const nl = {
     invalidTimeRangeError: 'Eindtijd kan niet vóór de starttijd liggen',
     closeAccessibilityLabel: 'Sluit evenement bewerken scherm',
     discardTitle: 'Wijzigingen negeren?',
-    discardMessage: 'Je hebt niet-opgeslagen wijzigingen. Als je nu weggaat, gaan ze verloren.',
+    discardMessage:
+      'Je hebt wijzigingen die niet zijn opgeslagen. Als je nu weggaat, gaan ze verloren.',
     keepEditing: 'Verder bewerken',
     discardConfirm: 'Negeren',
     // Under the date field of a date-only event. Picking a clock time is what
@@ -271,13 +272,22 @@ const nl = {
     signIn: 'Inloggen',
     signOut: 'Afmelden',
     signUp: 'Registreren',
-    email: 'E-mail',
+    email: 'Mailadres',
     password: 'Wachtwoord',
     forgotPassword: 'Wachtwoord vergeten?',
     resetPassword: 'Wachtwoord herstellen',
-    emailPlaceholder: 'Voer je e-mail in',
+    emailPlaceholder: 'Voer je mailadres in',
     passwordPlaceholder: 'Voer je wachtwoord in',
     signInButton: 'Aanmelden',
+    signInWithPasskey: 'Aanmelden met een toegangssleutel',
+    passkeyNoneOnPhone:
+      'Er staat geen toegangssleutel voor ProtestBase op deze telefoon. Meld je aan met je mailadres en wachtwoord.',
+    passkeyUnsupported:
+      'Deze telefoon kan geen toegangssleutels gebruiken. Meld je aan met je mailadres en wachtwoord.',
+    passkeyFailed:
+      'De toegangssleutel kon niet worden gebruikt. Probeer het opnieuw of meld je aan met je mailadres en wachtwoord.',
+    passkeyNotRecognized:
+      'Met deze toegangssleutel kon je niet aanmelden. Probeer het opnieuw of meld je aan met je mailadres en wachtwoord.',
     signInSuccess: 'Succesvol aangemeld',
     signInError: 'Aanmelden mislukt',
     logoutSuccess: 'Succesvol afgemeld',
@@ -294,16 +304,16 @@ const nl = {
       'Dit account is uitgeschakeld. Denk je dat dit een vergissing is? Neem dan contact op met ProtestBase.',
     resetPasswordTitle: 'Wachtwoord herstellen',
     resetPasswordDescription:
-      'We sturen je een e-mail met instructies om je wachtwoord te herstellen',
+      'We sturen je een mail met instructies om je wachtwoord te herstellen',
     resetPasswordPlaceholder: 'je.email@voorbeeld.com',
     resetPasswordSend: 'Versturen',
     resetPasswordSending: 'Versturen...',
     resetPasswordSuccess: 'Instructies om je wachtwoord te herstellen zijn verzonden',
     resetPasswordError: 'Het versturen van de instructies is mislukt. Probeer het opnieuw.',
     tryAgainIn: 'Probeer opnieuw over {{seconds}}s',
-    resetPasswordCheckEmail: 'Controleer je e-mail',
+    resetPasswordCheckEmail: 'Controleer je mailbox',
     resetPasswordHowItWorks: 'Zo werkt het:',
-    resetPasswordStep1: '1. Voer hieronder je e-mail in',
+    resetPasswordStep1: '1. Voer hieronder je mailadres in',
     resetPasswordStep2: '2. Controleer je inbox voor een herstelkoppeling',
     resetPasswordStep3:
       '3. Open de koppeling om een nieuw wachtwoord in te stellen op onze website',
@@ -316,7 +326,7 @@ const nl = {
     firstTimeLogin: 'Eerste keer inloggen?',
     firstTimeTitle: 'Stel je wachtwoord in',
     firstTimeHowItWorks: 'Zo ga je van start:',
-    firstTimeStep1: '1. Voer hieronder het e-mailadres in dat aan je account is gekoppeld',
+    firstTimeStep1: '1. Voer hieronder het mailadres in dat aan je account is gekoppeld',
     firstTimeStep2: '2. Controleer je inbox voor een koppeling om je wachtwoord in te stellen',
     firstTimeStep3: '3. Open de koppeling om je wachtwoord aan te maken op onze website',
     firstTimeStep4: '4. Kom hier terug en meld je aan',
@@ -336,10 +346,85 @@ const nl = {
   // ============================================
   mfa: {
     challengeTitle: 'Verificatie in twee stappen',
-    challengeIntro: 'Voer de 6-cijferige code uit je authenticator-app in.',
+    challengeIntro: 'Voer de code van 6 cijfers uit je authenticatorapp in.',
     recoveryIntro: 'Voer een van je herstelcodes in. Elke code werkt maar één keer.',
-    passkeyOnly:
-      'Dit account meldt zich aan met een toegangssleutel, die deze versie van de app nog niet ondersteunt. Voer in plaats daarvan een van je herstelcodes in.',
+    enrollPasskeyIntro:
+      'ProtestBase vraagt nu om een tweede stap bij het aanmelden. Gebruik een toegangssleutel op deze telefoon: je hoeft geen codes in te typen.',
+    enrollWithPasskey: 'Toegangssleutel gebruiken',
+    enrollWithAuthenticator: 'Toch een authenticatorapp gebruiken',
+    enrollPasskeyFailed:
+      'De toegangssleutel kon niet worden ingesteld. Probeer het opnieuw, of gebruik een authenticatorapp.',
+    backupOfferTitle: 'Authenticatorapp toevoegen?',
+    backupOfferNoPasskey:
+      'Je toegangssleutel staat niet op deze telefoon, dus je hebt je aangemeld met een herstelcode. Voeg een authenticatorapp toe op deze telefoon, dan heb je die de volgende keer niet nodig.',
+    backupOfferAfterPasskey:
+      'Je toegangssleutel is ingesteld. Voeg een authenticatorapp toe als reserve, voor als je deze telefoon kwijtraakt.',
+    backupOfferLater: 'Niet nu',
+    backupOfferLaterTitle: 'Je kunt dit later toevoegen',
+    backupOfferLaterMessage:
+      'Voeg op elk moment een authenticatorapp toe via Meer, Account, Verificatie in twee stappen.',
+    settingsTitle: 'Verificatie in twee stappen',
+    settingsIntro:
+      'Na je wachtwoord vraagt ProtestBase om een tweede stap. Houd een reservemethode bij voor als je deze telefoon kwijtraakt.',
+    settingsOff: 'Verificatie in twee stappen staat uit voor je account.',
+    methodAuthenticator: 'Authenticatorapp',
+    methodPasskey: 'Toegangssleutel',
+    passkeySynced: 'Gesynchroniseerd met je andere apparaten',
+    passkeyOneDevice: 'Op één apparaat',
+    addedOn: 'Toegevoegd op {{date}}',
+    addedOnAt: 'Toegevoegd op {{date}} om {{time}}',
+    lastUsedToday: 'Laatst gebruikt vandaag om {{time}}',
+    lastUsedOn: 'Laatst gebruikt op {{date}}',
+    notUsedYet: 'Nog niet gebruikt',
+    remove: 'Verwijderen',
+    recoveryCodesLeft: {
+      zero: 'Geen herstelcodes meer',
+      one: 'Nog 1 herstelcode',
+      other: 'Nog {{count}} herstelcodes',
+    },
+    newRecoveryCodes: 'Nieuwe herstelcodes aanmaken',
+    addAuthenticator: 'Authenticatorapp toevoegen',
+    addPasskey: 'Toegangssleutel toevoegen',
+    stepUpTitle: 'Bevestig dat jij het bent',
+    stepUpPasswordIntro: 'Voer je wachtwoord in om te wijzigen hoe je aanmeldt.',
+    removeTitle: 'Deze methode verwijderen?',
+    removeMessage: 'Je kunt er niet meer mee aanmelden. Je wordt afgemeld op je andere apparaten.',
+    regenerateTitle: 'Nieuwe herstelcodes aanmaken?',
+    regenerateMessage: 'Je huidige herstelcodes werken dan niet meer.',
+    lastFactorRequired:
+      'Verificatie in twee stappen is verplicht voor je account. Voeg een andere methode toe voordat je deze verwijdert.',
+    lastAuthenticatorRequired:
+      'Dit is je enige authenticatorapp naast je toegangssleutels. Verwijder eerst de toegangssleutels, of voeg een andere authenticatorapp toe.',
+    authenticatorRequiredTitle: 'Voeg eerst een authenticatorapp toe',
+    authenticatorRequiredMessage:
+      'Je kunt een toegangssleutel toevoegen zodra je account een authenticatorapp heeft.',
+    passkeyAlreadyOnPhone: 'Deze telefoon heeft al een toegangssleutel voor je account.',
+    passkeyCannotCreate: 'Deze telefoon kan geen toegangssleutels aanmaken.',
+    passkeyAddFailed: 'De toegangssleutel kon niet worden toegevoegd. Probeer het opnieuw.',
+    addAuthenticatorTitle: 'Authenticatorapp toevoegen',
+    addAuthenticatorIntro:
+      'Voeg ProtestBase toe aan je authenticatorapp en voer daarna de code in die de app toont.',
+    addPasskeyTitle: 'Toegangssleutel toevoegen',
+    addPasskeyIntro:
+      'Je telefoon vraagt je te bevestigen dat jij het bent, zoals bij het ontgrendelen.',
+    createPasskey: 'Toegangssleutel maken',
+    noticeAuthenticatorAdded: 'Je authenticatorapp is ingesteld.',
+    noticePasskeyAdded: 'Je toegangssleutel is ingesteld.',
+    noticeRemoved: 'De methode is verwijderd.',
+    noticeNewCodes: 'Je nieuwe herstelcodes zijn actief.',
+    noticeOtherSessions: 'Je bent afgemeld op je andere apparaten.',
+    loadFailed: 'Je aanmeldmethoden konden niet worden geladen.',
+    usePasskey: 'Gebruik je toegangssleutel',
+    orEnterCode: 'Of voer een code in',
+    passkeyFailed:
+      'De toegangssleutel kon niet worden gebruikt. Probeer het opnieuw of voer een code in.',
+    passkeyRejected: 'Deze toegangssleutel werd niet geaccepteerd.',
+    passkeyUnsupported:
+      'Dit account heeft een toegangssleutel, maar deze telefoon kan geen toegangssleutels gebruiken. Voer in plaats daarvan een code in.',
+    passkeyNotOnDevice:
+      'Er staat geen toegangssleutel voor dit account op deze telefoon. Voer in plaats daarvan een code in.',
+    passkeyUnavailable:
+      'De toegangssleutel van dit account kan nu niet worden gebruikt. Voer in plaats daarvan een code in.',
     codeLabel: 'Code',
     codePlaceholder: '123456',
     recoveryCodeLabel: 'Herstelcode',
@@ -348,7 +433,7 @@ const nl = {
     useRecoveryCode: 'Liever een herstelcode gebruiken',
     useAuthenticator: 'Liever de code uit je app gebruiken',
     backToSignIn: 'Terug naar inloggen',
-    invalidCodeFormat: 'Voer de 6 cijfers uit je authenticator-app in.',
+    invalidCodeFormat: 'Voer de 6 cijfers uit je authenticatorapp in.',
     invalidRecoveryFormat: 'Een herstelcode heeft 10 letters en cijfers, zoals ABCDE-23456.',
     wrongCode: 'Deze code is onjuist of verlopen.',
     attemptsLeft: {
@@ -365,48 +450,63 @@ const nl = {
     expiredTitle: 'Inloggen verlopen',
     expiredMessage: 'Het inloggen duurde te lang. Log opnieuw in.',
     setupExpiredMessage:
-      'Het instellen duurde te lang. Log opnieuw in om opnieuw te beginnen. Heb je ProtestBase al aan je authenticator-app toegevoegd? Verwijder dat item: de codes ervan werken niet.',
+      'Het instellen duurde te lang. Log opnieuw in om opnieuw te beginnen. Heb je ProtestBase al aan je authenticatorapp toegevoegd? Verwijder dat item: de codes ervan werken niet.',
     alreadyEnrolledTitle: 'Al ingesteld',
     alreadyEnrolledMessage:
-      'Verificatie in twee stappen is net ingesteld voor dit account, misschien door iemand anders die het gebruikt. Log opnieuw in met een code uit de authenticator-app waarmee dat is ingesteld, of met een herstelcode. Heb je ProtestBase hier aan je app toegevoegd? Verwijder dat item: de codes ervan werken niet.',
+      'Verificatie in twee stappen is net ingesteld voor dit account, misschien door iemand anders die het gebruikt. Log opnieuw in met een code uit de authenticatorapp waarmee dat is ingesteld, of met een herstelcode. Heb je ProtestBase hier aan je app toegevoegd? Verwijder dat item: de codes ervan werken niet.',
     recoveryCodesLowTitle: 'Weinig herstelcodes over',
     recoveryCodesLow: {
-      zero: 'Je hebt je laatste herstelcode gebruikt. Vanaf nu kun je alleen inloggen met je authenticator-app.',
-      one: 'Je hebt nog 1 herstelcode. Als die gebruikt is, kun je alleen nog inloggen met je authenticator-app.',
+      zero: 'Je hebt je laatste herstelcode gebruikt. Vanaf nu kun je alleen inloggen met je authenticatorapp.',
+      one: 'Je hebt nog 1 herstelcode. Als die gebruikt is, kun je alleen nog inloggen met je authenticatorapp.',
       other:
-        'Je hebt nog {{count}} herstelcodes. Als die gebruikt zijn, kun je alleen nog inloggen met je authenticator-app.',
+        'Je hebt nog {{count}} herstelcodes. Als die gebruikt zijn, kun je alleen nog inloggen met je authenticatorapp.',
     },
     recoveryCodesLowPasskey: {
-      zero: 'Je hebt je laatste herstelcode gebruikt en deze app kan je toegangssleutel nog niet gebruiken. Maak nieuwe herstelcodes aan op de website van ProtestBase om hier weer in te loggen.',
-      one: 'Je hebt nog 1 herstelcode en deze app kan je toegangssleutel nog niet gebruiken. Maak nieuwe herstelcodes aan op de website van ProtestBase voordat je die gebruikt.',
+      zero: 'Je hebt je laatste herstelcode gebruikt en je toegangssleutel is niet beschikbaar op deze telefoon. Maak nieuwe herstelcodes aan op de website van ProtestBase om hier weer in te loggen.',
+      one: 'Je hebt nog 1 herstelcode en je toegangssleutel is niet beschikbaar op deze telefoon. Maak nieuwe herstelcodes aan op de website van ProtestBase voordat je die gebruikt.',
       other:
-        'Je hebt nog {{count}} herstelcodes en deze app kan je toegangssleutel nog niet gebruiken. Maak nieuwe herstelcodes aan op de website van ProtestBase voordat ze op zijn.',
+        'Je hebt nog {{count}} herstelcodes en je toegangssleutel is niet beschikbaar op deze telefoon. Maak nieuwe herstelcodes aan op de website van ProtestBase voordat ze op zijn.',
+    },
+    recoveryCodeUsedTitle: 'Je hebt een herstelcode gebruikt',
+    recoveryCodeUsed: {
+      zero: 'Je hebt je laatste herstelcode gebruikt. Heb je je authenticatorapp niet meer? Stel dan een nieuwe in bij Verificatie in twee stappen.',
+      one: 'Je hebt nog 1 herstelcode. Heb je je authenticatorapp niet meer? Stel dan een nieuwe in bij Verificatie in twee stappen.',
+      other:
+        'Je hebt nog {{count}} herstelcodes. Heb je je authenticatorapp niet meer? Stel dan een nieuwe in bij Verificatie in twee stappen.',
     },
     enrollTitle: 'Verificatie in twee stappen instellen',
     enrollIntro:
-      'ProtestBase vraagt nu bij het inloggen een code uit een authenticator-app. Stel dit één keer in op deze telefoon. Staat er in je app al een ProtestBase-item voor dit account van een eerdere instelling? Verwijder het: de codes ervan werken niet.',
-    stepAddTitle: '1. Voeg ProtestBase toe aan je authenticator-app',
-    openAuthenticator: 'Toevoegen aan authenticator-app',
+      'ProtestBase vraagt nu bij het inloggen een code uit een authenticatorapp. Stel dit één keer in op deze telefoon. Staat er in je app al een item van ProtestBase voor dit account van een eerdere instelling? Verwijder het: de codes ervan werken niet.',
+    stepAddTitle: '1. Voeg ProtestBase toe aan je authenticatorapp',
+    openAuthenticator: 'Toevoegen aan authenticatorapp',
     openAuthenticatorHelp:
       'Deze knop opent de app die je telefoon gebruikt voor verificatiecodes. Verschijnt ProtestBase daar niet, of gebruik je een andere app? Voeg het dan toe met de instelsleutel hieronder.',
-    noAuthenticatorTitle: 'Geen authenticator-app gevonden',
+    noAuthenticatorTitle: 'Geen authenticatorapp gevonden',
     noAuthenticatorMessage:
-      'Geen enkele app op deze telefoon kon de instellink openen. Installeer een authenticator-app, of voeg ProtestBase aan je app toe met de instelsleutel hieronder.',
+      'Geen enkele app op deze telefoon kon de instellink openen. Installeer een authenticatorapp, of voeg ProtestBase aan je app toe met de instelsleutel hieronder.',
     manualKeyLabel: 'Instelsleutel',
     manualKeyHelp:
-      'Houd de sleutel ingedrukt om hem te kopiëren en plak hem waar je authenticator-app je een sleutel handmatig laat invoeren.',
-    stepCodeTitle: '2. Voer de 6-cijferige code in die je app toont',
+      'Kopieer de sleutel en plak hem waar je authenticatorapp je een sleutel handmatig laat invoeren. Vraagt je app om een naam? Gebruik dan ProtestBase.',
+    copyKey: 'Sleutel kopiëren',
+    showQrCode: 'Toon een code om te scannen met een ander apparaat',
+    hideQrCode: 'Verberg de code om te scannen',
+    qrCodeLabel: 'Code om te scannen om ProtestBase aan een authenticatorapp toe te voegen',
+    keyCopied: 'Sleutel gekopieerd',
+    copyFailed: 'Kopiëren is niet gelukt. Probeer het opnieuw.',
+    stepCodeTitle: '2. Voer de code van 6 cijfers in die je app toont',
     confirm: 'Bevestigen',
     setupFailed: 'Het instellen kon niet starten. Controleer je verbinding en probeer het opnieuw.',
     recoveryCodesTitle: 'Bewaar je herstelcodes',
     recoveryCodesIntro:
-      'Als je je authenticator-app kwijtraakt, kun je met elke code één keer inloggen. Bewaar ze op een veilige plek, zoals een wachtwoordbeheerder: je krijgt ze niet opnieuw te zien.',
+      'Als je je authenticatorapp kwijtraakt, kun je met elke code één keer inloggen. Bewaar ze op een veilige plek, zoals een wachtwoordbeheerder: je krijgt ze niet opnieuw te zien.',
+    copyRecoveryCodes: 'Codes kopiëren',
+    recoveryCodesCopied: 'Codes gekopieerd',
     shareRecoveryCodes: 'Codes delen',
-    recoveryCodesShareTitle: 'ProtestBase-herstelcodes',
+    recoveryCodesShareTitle: 'Herstelcodes voor ProtestBase',
     savedRecoveryCodes: 'Ik heb ze bewaard',
     reauthTitle: 'Bevestig dat jij het bent',
     reauthIntro:
-      'Voer de 6-cijferige code uit je authenticator-app in om je account te verwijderen.',
+      'Voer de code van 6 cijfers uit je authenticatorapp in om je account te verwijderen.',
     reauthRecoveryIntro: 'Voer een van je herstelcodes in om je account te verwijderen.',
     reauthExpired: 'Dat duurde te lang. Voer een nieuwe code in.',
   },
@@ -488,8 +588,8 @@ const nl = {
     createEvent: 'Evenement aanmaken',
     createNewEvent: 'Nieuw evenement aanmaken',
     myEvents: 'Mijn evenementen',
-    draftEvents: 'Concept-evenementen',
-    draftEventsEmpty: 'Nog geen concept-evenementen',
+    draftEvents: 'Conceptevenementen',
+    draftEventsEmpty: 'Nog geen conceptevenementen',
     becomeOrganizer: 'Word organisator',
     giveFeedback: 'Feedback geven',
     about: 'Over',
@@ -512,15 +612,14 @@ const nl = {
     identitySubtitleOrganizer: 'Organisator · Account en profiel',
     identitySubtitle: 'Account en profiel',
     becomeOrganizerBody:
-      'Creëer acties, mobiliseer supporters en beheer je evenementen — gratis voor grassroots-organisaties.',
+      'Creëer acties, mobiliseer supporters en beheer je evenementen. Gratis voor basisorganisaties.',
     alreadyOrganizing: 'Al organisator?',
     signIn: 'Inloggen',
     logoutConfirmTitle: 'Afmelden',
     logoutConfirmMessage: 'Weet je zeker dat je je wilt afmelden?',
-    versionLabel: 'Protestbase v{{version}}',
+    versionLabel: 'ProtestBase v{{version}}',
 
     // Alerts
-    logoutSuccess: 'Je bent succesvol afgemeld.',
     logoutError: 'Afmelden mislukt. Probeer het opnieuw.',
     privacyCenter: 'Privacycentrum',
   },
@@ -542,7 +641,7 @@ const nl = {
     organizers: 'Organisatoren',
     category: 'Categorie',
     waysToHelp: 'Manieren om te helpen',
-    coOrganizers: 'Mede-organisatoren',
+    coOrganizers: 'Samen georganiseerd met',
     attention: 'Opgelet',
     moreInfo: 'Meer info',
     save: 'Opslaan',
@@ -710,7 +809,7 @@ const nl = {
     changeImage: 'Afbeelding wijzigen',
     removeImage: 'Afbeelding verwijderen',
     eventLink: 'Evenementlink',
-    coOrganizers: 'Mede-organisatoren',
+    coOrganizers: 'Samen georganiseerd met',
     volunteering: 'Vrijwilligers',
     volunteerRoles: 'Hoe kunnen mensen helpen?',
     volunteerNeeded: 'Vrijwilligers nodig',
@@ -749,7 +848,7 @@ const nl = {
     changePostalAccessibilityLabel: 'Postcode wijzigen',
     cityPlaceholder: 'Stad',
     eventLinkPlaceholder: 'https://www.voorbeeld.com',
-    selectCoOrganizers: 'Selecteer mede-organiserende groepen',
+    selectCoOrganizers: 'Selecteer de groepen die mee organiseren',
     volunteerDetailsPlaceholder: 'Beschrijf welke hulp je nodig hebt...',
     volunteerRolesPlaceholder:
       'Voorbeeld:\n\nMANIEREN OM TE HELPEN\n\n  WATERVERDELING\n    Rol: Water uitdelen.\n    Aankomst: 13:30\n    Ontmoetingspunt: Station B\nGeen aanmelding nodig, kom gewoon langs!',
@@ -760,13 +859,13 @@ const nl = {
     categoryHelper: 'Helpt mensen je evenement te ontdekken via filters',
     endTimeHelper: 'Laat leeg als de duur van het evenement flexibel is',
     locationHelper:
-      'Begin met het adres — de postcode wordt automatisch ingevuld. Je kunt deze ook handmatig instellen.',
+      'Begin met het adres: de postcode wordt automatisch ingevuld. Je kunt deze ook handmatig instellen.',
     locationHelperLu: 'Zoek het adres, of kies hieronder de plaats.',
     locationHelperFr: 'Kies de gemeente, of zoek het adres.',
-    imageHelper: 'Voeg tot 5 afbeeldingen toe — de eerste is de omslagfoto van je evenement',
+    imageHelper: 'Voeg tot 5 afbeeldingen toe. De eerste is de omslagfoto van je evenement',
     eventLinkHelper: 'Deel een link naar je evenementpagina, inschrijfformulier of meer informatie',
     coOrganizersHelper: 'Organisaties die samenwerken aan dit evenement',
-    maxCoOrganizers: 'Je kunt maximaal {{max}} mede-organisatoren toevoegen.',
+    maxCoOrganizers: 'Je kunt maximaal {{max}} groepen toevoegen die mee organiseren.',
     volunteerHelper: 'Laat vrijwilligers weten hoe ze je evenement kunnen ondersteunen',
     disclaimerHelper:
       'Belangrijke informatie die deelnemers moeten weten (veiligheid, toegankelijkheid, vereisten, etc.)',
@@ -846,7 +945,7 @@ const nl = {
     brusselsTime: '{{time}}, Brusselse tijd',
     namePlaceholder: 'Geef je actie een naam',
     byOrganization: 'door {{name}}',
-    ownerCoOrganizerQuestion: 'Is {{name}} mede-organisator van dit evenement?',
+    ownerCoOrganizerQuestion: 'Organiseert {{name}} dit evenement mee?',
     ownerCoOrganizerHelper:
       'Dit verandert alleen wat mensen zien. Bij Nee staat {{name}} niet bij de organisatoren. De leden kunnen het evenement altijd blijven bewerken.',
     addDateTime: 'Datum en tijd toevoegen',
@@ -873,7 +972,7 @@ const nl = {
     moveImageLeftAccessibilityLabel: 'Afbeelding naar voren verplaatsen',
     moveImageRightAccessibilityLabel: 'Afbeelding naar achteren verplaatsen',
     clearPostalCodeAccessibilityLabel: 'Postcodeselectie wissen',
-    clearCoOrganizersAccessibilityLabel: 'Mede-organisatoren selectie wissen',
+    clearCoOrganizersAccessibilityLabel: 'Selectie van groepen die mee organiseren wissen',
 
     // Error messages for data loading
     postalCodeLoadError: 'Kon postcodes niet laden. Probeer het opnieuw.',
@@ -996,7 +1095,7 @@ const nl = {
   account: {
     title: 'Accountgegevens',
     fullName: 'Volledige naam',
-    email: 'E-mail',
+    email: 'Mailadres',
     emailPlaceholder: 'je.email@voorbeeld.be',
     status: 'Status',
     accountStatus: 'Accountstatus',
@@ -1014,7 +1113,7 @@ const nl = {
     language: 'Taal',
     selectLanguage: 'Selecteer taal',
     notifications: 'Meldingen',
-    emailNotifications: 'E-mailmeldingen',
+    emailNotifications: 'Meldingen per mail',
     pushNotifications: 'Pushmeldingen',
     privacy: 'Privacy',
     deleteTitle: 'Mijn account verwijderen',
@@ -1037,17 +1136,17 @@ const nl = {
       sharedHint:
         'Wil je je komende evenementen en concepten uit {{name}} halen? Verwijder ze dan voordat je je account verwijdert. Voorbije evenementen kunnen niet worden verwijderd: ze blijven staan onder {{name}}.',
     },
-    deleteConfirmation: 'Voer je e-mail in om te bevestigen',
+    deleteConfirmation: 'Voer je mailadres in om te bevestigen',
     deletePasswordConfirmation: 'Voer je wachtwoord in om te bevestigen',
     confirmButton: 'Mijn account verwijderen',
-    enterEmailConfirm: 'Voer je e-mail in om te bevestigen',
-    incorrectEmail: 'Onjuist e-mailadres. Probeer het opnieuw',
+    enterEmailConfirm: 'Voer je mailadres in om te bevestigen',
+    incorrectEmail: 'Onjuist mailadres. Probeer het opnieuw',
     incorrectPassword: 'Onjuist wachtwoord. Probeer het opnieuw.',
     passwordRequired: 'Voer je wachtwoord in om te bevestigen',
     deleteSuccess: 'Account succesvol verwijderd',
     deleteInProgress: 'Account verwijderen...',
     deleteError: 'Kon account niet verwijderen',
-    emailMismatch: 'E-mail komt niet overeen',
+    emailMismatch: 'Mailadres komt niet overeen',
     sessions: 'Actieve sessies',
     currentSession: 'Huidige sessie',
     otherSessions: 'Andere sessies',
@@ -1084,7 +1183,7 @@ const nl = {
     },
     formErrors: {
       required: 'Dit veld is verplicht',
-      invalidEmail: 'Ongeldig e-mailadres',
+      invalidEmail: 'Ongeldig mailadres',
       invalidDate: 'Ongeldige datum',
       invalidTime: 'Ongeldige tijd',
       invalidUrl: 'Ongeldige URL',
@@ -1181,7 +1280,7 @@ const nl = {
   about: {
     title: 'Over ProtestBase',
     thankYou: 'Bedankt voor het downloaden van ProtestBase, de protestkalender!',
-    appDescription: 'ProtestBase is een kalender-app ontworpen om te helpen:',
+    appDescription: 'ProtestBase is een kalenderapp ontworpen om te helpen:',
     helpActivists:
       'Activisten om protesten, stakingen en workshops gemakkelijk en veilig te vinden.',
     helpOrganizations:
@@ -1190,7 +1289,7 @@ const nl = {
     howToJoinDescription: 'Als je deel uitmaakt van een organisatie, kun je het',
     onboardingForm: 'onboardingformulier',
     howToJoinDescriptionContinued:
-      'invullen en wij nemen contact met je op om het onboardingproces te starten - we moeten verifiëren dat je toestemming hebt van de organisatie om een ProtestBase-account aan te maken. Zodra je account is goedgekeurd, kun je vrij evenementen toevoegen aan de ProtestBase-kalender.',
+      'invullen en wij nemen contact met je op om het onboardingproces te starten. We moeten verifiëren dat je toestemming hebt van de organisatie om een account bij ProtestBase aan te maken. Zodra je account is goedgekeurd, kun je vrij evenementen toevoegen aan de kalender van ProtestBase.',
     feedbackMatters: 'Jouw feedback is belangrijk',
     feedbackDescriptionStart:
       'We horen graag van je! Als je ideeën, suggesties hebt of problemen opmerkt, gebruik dan',
@@ -1206,7 +1305,7 @@ const nl = {
       'ProtestBase is opgericht door twee in Brussel gevestigde activisten die geloven in de kracht van collectieve actie. Ook al protesteren we allemaal voor verschillende dingen, onze strijd is met elkaar verbonden en door elkaar te versterken kunnen we de wereld veranderen.',
     joinUs: 'Doe mee aan het bouwen van een beter ProtestBase',
     joinUsDescription:
-      'Samen kunnen we een tool creëren die protest ondersteunt, gemeenschap bevordert en onze democratische rechten en waarden hoog houdt. Bedankt dat je deel uitmaakt van de ProtestBase-gemeenschap. Laten we collectieve actie toegankelijker en impactvoller maken!',
+      'Samen kunnen we een tool creëren die protest ondersteunt, gemeenschap bevordert en onze democratische rechten en waarden hoog houdt. Bedankt dat je deel uitmaakt van de gemeenschap van ProtestBase. Laten we collectieve actie toegankelijker en impactvoller maken!',
     version: 'Versie',
     buildNumber: 'Build nummer',
     website: 'Website',
@@ -1276,7 +1375,7 @@ const nl = {
     },
     // Additional keys for version checking
     checking: 'Versie controleren...',
-    upToDate: 'Je app is up-to-date',
+    upToDate: 'Je app is bijgewerkt',
     newVersionAvailable: 'Nieuwe versie beschikbaar',
   },
 
@@ -1301,13 +1400,13 @@ const nl = {
     requirements: 'Vereisten',
     requirementsList: {
       account: 'Actief ProtestBase account',
-      email: 'Geverifieerd e-mailadres',
+      email: 'Geverifieerd mailadres',
       guidelines: 'Akkoord met gemeenschapsrichtlijnen',
     },
     applyButton: 'Aanvragen om organisator te worden',
     applicationSubmitted: 'Aanvraag verzonden',
     applicationMessage:
-      'We zullen je aanvraag bekijken en binnen 2-3 werkdagen contact met je opnemen.',
+      'We zullen je aanvraag bekijken en binnen 2 tot 3 werkdagen contact met je opnemen.',
     alreadyOrganizer: 'Je bent al een organisator',
     guidelines: 'Organisator richtlijnen',
     termsAcceptance: 'Ik ga akkoord met de organisator voorwaarden',
@@ -1326,7 +1425,7 @@ const nl = {
     shareError: 'Kon evenement niet delen',
     whatsapp: 'Delen via WhatsApp',
     messenger: 'Delen via Messenger',
-    email: 'Delen via e-mail',
+    email: 'Delen via mail',
     sms: 'Delen via SMS',
     more: 'Meer opties',
     cta: 'Doe mee aan dit evenement op ProtestBase!',
@@ -1350,7 +1449,7 @@ const nl = {
     dayOf: {
       title: 'Het is vandaag',
       digestTitle: '{{count}} protesten vandaag',
-      body: '{{name}} · {{time}} — {{place}}.',
+      body: '{{name}} · {{time}} · {{place}}.',
       bodyNoPlace: '{{name}} · {{time}}.',
       digestItem: '{{name}} om {{time}}',
       more: {
@@ -1360,7 +1459,7 @@ const nl = {
     },
     remind1h: {
       title: 'Over 1 uur',
-      body: '{{name}} begint over 1 uur — {{place}}.',
+      body: '{{name}} begint over 1 uur · {{place}}.',
       bodyNoPlace: '{{name}} begint over 1 uur.',
     },
     permissionNotice: 'Schakel meldingen in om op de dag zelf een herinnering te krijgen',
@@ -1516,7 +1615,7 @@ const nl = {
 
     // Introduction
     intro1:
-      'Welkom bij ProtestBase! We zijn blij dat je er bent. Deze Algemene Voorwaarden ("Voorwaarden") regelen je gebruik van ProtestBase, een protestkalender-app. De app is ontworpen om het je gemakkelijk te maken protesten en de organisaties die ze organiseren te vinden. Door de App te gebruiken, ga je akkoord met deze Voorwaarden. Als je het niet eens bent, gebruik de App dan niet.',
+      'Welkom bij ProtestBase! We zijn blij dat je er bent. Deze Algemene Voorwaarden ("Voorwaarden") regelen je gebruik van ProtestBase, een protestkalenderapp. De app is ontworpen om het je gemakkelijk te maken protesten en de organisaties die ze organiseren te vinden. Door de App te gebruiken, ga je akkoord met deze Voorwaarden. Als je het niet eens bent, gebruik de App dan niet.',
     intro2:
       'Onze missie is om vreedzaam protest en collectieve actie te ondersteunen, en we zijn toegewijd aan het creëren van een veilige, gastvrije en vrolijke ruimte voor iedereen. Laten we beginnen!',
 
@@ -1530,15 +1629,15 @@ const nl = {
       'Als je een account aanmaakt als organisatie, ben je minimaal 18 jaar oud en heb je de wettelijke bevoegdheid en toestemming om je organisatie te vertegenwoordigen.',
 
     // Section 2: Your Rights as an EU Citizen
-    section2Title: '2. Jouw rechten als EU-burger',
+    section2Title: '2. Jouw rechten als burger van de EU',
     section2Intro:
-      'Bij ProtestBase staan we stevig achter het democratische recht om te protesteren. Als EU-burger word je beschermd door de volgende rechten onder het EU-Handvest van de Grondrechten:',
+      'Bij ProtestBase staan we stevig achter het democratische recht om te protesteren. Als burger van de EU word je beschermd door de volgende rechten uit het Handvest van de grondrechten van de Europese Unie:',
     section2Article11Title: 'Artikel 11: Vrijheid van meningsuiting en informatie',
     section2Article11Text:
       'Eenieder heeft recht op vrijheid van meningsuiting. Dit recht omvat de vrijheid een mening te hebben en informatie en ideeën te ontvangen en te verspreiden zonder inmenging van openbaar gezag en ongeacht grenzen.',
     section2Article12Title: 'Artikel 12: Vrijheid van vergadering en vereniging',
     section2Article12Text:
-      'Eenieder heeft recht op vrijheid van vreedzame vergadering en vrijheid van vereniging op alle niveaus, in het bijzonder op politiek, vakverenigings- en maatschappelijk gebied. Dit omvat het recht om vakverenigingen op te richten en zich daarbij aan te sluiten ter bescherming van zijn belangen.',
+      'Eenieder heeft recht op vrijheid van vreedzame vergadering en vrijheid van vereniging op alle niveaus, in het bijzonder op politiek en maatschappelijk gebied en op het gebied van vakverenigingen. Dit omvat het recht om vakverenigingen op te richten en zich daarbij aan te sluiten ter bescherming van zijn belangen.',
     section2Conclusion:
       'ProtestBase is ontworpen om deze rechten te ondersteunen door gebruikers te helpen vreedzame protesten te vinden en eraan deel te nemen. We geloven in de kracht van collectieve actie en streven ernaar protest voor iedereen toegankelijk te maken.',
 
@@ -1548,13 +1647,13 @@ const nl = {
       'Als je ProtestBase als gast gebruikt (zonder in te loggen), is dit wat je moet weten:',
     section3_1Title: '3.1. Gegevensprivacy',
     section3_1Bullet1:
-      'We respecteren je privacy. Je hebt geen account nodig, en om evenementen te bekijken vragen we niet naar je naam, je e-mailadres of je locatie.',
+      'We respecteren je privacy. Je hebt geen account nodig, en om evenementen te bekijken vragen we niet naar je naam, je mailadres of je locatie.',
     section3_1Bullet2:
       'De protesten die je opslaat, leuk vindt of volgt, worden op je apparaat bewaard. Ons Privacybeleid legt precies uit wat er bij onze servers terechtkomt en waarom.',
     privacyPolicyLink: 'Lees ons Privacybeleid',
     section3_2Title: '3.2. Evenementen of organisaties melden',
     section3_2Bullet1:
-      'Als je een evenement of organisatie tegenkomt die lokale wetten overtreedt of onveilige evenementen organiseert, kun je dit melden door een e-mail te sturen naar:',
+      'Als je een evenement of organisatie tegenkomt die lokale wetten overtreedt of onveilige evenementen organiseert, kun je dit melden door een mail te sturen naar:',
     section3_2Bullet2:
       'We zullen alle meldingen bekijken en passende actie ondernemen, wat kan betekenen dat het evenement of de organisatie uit de App wordt verwijderd.',
     section3_3Title: '3.3. Jouw verantwoordelijkheid',
@@ -1618,7 +1717,7 @@ const nl = {
     // Section 7: Changes to These Terms
     section7Title: '7. Wijzigingen in deze voorwaarden',
     section7Text:
-      'We kunnen deze Voorwaarden van tijd tot tijd bijwerken. Als we significante wijzigingen aanbrengen, zullen we je via de App of per e-mail op de hoogte stellen. Je voortgezet gebruik van ProtestBase nadat de wijzigingen van kracht worden, betekent dat je de bijgewerkte Voorwaarden accepteert.',
+      'We kunnen deze Voorwaarden van tijd tot tijd bijwerken. Als we significante wijzigingen aanbrengen, zullen we je via de App of per mail op de hoogte stellen. Je voortgezet gebruik van ProtestBase nadat de wijzigingen van kracht worden, betekent dat je de bijgewerkte Voorwaarden accepteert.',
 
     // Section 8: Governing Law
     section8Title: '8. Toepasselijk recht',
@@ -1657,11 +1756,11 @@ const nl = {
     checkingDraft: 'Controleren op opgeslagen concept...',
     resumeTitle: 'Concept hervatten?',
     resumeMessage:
-      'Je hebt een niet-opgeslagen evenementconcept. Wil je verder gaan waar je gebleven was?',
+      'Je hebt een evenementconcept dat niet is opgeslagen. Wil je verder gaan waar je gebleven was?',
     resumeDraft: 'Concept hervatten',
     startFresh: 'Opnieuw beginnen',
-    closeTitle: 'Niet-opgeslagen wijzigingen',
-    closeMessage: 'Je hebt niet-opgeslagen wijzigingen. Wat wil je doen?',
+    closeTitle: 'Wijzigingen niet opgeslagen',
+    closeMessage: 'Je hebt wijzigingen die niet zijn opgeslagen. Wat wil je doen?',
     discard: 'Verwijderen',
     saveDraft: 'Bewaren en sluiten',
     keepEditing: 'Blijven bewerken',
@@ -1685,7 +1784,7 @@ const nl = {
     issueDescription: 'Voeg een beschrijving toe.',
     issueCategory: 'Kies minstens één categorie.',
     issueLocation: 'Voeg een locatie toe (stad of adres).',
-    issueStartTime: 'Kies een startdatum en -tijd in de toekomst.',
+    issueStartTime: 'Kies een startdatum en starttijd in de toekomst.',
     issueIncomplete: 'Sommige verplichte gegevens ontbreken.',
     delete: 'Concept verwijderen',
     deleted: 'Concept verwijderd.',
@@ -1715,7 +1814,7 @@ const nl = {
     fieldCategory: 'categorie',
     fieldLocation: 'locatie',
     fieldDate: 'datum',
-    pastDateWarning: 'Datum is verstreken — kies een nieuwe datum om te publiceren',
+    pastDateWarning: 'Datum is verstreken. Kies een nieuwe datum om te publiceren',
     continueEditing: 'Verder bewerken',
     sortHint: 'Concepten zijn gesorteerd op laatst bewerkt. Veeg een kaart om te verwijderen.',
     emptyTitle: 'Geen concepten',
@@ -1745,7 +1844,7 @@ const nl = {
     sortDate: 'Datum',
     sortConfidence: 'Overeenkomst',
     sourceLabel: 'Herkomst',
-    pastDateShort: 'De datum is verstreken — er is een nieuwe datum nodig',
+    pastDateShort: 'De datum is verstreken, er is een nieuwe datum nodig',
     confidenceLabel: '{{score}}% overeenkomst',
     batchReady: '{{count}} klaar om te publiceren',
     batchSubtitle: 'Nagekeken en volledig',
@@ -1755,16 +1854,16 @@ const nl = {
     batchRemovePast: 'Verwijderen',
     batchDeleteConfirmTitle: '{{count}} concepten met verstreken datum verwijderen?',
     batchDeleteConfirmMessage:
-      'Dit verwijdert definitief elk concept met een datum in het verleden, in je hele lijst — niet alleen wat je nu ziet. Dit kan niet ongedaan worden gemaakt.',
+      'Dit verwijdert definitief elk concept met een datum in het verleden, in je hele lijst, niet alleen wat je nu ziet. Dit kan niet ongedaan worden gemaakt.',
     batchDeleteConfirmCta: 'Definitief verwijderen',
     batchDeleteResult: '{{deleted}} van {{total}} verwijderd.',
     batchDeleteNone: 'Geen concepten met verstreken datum meer om te verwijderen.',
-    batchCappedNotice: 'De eerste {{count}} worden verwijderd — voer het opnieuw uit voor de rest.',
+    batchCappedNotice: 'De eerste {{count}} worden verwijderd. Voer het opnieuw uit voor de rest.',
     batchConfirmTitle: '{{count}} concepten publiceren?',
     batchConfirmMessage:
       'Deze concepten zijn volledig en hebben een datum in de toekomst. Ze worden nu openbaar.',
     batchResult: '{{published}} van {{total}} gepubliceerd.',
-    batchStoppedRateLimit: 'Vroegtijdig gestopt — te veel verzoeken. De rest blijft ongewijzigd.',
+    batchStoppedRateLimit: 'Vroegtijdig gestopt: te veel verzoeken. De rest blijft ongewijzigd.',
     batchStoppedBackground:
       'Gestopt toen de app naar de achtergrond ging. De rest blijft ongewijzigd.',
     swipeHint: 'Veeg over een rij om te publiceren of te verwijderen',
@@ -1783,7 +1882,7 @@ const nl = {
     triageOpenEditor: 'Volledige editor openen',
     triageCorroborated: 'Wat de crawler kon bevestigen',
     triageChecksRan: '{{ran}} van {{total}} uitgevoerd',
-    triageNotScored: 'Je hebt dit concept zelf gemaakt — geen overeenkomstscore',
+    triageNotScored: 'Je hebt dit concept zelf gemaakt, dus geen overeenkomstscore',
     triageDatePassed: '{{date}} is verstreken',
     triagePickDate: 'Kiezen…',
     triageCappedByDate: 'De datum is niet op de bronpagina gevonden.',
@@ -1826,9 +1925,9 @@ const nl = {
       other: '{{count}} evenementen op ProtestBase lijken op dit concept.',
     },
     relationshipOwn: 'Je hebt dit evenement al aangemaakt.',
-    relationshipCoOrganized: 'Je bent al mede-organisator van dit evenement.',
+    relationshipCoOrganized: 'Je organiseert dit evenement al mee.',
     relationshipOtherOrg:
-      'Al geplaatst door een andere organisatie. Vraag hen om je als mede-organisator toe te voegen, of plaats het jouwe apart.',
+      'Al geplaatst door een andere organisatie. Vraag hen om je als organisator toe te voegen, of plaats het jouwe apart.',
     open: 'Openen',
     view: 'Bekijken',
     createAnyway: 'Toch aanmaken',
@@ -2065,20 +2164,20 @@ const nl = {
 
     // What we don't collect section
     notCollectedTitle: 'Wat we niet verzamelen',
-    noIpAddresses: 'IP-adressen - we tracken je verbinding niet',
-    noTrackingCookies: 'Tracking cookies - geen analytics, geen fingerprinting',
-    noPersonalData: 'Persoonlijke gegevens - geen account nodig',
-    noBehavioralData: 'Gedragsgegevens - we weten niet wat je bekijkt of bewaart',
+    noIpAddresses: 'Netwerkadressen (IP): we tracken je verbinding niet',
+    noTrackingCookies: 'Tracking cookies: geen analytics, geen fingerprinting',
+    noPersonalData: 'Persoonlijke gegevens: geen account nodig',
+    noBehavioralData: 'Gedragsgegevens: we weten niet wat je bekijkt of bewaart',
 
     // What stays on device section
     onDeviceTitle: 'Wat op je gsm blijft',
     onDeviceDescription:
       'Als je een event opslaat of je voorkeuren instelt, blijft dat op je gsm. We zien niks, slaan niks op, en synchroniseren niks.',
-    viewCounterNote: 'De view-teller? Volledig anoniem, geen info over jou.',
+    viewCounterNote: 'De viewteller? Volledig anoniem, geen info over jou.',
 
     // Where we operate section
     locationTitle: 'Waar we werken',
-    locationDescription: 'Onze servers bevinden zich in Europa en zijn volledig AVG-conform.',
+    locationDescription: 'Onze servers bevinden zich in Europa en voldoen volledig aan de AVG.',
 
     // Transparency section
     transparencyTitle: 'Transparantie',
@@ -2088,10 +2187,10 @@ const nl = {
     // For organizations section
     forOrgsTitle: 'Voor organisaties',
     forOrgsDescription:
-      'Heb je een orga-account om events te beheren? Dan houden we je logins bij (standaard beveiliging). Al de rest hierboven geldt voor gebruikers zonder account.',
+      'Heb je een account als organisatie om events te beheren? Dan houden we je logins bij (standaard beveiliging). Al de rest hierboven geldt voor gebruikers zonder account.',
 
     // Permissions section
-    permissionsTitle: 'App-machtigingen',
+    permissionsTitle: 'Appmachtigingen',
     permissionsDescription: 'ProtestBase vraagt alleen toestemming als het echt nodig is:',
     photoReadPermission: "Foto's (Lezen)",
     photoReadDescription: "Om foto's toe te voegen aan events die je maakt",
@@ -2124,7 +2223,7 @@ const nl = {
     noAccountBody:
       'Blader en sla evenementen op zonder een account aan te maken. Uw gegevens blijven altijd bij u.',
     gotIt: 'Begrepen',
-    closeAccessibility: 'Privacy-informatie sluiten',
+    closeAccessibility: 'Informatie over privacy sluiten',
   },
 
   // ============================================
@@ -2179,7 +2278,7 @@ const nl = {
     // throughout ("je", drinkbus, fluohesje, gsm…). Keys ending in _N are
     // alternative wordings of one situation; the card shows one per event.
     tips: {
-      thunder: 'Kans op onweer — hou de berichten van de organisatie in het oog.',
+      thunder: 'Kans op onweer. Hou de berichten van de organisatie in het oog.',
       thunder_rain_1: 'Donder en regen: neem een regenjas of poncho mee.',
       thunder_rain_2: 'Donder en regen: zorg dat je op tijd schuilt als nodig.',
       heat_1: 'Heet: neem minstens één drinkbus mee.',
@@ -2190,8 +2289,8 @@ const nl = {
       freezing_3: 'Heel koud: niets kan jou tegenhouden!',
       freezing_4: 'Heel koud: neem een thermos mee!',
       wind_strong:
-        'Felle rukwinden: je grote spandoek wordt een zeil — maak het goed vast of hou het klein.',
-      cold_rain_1: 'Koud en regen: laat je niet demotiveren — van stappen krijg je het warm.',
+        'Felle rukwinden: je grote spandoek wordt een zeil. Maak het goed vast of hou het klein.',
+      cold_rain_1: 'Koud en regen: laat je niet demotiveren. Van stappen krijg je het warm.',
       cold_rain_2: 'Koud en regen: niets houdt jou tegen! Ga de straat op!',
       cold_rain_3: 'Koud en regen: draag dikke sokken en waterdichte schoenen.',
       cold_rain_4: 'Koud en regen: vergeet je thermos niet.',
@@ -2205,20 +2304,20 @@ const nl = {
       rain_1: 'Regen: dat is goed voor de plantjes.',
       rain_2: 'Regen: neem een regenjas of poncho mee.',
       rain_3: 'Regen: neem waterdichte schoenen mee.',
-      showers: 'Kans op een buitje: steek een k-way in je rugzak.',
-      uv_high: 'Felle zon: smeer je in — alleen je strijdlust mag branden.',
-      sunny_warm_1: 'Zonnig en warm: vergeet je drinkbus niet — van roepen krijg je dorst.',
+      showers: 'Kans op een buitje: steek een regenjasje in je rugzak.',
+      uv_high: 'Felle zon: smeer je in. Alleen je strijdlust mag branden.',
+      sunny_warm_1: 'Zonnig en warm: vergeet je drinkbus niet. Van roepen krijg je dorst.',
       sunny_warm_2: 'Zonnig en warm: een keffiyeh kan je beschermen tegen de zon.',
       sunny_warm_3: 'Zonnig en warm: neem je zonnebril mee.',
       sunny_warm_4: 'Zonnig en warm: zorg dat je niet verbrandt!',
-      warm: 'Warm: neem een drinkbus mee — van roepen krijg je dorst.',
+      warm: 'Warm: neem een drinkbus mee. Van roepen krijg je dorst.',
       wind_1: 'Winderig: zorg dat je niet wegvliegt!',
       wind_2: 'Winderig: houd je banner goed vast.',
       wind_3: 'Winderig: niets kan jou van je stuk brengen.',
-      cold_1: 'Koud: laat je niet demotiveren — van stappen krijg je het warm.',
+      cold_1: 'Koud: laat je niet demotiveren. Van stappen krijg je het warm.',
       cold_2: 'Koud: draag een dikke jas.',
       cold_3: 'Koud: een thermos kan van pas komen.',
-      dark: 'Het wordt donker om {{time}} — een fluohesje of het lampje van je gsm helpt.',
+      dark: 'Het wordt donker om {{time}}. Een fluohesje of het lampje van je gsm helpt.',
       sunny_1: 'Perfect protestweer: geen excuses om niet te komen!',
       sunny_2: 'Perfect protestweer: neem je zonnebril mee.',
       sunny_3: 'Perfect protestweer: zorg dat je niet verbrandt!',
@@ -2232,14 +2331,29 @@ const nl = {
     collapseField: 'Dit veld kleiner maken',
     hints: {
       useRecoveryCode: 'Vraagt om een van je herstelcodes in plaats van de code uit je app',
-      useAuthenticatorCode: 'Vraagt om de code uit je authenticator-app',
-      backToSignIn: 'Gaat terug naar de stap met e-mail en wachtwoord',
-      openAuthenticator: 'Opent een authenticator-app op deze telefoon om je account toe te voegen',
+      useAuthenticatorCode: 'Vraagt om de code uit je authenticatorapp',
+      backToSignIn: 'Gaat terug naar de stap met mailadres en wachtwoord',
+      usePasskey: 'Opent de vraag van je telefoon om te bevestigen met je toegangssleutel',
+      signInWithPasskey:
+        'Opent de vraag van je telefoon om je aan te melden met je toegangssleutel',
+      addAuthenticator: 'Begint met het toevoegen van een authenticatorapp',
+      addPasskey: 'Begint met het toevoegen van een toegangssleutel op deze telefoon',
+      removeMethod: 'Verwijdert deze aanmeldmethode na bevestiging',
+      newRecoveryCodes: 'Maakt nieuwe herstelcodes aan na bevestiging',
+      cancelSetup: 'Stopt de instelling en gaat terug',
+      enrollWithPasskey: 'Opent de vraag van je telefoon om een toegangssleutel aan te maken',
+      enrollWithAuthenticator: 'Stelt een authenticatorapp in in plaats van een toegangssleutel',
+      backupOfferLater: 'Slaat dit over en rondt het aanmelden af',
+      openAuthenticator: 'Opent een authenticatorapp op deze telefoon om je account toe te voegen',
       shareRecoveryCodes: 'Opent het deelmenu met je herstelcodes',
+      copyKey: 'Kopieert de instelsleutel zodat je hem in je authenticatorapp kunt plakken',
+      toggleQrCode:
+        'Toont of verbergt een code om te scannen met een authenticatorapp op een ander apparaat',
+      copyRecoveryCodes: 'Kopieert je herstelcodes zodat je ze op een veilige plek kunt plakken',
       cancelCodeStep: 'Gaat terug naar de stap met het wachtwoord',
       goBack: 'Gaat terug naar het vorige scherm',
       closeScreen: 'Sluit dit scherm',
-      ownerCoOrganizerYes: 'Toont {{name}} bij de mede-organisatoren van dit evenement',
+      ownerCoOrganizerYes: 'Toont {{name}} bij de organisatoren van dit evenement',
       ownerCoOrganizerNo: 'Laat {{name}} weg uit de organisatoren van dit evenement',
       closeDialog: 'Sluit dit venster',
       closeMenu: 'Sluit het menu',
@@ -2256,7 +2370,7 @@ const nl = {
       openSettings: 'Opent de instellingen van de app op je toestel',
       openExternalLink: 'Opent de link buiten de app',
       openPrivacyPolicy: 'Opent het privacybeleid in een browser',
-      sendEmail: 'Opent je e-mailapp om ons te schrijven',
+      sendEmail: 'Opent je mailapp om ons te schrijven',
       zoomInMap: 'Zoomt in op de kaart',
       zoomOutMap: 'Zoomt uit op de kaart',
       selectOnMap: 'Selecteert dit evenement op de kaart',
@@ -2265,6 +2379,9 @@ const nl = {
       resetPassword: 'Opent het herstellen van je wachtwoord',
       togglePassword: 'Toont of verbergt het wachtwoord',
       openAccount: 'Opent je account',
+      openAccountInfo: 'Opent je accountgegevens',
+      openTwoStep: 'Opent de instellingen voor verificatie in twee stappen',
+      openDeleteAccount: 'Opent de pagina om je account te verwijderen',
       deleteDraft: 'Verwijdert dit concept',
       undoDelete: 'Maakt het verwijderen van dit concept ongedaan',
       skipDraft: 'Bewaart dit concept voor later',
@@ -2291,7 +2408,7 @@ const nl = {
       changePostal: 'Laat je een andere postcode kiezen',
       selectOption: 'Selecteert of deselecteert deze optie',
       searchAsYouType: 'De resultaten worden bijgewerkt terwijl je typt',
-      openMonthPicker: 'Opent de maand- en jaarkiezer',
+      openMonthPicker: 'Opent de kiezer voor maand en jaar',
       goToToday: 'Gaat terug naar vandaag',
       goToNextEvent: 'Gaat naar de volgende dag met evenementen',
       previousMonth: 'Toont de vorige maand',

@@ -13,7 +13,7 @@ jest.mock('../eventFormatters', () => ({
     description: event.description,
     city: event.city || '',
     image: event.image || '',
-    start_time: 'Monday 14/07 - 14:30',
+    start_time: 'Monday 14/07, 14:30',
     startDateNoFormat: '2025-07-14',
     categories: event.categories || [],
   })),
@@ -143,7 +143,7 @@ describe('shareHelpers', () => {
         await shareEvent({ event: mockEvent, userLanguage: 'en' });
 
         const shareCall = (Share.share as jest.Mock).mock.calls[0][0];
-        expect(shareCall.message).toContain('📅 Monday 14/07 - 14:30');
+        expect(shareCall.message).toContain('📅 Monday 14/07, 14:30');
       });
 
       it('should include location when cityLabel and postal_code are provided', async () => {

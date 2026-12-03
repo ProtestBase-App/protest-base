@@ -104,7 +104,7 @@ describe('buildSavedDayContent', () => {
   // Single-event: FR with street + city
   // -------------------------------------------------------------------------
   describe('single event', () => {
-    it('FR: produces exact body with middot (·) and em-dash (—) for event with street + city', () => {
+    it('FR: produces exact body with middots (·) for event with street + city', () => {
       // 2026-06-15T12:00:00Z = 14:00 CEST (Brussels UTC+2 in summer)
       const event = makeEvent({
         $id: 'evt-1',
@@ -117,10 +117,10 @@ describe('buildSavedDayContent', () => {
       const result = buildSavedDayContent('2026-06-15', [event], 'fr');
 
       expect(result.title).toBe("C'est aujourd'hui");
-      expect(result.body).toBe('Marche pour le climat · 14:00 — Place De Brouckère, Bruxelles.');
+      expect(result.body).toBe('Marche pour le climat · 14:00 · Place De Brouckère, Bruxelles.');
       // Explicit glyph checks
       expect(result.body).toContain('·'); // U+00B7 middle dot ·
-      expect(result.body).toContain('—'); // U+2014 em dash —
+      expect(result.body).not.toMatch(/[—–]/);
       expect(result.categoryIdentifier).toBe(NOTIFICATION_CATEGORIES.EVENT_TODAY);
       expect(result.data).toEqual({
         type: NOTIFICATION_TYPES.SAVED_DAY,
@@ -140,7 +140,7 @@ describe('buildSavedDayContent', () => {
       });
     });
 
-    it('FR: body with city only → "— Bruxelles." (no street segment before the dash)', () => {
+    it('FR: body with city only → "· Bruxelles." (no street segment)', () => {
       const event = makeEvent({
         $id: 'evt-2',
         title: 'Test',
@@ -151,10 +151,10 @@ describe('buildSavedDayContent', () => {
 
       const result = buildSavedDayContent('2026-06-15', [event], 'fr');
 
-      expect(result.body).toBe('Test · 14:00 — Bruxelles.');
+      expect(result.body).toBe('Test · 14:00 · Bruxelles.');
     });
 
-    it('FR: body with neither street nor city → bodyNoPlace (no dash segment)', () => {
+    it('FR: body with neither street nor city → bodyNoPlace (no place segment)', () => {
       const event = makeEvent({
         $id: 'evt-3',
         title: 'Event sans lieu',
@@ -167,7 +167,7 @@ describe('buildSavedDayContent', () => {
 
       // bodyNoPlace: '{{name}} · {{time}}.'
       expect(result.body).toBe('Event sans lieu · 14:00.');
-      expect(result.body).not.toContain('—'); // no em dash
+      expect(result.body).not.toMatch(/[—–]/);
     });
 
     it('EN: title "It\'s today", body uses 24h time (no AM/PM)', () => {
@@ -183,7 +183,7 @@ describe('buildSavedDayContent', () => {
 
       expect(result.title).toBe("It's today");
       // 24h — no "AM"/"PM" suffix
-      expect(result.body).toBe('Climate March · 14:00 — Brussels.');
+      expect(result.body).toBe('Climate March · 14:00 · Brussels.');
       expect(result.body).not.toMatch(/AM|PM/i);
     });
 
@@ -199,7 +199,7 @@ describe('buildSavedDayContent', () => {
       const result = buildSavedDayContent('2026-06-20', [event], 'nl');
 
       expect(result.title).toBe('Het is vandaag');
-      expect(result.body).toBe('Klimaatmars · 14:00 — Brussel.');
+      expect(result.body).toBe('Klimaatmars · 14:00 · Brussel.');
     });
 
     it('passes lang into the data payload', () => {
@@ -1238,7 +1238,7 @@ describe('scheduleRemind1hForSnapshot', () => {
     expect(call.identifier).toBe(`${REMIND_1H_NOTIFICATION_PREFIX}${snapshot.id}`);
     expect(call.content.title).toBe('Dans 1 heure');
     expect(call.content.body).toBe(
-      'Marche pour le climat commence dans 1 heure — Place De Brouckère, Bruxelles.'
+      'Marche pour le climat commence dans 1 heure · Place De Brouckère, Bruxelles.'
     );
     expect(call.content.data).toEqual({
       type: NOTIFICATION_TYPES.REMIND_1H,

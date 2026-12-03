@@ -219,17 +219,14 @@ export default function OrganizerProfile() {
 
   // Prefer detail fields (richer); fall back to the cached listing entry when
   // detail hasn't loaded or 404'd. createdAt is the same on both by design.
-  // The listing cache is now filled lazily, so on a first run it is usually
-  // empty here — render nothing rather than flashing a dash that the detail
-  // response replaces a moment later.
-  const name = detail?.Name ?? cachedOrg?.Name ?? (detailLoading ? '' : '—');
+  const name = detail?.Name ?? cachedOrg?.Name ?? '';
   const memberSinceSource = detail?.$createdAt ?? cachedOrg?.$createdAt;
   const memberSince = memberSinceSource
     ? new Date(memberSinceSource).toLocaleDateString(userLanguage, {
         year: 'numeric',
         month: 'long',
       })
-    : '—';
+    : null;
   const bio = detail?.bio ?? null;
   const location = detail?.location ?? null;
   const websiteUrl = detail?.website_url ?? null;
@@ -322,9 +319,11 @@ export default function OrganizerProfile() {
                     />
                   )}
                 </View>
-                <ThemedText style={[styles.memberSinceText, { color: themeColors.subtleText }]}>
-                  {t('organizer.memberSince')} {memberSince}
-                </ThemedText>
+                {memberSince ? (
+                  <ThemedText style={[styles.memberSinceText, { color: themeColors.subtleText }]}>
+                    {t('organizer.memberSince')} {memberSince}
+                  </ThemedText>
+                ) : null}
               </View>
 
               <View
