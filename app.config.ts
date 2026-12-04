@@ -182,12 +182,6 @@ export default (): ExpoConfig => {
         },
       ],
     },
-    updates: {
-      url: `https://u.expo.dev/${EAS_PROJECT_ID}`,
-    },
-    runtimeVersion: {
-      policy: 'appVersion',
-    },
     extra: {
       router: {
         origin: false,
@@ -265,6 +259,17 @@ export default (): ExpoConfig => {
             // Google Play requires at least 25% on each for apps over 10 MB of DEX; with
             // R8 off, the Play Console scored obfuscation at 1%.
             enableMinifyInReleaseBuilds: true,
+            extraProguardRules: [
+              '-assumenosideeffects class android.util.Log {',
+              '  public static int v(...);',
+              '  public static int d(...);',
+              '  public static int i(...);',
+              '  public static int w(...);',
+              '  public static int e(...);',
+              '  public static int println(...);',
+              '  public static boolean isLoggable(java.lang.String, int);',
+              '}',
+            ].join('\n'),
           },
         },
       ],
