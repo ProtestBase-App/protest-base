@@ -13,6 +13,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { checkDeviceIntegrityAsync } from '@/modules/device-integrity';
 import {
+  DEVICE_CHECK_TIMEOUT_MS,
   DEVICE_RECHECK_INTERVAL_MS,
   DeviceIntegrityProvider,
   useDeviceIntegrity,
@@ -112,6 +113,23 @@ describe('DeviceIntegrityProvider', () => {
     await expectStatus('ok');
     expect(logger.warn).toHaveBeenCalledWith('[DeviceIntegrity] Check failed, the app stays open', {
       error: 'not linked',
+    });
+  });
+
+  it('opens the app when the native check never answers', async () => {
+    jest.useFakeTimers();
+    mockCheck.mockReturnValue(new Promise(() => undefined));
+
+    renderProvider();
+    expect(screen.getByTestId('status')).toHaveTextContent('checking');
+
+    await act(async () => {
+      jest.advanceTimersByTime(DEVICE_CHECK_TIMEOUT_MS);
+    });
+
+    expect(screen.getByTestId('status')).toHaveTextContent('ok');
+    expect(logger.warn).toHaveBeenCalledWith('[DeviceIntegrity] Check failed, the app stays open', {
+      error: 'The device check timed out',
     });
   });
 

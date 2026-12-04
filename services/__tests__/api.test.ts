@@ -225,6 +225,7 @@ describe('services/api.ts', () => {
       const result = await getStore().requestFulfilled(config);
 
       expect(result.headers['X-App-Version']).toBe('1.2.3');
+      expect(result.headers['X-App-Platform']).toBe('ios');
     });
 
     it('attaches X-App-Version even on the /app/config bootstrap path', async () => {
@@ -234,6 +235,7 @@ describe('services/api.ts', () => {
       const result = await getStore().requestFulfilled(config);
 
       expect(result.headers['X-App-Version']).toBe('1.2.3');
+      expect(result.headers['X-App-Platform']).toBe('ios');
     });
 
     it('attaches x-api-key to API requests', async () => {
@@ -382,6 +384,7 @@ describe('services/api.ts', () => {
           headers: expect.objectContaining({
             'x-api-key': 'test-api-key',
             'X-App-Version': '1.2.3',
+            'X-App-Platform': 'ios',
             'Accept-Language': 'en',
           }),
           // A stalled refresh must not hold every queued request.

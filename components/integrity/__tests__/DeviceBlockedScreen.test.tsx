@@ -21,7 +21,7 @@ jest.mock('react-native-safe-area-context', () => ({
 
 import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { DeviceBlockedScreen } from '@/components/integrity/DeviceBlockedScreen';
+import { DeviceBlockedScreen, RETRY_COOLDOWN_MS } from '@/components/integrity/DeviceBlockedScreen';
 
 describe('DeviceBlockedScreen', () => {
   it('explains why the app is closed', () => {
@@ -32,20 +32,47 @@ describe('DeviceBlockedScreen', () => {
     expect(screen.getByText('common.tryAgain')).toBeTruthy();
   });
 
-  it('retries and can retry again after a failed attempt', async () => {
-    const onRetry = jest
-      .fn<Promise<void>, []>()
-      .mockRejectedValueOnce(new Error('offline'))
-      .mockResolvedValueOnce(undefined);
-    render(<DeviceBlockedScreen onRetry={onRetry} />);
+  describe('retry', () => {
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
 
-    await act(async () => {
-      fireEvent.press(screen.getByTestId('device-blocked-retry'));
-    });
-    await act(async () => {
-      fireEvent.press(screen.getByTestId('device-blocked-retry'));
+    async function pressRetry() {
+      await act(async () => {
+        fireEvent.press(screen.getByTestId('device-blocked-retry'));
+      });
+    }
+
+    it('ignores presses until the cooldown is over, even when the check is quick', async () => {
+      const onRetry = jest.fn(() => Promise.resolve());
+      render(<DeviceBlockedScreen onRetry={onRetry} />);
+
+      await pressRetry();
+      await pressRetry();
+      expect(onRetry).toHaveBeenCalledTimes(1);
+
+      await act(async () => {
+        jest.advanceTimersByTime(RETRY_COOLDOWN_MS);
+      });
+      await pressRetry();
+      expect(onRetry).toHaveBeenCalledTimes(2);
     });
 
-    expect(onRetry).toHaveBeenCalledTimes(2);
+    it('keeps the cooldown after a failed attempt, then allows another one', async () => {
+      const onRetry = jest
+        .fn<Promise<void>, []>()
+        .mockRejectedValueOnce(new Error('offline'))
+        .mockResolvedValueOnce(undefined);
+      render(<DeviceBlockedScreen onRetry={onRetry} />);
+
+      await pressRetry();
+      await pressRetry();
+      expect(onRetry).toHaveBeenCalledTimes(1);
+
+      await act(async () => {
+        jest.advanceTimersByTime(RETRY_COOLDOWN_MS);
+      });
+      await pressRetry();
+      expect(onRetry).toHaveBeenCalledTimes(2);
+    });
   });
 });

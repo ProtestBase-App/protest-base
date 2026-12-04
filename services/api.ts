@@ -18,6 +18,7 @@ import { SECURE_STORE_OPTIONS } from '@/utils/secureStoreOptions';
 import { isNetworkError } from '@/utils/networkError';
 import { getInstalledAppVersion } from '@/utils/appVersion';
 import { getCurrentLocale } from '@/utils/i18n';
+import { Platform } from 'react-native';
 
 // Mobile API key, sent as `x-api-key` on every request except the /app/config
 // bootstrap. Trimmed so a stray newline in the EAS env var can't 401 every
@@ -51,6 +52,7 @@ export const API_BASE_URL =
 
 // Bootstrap path that must NEVER be prefixed — it's how we discover the prefix.
 const BOOTSTRAP_PATH = '/app/config';
+const APP_PLATFORM = Platform.OS === 'ios' || Platform.OS === 'android' ? Platform.OS : null;
 
 // Mutable runtime prefix. Defaults to empty string for old-backend / new-app combos.
 let apiPrefix = '';
@@ -175,6 +177,9 @@ api.interceptors.request.use(
     if (appVersion) {
       config.headers['X-App-Version'] = appVersion;
     }
+    if (APP_PLATFORM) {
+      config.headers['X-App-Platform'] = APP_PLATFORM;
+    }
 
     // Without it the backend writes its sign-in notices and reset mail in French.
     const language = appLanguage();
@@ -282,12 +287,15 @@ function isTransientRefreshFailure(error: unknown): boolean {
 }
 
 // Posts the refresh with plain axios: the instance's interceptors would recurse if the
-// refresh itself failed, so the API key, app version and language are attached here.
+// refresh itself failed, so the API key, app version, platform and language are attached here.
 async function requestTokenRefresh(refreshToken: string) {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   const appVersion = getInstalledAppVersion();
   if (appVersion) {
     headers['X-App-Version'] = appVersion;
+  }
+  if (APP_PLATFORM) {
+    headers['X-App-Platform'] = APP_PLATFORM;
   }
   const language = appLanguage();
   if (language) {

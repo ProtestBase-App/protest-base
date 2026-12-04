@@ -11,6 +11,8 @@ import { getThemeColors } from '@/utils/themeColors';
 import { t } from '@/utils/i18n';
 import { logger } from '@/utils/logger';
 
+export const RETRY_COOLDOWN_MS = 3000;
+
 export interface DeviceBlockedScreenProps {
   onRetry: () => Promise<void>;
 }
@@ -22,15 +24,16 @@ export function DeviceBlockedScreen({ onRetry }: DeviceBlockedScreenProps): Reac
 
   const handleRetry = useCallback(async () => {
     setRetrying(true);
-    try {
-      await onRetry();
-    } catch (error) {
+    const [attempt] = await Promise.allSettled([
+      onRetry(),
+      new Promise<void>((resolve) => setTimeout(resolve, RETRY_COOLDOWN_MS)),
+    ]);
+    if (attempt.status === 'rejected') {
       logger.warn('[DeviceBlockedScreen] Retry failed', {
-        error: error instanceof Error ? error.message : String(error),
+        error: attempt.reason instanceof Error ? attempt.reason.message : String(attempt.reason),
       });
-    } finally {
-      setRetrying(false);
     }
+    setRetrying(false);
   }, [onRetry]);
 
   return (

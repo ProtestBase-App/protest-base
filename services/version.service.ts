@@ -70,7 +70,9 @@ export async function checkAppVersion(): Promise<VersionCheckResult> {
       mfa: data.features?.mfa === true,
       passkeys: data.features?.passkeys === true,
       passkeysStandalone: data.features?.passkeysStandalone === true,
-      deviceChecksOff: data.features?.deviceChecksOff === true,
+      deviceChecksOff:
+        (Platform.OS === 'ios' || Platform.OS === 'android') &&
+        data.features?.deviceChecksOff?.[Platform.OS] === true,
     };
 
     const installedVersion = getInstalledAppVersion() ?? '0.0.0';

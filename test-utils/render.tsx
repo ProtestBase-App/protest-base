@@ -189,6 +189,7 @@ export interface MockVersionCheckContext {
   dismissUpdatePrompt?: jest.Mock;
   openStore?: jest.Mock;
   retryCheck?: jest.Mock;
+  refreshConfig?: jest.Mock;
 }
 
 export interface ProviderOverrides {
@@ -372,6 +373,7 @@ const defaultVersionCheckContext: Required<MockVersionCheckContext> = {
   dismissUpdatePrompt: jest.fn(),
   openStore: jest.fn(),
   retryCheck: jest.fn().mockResolvedValue(undefined),
+  refreshConfig: jest.fn().mockResolvedValue(undefined),
 };
 
 // ============================================================================

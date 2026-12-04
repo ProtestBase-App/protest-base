@@ -25,16 +25,17 @@ jest.mock('@/context/DeviceIntegrityProvider', () => ({
 }));
 
 const mockUseDeviceChecksOff = jest.fn(() => false);
-const mockRetryCheck = jest.fn(() => Promise.resolve());
+const mockRefreshConfig = jest.fn(() => Promise.resolve());
 jest.mock('@/context/VersionCheckProvider', () => ({
   useDeviceChecksOff: () => mockUseDeviceChecksOff(),
-  useVersionCheck: () => ({ retryCheck: mockRetryCheck }),
+  useVersionCheck: () => ({ refreshConfig: mockRefreshConfig }),
 }));
 
 import React, { useEffect } from 'react';
 import { Text } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { DeviceIntegrityGate } from '@/components/integrity/DeviceIntegrityGate';
+import { RETRY_COOLDOWN_MS } from '@/components/integrity/DeviceBlockedScreen';
 
 const mockRecheck = jest.fn(() => Promise.resolve());
 const mockDismiss = jest.fn();
@@ -100,15 +101,20 @@ describe('DeviceIntegrityGate', () => {
   });
 
   it('checks the phone and the app config again from the blocked screen', async () => {
+    jest.useFakeTimers();
     mockUseDeviceIntegrity.mockReturnValue(integrity('blocked'));
     renderGate();
 
     await act(async () => {
       fireEvent.press(screen.getByTestId('device-blocked-retry'));
     });
+    await act(async () => {
+      jest.advanceTimersByTime(RETRY_COOLDOWN_MS);
+    });
 
     expect(mockRecheck).toHaveBeenCalledTimes(1);
-    expect(mockRetryCheck).toHaveBeenCalledTimes(1);
+    expect(mockRefreshConfig).toHaveBeenCalledTimes(1);
+    jest.useRealTimers();
   });
 
   it('keeps the app open with a notice on a rooted phone', () => {

@@ -16,12 +16,12 @@ export function DeviceIntegrityGate({ children }: DeviceIntegrityGateProps): Rea
   const colorScheme = useColorScheme();
   const themeColors = getThemeColors(colorScheme);
   const checksOff = useDeviceChecksOff();
-  const { retryCheck } = useVersionCheck();
+  const { refreshConfig } = useVersionCheck();
   const { status, rootedNoticeVisible, recheck, dismissRootedNotice } = useDeviceIntegrity();
 
   const handleRetry = useCallback(async () => {
-    await Promise.all([recheck(), retryCheck()]);
-  }, [recheck, retryCheck]);
+    await Promise.all([recheck(), refreshConfig()]);
+  }, [recheck, refreshConfig]);
 
   if (checksOff) return <>{children}</>;
 

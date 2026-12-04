@@ -320,7 +320,7 @@ describe('version.service', () => {
       expect((await checkAppVersion()).features.passkeySignIn).toBe(false);
     });
 
-    it.each(['mfa', 'passkeys', 'passkeysStandalone', 'deviceChecksOff'] as const)(
+    it.each(['mfa', 'passkeys', 'passkeysStandalone'] as const)(
       'turns %s on only when the backend says true',
       async (flag) => {
         mockApi.get.mockResolvedValueOnce(makeConfigResponse({ features: { [flag]: true } }));
@@ -330,6 +330,46 @@ describe('version.service', () => {
         expect((await checkAppVersion()).features[flag]).toBe(false);
       }
     );
+
+    describe('deviceChecksOff', () => {
+      afterEach(() => {
+        (Platform as any).OS = 'ios';
+      });
+
+      it('reads only the switch of the running platform', async () => {
+        (Platform as any).OS = 'ios';
+        mockApi.get.mockResolvedValueOnce(
+          makeConfigResponse({ features: { deviceChecksOff: { ios: true, android: false } } })
+        );
+        expect((await checkAppVersion()).features.deviceChecksOff).toBe(true);
+
+        (Platform as any).OS = 'android';
+        mockApi.get.mockResolvedValueOnce(
+          makeConfigResponse({ features: { deviceChecksOff: { ios: true, android: false } } })
+        );
+        expect((await checkAppVersion()).features.deviceChecksOff).toBe(false);
+
+        mockApi.get.mockResolvedValueOnce(
+          makeConfigResponse({ features: { deviceChecksOff: { ios: false, android: true } } })
+        );
+        expect((await checkAppVersion()).features.deviceChecksOff).toBe(true);
+      });
+
+      it.each([[true], ['true'], [{ ios: 'true' }], [{ ios: 1 }], [null], [{}]])(
+        'keeps the gate on for %j',
+        async (value) => {
+          mockApi.get.mockResolvedValueOnce(
+            makeConfigResponse({ features: { deviceChecksOff: value } })
+          );
+          expect((await checkAppVersion()).features.deviceChecksOff).toBe(false);
+        }
+      );
+
+      it('keeps the gate on when the config call fails', async () => {
+        mockApi.get.mockRejectedValueOnce(new Error('429'));
+        expect((await checkAppVersion()).features.deviceChecksOff).toBe(false);
+      });
+    });
 
     it('stays off on a backend without features', async () => {
       mockApi.get.mockResolvedValueOnce(makeConfigResponse());

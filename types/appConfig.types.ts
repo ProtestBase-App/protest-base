@@ -46,7 +46,11 @@ export interface AppConfigData {
   /** Path prefix the mobile app must prepend to all API requests (e.g. "/api/v1"). Empty string when none. */
   apiPrefix?: string;
   /** Server-side feature switches. Absent on a backend that predates them. */
-  features?: Partial<AppFeatures>;
+  features?: AppFeaturesResponse;
+}
+
+export interface AppFeaturesResponse extends Partial<Omit<AppFeatures, 'deviceChecksOff'>> {
+  deviceChecksOff?: Partial<Record<'ios' | 'android', boolean>>;
 }
 
 /**

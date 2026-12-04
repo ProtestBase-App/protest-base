@@ -12,12 +12,24 @@ import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { checkDeviceIntegrityAsync } from '@/modules/device-integrity';
 import { STORAGE_KEYS } from '@/constants/StorageConfig';
-import type { DeviceIntegrityStatus } from '@/types/deviceIntegrity.types';
+import type { DeviceIntegritySignals, DeviceIntegrityStatus } from '@/types/deviceIntegrity.types';
 import { isProductionApp } from '@/utils/appEnvironment';
 import { statusFromSignals } from '@/utils/deviceIntegrity';
 import { logger } from '@/utils/logger';
 
 export const DEVICE_RECHECK_INTERVAL_MS = 60_000;
+export const DEVICE_CHECK_TIMEOUT_MS = 5_000;
+
+function checkWithTimeout(): Promise<DeviceIntegritySignals> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error('The device check timed out')),
+      DEVICE_CHECK_TIMEOUT_MS
+    );
+  });
+  return Promise.race([checkDeviceIntegrityAsync(), timeout]).finally(() => clearTimeout(timer));
+}
 
 interface DeviceIntegrityContextType {
   status: DeviceIntegrityStatus;
@@ -44,7 +56,7 @@ export function DeviceIntegrityProvider({ children }: { children: ReactNode }) {
   const recheck = useCallback(async () => {
     if (!enabled) return;
     try {
-      const next = statusFromSignals(await checkDeviceIntegrityAsync());
+      const next = statusFromSignals(await checkWithTimeout());
       if (mountedRef.current) setStatus((previous) => (previous === next ? previous : next));
     } catch (error) {
       logger.warn('[DeviceIntegrity] Check failed, the app stays open', {

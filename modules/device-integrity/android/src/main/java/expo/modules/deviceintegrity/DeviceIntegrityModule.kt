@@ -38,8 +38,8 @@ class DeviceIntegrityModule : Module() {
 
   private fun hasHookLibraryMapped(): Boolean =
     readLines("/proc/self/maps").any { line ->
-      val lower = line.lowercase()
-      HOOK_LIBRARY_MARKERS.any { lower.contains(it) }
+      val fileName = line.substringAfterLast('/').lowercase()
+      HOOK_LIBRARY_MARKERS.any { fileName.contains(it) }
     }
 
   private fun hasHookThread(): Boolean {
@@ -105,7 +105,7 @@ class DeviceIntegrityModule : Module() {
       "gum-js",
       "xposed",
       "lsposed",
-      "edxp",
+      "edxposed",
       "substrate"
     )
 

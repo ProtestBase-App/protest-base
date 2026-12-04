@@ -240,6 +240,33 @@ describe('VersionCheckProvider', () => {
     expect(result.current.isLoading).toBe(false);
   });
 
+  it('refreshes the config without showing the loader', async () => {
+    let resolveRefresh: (v: VersionCheckResult) => void;
+    mockCheckAppVersion.mockResolvedValueOnce(makeResult()).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveRefresh = resolve;
+        })
+    );
+
+    const { result } = renderHook(() => useVersionCheck(), { wrapper });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    act(() => {
+      void result.current.refreshConfig();
+    });
+    expect(result.current.isLoading).toBe(false);
+
+    await act(async () => {
+      resolveRefresh!(
+        makeResult({ features: { ...makeResult().features, deviceChecksOff: true } })
+      );
+    });
+
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.features.deviceChecksOff).toBe(true);
+  });
+
   it('should call checkAppVersion exactly once on mount', async () => {
     mockCheckAppVersion.mockResolvedValue(makeResult());
 

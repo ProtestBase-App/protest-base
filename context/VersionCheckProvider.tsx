@@ -31,6 +31,7 @@ interface VersionCheckContextType extends VersionCheckResult {
   openStore: () => void;
   /** Retry the version check (e.g., from maintenance screen) */
   retryCheck: () => Promise<void>;
+  refreshConfig: () => Promise<void>;
 }
 
 const VersionCheckContext = createContext<VersionCheckContextType | undefined>(undefined);
@@ -156,12 +157,17 @@ export function VersionCheckProvider({ children }: VersionCheckProviderProps): R
     await performCheck();
   }, [performCheck]);
 
+  const refreshConfig = useCallback(async () => {
+    setResult(await checkAppVersion());
+  }, []);
+
   const value: VersionCheckContextType = {
     ...result,
     isLoading,
     dismissUpdatePrompt,
     openStore,
     retryCheck,
+    refreshConfig,
   };
 
   return <VersionCheckContext.Provider value={value}>{children}</VersionCheckContext.Provider>;
