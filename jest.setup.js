@@ -463,6 +463,12 @@ jest.mock('@react-native-community/datetimepicker', () => {
 // ============================================================================
 // Alert mock (must be after other RN mocks)
 // ============================================================================
+jest.mock('@/modules/device-integrity', () => ({
+  checkDeviceIntegrityAsync: jest.fn(() =>
+    Promise.resolve({ debuggerAttached: false, hooked: false, tampered: false, rooted: false })
+  ),
+}));
+
 jest.mock('react-native-passkey', () => ({
   Passkey: {
     get: jest.fn(),

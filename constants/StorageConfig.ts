@@ -62,6 +62,7 @@ export const STORAGE_KEYS = {
   // first row open once per install (the rows have no visible buttons). An
   // anonymous UI preference, so deliberately NOT in USER_DATA_KEYS.
   DRAFT_SWIPE_HINT_SEEN: 'draftSwipeHintSeen',
+  ROOTED_NOTICE_DISMISSED: 'rootedNoticeDismissed',
 } as const;
 
 /**

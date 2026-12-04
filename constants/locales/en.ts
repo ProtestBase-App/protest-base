@@ -1237,6 +1237,23 @@ const en: LocaleData = {
   // ============================================
   // Version - App version management
   // ============================================
+  integrity: {
+    blocked: {
+      title: "ProtestBase can't open right now",
+      message:
+        'A tool that can read or change how apps run is active on this phone, such as a debugger or a hooking framework. To protect your account, ProtestBase stays closed while it runs. Close that tool, then try again.',
+    },
+    rooted: {
+      androidTitle: 'This phone is rooted',
+      iosTitle: 'This iPhone is jailbroken',
+      androidMessage:
+        'Apps with root access can read what ProtestBase keeps on this phone, including your sign in. You can keep using ProtestBase, but only on a phone you trust.',
+      iosMessage:
+        'Apps on a jailbroken iPhone can read what ProtestBase keeps on it, including your sign in. You can keep using ProtestBase, but only on a phone you trust.',
+      dismissButton: 'Got it',
+    },
+  },
+
   version: {
     updateRequired: {
       title: 'Update Required',
@@ -2029,6 +2046,7 @@ const en: LocaleData = {
       ownerCoOrganizerYes: 'Lists {{name}} among the organizers of this event',
       ownerCoOrganizerNo: 'Leaves {{name}} out of the organizers shown on this event',
       closeDialog: 'Closes this dialog',
+      retryDeviceCheck: 'Checks this phone again and opens ProtestBase if nothing is found',
       closeMenu: 'Closes the menu',
       openEvent: 'Opens the event details',
       openFilters: 'Opens the filters',

@@ -183,6 +183,7 @@ export interface MockVersionCheckContext {
     mfa?: boolean;
     passkeys?: boolean;
     passkeysStandalone?: boolean;
+    deviceChecksOff?: boolean;
   };
   isLoading?: boolean;
   dismissUpdatePrompt?: jest.Mock;
@@ -365,6 +366,7 @@ const defaultVersionCheckContext: Required<MockVersionCheckContext> = {
     mfa: false,
     passkeys: false,
     passkeysStandalone: false,
+    deviceChecksOff: false,
   },
   isLoading: false,
   dismissUpdatePrompt: jest.fn(),
@@ -467,6 +469,9 @@ function applyContextMocks(overrides: ProviderOverrides = {}) {
   jest
     .spyOn(require('@/context/VersionCheckProvider'), 'usePasskeysStandalone')
     .mockReturnValue(version.features.passkeysStandalone === true);
+  jest
+    .spyOn(require('@/context/VersionCheckProvider'), 'useDeviceChecksOff')
+    .mockReturnValue(version.features.deviceChecksOff === true);
 }
 
 // ============================================================================

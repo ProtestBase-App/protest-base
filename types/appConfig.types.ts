@@ -62,6 +62,7 @@ export interface AppFeatures {
   mfa: boolean;
   passkeys: boolean;
   passkeysStandalone: boolean;
+  deviceChecksOff: boolean;
 }
 
 /**

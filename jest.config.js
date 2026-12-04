@@ -63,6 +63,7 @@ module.exports = {
     '!**/context/PostalCodeProvider.tsx',
     // Barrel re-export files have no logic to test
     '!**/components/version/index.ts',
+    '!**/components/integrity/index.ts',
   ],
   coverageThreshold: {
     global: {

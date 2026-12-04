@@ -277,6 +277,7 @@ describe('version.service', () => {
         mfa: false,
         passkeys: false,
         passkeysStandalone: false,
+        deviceChecksOff: false,
       });
     });
 
@@ -292,6 +293,7 @@ describe('version.service', () => {
         mfa: false,
         passkeys: false,
         passkeysStandalone: false,
+        deviceChecksOff: false,
       });
     });
 
@@ -318,7 +320,7 @@ describe('version.service', () => {
       expect((await checkAppVersion()).features.passkeySignIn).toBe(false);
     });
 
-    it.each(['mfa', 'passkeys', 'passkeysStandalone'] as const)(
+    it.each(['mfa', 'passkeys', 'passkeysStandalone', 'deviceChecksOff'] as const)(
       'turns %s on only when the backend says true',
       async (flag) => {
         mockApi.get.mockResolvedValueOnce(makeConfigResponse({ features: { [flag]: true } }));
@@ -339,6 +341,7 @@ describe('version.service', () => {
         mfa: false,
         passkeys: false,
         passkeysStandalone: false,
+        deviceChecksOff: false,
       });
     });
 
@@ -354,6 +357,7 @@ describe('version.service', () => {
         mfa: false,
         passkeys: false,
         passkeysStandalone: false,
+        deviceChecksOff: false,
       });
     });
 
@@ -369,6 +373,7 @@ describe('version.service', () => {
         mfa: false,
         passkeys: false,
         passkeysStandalone: false,
+        deviceChecksOff: false,
       });
     });
 
@@ -385,6 +390,7 @@ describe('version.service', () => {
         mfa: false,
         passkeys: false,
         passkeysStandalone: false,
+        deviceChecksOff: false,
       });
     });
 
@@ -398,6 +404,7 @@ describe('version.service', () => {
         mfa: false,
         passkeys: false,
         passkeysStandalone: false,
+        deviceChecksOff: false,
       });
     });
 
@@ -416,6 +423,7 @@ describe('version.service', () => {
         mfa: false,
         passkeys: false,
         passkeysStandalone: false,
+        deviceChecksOff: false,
       });
     });
 
@@ -438,6 +446,7 @@ describe('version.service', () => {
         mfa: false,
         passkeys: false,
         passkeysStandalone: false,
+        deviceChecksOff: false,
       });
     });
   });

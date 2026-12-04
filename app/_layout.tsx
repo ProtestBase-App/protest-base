@@ -22,6 +22,8 @@ import { UserOrganizationsProvider } from '@/context/UserOrganizationsProvider';
 import { ExploreTabProvider } from '@/context/ExploreTabProvider';
 import { VersionCheckProvider } from '@/context/VersionCheckProvider';
 import { VersionGate } from '@/components/version';
+import { DeviceIntegrityGate } from '@/components/integrity';
+import { DeviceIntegrityProvider } from '@/context/DeviceIntegrityProvider';
 import { ConnectionGate, OfflineBanner } from '@/components/connection';
 import { ConnectivityProvider } from '@/context/ConnectivityProvider';
 import { NotificationsBootstrap } from '@/components/NotificationsBootstrap';
@@ -106,46 +108,52 @@ export default function RootLayout() {
             <EventsPrefetch />
             {/* VersionCheckProvider MUST be outermost - before GlobalProvider */}
             {/* This ensures version check happens BEFORE authentication */}
-            <VersionCheckProvider>
-              <VersionGate>
-                <GlobalProvider>
-                  <ConnectionGate>
-                    <ConnectivityProvider>
-                      <UserOrganizationsProvider>
-                        <SavedEventsProvider>
-                          <LikedEventsProvider>
-                            <FollowedOrgsProvider>
-                              <PastEventsProvider>
-                                <TemplatesProvider>
-                                  <OrganizationsProvider>
-                                    <PostalCodeProvider>
-                                      <HomeAreaProvider>
-                                        <ThemeProvider
-                                          value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}
-                                        >
-                                          <ExploreTabProvider>
-                                            <NotificationsBootstrap />
-                                            <RootNavigator />
-                                            <OfflineBanner />
-                                            <StatusBar
-                                              style={colorScheme === 'dark' ? 'light' : 'dark'}
-                                            />
-                                          </ExploreTabProvider>
-                                        </ThemeProvider>
-                                      </HomeAreaProvider>
-                                    </PostalCodeProvider>
-                                  </OrganizationsProvider>
-                                </TemplatesProvider>
-                              </PastEventsProvider>
-                            </FollowedOrgsProvider>
-                          </LikedEventsProvider>
-                        </SavedEventsProvider>
-                      </UserOrganizationsProvider>
-                    </ConnectivityProvider>
-                  </ConnectionGate>
-                </GlobalProvider>
-              </VersionGate>
-            </VersionCheckProvider>
+            <DeviceIntegrityProvider>
+              <VersionCheckProvider>
+                <VersionGate>
+                  <DeviceIntegrityGate>
+                    <GlobalProvider>
+                      <ConnectionGate>
+                        <ConnectivityProvider>
+                          <UserOrganizationsProvider>
+                            <SavedEventsProvider>
+                              <LikedEventsProvider>
+                                <FollowedOrgsProvider>
+                                  <PastEventsProvider>
+                                    <TemplatesProvider>
+                                      <OrganizationsProvider>
+                                        <PostalCodeProvider>
+                                          <HomeAreaProvider>
+                                            <ThemeProvider
+                                              value={
+                                                colorScheme === 'dark' ? DarkTheme : DefaultTheme
+                                              }
+                                            >
+                                              <ExploreTabProvider>
+                                                <NotificationsBootstrap />
+                                                <RootNavigator />
+                                                <OfflineBanner />
+                                                <StatusBar
+                                                  style={colorScheme === 'dark' ? 'light' : 'dark'}
+                                                />
+                                              </ExploreTabProvider>
+                                            </ThemeProvider>
+                                          </HomeAreaProvider>
+                                        </PostalCodeProvider>
+                                      </OrganizationsProvider>
+                                    </TemplatesProvider>
+                                  </PastEventsProvider>
+                                </FollowedOrgsProvider>
+                              </LikedEventsProvider>
+                            </SavedEventsProvider>
+                          </UserOrganizationsProvider>
+                        </ConnectivityProvider>
+                      </ConnectionGate>
+                    </GlobalProvider>
+                  </DeviceIntegrityGate>
+                </VersionGate>
+              </VersionCheckProvider>
+            </DeviceIntegrityProvider>
           </BottomSheetModalProvider>
         </KeyboardProvider>
       </SafeAreaProvider>

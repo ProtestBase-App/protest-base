@@ -1345,6 +1345,23 @@ const nl = {
   // ============================================
   // Version Check & Maintenance Screens
   // ============================================
+  integrity: {
+    blocked: {
+      title: 'ProtestBase kan nu niet openen',
+      message:
+        'Op deze telefoon draait een tool die apps kan uitlezen of aanpassen, zoals een debugger of een hookingframework. Om je account te beschermen blijft ProtestBase dicht zolang die tool actief is. Sluit de tool en probeer het opnieuw.',
+    },
+    rooted: {
+      androidTitle: 'Deze telefoon is geroot',
+      iosTitle: 'Deze iPhone is gejailbreakt',
+      androidMessage:
+        'Apps met roottoegang kunnen lezen wat ProtestBase op deze telefoon bewaart, ook je aanmelding. Je kunt ProtestBase blijven gebruiken, maar alleen op een telefoon die je vertrouwt.',
+      iosMessage:
+        'Apps op een gejailbreakte iPhone kunnen lezen wat ProtestBase erop bewaart, ook je aanmelding. Je kunt ProtestBase blijven gebruiken, maar alleen op een telefoon die je vertrouwt.',
+      dismissButton: 'Begrepen',
+    },
+  },
+
   version: {
     updateRequired: {
       title: 'Update vereist',
@@ -2356,6 +2373,8 @@ const nl = {
       ownerCoOrganizerYes: 'Toont {{name}} bij de organisatoren van dit evenement',
       ownerCoOrganizerNo: 'Laat {{name}} weg uit de organisatoren van dit evenement',
       closeDialog: 'Sluit dit venster',
+      retryDeviceCheck:
+        'Controleert deze telefoon opnieuw en opent ProtestBase als er niets gevonden wordt',
       closeMenu: 'Sluit het menu',
       openEvent: 'Opent de details van het evenement',
       openFilters: 'Opent de filters',

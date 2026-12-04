@@ -37,6 +37,7 @@ const FAIL_OPEN_RESULT: VersionCheckResult = {
     mfa: false,
     passkeys: false,
     passkeysStandalone: false,
+    deviceChecksOff: false,
   },
 };
 
@@ -69,6 +70,7 @@ export async function checkAppVersion(): Promise<VersionCheckResult> {
       mfa: data.features?.mfa === true,
       passkeys: data.features?.passkeys === true,
       passkeysStandalone: data.features?.passkeysStandalone === true,
+      deviceChecksOff: data.features?.deviceChecksOff === true,
     };
 
     const installedVersion = getInstalledAppVersion() ?? '0.0.0';

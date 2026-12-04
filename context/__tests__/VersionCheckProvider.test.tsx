@@ -68,6 +68,7 @@ function makeResult(overrides: Partial<VersionCheckResult> = {}): VersionCheckRe
       mfa: false,
       passkeys: false,
       passkeysStandalone: false,
+      deviceChecksOff: false,
     },
     ...overrides,
   };
@@ -297,6 +298,7 @@ describe('VersionCheckProvider', () => {
             mfa: false,
             passkeys: false,
             passkeysStandalone: false,
+            deviceChecksOff: false,
           },
         })
       );
@@ -316,6 +318,7 @@ describe('VersionCheckProvider', () => {
             mfa: false,
             passkeys: false,
             passkeysStandalone: false,
+            deviceChecksOff: false,
           },
         })
       );
@@ -335,6 +338,7 @@ describe('VersionCheckProvider', () => {
             mfa: false,
             passkeys: false,
             passkeysStandalone: false,
+            deviceChecksOff: false,
           },
         })
       );
@@ -360,6 +364,7 @@ describe('VersionCheckProvider', () => {
             mfa: false,
             passkeys: false,
             passkeysStandalone: false,
+            deviceChecksOff: false,
           },
         })
       );
@@ -379,6 +384,7 @@ describe('VersionCheckProvider', () => {
             mfa: false,
             passkeys: false,
             passkeysStandalone: false,
+            deviceChecksOff: false,
           },
         })
       );

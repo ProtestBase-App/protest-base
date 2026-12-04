@@ -79,6 +79,10 @@ export function usePasskeysStandalone(): boolean {
   return useContext(VersionCheckContext)?.features.passkeysStandalone === true;
 }
 
+export function useDeviceChecksOff(): boolean {
+  return useContext(VersionCheckContext)?.features.deviceChecksOff === true;
+}
+
 interface VersionCheckProviderProps {
   children: ReactNode;
 }
@@ -106,6 +110,7 @@ export function VersionCheckProvider({ children }: VersionCheckProviderProps): R
       mfa: false,
       passkeys: false,
       passkeysStandalone: false,
+      deviceChecksOff: false,
     },
   });
 
