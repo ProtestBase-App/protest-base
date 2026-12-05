@@ -34,19 +34,12 @@ import { t } from '@/utils/i18n';
 
 export interface ExploreEventCardProps {
   event: Event;
-  /** Belgium-TZ YYYY-MM-DD for today — drives the "Ongoing" badge. */
   todayKey: string;
   isSaved: boolean;
-  /**
-   * Toggle the saved state. `endsAt` is the event's effective end time in ms,
-   * passed through so SavedEventsProvider can store an accurate retention
-   * deadline even when the event isn't already in the global cache.
-   */
   onSave: (eventId: string, endsAt: number) => void;
   onShare: (eventId: string) => void;
   userLanguage: string;
   cityLabel: string;
-  /** Prefix for the card's E2E ids: `${testID}`, `${testID}-save`, `${testID}-share`. */
   testID?: string;
 }
 
@@ -67,9 +60,6 @@ function ExploreEventCard({
 
   const inProgress = isEventInProgress(event, todayKey);
 
-  // "Ongoing" dot pulse: opacity 1 → 0.3 → 1 over 1.6s, ease-in-out, forever —
-  // kept in sync with CalendarEventRow. With Reduce Motion enabled the dot
-  // stays static at full opacity.
   const pulseOpacity = useSharedValue(1);
   useEffect(() => {
     if (!inProgress || reducedMotion) {
@@ -96,8 +86,6 @@ function ExploreEventCard({
   const handleSave = () => onSave(event.$id, getEffectiveEndTime(event).getTime());
   const handleShare = () => onShare(event.$id);
 
-  // iOS makes the card one element, which hides its Save and Share buttons from
-  // VoiceOver, so they come back as actions. TalkBack focuses the buttons.
   const accessibilityActions =
     Platform.OS === 'ios'
       ? [
@@ -338,8 +326,6 @@ const styles = StyleSheet.create({
 });
 
 export default memo(ExploreEventCard, (prevProps, nextProps) => {
-  // start_time/end_time are compared because they drive the "Ongoing" badge —
-  // a refetch can shift an event's times without changing its id.
   return (
     prevProps.event.$id === nextProps.event.$id &&
     prevProps.event.start_time === nextProps.event.start_time &&

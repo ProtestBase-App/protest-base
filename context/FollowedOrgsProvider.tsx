@@ -19,31 +19,12 @@ import {
 import { useGlobalContext } from '@/context/GlobalProvider';
 import { logger } from '@/utils/logger';
 
-/**
- * Device-local organization state: which orgs the user follows, and which the
- * backend has confirmed no longer exist. Encrypted at rest via
- * expo-secure-store. The server has no per-user "am I following" flag, only the
- * aggregate follower_count.
- *
- * Unlike saved/liked events, follows do not have a retention window — orgs
- * don't expire. They can, however, be hard-deleted server-side (an owner
- * deleting their account takes the org with it), which is what
- * `markOrganizationDeleted` cleans up after.
- */
 interface FollowedOrgsContextType {
   followedOrgIds: string[];
-  /** Returns the new server follower_count so the caller can update `org.follower_count`. */
   followOrganization: (organizationId: string) => Promise<number | null>;
   unfollowOrganization: (organizationId: string) => Promise<number | null>;
   isFollowing: (organizationId: string) => boolean;
-  /**
-   * Record that the backend confirmed this org is gone (404
-   * ORGANIZATION_NOT_FOUND): drop any follow for it and remember the ID so
-   * callers can skip re-fetching it. No server call — the org no longer exists,
-   * so its follower_count is moot.
-   */
   markOrganizationDeleted: (organizationId: string) => void;
-  /** Whether this org 404'd earlier in the current app run. */
   isKnownDeletedOrg: (organizationId: string) => boolean;
   loading: boolean;
 }
@@ -55,10 +36,6 @@ export function FollowedOrgsProvider({ children }: { children: ReactNode }) {
   const [followedOrgIds, setFollowedOrgIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Orgs the backend has confirmed are deleted. Session-scoped on purpose: the
-  // follow entry itself is pruned from storage below, so this only has to stop
-  // repeat fetches driven by references we don't own — an organizer link on a
-  // cached event outlives the org it points at.
   const knownDeletedOrgIdsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
@@ -81,9 +58,6 @@ export function FollowedOrgsProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // This provider never remounts: after the device's user data is wiped (sign-out, or another
-  // account's cleared at sign-in), the list would outlive the wipe and the next follow would
-  // write it back. Reload it instead.
   const generationRef = useRef(localDataGeneration);
   useEffect(() => {
     if (generationRef.current === localDataGeneration) return;

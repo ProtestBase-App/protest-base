@@ -7,24 +7,11 @@ import { Spacing, BorderRadius, Typography } from '@/constants/DesignTokens';
 import { t } from '@/utils/i18n';
 
 interface OrganizerChipProps {
-  /** Name of the organizer */
   name: string;
-  /** Optional avatar URL - if null, shows initials */
   avatarUrl?: string | null;
-  /** Optional callback when chip is pressed (for future navigation) */
   onPress?: () => void;
 }
 
-/**
- * OrganizerChip - Displays an organizer as a chip/pill
- *
- * Features:
- * - Avatar circle with initials on the left
- * - Organizer name next to the avatar
- * - Subtle background with border for better definition
- * - Supports light/dark mode
- * - Touch feedback for future navigation functionality
- */
 export const OrganizerChip: React.FC<OrganizerChipProps> = ({ name, avatarUrl, onPress }) => {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';

@@ -24,12 +24,9 @@ export interface BasicsSectionProps {
   isDark: boolean;
 }
 
-/** Title, description and category. */
 export function BasicsSection({ form, setForm, errors, mode, isDark }: BasicsSectionProps) {
   const isTemplateMode = mode === 'create-template' || mode === 'edit-template';
 
-  // Required to create and to publish. An older live event with none can still be saved,
-  // as on the website; once set, only a template can clear it.
   const categoryLabel = isTemplateMode
     ? `${t('createEvent.category')} (${t('common.optional')})`
     : mode === 'edit-event'

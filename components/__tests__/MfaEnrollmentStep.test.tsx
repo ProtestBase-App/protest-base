@@ -307,7 +307,6 @@ describe('MfaEnrollmentStep', () => {
     const { onRestart } = renderStep();
 
     await waitFor(() => expect(onRestart).toHaveBeenCalled());
-    // Nothing expired: someone else finished the setup, so the title says that, not "expired".
     expect(alertSpy).toHaveBeenCalledWith('mfa.alreadyEnrolledTitle', 'mfa.alreadyEnrolledMessage');
   });
 
@@ -334,8 +333,6 @@ describe('MfaEnrollmentStep', () => {
     expect(alertSpy).toHaveBeenCalledWith('session.accountDisabled', 'auth.accountDisabledMessage');
   });
 
-  // Once confirmed, the backend has turned the factor on: leaving before the answer arrives
-  // would lose the recovery codes.
   it('keeps the way back closed while the first code is being confirmed', async () => {
     let answer: (value: typeof signIn) => void = () => {};
     mockConfirm.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));

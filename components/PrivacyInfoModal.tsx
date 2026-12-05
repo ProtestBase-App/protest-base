@@ -33,20 +33,16 @@ export default function PrivacyInfoModal({ visible, onClose }: PrivacyInfoModalP
         >
           <ThemedView style={styles.modalContent}>
             <ScrollView showsVerticalScrollIndicator={false}>
-              {/* Shield Icon */}
               <ThemedView style={styles.iconContainer}>
                 <IconSymbol name="checkmark.shield" size={48} color={themeColors.tint} />
               </ThemedView>
 
-              {/* Title */}
               <ThemedText style={styles.title}>{t('privacyInfo.title')}</ThemedText>
 
-              {/* Subtitle */}
               <ThemedText style={[styles.subtitle, { color: themeColors.icon }]}>
                 {t('privacyInfo.subtitle')}
               </ThemedText>
 
-              {/* Section 1 */}
               <ThemedView style={styles.section}>
                 <ThemedText style={styles.sectionTitle}>{t('privacyInfo.localTitle')}</ThemedText>
                 <ThemedText style={[styles.sectionBody, { color: themeColors.icon }]}>
@@ -54,7 +50,6 @@ export default function PrivacyInfoModal({ visible, onClose }: PrivacyInfoModalP
                 </ThemedText>
               </ThemedView>
 
-              {/* Divider */}
               <ThemedView
                 style={[
                   styles.divider,
@@ -64,7 +59,6 @@ export default function PrivacyInfoModal({ visible, onClose }: PrivacyInfoModalP
                 ]}
               />
 
-              {/* Section 2 */}
               <ThemedView style={styles.section}>
                 <ThemedText style={styles.sectionTitle}>
                   {t('privacyInfo.anonymousTitle')}
@@ -74,7 +68,6 @@ export default function PrivacyInfoModal({ visible, onClose }: PrivacyInfoModalP
                 </ThemedText>
               </ThemedView>
 
-              {/* Divider */}
               <ThemedView
                 style={[
                   styles.divider,
@@ -84,7 +77,6 @@ export default function PrivacyInfoModal({ visible, onClose }: PrivacyInfoModalP
                 ]}
               />
 
-              {/* Section 3 */}
               <ThemedView style={styles.section}>
                 <ThemedText style={styles.sectionTitle}>
                   {t('privacyInfo.noAccountTitle')}
@@ -94,7 +86,6 @@ export default function PrivacyInfoModal({ visible, onClose }: PrivacyInfoModalP
                 </ThemedText>
               </ThemedView>
 
-              {/* Got It Button */}
               <Pressable
                 style={[styles.button, { backgroundColor: themeColors.cta }]}
                 onPress={onClose}
@@ -171,6 +162,6 @@ const styles = StyleSheet.create({
   buttonText: {
     fontFamily: Typography.families.semiBold,
     fontSize: Typography.sizes.base,
-    color: 'white', // Always white on tint background - WCAG AA validated
+    color: 'white',
   },
 });

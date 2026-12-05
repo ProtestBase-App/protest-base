@@ -17,7 +17,6 @@ export function SectionContainer({ title, children, style, contentStyle }: Secti
   const colorScheme = useColorScheme();
   const themeColors = getThemeColors(colorScheme);
 
-  // Use theme-aware border color for minimal design
   const borderColor = themeColors.cardBorder;
 
   return (

@@ -25,11 +25,9 @@ export interface LocationSectionProps {
   location: EventLocation;
   userLanguage: string;
   isDark: boolean;
-  /** Listed first. Only a tap writes it to the form: a country change wipes the address. */
   suggestedCountry?: string | null;
 }
 
-/** Country, street and postal code. */
 export function LocationSection({
   form,
   setForm,
@@ -232,7 +230,6 @@ const styles = StyleSheet.create({
   nestedFieldGroup: {
     marginTop: 8,
   },
-  // Same geometry as SheetSearchMultiSelect's input row.
   postalFilledRow: {
     flexDirection: 'row',
     alignItems: 'center',

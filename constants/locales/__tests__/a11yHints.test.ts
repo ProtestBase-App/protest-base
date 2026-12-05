@@ -1,9 +1,3 @@
-/**
- * A hint key that does not resolve is read aloud as its raw path, and only someone using
- * a screen reader would ever notice: `t()` falls back to the key and `TranslationKey` is
- * a plain string, so neither the type checker nor a render catches it.
- */
-
 import fs from 'fs';
 import path from 'path';
 

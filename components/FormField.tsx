@@ -24,34 +24,15 @@ interface FormFieldProps extends TextInputProps {
   handleChangeText: (text: string) => void;
   maxLength?: number;
   hasError?: boolean;
-  /** What is wrong, shown under the field. Marks the field too. */
   errorText?: string;
-  /** 'title' is the large, boxless field at the top of the event form. */
   variant?: 'boxed' | 'title';
   disabled?: boolean;
   otherStyles?: object;
-  /**
-   * Explicitly mark this field as a password field.
-   * When true, enables secure text entry and shows the show/hide password toggle.
-   * Use this instead of relying on title string matching for i18n compatibility.
-   */
   isPassword?: boolean;
-  /**
-   * The return key type for the keyboard.
-   * Use 'next' to move to next field, 'done' for last field.
-   */
   returnKeyType?: 'done' | 'go' | 'next' | 'search' | 'send' | 'default';
-  /**
-   * Callback when the return/submit key is pressed.
-   */
   onSubmitEditing?: () => void;
-  /**
-   * Blur the input when return/submit is pressed.
-   */
   blurOnSubmit?: boolean;
-  /** Test ID for E2E testing (Maestro, etc.) */
   testID?: string;
-  /** For a screen reader to land on the label. */
   labelRef?: Ref<TextInstance>;
 }
 
@@ -78,9 +59,6 @@ export default function FormField({
   const [showPassword, setShowPassword] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
 
-  // Determine if this is a password field:
-  // 1. Explicit isPassword prop takes precedence
-  // 2. Fall back to legacy string matching for backward compatibility (will be removed in future)
   const isPasswordField = isPassword ?? (title === 'Password' || title === 'New password');
   const isTitle = variant === 'title';
 

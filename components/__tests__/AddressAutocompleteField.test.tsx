@@ -3,10 +3,6 @@ jest.mock('@expo/vector-icons/MaterialIcons', () => {
   return (props: any) => React.createElement('MaterialIcons', props);
 });
 
-// Mock the service so nothing hits the network. The error class MUST be defined
-// inline in the factory: jest.mock is hoisted above any outer class declaration,
-// so referencing an out-of-scope class here yields `undefined` (breaking the
-// component's `instanceof AddressSearchError` check).
 jest.mock('@/services/address.service', () => ({
   searchAddress: jest.fn(),
   AddressSearchError: class AddressSearchError extends Error {
@@ -218,7 +214,6 @@ describe('AddressAutocompleteField', () => {
     await act(async () => {
       await flush();
     });
-    // Mount alone never signals an edit.
     expect(onEdit).not.toHaveBeenCalled();
 
     rerender(
@@ -242,7 +237,6 @@ describe('AddressAutocompleteField', () => {
     await act(async () => {
       await flush();
     });
-    // A programmatic re-sync (draft/legacy load) is not a user edit.
     expect(onEdit).not.toHaveBeenCalled();
   });
 
@@ -252,7 +246,7 @@ describe('AddressAutocompleteField', () => {
 
     fireEvent.changeText(screen.getByTestId('street-input'), 'rue de la loi');
     const row = await screen.findByTestId('address-suggestion-0');
-    onEdit.mockClear(); // ignore the typing that surfaced the row
+    onEdit.mockClear();
     await act(async () => {
       fireEvent.press(row);
     });
@@ -277,7 +271,6 @@ describe('AddressAutocompleteField — keyboard-host focus signal', () => {
     expect(onFocusChange).toHaveBeenLastCalledWith(true);
 
     fireEvent(input, 'blur');
-    // Not yet — a suggestion tap must land before the reserved band collapses.
     expect(onFocusChange).toHaveBeenLastCalledWith(true);
 
     act(() => {
@@ -302,7 +295,6 @@ describe('AddressAutocompleteField — keyboard-host focus signal', () => {
       jest.advanceTimersByTime(500);
     });
 
-    // The stale blur never fires: the host keeps the headroom reserved.
     expect(onFocusChange.mock.calls.map((c) => c[0])).toEqual([true, true]);
   });
 
@@ -321,7 +313,6 @@ describe('AddressAutocompleteField — keyboard-host focus signal', () => {
     const onFocusChange = jest.fn();
     const { unmount } = renderField({ onFocusChange });
     expect(onFocusChange).not.toHaveBeenCalled();
-    // Unmount without focus stays silent too — nothing was reserved.
     unmount();
     expect(onFocusChange).not.toHaveBeenCalled();
   });

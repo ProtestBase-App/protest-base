@@ -1,12 +1,3 @@
-/**
- * Tests for hooks/useBatchPublish.ts
- *
- * A batch publish is a long foreground task on a device that can be suspended
- * at any moment, so the behaviours that matter are the ones that keep its report
- * honest: stop cleanly when backgrounded, stop early on a rate limit, treat a
- * 409 as done, and keep going past an ordinary per-item failure.
- */
-
 jest.mock('@/services/event.service', () => ({
   publishDraft: jest.fn(),
   EventNotDraftError: class EventNotDraftError extends Error {
@@ -16,8 +7,6 @@ jest.mock('@/services/event.service', () => ({
       this.name = 'EventNotDraftError';
     }
   },
-  // The screen branches on `instanceof DuplicateEventError`; without it in this
-  // factory the import is undefined and `instanceof` throws a TypeError.
   DuplicateEventError: class DuplicateEventError extends Error {
     code = 'DUPLICATE_EVENT';
     duplicates: unknown[];
@@ -41,7 +30,6 @@ import { BATCH_PUBLISH_CAP, useBatchPublish } from '@/hooks/useBatchPublish';
 
 const { publishDraft, EventNotDraftError } = require('@/services/event.service');
 
-/** Fires the AppState listener the hook registered. */
 function emitAppState(state: string) {
   const spy = AppState.addEventListener as unknown as jest.Mock;
   const calls = spy.mock?.calls ?? [];
@@ -85,7 +73,6 @@ describe('useBatchPublish', () => {
     expect(outcome?.attempted).toBe(BATCH_PUBLISH_CAP);
   });
 
-  // The draft is already public, so the user's intent for it is satisfied.
   it('counts a 409 as published and continues', async () => {
     publishDraft
       .mockRejectedValueOnce(new EventNotDraftError())
@@ -101,7 +88,6 @@ describe('useBatchPublish', () => {
     expect(outcome?.reason).toBe('done');
   });
 
-  // Hammering a rate limit turns a slow run into a broken one.
   it('stops immediately on a rate limit and reports partial progress', async () => {
     publishDraft.mockResolvedValueOnce({ $id: 'a', status: 'active' }).mockRejectedValueOnce(
       Object.assign(new Error('Too many requests'), {
@@ -139,8 +125,6 @@ describe('useBatchPublish', () => {
     expect(outcome?.error).toBe('This draft is incomplete');
   });
 
-  // A web tab survives a long run; a suspended app does not. Everything already
-  // published stays published, and the report says where it stopped.
   it('stops cleanly when the app goes to the background', async () => {
     publishDraft.mockImplementation(async (id: string) => {
       if (id === 'a') emitAppState('background');

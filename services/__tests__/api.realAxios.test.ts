@@ -1,7 +1,3 @@
-// api.test.ts mocks axios and hands the interceptors plain objects. These tests run the real
-// axios instance against a fake adapter, so what the interceptors read off a failed request is
-// a real config with AxiosHeaders, as in the app.
-
 import axios, {
   AxiosError,
   type AxiosAdapter,
@@ -56,7 +52,6 @@ const secureStore = jest.requireMock('expo-secure-store') as { __store: Map<stri
 const apiAdapter = api.defaults.adapter;
 const plainAxiosAdapter = axios.defaults.adapter;
 
-/** Answers like a server: a 2xx resolves, anything else rejects the way axios's `settle` does. */
 function reply(
   config: InternalAxiosRequestConfig,
   status: number,
@@ -210,7 +205,6 @@ describe('services/api.ts with real axios', () => {
       const authorization = sentAuthorization(config);
       sent.push(authorization);
       if (authorization === 'Bearer access-1') {
-        // Another request's refresh lands while this one is in flight.
         secureStore.__store.set(SECURE_STORE_KEYS.ACCESS_TOKEN, 'access-2');
         return reply(config, 401, { success: false, code: 'TOKEN_EXPIRED' });
       }

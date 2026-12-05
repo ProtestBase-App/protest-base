@@ -3,7 +3,6 @@ jest.mock('@expo/vector-icons/MaterialIcons', () => {
   return (props: any) => React.createElement('MaterialIcons', props);
 });
 
-// Mock datetimepicker for FormDateField
 jest.mock('@react-native-community/datetimepicker', () => {
   const React = require('react');
   const MockPicker = (props: any) => {
@@ -24,7 +23,6 @@ jest.mock('@react-native-community/datetimepicker', () => {
   };
 });
 
-// Track FormDateField instances to capture their handleChangeText callbacks
 let mockFormDateFieldCallbacks: { [key: string]: (isoString: string) => void } = {};
 
 jest.mock('@/components/FormDateField', () => {
@@ -32,7 +30,6 @@ jest.mock('@/components/FormDateField', () => {
   return {
     __esModule: true,
     default: ({ title, value, placeholder, handleChangeText, errorText }: any) => {
-      // Store the callback keyed by title/placeholder for test access
       if (handleChangeText) {
         mockFormDateFieldCallbacks[placeholder || title] = handleChangeText;
       }
@@ -55,7 +52,6 @@ jest.mock('expo-image-picker', () => ({
   launchImageLibraryAsync: jest.fn(),
 }));
 
-// Pass-through optimizer in tests; the helper has its own dedicated unit tests.
 jest.mock('@/utils/imageOptimization', () => ({
   optimizeImageForUpload: jest.fn(async (image: any) => ({
     uri: image.uri,
@@ -99,7 +95,6 @@ jest.mock('@/utils/formHelpers', () => {
   };
 });
 
-// Mock the postal code modules
 jest.mock('@/constants/PostalCodes_NL', () => ({
   POSTAL_CODES_NL_NL: [
     { sub_municipality_name: 'Amsterdam', post_code: 1000 },
@@ -146,7 +141,6 @@ jest.mock('@/constants/PostalCodes_BE_FR', () => ({
   ],
 }));
 
-// Mock the address autocomplete service so the street field never hits the network.
 jest.mock('@/services/address.service', () => ({
   searchAddress: jest.fn(),
   AddressSearchError: class AddressSearchError extends Error {
@@ -191,7 +185,6 @@ const mockForm: FormState = {
   geocod_lng: null,
 };
 
-// Helper to flush promises and state updates
 const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe('EventForm', () => {
@@ -379,14 +372,12 @@ describe('EventForm — country and postal code loading', () => {
       await flushPromises();
     });
 
-    // Change country to netherlands
     const updatedForm = { ...formWithPostalCode, country: 'netherlands' };
     rerender(<EventForm form={updatedForm} setForm={setForm} userLanguage="en" />);
     await act(async () => {
       await flushPromises();
     });
 
-    // setForm should have been called to clear postal_code
     expect(setForm).toHaveBeenCalled();
   });
 
@@ -431,14 +422,12 @@ describe('EventForm — street address autocomplete', () => {
     await act(async () => {
       await flushPromises();
     });
-    // Pre-accepted: the value shows without forcing a re-search.
     expect(screen.getByDisplayValue('Legacy Street 7')).toBeTruthy();
     expect(mockSearchAddress).not.toHaveBeenCalled();
   });
 
   it('does NOT commit free-typed text to street_address (suggestions only)', async () => {
     const setForm = jest.fn();
-    // postal_code is set because the street field is gated behind it.
     const formWithCountry = {
       ...mockForm,
       country: 'belgium',
@@ -454,7 +443,6 @@ describe('EventForm — street address autocomplete', () => {
     await act(async () => {
       fireEvent.changeText(streetInput, '456 Oak Ave');
     });
-    // No setForm call (object or functional updater) may set the typed text.
     const committedTypedText = setForm.mock.calls.some((call) => {
       const arg = call[0];
       const next = typeof arg === 'function' ? arg(formWithCountry) : arg;
@@ -465,7 +453,6 @@ describe('EventForm — street address autocomplete', () => {
 
   it('commits the canonical street and syncs city/region/postal when a suggestion is picked', async () => {
     const setForm = jest.fn();
-    // postal_code is set because the street field is gated behind it.
     const formWithCountry = {
       ...mockForm,
       country: 'belgium',
@@ -482,7 +469,6 @@ describe('EventForm — street address autocomplete', () => {
       fireEvent.press(row);
     });
 
-    // setForm is called with a functional updater; apply it to assert the result.
     const updater = setForm.mock.calls
       .map((c) => c[0])
       .reverse()
@@ -532,8 +518,6 @@ describe('EventForm — street address autocomplete', () => {
       .reverse()
       .find((arg) => typeof arg === 'function');
     const next = updater(formWithLocation);
-    // Street updates; the prior postal/city/region stay intact (no stale-postal /
-    // cleared-city mismatch) since the POI carries no postal of its own.
     expect(next).toEqual(
       expect.objectContaining({
         street_address: 'Grote Markt',
@@ -557,7 +541,6 @@ describe('EventForm — street address autocomplete', () => {
     fireEvent.changeText(screen.getByTestId('input-event-street-address'), 'avenue des casernes');
     await screen.findByTestId('address-suggestion-0');
 
-    // The numeric form.postal_code reaches the endpoint as a string hint (4th arg).
     expect(mockSearchAddress).toHaveBeenCalledWith(
       'avenue des casernes',
       'be',
@@ -579,8 +562,6 @@ describe('EventForm — street address autocomplete', () => {
     await act(async () => {
       await flushPromises();
     });
-    // Address drives the postal code now, so the street field is available
-    // immediately once a country is chosen — no postal code required first.
     expect(screen.getByTestId('input-event-street-address')).toBeTruthy();
   });
 
@@ -591,7 +572,6 @@ describe('EventForm — street address autocomplete', () => {
     await act(async () => {
       await flushPromises();
     });
-    // The whole location group (street + postal) is gated on a country.
     expect(screen.queryByTestId('input-event-street-address')).toBeNull();
     expect(screen.queryByTestId('dropdown-event-postal-code')).toBeNull();
   });
@@ -608,8 +588,6 @@ describe('EventForm — street address autocomplete', () => {
     await act(async () => {
       await flushPromises();
     });
-    // The `|| street_address` guard shows a saved street even without a postal
-    // code, so editing legacy data never hides the existing address.
     expect(screen.getByDisplayValue('Old Street 9')).toBeTruthy();
   });
 });
@@ -648,7 +626,6 @@ describe('EventForm — postal confirmation card & suggestion coordinates', () =
 
   const FROM_ADDRESS_CAPTION = 'Set automatically from the address';
 
-  // Apply the latest functional setForm updater to read the resulting state.
   const latestNext = (setForm: jest.Mock, base: FormState) => {
     const updater = setForm.mock.calls
       .map((c) => c[0])
@@ -671,14 +648,11 @@ describe('EventForm — postal confirmation card & suggestion coordinates', () =
     await act(async () => {
       await flushPromises();
     });
-    // A filled postal renders as the read-only card — the search picker (the
-    // confusing leftover input) is gone entirely.
     expect(screen.getByTestId('postal-code-filled')).toBeTruthy();
     expect(
       within(screen.getByTestId('postal-code-filled')).getByText('Brussels (1000)')
     ).toBeTruthy();
     expect(screen.queryByTestId('dropdown-event-postal-code')).toBeNull();
-    // Loaded/manual value: not address-derived, so no "from the address" caption.
     expect(screen.queryByText(FROM_ADDRESS_CAPTION)).toBeNull();
   });
 
@@ -703,8 +677,6 @@ describe('EventForm — postal confirmation card & suggestion coordinates', () =
 
     await pickFirstSuggestion(setForm, baseForm);
 
-    // The accepted suggestion's postcode is authoritative → confirmation card
-    // with the "set from the address" caption, still no picker.
     expect(screen.getByTestId('postal-code-filled')).toBeTruthy();
     expect(screen.getByText(FROM_ADDRESS_CAPTION)).toBeTruthy();
     expect(screen.queryByTestId('dropdown-event-postal-code')).toBeNull();
@@ -732,8 +704,6 @@ describe('EventForm — postal confirmation card & suggestion coordinates', () =
 
     await pickFirstSuggestion(setForm, baseForm);
 
-    // A POI carries no postcode: the prior value stays confirmed, but it is not
-    // claimed to derive from the picked street.
     expect(screen.getByTestId('postal-code-filled')).toBeTruthy();
     expect(screen.queryByText(FROM_ADDRESS_CAPTION)).toBeNull();
     const next = latestNext(setForm, baseForm);
@@ -747,8 +717,6 @@ describe('EventForm — postal confirmation card & suggestion coordinates', () =
     await pickFirstSuggestion(setForm, baseForm);
     expect(screen.getByText(FROM_ADDRESS_CAPTION)).toBeTruthy();
 
-    // Editing the street diverges from the accepted suggestion → the postcode
-    // is no longer authoritative; the value stays but sheds the caption.
     await act(async () => {
       fireEvent.changeText(screen.getByTestId('input-event-street-address'), 'rue de la loi 1');
     });
@@ -779,12 +747,10 @@ describe('EventForm — postal confirmation card & suggestion coordinates', () =
       await flushPromises();
     });
 
-    // "Change" swaps the card for the editable picker (with the value as a chip).
     fireEvent.press(screen.getByTestId('button-change-postal-code'));
     const picker = screen.getByTestId('dropdown-event-postal-code');
     expect(screen.queryByTestId('postal-code-filled')).toBeNull();
 
-    // Search and pick a different code — commits it and ends the override.
     const input = within(picker).getByDisplayValue('');
     fireEvent(input, 'focus');
     fireEvent.changeText(input, 'antwerp');
@@ -792,7 +758,6 @@ describe('EventForm — postal confirmation card & suggestion coordinates', () =
 
     const next = latestNext(setForm, baseForm);
     expect(next).toEqual(expect.objectContaining({ postal_code: '2000' }));
-    // The (controlled) value is still present → the confirmation card returns.
     expect(screen.getByTestId('postal-code-filled')).toBeTruthy();
     expect(screen.queryByTestId('dropdown-event-postal-code')).toBeNull();
   });
@@ -801,7 +766,6 @@ describe('EventForm — postal confirmation card & suggestion coordinates', () =
 describe('EventForm — country-change location clearing', () => {
   afterEach(() => jest.clearAllMocks());
 
-  // Helper: did any setForm call (object or functional updater) clear the address?
   const didClearAddress = (setForm: jest.Mock, base: FormState) =>
     setForm.mock.calls.some((call) => {
       const arg = call[0];
@@ -810,8 +774,6 @@ describe('EventForm — country-change location clearing', () => {
     });
 
   it('does NOT wipe an address that arrives via async hydration (country ""→real)', async () => {
-    // Reproduces the edit/draft load: the form first renders with country='' and
-    // the real country + address arrive in a later setForm (unbatched re-render).
     const setForm = jest.fn();
     const emptyForm = { ...mockForm, country: '', street_address: '', postal_code: null };
     const { rerender } = render(<EventForm form={emptyForm} setForm={setForm} userLanguage="en" />);
@@ -879,14 +841,12 @@ describe('EventForm — image picking', () => {
       await flushPromises();
     });
 
-    // The system photo picker is launched directly — no permission request.
     expect(mockLaunchImageLibrary).toHaveBeenCalledWith(
       expect.objectContaining({
         allowsMultipleSelection: true,
         selectionLimit: 5,
       })
     );
-    // setForm receives a functional updater — apply it to derive the next state.
     expect(setForm).toHaveBeenCalledWith(expect.any(Function));
     const updater = setForm.mock.calls[setForm.mock.calls.length - 1][0];
     expect(updater(mockForm).images).toEqual([
@@ -930,7 +890,6 @@ describe('EventForm — image picking', () => {
       ...mockForm,
       images: ['https://1.jpg', 'https://2.jpg', 'https://3.jpg', 'https://4.jpg'],
     };
-    // selectionLimit is best-effort on some Android pickers — simulate overflow.
     (ImagePicker.launchImageLibraryAsync as jest.Mock).mockResolvedValue({
       canceled: false,
       assets: [
@@ -987,7 +946,6 @@ describe('EventForm — image picking', () => {
       await flushPromises();
     });
 
-    // setForm should not have been called with image since user cancelled
     expect(setForm).not.toHaveBeenCalled();
   });
 
@@ -998,7 +956,6 @@ describe('EventForm — image picking', () => {
     };
     render(<EventForm form={formWithImage} setForm={jest.fn()} userLanguage="en" />);
     expect(screen.getByLabelText(/remove.*image/i)).toBeTruthy();
-    // The add tile stays visible while under the 5-image cap.
     expect(screen.getByLabelText(/add.*(image|photo)/i)).toBeTruthy();
   });
 
@@ -1075,9 +1032,6 @@ describe('EventForm — co-organizers', () => {
   it('renders co-organizer chips when co_organizers are selected', () => {
     const formWithCoOrgs = { ...mockForm, co_organizers: ['org-a'] };
     render(<EventForm form={formWithCoOrgs} setForm={jest.fn()} userLanguage="en" />);
-    // The RemovableChip for Org A should show its label
-    // (orgLookup maps 'org-a' -> 'Org A' from the mocked useOrganizations)
-    // Multiple elements may exist (in dropdown and chip), so use getAllByText
     expect(screen.getAllByText('Org A').length).toBeGreaterThanOrEqual(1);
   });
 
@@ -1097,7 +1051,6 @@ describe('EventForm — co-organizers', () => {
     await act(async () => {
       await flushPromises();
     });
-    // Press the remove button on the first chip
     const removeButton = screen.getByLabelText(/Remove Org A/i);
     fireEvent.press(removeButton);
     expect(setForm).toHaveBeenCalledWith(expect.objectContaining({ co_organizers: ['org-b'] }));
@@ -1120,17 +1073,13 @@ describe('EventForm — help needed toggle', () => {
 
   it('calls setForm with help_needed toggled when form re-renders', () => {
     const setForm = jest.fn();
-    // Test that the form renders the help_needed toggle and that when toggled to true,
-    // the help description field appears
     const helpForm = { ...mockForm, help_needed: true, help_description: 'Test help' };
     render(<EventForm form={helpForm} setForm={setForm} userLanguage="en" />);
-    // Verify help description field shows when help_needed is true
     expect(screen.getByDisplayValue('Test help')).toBeTruthy();
   });
 
   it('renders the help checkbox unchecked when help_needed is false', () => {
     render(<EventForm form={mockForm} setForm={jest.fn()} userLanguage="en" />);
-    // When help_needed is false, the help description field should not be visible
     expect(screen.queryByDisplayValue('Test help')).toBeNull();
   });
 
@@ -1306,7 +1255,6 @@ describe('EventForm — postal code mapping (listPostalCodes)', () => {
     await act(async () => {
       await flushPromises();
     });
-    // The postal code dropdown shows the value (as placeholder or item)
     expect(screen.toJSON()).toBeTruthy();
   });
 
@@ -1356,14 +1304,10 @@ describe('EventForm — filteredPostalCodes branches', () => {
     await act(async () => {
       await flushPromises();
     });
-    // The selected postal code should appear in the dropdown
     expect(screen.toJSON()).toBeTruthy();
   });
 
   it('synthesizes a postal dropdown item from the stored city when the code is not in the bundled set', async () => {
-    // postal_code 9999 does not exist in the mock data (e.g. an NL/edge OSM code
-    // arriving from an address suggestion). The dropdown must still reflect the
-    // selection, labelled with the stored city, instead of falling back to blank.
     const formWithUncoveredCode = {
       ...mockForm,
       country: 'belgium',
@@ -1454,8 +1398,6 @@ describe('EventForm — postal code clearing', () => {
 
   it('clears only the postal code when its chip is removed behind "Change", leaving the address intact', async () => {
     const setForm = jest.fn();
-    // Address-first: the street is no longer gated behind the postal, so clearing
-    // the (manual fallback) postal must not touch the street/city/region.
     const formWithPostalCode = {
       ...mockForm,
       country: 'belgium',
@@ -1470,8 +1412,6 @@ describe('EventForm — postal code clearing', () => {
     await act(async () => {
       await flushPromises();
     });
-    // The filled value shows as the confirmation card; "Change" reveals the
-    // picker with the value as a removable chip ("Remove Brussels (1000)").
     fireEvent.press(screen.getByTestId('button-change-postal-code'));
     fireEvent.press(screen.getByLabelText(/remove brussels/i));
     const updater = setForm.mock.calls
@@ -1488,7 +1428,6 @@ describe('EventForm — postal code clearing', () => {
         region: 'Brussels-Capital',
       })
     );
-    // Once the parent commits the removal, the picker shows for a fresh search.
     rerender(<EventForm form={next} setForm={setForm} userLanguage="en" />);
     expect(screen.getByTestId('dropdown-event-postal-code')).toBeTruthy();
     expect(screen.queryByTestId('postal-code-filled')).toBeNull();
@@ -1496,8 +1435,6 @@ describe('EventForm — postal code clearing', () => {
 });
 
 describe('EventForm — co-organizer search selection', () => {
-  // An earlier suite overrides useOrganizations with loading:true; clearAllMocks
-  // doesn't reset return-value overrides, so re-establish the default here.
   beforeEach(() => {
     const { useOrganizations } = require('@/context/OrganizationsProvider');
     useOrganizations.mockReturnValue({
@@ -1517,7 +1454,6 @@ describe('EventForm — co-organizer search selection', () => {
     );
     const field = screen.getByTestId('dropdown-event-co-organizers');
     expect(field).toBeTruthy();
-    // minSearchLength is 0, so focusing the input shows all unselected options.
     fireEvent(within(field).getByDisplayValue(''), 'focus');
     expect(within(field).getByLabelText('Org A')).toBeTruthy();
     expect(within(field).getByLabelText('Org B')).toBeTruthy();
@@ -1536,8 +1472,6 @@ describe('EventForm — co-organizer search selection', () => {
 });
 
 describe('EventForm — co-organizer cap', () => {
-  // Re-establish the default useOrganizations mock (an earlier suite sets
-  // loading:true, which clearAllMocks doesn't reset).
   beforeEach(() => {
     const { useOrganizations } = require('@/context/OrganizationsProvider');
     useOrganizations.mockReturnValue({
@@ -1552,7 +1486,6 @@ describe('EventForm — co-organizer cap', () => {
   afterEach(() => jest.clearAllMocks());
 
   it('caps co-organizers at MAX_CO_ORGANIZERS and shows a hint at the limit', () => {
-    // 10 already selected = at the backend cap.
     const tenSelected = Array.from({ length: 10 }, (_, i) => `org-${i}`);
     render(
       <EventForm
@@ -1562,9 +1495,7 @@ describe('EventForm — co-organizer cap', () => {
       />
     );
     const field = screen.getByTestId('dropdown-event-co-organizers');
-    // The limit hint is surfaced...
     expect(within(field).getByText(/up to 10 groups organizing with you/i)).toBeTruthy();
-    // ...and focusing the search offers no addable options.
     fireEvent(within(field).getByDisplayValue(''), 'focus');
     expect(within(field).queryByLabelText('Org A')).toBeNull();
   });
@@ -1576,9 +1507,7 @@ describe('EventForm — help_needed checkbox toggle', () => {
   it('toggles help_needed to true when checkbox is pressed', () => {
     const setForm = jest.fn();
     render(<EventForm form={mockForm} setForm={setForm} userLanguage="en" />);
-    // The checkbox label is "We need volunteers"
     const checkboxText = screen.getByText('We need volunteers');
-    // Press the parent TouchableOpacity
     fireEvent.press(checkboxText);
     expect(setForm).toHaveBeenCalledWith(expect.objectContaining({ help_needed: true }));
   });
@@ -1618,22 +1547,17 @@ describe('EventForm — handleStartTimeChange with end_time adjustment', () => {
       end_time: '2025-06-15T16:00:00.000Z',
     };
     render(<EventForm form={formWithTimes} setForm={setForm} userLanguage="en" />);
-    // The FormDateField mock captures handleChangeText callbacks
-    // The start time callback should be captured with the placeholder key
     const startTimeCallback = mockFormDateFieldCallbacks['Pick start date/time'];
     expect(startTimeCallback).toBeTruthy();
 
-    // Simulate selecting a start time that is AFTER the current end time
-    // Current end is 16:00, so set start to 18:00 to trigger the adjustment
     act(() => {
       startTimeCallback('2025-06-15T18:00:00.000Z');
     });
 
-    // setForm should be called with both start_time AND end_time updated
     expect(setForm).toHaveBeenCalledWith(
       expect.objectContaining({
         start_time: '2025-06-15T18:00:00.000Z',
-        end_time: '2025-06-15T18:00:00.000Z', // End time adjusted to match start
+        end_time: '2025-06-15T18:00:00.000Z',
       })
     );
   });
@@ -1649,18 +1573,15 @@ describe('EventForm — handleStartTimeChange with end_time adjustment', () => {
     const startTimeCallback = mockFormDateFieldCallbacks['Pick start date/time'];
     expect(startTimeCallback).toBeTruthy();
 
-    // Select a start time still before end_time
     act(() => {
       startTimeCallback('2025-06-15T16:00:00.000Z');
     });
 
-    // Only start_time should be updated, end_time unchanged
     expect(setForm).toHaveBeenCalledWith(
       expect.objectContaining({
         start_time: '2025-06-15T16:00:00.000Z',
       })
     );
-    // End time should not be changed
     const callArg = setForm.mock.calls[0][0];
     expect(callArg.end_time).toBe('2025-06-15T20:00:00.000Z');
   });
@@ -1719,12 +1640,9 @@ describe('EventForm — disclaimer focus with scrollViewRef', () => {
         scrollViewRef={scrollViewRef as any}
       />
     );
-    // Find the disclaimer TextInput - it's a FormLongText with placeholder about safety
     const disclaimerInputs = screen.getAllByPlaceholderText(/safety.*info|accessibility.*details/i);
     expect(disclaimerInputs.length).toBeGreaterThanOrEqual(1);
-    // Focus the input
     fireEvent(disclaimerInputs[0], 'focus');
-    // Advance timers to trigger the setTimeout in handleDisclaimerFocus
     jest.advanceTimersByTime(200);
     expect(scrollToEnd).toHaveBeenCalledWith({ animated: true });
     jest.useRealTimers();
@@ -1740,10 +1658,8 @@ describe('EventForm — disclaimer focus with scrollViewRef', () => {
         scrollViewRef={scrollViewRef as any}
       />
     );
-    // Find and focus the disclaimer TextInput
     const disclaimerInputs = screen.getAllByPlaceholderText(/safety.*info|accessibility.*details/i);
     fireEvent(disclaimerInputs[0], 'focus');
-    // Should not throw
     expect(screen.toJSON()).toBeTruthy();
   });
 });
@@ -1758,9 +1674,8 @@ describe('EventForm — date field interactions', () => {
       end_time: '2025-06-15T16:00:00.000Z',
     };
     render(<EventForm form={formWithTimes} setForm={jest.fn()} userLanguage="en" />);
-    // Both date fields should be visible (not in template mode)
     const dateInputs = screen.getAllByPlaceholderText(/pick.*date/i);
-    expect(dateInputs.length).toBe(2); // start time and end time
+    expect(dateInputs.length).toBe(2);
   });
 
   it('calls setForm when end time is changed', () => {
@@ -1784,16 +1699,12 @@ describe('EventForm — postal code selection', () => {
     await act(async () => {
       await flushPromises();
     });
-    // The selected postal code resolves to its bundled label and shows as a chip.
     expect(screen.getAllByText('Brussels (1000)').length).toBeGreaterThan(0);
   });
 
   it('renders postal code placeholder when data has not loaded yet', async () => {
-    // postal_code=9999 doesn't exist in mock data, AND data hasn't loaded
-    // This tests the branch where listPostalCodes.length === 0
     const formWithPostalCode = { ...mockForm, country: '', postal_code: '9999' };
     render(<EventForm form={formWithPostalCode} setForm={jest.fn()} userLanguage="en" />);
-    // Without a country, postal code section won't show, but the form should render
     expect(screen.toJSON()).toBeTruthy();
   });
 });
@@ -1810,7 +1721,6 @@ describe('EventForm — Luxembourg', () => {
     street_address: '',
   };
 
-  // Apply the latest functional setForm updater to read the resulting state.
   const latestNext = (setForm: jest.Mock, base: FormState) => {
     const updater = setForm.mock.calls
       .map((c) => c[0])
@@ -1845,7 +1755,6 @@ describe('EventForm — Luxembourg', () => {
       expect.objectContaining({
         city: 'Wilwerwiltz',
         postal_code: '9776',
-        // Stored as address search stores it, whatever the app language.
         region: 'Canton Wiltz',
       })
     );

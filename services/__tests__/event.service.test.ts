@@ -1,4 +1,3 @@
-// Mock dependencies before imports
 jest.mock('@/services/api', () => ({
   __esModule: true,
   default: {
@@ -88,9 +87,6 @@ describe('event.service', () => {
     jest.clearAllMocks();
   });
 
-  // ============================================================
-  // getEventsBackend
-  // ============================================================
   describe('getEventsBackend', () => {
     it('returns events data on success with no filters', async () => {
       const events = [makeEvent()];
@@ -299,7 +295,6 @@ describe('event.service', () => {
     });
 
     it('rethrows axios network errors unwrapped so isNetworkError() keeps working', async () => {
-      // Shape axios.isAxiosError recognizes — a timeout abort.
       const axiosTimeout = Object.assign(new Error('timeout of 30000ms exceeded'), {
         isAxiosError: true,
         code: 'ECONNABORTED',
@@ -321,7 +316,6 @@ describe('event.service', () => {
 
         const config = mockApi.get.mock.calls[0][1];
         expect(config?.headers).toEqual({ 'If-None-Match': 'W/"abc"' });
-        // Axios rejects non-2xx by default, which would turn a 304 into a throw.
         expect(config?.validateStatus?.(304)).toBe(true);
         expect(config?.validateStatus?.(200)).toBe(true);
         expect(config?.validateStatus?.(404)).toBe(false);
@@ -366,14 +360,12 @@ describe('event.service', () => {
       });
 
       it('reports notModified with no events when the backend answers 304', async () => {
-        // A 304 is bodyless — `data` must never be read on this path.
         mockApi.get.mockResolvedValueOnce({ status: 304, headers: {}, data: '' });
 
         const result = await getEventsBackend({ limit: 500 }, { ifNoneMatch: 'W/"abc"' });
 
         expect(result.notModified).toBe(true);
         expect(result.events).toEqual([]);
-        // Echoes the validator back so the caller can re-persist it unchanged.
         expect(result.etag).toBe('W/"abc"');
       });
 
@@ -428,9 +420,6 @@ describe('event.service', () => {
     });
   });
 
-  // ============================================================
-  // getOrganizationUpcomingEvents
-  // ============================================================
   describe('getOrganizationUpcomingEvents', () => {
     it('returns events on success', async () => {
       const events = [makeEvent()];
@@ -494,9 +483,6 @@ describe('event.service', () => {
     });
   });
 
-  // ============================================================
-  // getOrganizationPastEvents
-  // ============================================================
   describe('getOrganizationPastEvents', () => {
     it('returns past events on success', async () => {
       const events = [makeEvent()];
@@ -559,9 +545,6 @@ describe('event.service', () => {
     });
   });
 
-  // ============================================================
-  // getEventByIdBackend
-  // ============================================================
   describe('getEventByIdBackend', () => {
     it('returns event on success', async () => {
       const event = makeEvent();
@@ -623,7 +606,6 @@ describe('event.service', () => {
     });
 
     it('throws EventNetworkError when the backend is unreachable', async () => {
-      // Axios-shaped network failure: no response, network error code.
       mockApi.get.mockRejectedValueOnce({
         isAxiosError: true,
         code: 'ERR_NETWORK',
@@ -634,9 +616,6 @@ describe('event.service', () => {
     });
   });
 
-  // ============================================================
-  // createEventBackend
-  // ============================================================
   describe('createEventBackend', () => {
     const baseEventData = {
       organization_id: 'org-1',
@@ -721,7 +700,6 @@ describe('event.service', () => {
 
       const [, payload] = mockApi.post.mock.calls[0];
       expect(payload).toBeInstanceOf(FormData);
-      // Backend contract: one field holding a JSON-array string, not one part per item.
       expect((payload as FormData).getAll('categories')).toEqual(['["Protest","Strike"]']);
     });
 
@@ -761,7 +739,6 @@ describe('event.service', () => {
 
       const [, payload] = mockApi.post.mock.calls[0];
       expect(payload).toBeInstanceOf(FormData);
-      // Multipart carries them as strings; the backend coerces back to numbers.
       expect((payload as FormData).getAll('geocod_lat')).toEqual(['50.8467']);
       expect((payload as FormData).getAll('geocod_lng')).toEqual(['4.3625']);
     });
@@ -774,7 +751,6 @@ describe('event.service', () => {
       await createEventBackend({ ...baseEventData, geocod_lat: 50.8467, geocod_lng: 4.3625 });
 
       const [, payload]: any[] = mockApi.post.mock.calls[0];
-      // JSON path is uncoerced — actual numbers, never quoted strings.
       expect(payload.geocod_lat).toBe(50.8467);
       expect(payload.geocod_lng).toBe(4.3625);
     });
@@ -789,7 +765,6 @@ describe('event.service', () => {
       const [, payload]: any[] = mockApi.post.mock.calls[0];
       expect(payload.geocod_lat).toBeUndefined();
       expect(payload.geocod_lng).toBeUndefined();
-      // geocod_status is server-minted and must never be sent.
       expect(payload.geocod_status).toBeUndefined();
     });
 
@@ -801,14 +776,13 @@ describe('event.service', () => {
       const dataWithStringCategory = {
         ...baseEventData,
         image: { uri: 'file:///img.jpg', mimeType: 'image/jpeg', fileName: 'img.jpg' },
-        categories: 'Protest', // form sends a string from the single-select dropdown
+        categories: 'Protest',
       };
 
       await createEventBackend(dataWithStringCategory);
 
       const [, payload] = mockApi.post.mock.calls[0];
       expect(payload).toBeInstanceOf(FormData);
-      // The string is normalized to a 1-element array, then sent as a JSON-array string.
       expect((payload as FormData).getAll('categories')).toEqual(['["Protest"]']);
     });
 
@@ -837,7 +811,7 @@ describe('event.service', () => {
 
       await createEventBackend({
         ...baseEventData,
-        categories: 'Protest', // string
+        categories: 'Protest',
       });
 
       const [, payload]: any[] = mockApi.post.mock.calls[0];
@@ -870,7 +844,6 @@ describe('event.service', () => {
 
       const [, payload] = mockApi.post.mock.calls[0];
       expect(payload).toBeInstanceOf(FormData);
-      // One field holding a JSON-array string — fixes the TOO_MANY_CO_ORGANIZERS cap bug.
       expect((payload as FormData).getAll('co_organizers')).toEqual(['["user-1","user-2"]']);
     });
 
@@ -911,7 +884,7 @@ describe('event.service', () => {
 
     it('throws when success is false or $id is missing', async () => {
       mockApi.post.mockResolvedValueOnce({
-        data: { success: true, data: {} }, // no $id
+        data: { success: true, data: {} },
       });
 
       await expect(createEventBackend(baseEventData)).rejects.toThrow('Failed to create event');
@@ -933,9 +906,6 @@ describe('event.service', () => {
     });
   });
 
-  // ============================================================
-  // updateEvent
-  // ============================================================
   describe('updateEvent', () => {
     const baseUpdates = { title: 'Updated Title', description: 'Updated description' };
 
@@ -955,9 +925,6 @@ describe('event.service', () => {
     });
 
     it('carries all_day: false through the multipart branch', async () => {
-      // Regression: buildEventFormData drops any value that is not a string and
-      // not explicitly listed, so a boolean `false` would vanish silently — and
-      // `all_day: false` is exactly what converts a scraped date-only event.
       mockApi.put.mockResolvedValueOnce({
         data: { success: true, data: { $id: 'evt-1' } },
       });
@@ -1033,7 +1000,6 @@ describe('event.service', () => {
     });
 
     it('re-adopts coordinates as decimal strings in multipart, numbers in JSON', async () => {
-      // Multipart (new image): strings.
       mockApi.put.mockResolvedValueOnce({ data: { success: true, data: { $id: 'evt-1' } } });
       await updateEvent('evt-1', {
         image: { uri: 'file:///new-img.jpg', mimeType: 'image/jpeg', fileName: 'new-img.jpg' },
@@ -1045,7 +1011,6 @@ describe('event.service', () => {
       expect((mpPayload as FormData).getAll('geocod_lat')).toEqual(['51.05']);
       expect((mpPayload as FormData).getAll('geocod_lng')).toEqual(['3.72']);
 
-      // JSON (no new image): numbers.
       mockApi.put.mockResolvedValueOnce({ data: { success: true, data: { $id: 'evt-1' } } });
       await updateEvent('evt-1', { geocod_lat: 51.05, geocod_lng: 3.72 });
       const [, jsonPayload]: any[] = mockApi.put.mock.calls[1];
@@ -1060,7 +1025,7 @@ describe('event.service', () => {
 
       await updateEvent('evt-1', {
         image: { uri: 'file:///img.jpg', mimeType: 'image/jpeg', fileName: 'img.jpg' },
-        categories: 'Protest', // form sends a string from the single-select dropdown
+        categories: 'Protest',
       });
 
       const [, payload] = mockApi.put.mock.calls[0];
@@ -1166,9 +1131,6 @@ describe('event.service', () => {
     });
   });
 
-  // ============================================================
-  // multi-image payloads (docs/MULTI_IMAGE_API.md contract)
-  // ============================================================
   describe('multi-image payloads', () => {
     const baseCreate = {
       organization_id: 'org-1',
@@ -1190,8 +1152,6 @@ describe('event.service', () => {
       expect(payload).toBeInstanceOf(FormData);
       expect(config.headers['Content-Type']).toBe('multipart/form-data');
 
-      // The test-env FormData stringifies file parts, so assert the text field
-      // content plus the part count/order rather than the file objects.
       const parts = (payload as FormData).getAll('images');
       expect(parts).toHaveLength(3);
       expect(parts[0]).toBe('["new","new"]');
@@ -1341,9 +1301,6 @@ describe('event.service', () => {
     });
   });
 
-  // ============================================================
-  // deleteEvent
-  // ============================================================
   describe('getEventsForLocations', () => {
     const page = (filtersApplied?: Record<string, unknown>) => ({
       data: {
@@ -1539,7 +1496,6 @@ describe('event.service', () => {
   });
 
   describe('location clears on update', () => {
-    // A BE event switched to LU with its address emptied, as the edit screens build it.
     const loaded = {
       street_address: 'Rue de la Loi 16',
       city: 'Brussels',
@@ -1652,9 +1608,6 @@ describe('event.service', () => {
     });
   });
 
-  // ============================================================
-  // fetchEventCounts
-  // ============================================================
   describe('fetchEventCounts', () => {
     it('returns { upcoming: 0, past: 0, draft: 0 } when organizationIds is empty', async () => {
       const result = await fetchEventCounts([]);
@@ -1665,15 +1618,12 @@ describe('event.service', () => {
 
     it('counts ongoing upcoming, past total, and draft total', async () => {
       const events = [makeEvent(), makeEvent({ $id: 'evt-2', id: 'evt-2' })];
-      // First call: getOrganizationUpcomingEvents
       mockApi.get.mockResolvedValueOnce({
         data: { success: true, data: { events, total: 2 } },
       });
-      // Second call: getOrganizationPastEvents
       mockApi.get.mockResolvedValueOnce({
         data: { success: true, data: { events: [], total: 5 } },
       });
-      // Third call: getDraftEvents
       mockApi.get.mockResolvedValueOnce({
         data: { success: true, data: { events: [], total: 4 } },
       });
@@ -1682,7 +1632,7 @@ describe('event.service', () => {
 
       const result = await fetchEventCounts(['org-1']);
 
-      expect(result.upcoming).toBe(1); // Only 1 of 2 is ongoing
+      expect(result.upcoming).toBe(1);
       expect(result.past).toBe(5);
       expect(result.draft).toBe(4);
     });
@@ -1710,14 +1660,12 @@ describe('event.service', () => {
 
     it('sums the drafts total across every organization', async () => {
       mockApi.get
-        // Upcoming + past (first organization only).
         .mockResolvedValueOnce({
           data: { success: true, data: { events: [], total: 0 } },
         })
         .mockResolvedValueOnce({
           data: { success: true, data: { events: [], total: 0 } },
         })
-        // One drafts request per organization.
         .mockResolvedValueOnce({
           data: { success: true, data: { events: [], total: 2 } },
         })
@@ -1730,7 +1678,6 @@ describe('event.service', () => {
 
       const result = await fetchEventCounts(['org-1', 'org-2', 'org-3']);
 
-      // Upcoming + past still hit the org events endpoint for the first org only.
       expect(mockApi.get.mock.calls[0][0]).toBe('/organizations/org-1/events');
       expect(mockApi.get.mock.calls[1][0]).toBe('/organizations/org-1/events');
 
@@ -1741,9 +1688,6 @@ describe('event.service', () => {
       expect(result.draft).toBe(9);
     });
 
-    // The drafts fan-out degrades instead of rejecting: it sits inside the same
-    // Promise.all as the upcoming/past counts, so throwing would blank the whole
-    // organizer dashboard over one org's transient failure.
     it('keeps the other counts when one organization drafts request fails', async () => {
       mockApi.get
         .mockResolvedValueOnce({
@@ -1760,13 +1704,10 @@ describe('event.service', () => {
       const result = await fetchEventCounts(['org-1', 'org-2']);
 
       expect(result.past).toBe(7);
-      // org-2's drafts are missing from the badge, but the dashboard still renders.
       expect(result.draft).toBe(2);
     });
 
     it('throws with error message on API failure', async () => {
-      // Only the upcoming call fails; the others resolve so the rejection is
-      // deterministic (Promise.all rejects with the first/only rejection).
       mockApi.get
         .mockRejectedValueOnce({
           response: { data: { error: 'Organization not found' } },
@@ -1830,8 +1771,6 @@ describe('event.service', () => {
         expect(result.events).toHaveLength(1);
       });
 
-      // Avatars cost two extra backend queries and inflate a 500-row payload that
-      // the JS thread has to parse; no drafts surface renders one.
       it('does not ask for avatars unless explicitly requested', async () => {
         mockApi.get.mockResolvedValueOnce({
           data: { success: true, data: { events: [], total: 0 } },
@@ -1864,7 +1803,6 @@ describe('event.service', () => {
         });
 
         const [, config]: any[] = mockApi.get.mock.calls[0];
-        // Trimmed, and mapped to the snake_case param the endpoint expects.
         expect(config.params).toEqual({
           organization_id: 'org-1',
           search: 'climate',
@@ -1886,8 +1824,6 @@ describe('event.service', () => {
         expect(config.params).not.toHaveProperty('created_via');
       });
 
-      // The backend rejects a search over 200 chars, which would turn a long
-      // paste into a 400 instead of a (useless but harmless) empty result.
       it('truncates a search longer than the backend maximum', async () => {
         mockApi.get.mockResolvedValueOnce({
           data: { success: true, data: { events: [], total: 0 } },
@@ -2064,9 +2000,6 @@ describe('event.service', () => {
         });
       });
 
-      // The api.ts interceptor turns a 429 into a RateLimitError with NO
-      // `.response`, so reading error.response.status first would swallow the
-      // rate-limit signal into the generic fallback message.
       it('re-throws the interceptor rate-limit error with its flags intact', async () => {
         const rateLimited = Object.assign(new Error('Too many requests.'), {
           code: 'RATE_LIMIT_EXCEEDED',
@@ -2082,15 +2015,6 @@ describe('event.service', () => {
     });
   });
 
-  // ============================================================
-  // Duplicate-event guard (backend eventDedup.service.ts)
-  //
-  // Two backend modes, both of which the app has to be right in:
-  //   warn  — production today: nothing blocked, an optional
-  //           `warnings.possibleDuplicates[]` on a 201/200.
-  //   block — 409 DUPLICATE_EVENT carrying `duplicates[]` + `canOverride`,
-  //           re-sendable with `duplicate_override`.
-  // ============================================================
   describe('duplicate-event guard', () => {
     const baseCreateData = {
       organization_id: 'org-1',
@@ -2129,9 +2053,6 @@ describe('event.service', () => {
       },
     });
 
-    // --------------------------------------------------------
-    // 409 -> typed error
-    // --------------------------------------------------------
     describe('409 mapping', () => {
       it('createEventBackend throws DuplicateEventError carrying duplicates and canOverride', async () => {
         mockApi.post.mockRejectedValueOnce(duplicate409());
@@ -2184,9 +2105,6 @@ describe('event.service', () => {
         expect(error.canOverride).toBe(true);
       });
 
-      // The publish 409 is SHARED with EVENT_NOT_DRAFT, which means the opposite
-      // (the event is already public). Mapping a duplicate to it would make every
-      // caller report a false success.
       it('publishDraft still maps 409 EVENT_NOT_DRAFT to EventNotDraftError', async () => {
         mockApi.post.mockRejectedValueOnce({
           response: { status: 409, data: { code: 'EVENT_NOT_DRAFT' } },
@@ -2198,15 +2116,12 @@ describe('event.service', () => {
         expect(error.name).toBe('EventNotDraftError');
       });
 
-      // `code` is not required by the backend's error schema.
       it('publishDraft maps a 409 with no code to EventNotDraftError', async () => {
         mockApi.post.mockRejectedValueOnce({ response: { status: 409, data: {} } });
 
         await expect(publishDraft('d1')).rejects.toMatchObject({ name: 'EventNotDraftError' });
       });
 
-      // Same contract as publishDraft: the interceptor's RateLimitError has NO
-      // `.response`, so reading error.response first would flatten the flags.
       it('createEventBackend re-throws the interceptor rate-limit error intact', async () => {
         mockApi.post.mockRejectedValueOnce(
           Object.assign(new Error('Too many requests.'), {
@@ -2288,9 +2203,6 @@ describe('event.service', () => {
       });
     });
 
-    // --------------------------------------------------------
-    // duplicate_override on the retry
-    // --------------------------------------------------------
     describe('override field', () => {
       it('sends duplicate_override as the multipart string "true" on a multipart create', async () => {
         mockApi.post.mockResolvedValueOnce({ data: { success: true, data: { $id: 'e1' } } });
@@ -2376,9 +2288,6 @@ describe('event.service', () => {
       });
     });
 
-    // --------------------------------------------------------
-    // warn mode: warnings.possibleDuplicates on a success
-    // --------------------------------------------------------
     describe('success warnings', () => {
       it('collects warnings.possibleDuplicates from a 201 create', async () => {
         mockApi.post.mockResolvedValueOnce({
@@ -2413,8 +2322,6 @@ describe('event.service', () => {
         expect(report.possibleDuplicates).toHaveLength(1);
       });
 
-      // The "behaves exactly as today" clause: warn mode with no match, which is
-      // what production returns for virtually every submission.
       it('leaves the report untouched and the result unchanged when there are no warnings', async () => {
         mockApi.post.mockResolvedValueOnce({
           data: { success: true, data: { $id: 'e1', title: 'Climate March' } },
@@ -2458,9 +2365,6 @@ describe('event.service', () => {
         expect(report2.possibleDuplicates).toBeUndefined();
       });
 
-      // The backend still reports the matches on an overridden create/publish
-      // (they were only removed from `blocking`), so re-announcing them would
-      // warn the user about the duplicate they just acknowledged.
       it('drops the warnings when the request carried an override', async () => {
         mockApi.post.mockResolvedValueOnce({
           data: {

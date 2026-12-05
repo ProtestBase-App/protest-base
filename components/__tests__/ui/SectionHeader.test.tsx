@@ -27,7 +27,6 @@ describe('SectionHeader', () => {
     const { getByText } = renderWithProviders(<SectionHeader title="Title Only" />);
 
     expect(getByText('Title Only')).toBeTruthy();
-    // No subtitle should exist
   });
 
   it('shows action button when both actionLabel and onActionPress given', () => {
@@ -52,7 +51,6 @@ describe('SectionHeader', () => {
   it('has header accessibility role', () => {
     const { getByText } = renderWithProviders(<SectionHeader title="Header" />);
 
-    // Component renders correctly with title
     expect(getByText('Header')).toBeTruthy();
   });
 });

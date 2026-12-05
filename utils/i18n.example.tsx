@@ -1,15 +1,7 @@
-/**
- * i18n Usage Example
- *
- * This file demonstrates how to use the i18n configuration in components.
- * This is a reference file and should not be imported in the actual app.
- */
-
 import React from 'react';
 import { View, Text } from 'react-native';
 import { t, tScope, tPlural, getCurrentLocale, getDeviceLocale } from '@/utils/i18n';
 
-// Example 1: Simple translation
 export function WelcomeMessage() {
   return (
     <View>
@@ -19,12 +11,10 @@ export function WelcomeMessage() {
   );
 }
 
-// Example 2: Translation with interpolation
 export function UserGreeting({ userName }: { userName: string }) {
   return <Text>{t('auth.greeting', { name: userName })}</Text>;
 }
 
-// Example 3: Using scoped translations
 export function AuthForm() {
   return (
     <View>
@@ -35,7 +25,6 @@ export function AuthForm() {
   );
 }
 
-// Example 4: Pluralization
 export function EventCounter({ count }: { count: number }) {
   return (
     <View>
@@ -45,7 +34,6 @@ export function EventCounter({ count }: { count: number }) {
   );
 }
 
-// Example 5: Locale display
 export function LocaleInfo() {
   const currentLocale = getCurrentLocale();
   const deviceLocale = getDeviceLocale();
@@ -58,7 +46,6 @@ export function LocaleInfo() {
   );
 }
 
-// Example 6: Conditional rendering based on locale
 export function LocalizedContent() {
   const locale = getCurrentLocale();
 
@@ -71,21 +58,17 @@ export function LocalizedContent() {
   );
 }
 
-// Example 7: Using in event formatting (existing pattern)
 export function EventDate({ date }: { date: Date }) {
   const locale = getCurrentLocale();
 
   return (
     <Text>
-      {/* Can integrate with existing eventFormatters */}
       {t('events.dateLabel')}: {date.toLocaleDateString(locale)}
     </Text>
   );
 }
 
-// Example 8: Error messages with fallback
 export function ErrorDisplay({ errorKey }: { errorKey: string }) {
-  // If translation missing, shows the key itself
   const errorMessage = t(`errors.${errorKey}`);
 
   return <Text style={{ color: 'red' }}>{errorMessage}</Text>;

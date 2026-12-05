@@ -42,7 +42,6 @@ describe('templateUtils', () => {
 
         const result = extractTemplateData(completeEvent);
 
-        // Included fields
         expect(result.title).toBe('Climate Strike');
         expect(result.description).toBe('Join us for climate action');
         expect(result.street_address).toBe('123 Main St');
@@ -57,7 +56,6 @@ describe('templateUtils', () => {
         expect(result.help_needed).toBe(true);
         expect(result.help_description).toBe('Need volunteers for setup');
 
-        // Excluded fields should not exist
         expect(result).not.toHaveProperty('$id');
         expect(result).not.toHaveProperty('$createdAt');
         expect(result).not.toHaveProperty('$updatedAt');
@@ -92,7 +90,6 @@ describe('templateUtils', () => {
         expect(result.description).toBe('Basic description');
         expect(result.country).toBe('Belgium');
 
-        // Optional fields should not exist
         expect(result).not.toHaveProperty('street_address');
         expect(result).not.toHaveProperty('city');
         expect(result).not.toHaveProperty('region');
@@ -133,7 +130,6 @@ describe('templateUtils', () => {
         expect(result.description).toBe('Description');
         expect(result.country).toBe('Belgium');
 
-        // Null fields should not be included
         expect(result).not.toHaveProperty('street_address');
         expect(result).not.toHaveProperty('city');
         expect(result).not.toHaveProperty('region');
@@ -194,7 +190,6 @@ describe('templateUtils', () => {
 
         const result = extractTemplateData(eventWithEmptyStrings);
 
-        // Empty strings are falsy, so they should not be included
         expect(result).not.toHaveProperty('title');
         expect(result).not.toHaveProperty('description');
         expect(result).not.toHaveProperty('street_address');
@@ -221,7 +216,6 @@ describe('templateUtils', () => {
         const result = extractTemplateData(eventWithEmptyArrays);
 
         expect(result.title).toBe('Test Event');
-        // Empty arrays have length 0, which is falsy
         expect(result).not.toHaveProperty('categories');
         expect(result).not.toHaveProperty('co_organizers');
       });
@@ -366,7 +360,6 @@ describe('templateUtils', () => {
       });
 
       it('should skip an empty postal_code', () => {
-        // Edge case: postal code 0 is falsy but might be valid
         const eventWithZeroPostal: Event = {
           $id: 'event123',
           id: 'event123',
@@ -692,7 +685,6 @@ describe('templateUtils', () => {
 
     describe('Edge cases - month boundaries', () => {
       it('should handle last day of month at midday', () => {
-        // Using midday times to avoid timezone conversion issues
         const jan31 = formatPastEventDate('2025-01-31T12:00:00Z');
         const feb28 = formatPastEventDate('2025-02-28T12:00:00Z');
         const apr30 = formatPastEventDate('2025-04-30T12:00:00Z');
@@ -715,7 +707,6 @@ describe('templateUtils', () => {
 
     describe('Edge cases - year boundaries', () => {
       it('should handle New Year transition', () => {
-        // Using midday to avoid timezone conversion issues
         const newYearEve = formatPastEventDate('2024-12-31T12:00:00Z');
         const newYearDay = formatPastEventDate('2025-01-01T00:00:00Z');
 
@@ -742,9 +733,6 @@ describe('templateUtils', () => {
         const noon = formatPastEventDate('2025-07-14T12:00:00Z');
         const afternoon = formatPastEventDate('2025-07-14T18:00:00Z');
 
-        // All should show the same date regardless of time
-        // Note: midnight UTC may show as the previous day in timezones behind UTC,
-        // or the same day in timezones ahead of UTC
         expect(midnight).toMatch(/Jul (13|14), 2025/);
         expect(noon).toBe('Jul 14, 2025');
         expect(afternoon).toBe('Jul 14, 2025');
@@ -755,17 +743,14 @@ describe('templateUtils', () => {
       it('should handle invalid date strings gracefully', () => {
         const result = formatPastEventDate('invalid-date');
 
-        // Invalid dates will be parsed to Invalid Date, which toString as "Invalid Date"
         expect(result).toContain('Invalid Date');
       });
 
       it('should handle malformed ISO strings', () => {
-        const result1 = formatPastEventDate('2025-13-01T10:00:00Z'); // Invalid month
-        const result2 = formatPastEventDate('2025-02-30T10:00:00Z'); // Invalid day for February
-        const result3 = formatPastEventDate('2025/10/26'); // Wrong separator
+        const result1 = formatPastEventDate('2025-13-01T10:00:00Z');
+        const result2 = formatPastEventDate('2025-02-30T10:00:00Z');
+        const result3 = formatPastEventDate('2025/10/26');
 
-        // These may parse to valid dates or Invalid Date depending on JS engine
-        // Just verify they don't throw errors
         expect(typeof result1).toBe('string');
         expect(typeof result2).toBe('string');
         expect(typeof result3).toBe('string');
@@ -781,7 +766,6 @@ describe('templateUtils', () => {
         const result1 = formatPastEventDate('2025-10');
         const result2 = formatPastEventDate('2025');
 
-        // Partial dates may be parsed differently by different JS engines
         expect(typeof result1).toBe('string');
         expect(typeof result2).toBe('string');
       });
@@ -824,7 +808,6 @@ describe('templateUtils', () => {
         const results = dates.map((date) => formatPastEventDate(date));
 
         results.forEach((result) => {
-          // Should match pattern: "Mmm DD, YYYY" (3-letter month, space, day, comma, space, year)
           expect(result).toMatch(/^[A-Z][a-z]{2} \d{1,2}, \d{4}$/);
         });
       });

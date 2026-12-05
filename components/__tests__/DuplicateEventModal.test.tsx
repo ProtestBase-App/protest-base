@@ -125,8 +125,6 @@ describe('DuplicateEventModal', () => {
       expect(keyWarnings()).toEqual([]);
     });
 
-    // The control: React really does report this through console.error, so an empty
-    // list above means the keys are unique rather than the warning going unnoticed.
     it('would have been reported, were two rows to share a key', () => {
       render(
         <View>

@@ -12,7 +12,6 @@ export interface FormErrorTextProps {
   testID?: string;
 }
 
-/** What is wrong with a field, under it. The icon keeps it from reading by color alone. */
 export function FormErrorText({ message, style, testID }: FormErrorTextProps) {
   const colorScheme = useColorScheme();
   const themeColors = getThemeColors(colorScheme);

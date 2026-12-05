@@ -34,7 +34,6 @@ describe('isWellFormedMfaCode', () => {
     ['recovery', 'ABCDE-23456', true],
     ['recovery', 'abcde23456', true],
     ['recovery', 'ABCDE-2345', false],
-    // The backend's alphabet has no 0, 1, I or O, so these can never match.
     ['recovery', 'ABCDE-23450', false],
     ['recovery', 'ABCDI-23456', false],
   ] as const)('%s %s → %s', (method, input, expected) => {
@@ -105,8 +104,6 @@ describe('secondStepFromError', () => {
   });
 });
 
-// With passkeys configured, the backend lists "webauthn" next to "totp" in both 403 answers. The
-// app only offers the authenticator, so the extra method must change nothing.
 describe('a backend that also offers passkeys', () => {
   const loginError = (code: string, mfa: unknown) =>
     new AuthError('A second verification step is required.', {
@@ -115,7 +112,6 @@ describe('a backend that also offers passkeys', () => {
       details: { mfa } as never,
     });
 
-  // The step's own fields, whichever kind it is.
   const stepOf = (error: AuthError) => {
     const step = secondStepFromError(error);
     if (!step) return null;

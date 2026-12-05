@@ -1,8 +1,3 @@
-/**
- * Centralized route definitions for type-safe navigation.
- * Paths must match Expo Router's generated types.
- */
-
 export const Routes = {
   ROOT: '/',
   HOME: '/home',
@@ -27,7 +22,6 @@ export const Routes = {
   CREATE_TEMPLATE: '/create-template',
 
   DRAFT_EVENTS: '/draft-events',
-  /** Full-screen triage deck for the draft backlog (outside the tabs). */
   DRAFT_TRIAGE: '/draft-triage',
 
   MY_EVENTS: '/my-events',
@@ -39,7 +33,6 @@ export const Routes = {
 
 export const SIGN_IN_RETURN_TO_MORE = 'more';
 
-/** Dynamic route builders returning objects for Expo Router's typed routes. */
 export const DynamicRoutes = {
   event: (id: string, queryParams?: { isCreated?: boolean }) => ({
     pathname: '/event/[id]' as const,
@@ -65,13 +58,11 @@ export const DynamicRoutes = {
     pathname: '/sign-in' as const,
     params: { returnTo: SIGN_IN_RETURN_TO_MORE },
   }),
-  // Cast required because the Expo Router typed-routes cache regenerates at dev time.
   organizer: (id: string) =>
     ({
       pathname: '/organizer/[id]' as '/event/[id]',
       params: { id },
     }) as const,
-  // Same cast as above.
   series: (id: string) =>
     ({
       pathname: '/series/[id]' as '/event/[id]',

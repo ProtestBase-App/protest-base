@@ -69,8 +69,6 @@ export default function ExploreTab() {
 
   const [filtersSheetOpen, setFiltersSheetOpen] = useState(false);
 
-  // Filter-button badge: category/date/country count 1 each, locations and
-  // organizations count one per selection (same rule as the calendar tab).
   const activeFilterCount =
     (appliedFilters.category ? 1 : 0) +
     (appliedFilters.dateFilter ? 1 : 0) +
@@ -82,8 +80,6 @@ export default function ExploreTab() {
   const themeColors = getThemeColors(colorScheme);
   const flatListRef = useRef<FlatList>(null);
 
-  // Recomputed on every render, like the calendar tab — the value only
-  // changes when the Belgium-TZ day flips.
   const todayKey = getTodayDateKeyInBelgium();
 
   const {
@@ -98,8 +94,6 @@ export default function ExploreTab() {
   } = useExplorePagination({
     pageSize: 20,
     isOffline,
-    // Hierarchy tokens (e.g. r:be:brussels) go to the backend as `areas`; the
-    // expander only serves the legacy postal-code fallback.
     expandLocations: expandLocationTokens,
     filters: {
       dateFilter: appliedFilters.dateFilter,
@@ -111,7 +105,6 @@ export default function ExploreTab() {
     },
   });
 
-  // Refs for stable callbacks — updated during render so FlatList items read latest values.
   const eventsCacheRef = useRef(eventsCache);
   const isSavedRef = useRef(isSaved);
   const saveEventRef = useRef(saveEvent);
@@ -133,7 +126,6 @@ export default function ExploreTab() {
     }
   }, [shouldScrollToTop, setShouldScrollToTop]);
 
-  // Stable handler avoids resetting SearchInput's internal debounce timer.
   const handleTextInputSearch = useCallback(
     (searchValue: string) => {
       setSearchQuery(searchValue);
@@ -151,8 +143,6 @@ export default function ExploreTab() {
     [userLanguage]
   );
 
-  // Every applied-filter mutation (sheet apply or chip removal) refetches page
-  // 1 server-side, so the list must also reset to the top.
   const mutateAppliedFilters = useCallback(
     (updater: (prev: typeof appliedFilters) => typeof appliedFilters) => {
       setAppliedFilters(updater);
@@ -169,11 +159,6 @@ export default function ExploreTab() {
     [setAppliedFilters, setShouldScrollToTop]
   );
 
-  // "My area" quick-scope: append the home token to the existing location
-  // filter (reusing the server-side postcode expansion). Once applied it shows
-  // as a normal removable location chip, so no separate clear is needed.
-  // Hidden while another country is selected: the backend ANDs the two, so the
-  // home area could never match.
   const homeAreaCountry = homeAreaToken ? countryOfLocationToken(homeAreaToken) : null;
   const showMyAreaChip =
     !!homeAreaToken &&
@@ -261,9 +246,6 @@ export default function ExploreTab() {
         country: item.country || '',
         start_time: item.startDateFull,
         end_time: item.endDateFull || undefined,
-        // Must be carried: the card renders "All day" and the ongoing badge off
-        // this flag, and it is the only thing that says the times are a
-        // date-only storage convention rather than a real 00:00 → 23:59 range.
         all_day: item.all_day,
         series_id: item.series_id,
         categories: item.categories,
@@ -290,8 +272,6 @@ export default function ExploreTab() {
         />
       );
     },
-    // todayKey is a dep (not a ref) so a day flip invalidates renderItem and
-    // re-renders the memoized cards; within a day it's a stable string.
     [handleSaveEvent, handleShareEvent, todayKey]
   );
 

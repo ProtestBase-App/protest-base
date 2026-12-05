@@ -22,7 +22,6 @@ export interface SheetSearchMultiSelectOption {
   value: string;
   label: string;
   sublabel?: string;
-  /** Lowercased search haystack; falls back to the lowercased label. */
   searchText?: string;
 }
 
@@ -33,84 +32,25 @@ export interface SheetSearchMultiSelectProps {
   placeholder: string;
   resolveSelectedLabel: (value: string) => string;
   leadingIconName: 'mappin.and.ellipse' | 'person';
-  /** Minimum query length before suggestions appear (0 = show on focus). */
   minSearchLength?: number;
   maxVisibleOptions?: number;
-  /**
-   * Replaces the default match (the trimmed, lowercased query as a substring of
-   * `searchText`) for a non-empty query: returns the matching options, best
-   * first. Opt-in, for option lists too large or too particular for the default.
-   */
   filterOptions?: (
     options: SheetSearchMultiSelectOption[],
     query: string
   ) => SheetSearchMultiSelectOption[];
-  /**
-   * Message shown inside the open panel when a query at/above minSearchLength
-   * matches nothing. Opt-in: when omitted the panel simply closes on no match
-   * (legacy behaviour), so existing callers are unaffected.
-   */
   noResultsText?: string;
-  /**
-   * Hint shown inside the open panel while the query is below minSearchLength
-   * (including an empty query on focus). Gives fields with minSearchLength > 0 a
-   * visible "keep typing" affordance instead of looking dead when tapped. Opt-in.
-   */
   minLengthHintText?: string;
-  /**
-   * Options are still being fetched. Opens the panel on a spinner row so a field
-   * whose options arrive over the network doesn't look dead when tapped. Opt-in:
-   * omit it for fields whose options are available synchronously.
-   */
   loading?: boolean;
-  /** Copy for the spinner row; required for `loading` to render anything. */
   loadingText?: string;
-  /**
-   * Restrict the selection to a single value: picking an option replaces the
-   * current selection and collapses the dropdown. The selected value still
-   * renders as one removable chip above the input. Defaults to multi-select.
-   */
   singleSelect?: boolean;
-  /**
-   * Cap the number of selected values (multi-select only). Once reached, no more
-   * options are offered until a chip is removed. Ignored when singleSelect.
-   */
   maxSelected?: number;
-  /** Hint shown once the maxSelected cap is reached (e.g. "Max 10 co-organizers"). */
   maxSelectedHint?: string;
-  /**
-   * Lock the control: the search input is non-editable, the dropdown never
-   * opens, and the selected chip(s) cannot be removed. Used when the value is
-   * derived from another field (e.g. the postal code is set by an accepted
-   * street suggestion). The selected value still renders, greyed out.
-   */
   disabled?: boolean;
-  /**
-   * Render the search box with @gorhom/bottom-sheet's BottomSheetTextInput so
-   * the soft keyboard coordinates with the enclosing sheet. Only set this when
-   * the control is mounted inside a FiltersSheetShell: BottomSheetTextInput
-   * throws when used outside a bottom-sheet context, so non-sheet hosts (the
-   * event form, the organization picker) must keep the default plain TextInput.
-   */
   inBottomSheet?: boolean;
-  /**
-   * Focus/blur signal for a keyboard-aware host to reserve room for the dropdown.
-   * Blur fires on the same delay as the panel teardown, so the host never
-   * re-scrolls out from under a row the user is mid-tap on.
-   */
   onFocusChange?: (focused: boolean) => void;
   testID?: string;
 }
 
-/**
- * Searchable multi-select used inside the calendar filter sheet: selected
- * values render as removable chips above a search input, and matching options
- * drop down inline below the input (pushing content down — the sheet scrolls).
- *
- * NOTE: the dropdown rows are plain Pressables rendered inside the parent
- * sheet's ScrollView, which must set keyboardShouldPersistTaps="handled" so
- * row taps land while the keyboard is up.
- */
 export function SheetSearchMultiSelect({
   options,
   selected,
@@ -136,16 +76,12 @@ export function SheetSearchMultiSelect({
   const colorScheme = useColorScheme();
   const themeColors = getThemeColors(colorScheme);
 
-  // BottomSheetTextInput is a drop-in for TextInput (it extends TextInputProps
-  // and forwards its ref to a focus/blur-capable input); the cast reconciles
-  // gorhom's RNGH-based ref type with the shared RN TextInput ref below.
   const SearchInput = (inBottomSheet ? BottomSheetTextInput : TextInput) as typeof TextInput;
   const { revealFocusedInput } = useFiltersSheetKeyboard();
 
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
   const inputRef = useRef<TextInputInstance>(null);
-  // Delay blur so taps on dropdown rows land before the list unmounts.
   const blurTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -161,8 +97,6 @@ export function SheetSearchMultiSelect({
     }
     setFocused(true);
     onFocusChange?.(true);
-    // Moving focus between sheet inputs keeps the keyboard up, so the sheet
-    // gets no keyboard event to reveal the new one by.
     revealFocusedInput();
   };
 
@@ -175,8 +109,6 @@ export function SheetSearchMultiSelect({
 
   const normalizedQuery = query.trim().toLowerCase();
 
-  // Multi-select cap: once reached, stop offering options until a chip is removed.
-  // singleSelect always replaces its one value, so the cap never applies there.
   const atMax = !singleSelect && maxSelected != null && selected.length >= maxSelected;
 
   const visibleOptions = useMemo(() => {
@@ -204,14 +136,8 @@ export function SheetSearchMultiSelect({
     filterOptions,
   ]);
 
-  // Panel visibility: matched options, a "keep typing" hint (query below the
-  // min length), or a "no matches" message (query at/above the min but empty
-  // result). The message rows only appear when the host supplies their copy, so
-  // callers that don't opt in keep the legacy close-on-no-match behaviour.
   const panelActive = focused && !disabled && !atMax;
   const belowMinLength = normalizedQuery.length < minSearchLength;
-  // While the options are loading there is nothing to match against, so the
-  // spinner row takes precedence over the "no matches" message.
   const showLoading = panelActive && loading && visibleOptions.length === 0 && !!loadingText;
   const showMinLengthHint = panelActive && !showLoading && belowMinLength && !!minLengthHintText;
   const showNoResults =
@@ -233,10 +159,8 @@ export function SheetSearchMultiSelect({
     onChange(singleSelect ? [value] : [...selected, value]);
     setQuery('');
     if (singleSelect) {
-      // Single value chosen — collapse the dropdown rather than inviting another pick.
       inputRef.current?.blur();
     } else {
-      // Keep the input focused so the user can chain selections.
       inputRef.current?.focus();
     }
   };
@@ -311,7 +235,6 @@ export function SheetSearchMultiSelect({
               <IconSymbol name="xmark" size={12} color={themeColors.placeholder} />
             </Pressable>
           ) : (
-            // Caret signals this is a tap-to-open list, not a plain text box.
             <IconSymbol name="chevron.down" size={16} color={themeColors.placeholder} />
           ))}
       </View>

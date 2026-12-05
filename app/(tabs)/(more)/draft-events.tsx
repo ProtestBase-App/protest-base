@@ -82,33 +82,20 @@ export default function DraftEventsScreen() {
   const themeColors = getThemeColors(colorScheme);
 
   const hasMountedRef = useRef(false);
-  // One in-flight publish/delete at a time; every row's actions are disabled
-  // meanwhile. The ref twin guards Alert callbacks, whose closures capture
-  // the state from when the dialog opened.
   const [busyId, setBusyId] = useState<string | null>(null);
-  // A delete on one date of a series, waiting for "only this" or "this and following".
-  // `followingIds` is empty when the wider choice cannot be offered.
   const [deleteScope, setDeleteScope] = useState<{
     event: Event;
     seriesId: string;
     followingIds: string[];
   } | null>(null);
   const mutationBusyRef = useRef(false);
-  // Blocks a second trash tap from queueing another confirm dialog.
   const confirmOpenRef = useRef(false);
-  // One-open-row convention: opening a row's swipe action closes the previous.
   const openSwipeableRef = useRef<SwipeableMethods | null>(null);
 
-  // Server-side filters (GET /events/drafts applies search/category/created_via
-  // and returns the exact post-filter total, so pagination needs no special
-  // handling). Sort and the status chips are client-side — the endpoint has a
-  // fixed ORDER BY and no sort parameter.
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState<DraftFilters>(DEFAULT_DRAFT_FILTERS);
   const [statusFilter, setStatusFilter] = useState<DraftStatusFilter>('all');
   const [filtersSheetOpen, setFiltersSheetOpen] = useState(false);
-  // Bumped on clear to remount the controls — the search field owns its text, so
-  // resetting `search` alone would leave a stale query visible.
   const [controlsVersion, setControlsVersion] = useState(0);
 
   const sheetFiltersActive =
@@ -116,8 +103,6 @@ export default function DraftEventsScreen() {
     filters.source !== null ||
     filters.sort !== DEFAULT_DRAFT_FILTERS.sort;
   const hasActiveFilters = search !== '' || sheetFiltersActive || statusFilter !== 'all';
-  // Narrower than `sheetFiltersActive`: sort only reorders the same rows, so it
-  // leaves the account-wide counts (and the triage entry) intact.
   const dataFiltersActive = search !== '' || filters.category !== null || filters.source !== null;
 
   const clearFilters = useCallback(() => {
@@ -139,8 +124,6 @@ export default function DraftEventsScreen() {
     handleEndReached,
   } = usePaginatedEvents<Event, Event>({
     fetchFn: async (pageSize, offset, organizationIds) => {
-      // Every organization the user belongs to, not just the first — a draft
-      // saved under a second org would otherwise be invisible and unreachable.
       const response = await getDraftEventsForOrganizations(organizationIds, {
         limit: pageSize,
         offset,
@@ -151,25 +134,14 @@ export default function DraftEventsScreen() {
       return { events: response.events, total: response.total, limit: pageSize, offset };
     },
     formatFn: (events) => events,
-    // The backend orders drafts by start_time, so the accumulated list is
-    // re-sorted below; per-page sorting would break at page joins. EVENTS_MAX is
-    // the endpoint's ceiling and only a cap — a request returns however many
-    // drafts exist, so this costs nothing for a small account, and it makes the
-    // client-side sort and the chip counts honest for realistic backlogs.
     pageSize: API_LIMITS.EVENTS_MAX,
     refetchKey: `${search}|${filters.category ?? ''}|${filters.source ?? ''}`,
   });
 
-  // Optimistically hide rows whose publish/delete succeeded; the refetched
-  // server data won't contain them anymore.
   const [removedIds, setRemovedIds] = useState<Set<string>>(new Set());
 
-  // Status (ready / past-date) is clock-dependent; re-anchor it whenever the
-  // screen refreshes so a published/deleted/edited draft re-derives correctly.
   const [now, setNow] = useState(() => new Date());
 
-  // One status pass drives the rows, the chip counts, the batch bar and the
-  // triage queue — deriving them separately would let them disagree.
   const { visibleDrafts, statuses, counts, readyIds, queueIds, removedInData } = useMemo(() => {
     const sorted = sortDrafts(drafts, filters.sort, DEFAULT_SORT_DIRECTION[filters.sort]);
     const present = sorted.filter((draft) => !removedIds.has(draft.$id));
@@ -222,8 +194,6 @@ export default function DraftEventsScreen() {
     openSwipeableRef.current = methods;
   }, []);
 
-  // Refetch on focus so a published/deleted draft drops off when returning
-  // here (latest-ref pattern — see more.tsx gotcha).
   const refreshOnFocusRef = useRef(refreshAll);
   useEffect(() => {
     refreshOnFocusRef.current = refreshAll;
@@ -243,7 +213,6 @@ export default function DraftEventsScreen() {
     [userOrganizations]
   );
 
-  /** Best-effort cache/count refreshes after a mutation (mirrors draft-edit). */
   const refreshCountsAndCache = useCallback(
     (alsoGlobalCache: boolean) => {
       refreshUserEventCounts(organizationIds).catch((refreshErr: unknown) =>
@@ -262,12 +231,8 @@ export default function DraftEventsScreen() {
     [refreshUserEventCounts, refetchEvents, organizationIds]
   );
 
-  // Neutral, non-blocking notice for an outcome that already happened
-  // (published elsewhere) — an Alert would demand a tap for nothing.
   const [notice, setNotice] = useState<string | null>(null);
 
-  // 409 DUPLICATE_EVENT. The context is the draft id, so the confirm re-publishes
-  // the row that was refused rather than whichever one is busy now.
   const duplicatePrompt = useDuplicatePrompt<string>({ isOffline });
 
   const runPublish = useCallback(
@@ -279,14 +244,9 @@ export default function DraftEventsScreen() {
       try {
         const report: DuplicateWarningReport = {};
         await publishDraft(eventId, { duplicateOverride, report });
-        // The event is public now — drop the row immediately (the refetch would
-        // otherwise briefly re-enable a row that is no longer a draft) and
-        // refresh the global cache, counts and list.
         setRemovedIds((prev) => new Set(prev).add(eventId));
         refreshCountsAndCache(true);
         refreshAll();
-        // A clean publish gets the transient toast; one the backend flagged gets
-        // an alert instead, since it carries something to read and act on.
         alertWithDuplicateWarning(
           t('common.success'),
           t('drafts.published'),
@@ -301,11 +261,7 @@ export default function DraftEventsScreen() {
             : [t('drafts.issueIncomplete')];
           Alert.alert(t('drafts.publishIssuesTitle'), messages.join('\n'));
         } else if (duplicatePrompt.capture(err, eventId)) {
-          // Nothing was published — the prompt holds the matches and waits.
         } else if (err instanceof EventNotDraftError) {
-          // Already published elsewhere (commonly the web dashboard) while this
-          // list still showed it as a draft. The user's intent is satisfied —
-          // drop the stale row and resync rather than reporting a failure.
           setRemovedIds((prev) => new Set(prev).add(eventId));
           refreshCountsAndCache(true);
           refreshAll();
@@ -328,8 +284,6 @@ export default function DraftEventsScreen() {
       if (!assertOnlineOrAlert(isOffline)) return;
       if (mutationBusyRef.current) return;
 
-      // Belt and braces: the swipe action only exists on a ready row, but the
-      // readiness check also blocks the past-date publish the backend allows.
       const issues = getPublishIssues({
         description: event.description,
         categories: event.categories,
@@ -347,7 +301,6 @@ export default function DraftEventsScreen() {
     [runPublish, isOffline]
   );
 
-  /** Send a delete the organizer already confirmed. */
   const sendDelete = useCallback(
     async (event: Event, removed: string[], send: () => Promise<string>) => {
       if (mutationBusyRef.current) return;
@@ -373,11 +326,6 @@ export default function DraftEventsScreen() {
     [refreshCountsAndCache, refreshAll, userLanguage]
   );
 
-  /**
-   * One date of a series. The scope dialog needs the whole series first: a series
-   * delete takes published dates too, so "this and following" is only offered when
-   * every date it would touch is a draft. Without the series, only this draft is.
-   */
   const promptSeriesDelete = useCallback(async (event: Event, id: string) => {
     let followingIds: string[] = [];
     try {
@@ -458,7 +406,6 @@ export default function DraftEventsScreen() {
     [sendDelete, promptSeriesDelete, recurringEnabled, isOffline]
   );
 
-  // --- Batch publish -------------------------------------------------------
   const { running: batchRunning, progressLabel, run: runBatch } = useBatchPublish();
 
   const handlePublishAll = useCallback(() => {
@@ -501,7 +448,6 @@ export default function DraftEventsScreen() {
     );
   }, [isOffline, batchRunning, readyIds, runBatch, refreshCountsAndCache, refreshAll]);
 
-  // --- Remove all past-dated drafts ---------------------------------------
   const {
     running: deleteRunning,
     progressLabel: deleteProgress,
@@ -513,10 +459,6 @@ export default function DraftEventsScreen() {
     if (batchRunning || deleteRunning || mutationBusyRef.current) return;
 
     const confirmAndRun = async () => {
-      // This action is defined as "every past-dated draft", not "the ones on
-      // screen", so the loaded set is the wrong thing to count when a
-      // search/category/source filter is narrowing it. Re-fetch unfiltered so the
-      // number in the confirmation is the number that gets deleted.
       let targets: string[];
       try {
         const response = await getDraftEventsForOrganizations(organizationIds, {
@@ -557,7 +499,6 @@ export default function DraftEventsScreen() {
                 result.deletedIds.forEach((id) => next.add(id));
                 return next;
               });
-              // Drafts are not in the global events cache, so counts only.
               refreshCountsAndCache(false);
             }
             refreshAll();
@@ -589,9 +530,6 @@ export default function DraftEventsScreen() {
     refreshAll,
   ]);
 
-  // --- Swipe discoverability ----------------------------------------------
-  // The rows have no visible buttons, so the affordance is taught once per
-  // install by animating the first row open.
   const [showSwipeHint, setShowSwipeHint] = useState(false);
   useEffect(() => {
     let cancelled = false;
@@ -636,8 +574,6 @@ export default function DraftEventsScreen() {
           onEdit={handleEdit}
           onPublish={handlePublish}
           onDelete={handleDelete}
-          // Any in-flight mutation locks every row — a tap elsewhere would be
-          // silently swallowed by the global guard otherwise.
           busy={busyId !== null || batchRunning || deleteRunning}
           onSwipeOpen={handleSwipeOpen}
           demoSwipe={showSwipeHint && index === 0 && status.kind === 'ready'}
@@ -685,42 +621,23 @@ export default function DraftEventsScreen() {
   }
 
   const showLoading = authLoading || loading;
-  // A page-1 fetch that is NOT a pull-to-refresh or focus refresh — i.e. a filter
-  // change. Only then do the rows on screen belong to a different filter than the
-  // one selected, making an empty list meaningless. Refresh keeps its rows for the
-  // same filter, so an empty account must keep its artboard while one is running.
   const filterRefetchInFlight = fetching && !refreshing;
   const isEmpty = !showLoading && !error && !filterRefetchInFlight && visibleDrafts.length === 0;
 
-  // Optimistically removed rows leave the server total stale until the
-  // refetch lands — subtract the ones still present in the data.
   const displayTotal = Math.max(total - removedInData, 0);
-  // With a filter applied `total` is the post-filter count, so the unfiltered
-  // wording would misreport how many drafts the account has.
   const subtitle = hasActiveFilters
     ? t('drafts.filteredCount', { count: visibleDrafts.length })
     : displayTotal > 0
       ? `${t('drafts.draftCount', { count: displayTotal })} · ${t('drafts.onlyVisibleToYou', { count: displayTotal })}`
       : t('drafts.draftCount', { count: 0 });
 
-  // Keep the controls available once filtered to zero so the user can clear
-  // them, but keep them off the empty artboard of an account with no drafts.
   const showControls =
     !showLoading && !error && (counts.all > 0 || hasActiveFilters || filterRefetchInFlight);
 
-  // Hidden when a status chip would hide the very drafts it publishes, so the
-  // count on the bar always matches what the user can see.
   const showPublishRow = counts.ready > 0 && (statusFilter === 'all' || statusFilter === 'ready');
-  // Deliberately not filter-gated: this action is defined over the whole account,
-  // and the confirmation re-counts unfiltered before anything is deleted.
   const showRemovePastRow = counts.pastDate > 0;
   const showBatchBar = !showLoading && !error && (showPublishRow || showRemovePastRow);
 
-  // Status chips are views onto the same data, so "Past date" / "Needs work" —
-  // the chips that isolate the queue — keep the entry; hiding it there hid it
-  // exactly where it was wanted. Search, category and source still hide it:
-  // those narrow the fetched set, so the card's counts would stop describing
-  // the account. The visible guard keeps it off a zero-count chip's empty state.
   const showTriageEntry =
     !showLoading &&
     !error &&
@@ -736,9 +653,6 @@ export default function DraftEventsScreen() {
           <BrandHeader
             title={t('more.drafts')}
             subtitle={!showLoading && !error ? subtitle : undefined}
-            // Positive gate so the button neither flashes during the initial
-            // load of an empty account nor renders on the empty artboard,
-            // which has no header create button (the card CTA is the entry).
             onCreatePress={
               counts.all > 0 ? () => router.push(Routes.CREATE_EVENT_OPTIONS) : undefined
             }
@@ -777,10 +691,6 @@ export default function DraftEventsScreen() {
                 },
               ]}
               showsVerticalScrollIndicator={false}
-              // Windowing: the default windowSize of 21 keeps ~10 screens of rows
-              // mounted, and every row owns a Swipeable (gesture handler +
-              // reanimated shared values), so the default was mounting far more
-              // native views than a 127-draft list needs.
               initialNumToRender={8}
               maxToRenderPerBatch={8}
               windowSize={11}
@@ -801,8 +711,6 @@ export default function DraftEventsScreen() {
                     pastCount={counts.pastDate}
                     readyCount={counts.ready}
                     onStartTriage={() => router.push(Routes.DRAFT_TRIAGE)}
-                    // Same gate as the batch bar: no publish shortcut while the
-                    // active chip hides the very drafts it would publish.
                     onPublishReady={showPublishRow ? handlePublishAll : undefined}
                   />
                 ) : undefined
@@ -810,8 +718,6 @@ export default function DraftEventsScreen() {
               ListFooterComponent={renderFooter}
               ListEmptyComponent={
                 !isEmpty ? undefined : hasActiveFilters ? (
-                  // "No drafts" would be a lie here — the account has drafts,
-                  // they just don't match. Offer the way out instead of Create.
                   <DashedEmptyState
                     icon="magnifyingglass"
                     iconSize={32}
@@ -852,8 +758,6 @@ export default function DraftEventsScreen() {
             iconColor={themeColors.live}
             durationMs={3200}
             onTimeout={() => setNotice(null)}
-            // Anchored to the bar's own offset so both track the tab bar, which
-            // only overlays the screen on iOS.
             bottom={BATCH_BAR_BOTTOM_OFFSET + (showBatchBar ? 65 : 17)}
             testID="draft-notice-toast"
           />
@@ -896,7 +800,6 @@ export default function DraftEventsScreen() {
   );
 }
 
-/** Clears the tab bar; the batch bar adds its own clearance on top. */
 const LIST_BOTTOM_PADDING = Spacing['3xl'] + Spacing.bottomTabOffset;
 
 const styles = StyleSheet.create({

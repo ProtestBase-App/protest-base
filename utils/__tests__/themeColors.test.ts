@@ -6,41 +6,32 @@ describe('getThemeColors', () => {
     it('should return all correct colors for light mode', () => {
       const colors = getThemeColors('light');
 
-      // Primary brand colors
       expect(colors.tint).toBe(Colors.light.tint);
       expect(colors.tint).toBe('#F94460');
 
-      // Semantic colors (consistent across themes)
       expect(colors.success).toBe(Colors.semantic.success);
       expect(colors.success).toBe('#34C759');
       expect(colors.error).toBe(Colors.semantic.error);
       expect(colors.error).toBe('#FF3B30');
 
-      // Text colors
       expect(colors.subtleText).toBe(Colors.semantic.placeholderLight);
       expect(colors.subtleText).toBe('#6B7280');
 
-      // Border colors
       expect(colors.cardBorder).toBe('rgba(0, 0, 0, 0.08)');
 
-      // Background colors for badges and containers
       expect(colors.badgeBg).toBe('rgba(0, 0, 0, 0.04)');
       expect(colors.viewBadgeBg).toBe('rgba(0, 0, 0, 0.04)');
       expect(colors.categoryBadgeBg).toBe('rgba(249, 68, 96, 0.1)');
 
-      // Warning colors
       expect(colors.warning).toBe('#F59E0B');
       expect(colors.warningBg).toBe('rgba(245, 158, 11, 0.15)');
 
-      // Icon colors
       expect(colors.icon).toBe(Colors.light.icon);
       expect(colors.icon).toBe('#687076');
 
-      // Surface backgrounds
       expect(colors.surfaceAltBackground).toBe(Colors.light.surfaceAltBackground);
       expect(colors.surfaceAltBackground).toBe('#ECECEC');
 
-      // Interactive element backgrounds
       expect(colors.shareButtonBg).toBe('rgba(0, 0, 0, 0.05)');
     });
 
@@ -54,7 +45,6 @@ describe('getThemeColors', () => {
     it('should use black-based rgba colors for borders and backgrounds', () => {
       const colors = getThemeColors('light');
 
-      // Light mode should use black with low opacity
       expect(colors.cardBorder).toContain('rgba(0, 0, 0,');
       expect(colors.badgeBg).toContain('rgba(0, 0, 0,');
       expect(colors.shareButtonBg).toContain('rgba(0, 0, 0,');
@@ -65,41 +55,32 @@ describe('getThemeColors', () => {
     it('should return all correct colors for dark mode', () => {
       const colors = getThemeColors('dark');
 
-      // Primary brand colors
       expect(colors.tint).toBe(Colors.dark.tint);
       expect(colors.tint).toBe('#F94460');
 
-      // Semantic colors (consistent across themes)
       expect(colors.success).toBe(Colors.semantic.success);
       expect(colors.success).toBe('#34C759');
       expect(colors.error).toBe(Colors.semantic.error);
       expect(colors.error).toBe('#FF3B30');
 
-      // Text colors
       expect(colors.subtleText).toBe(Colors.semantic.placeholderDark);
       expect(colors.subtleText).toBe('#9CA3AF');
 
-      // Border colors
       expect(colors.cardBorder).toBe('rgba(255, 255, 255, 0.1)');
 
-      // Background colors for badges and containers
       expect(colors.badgeBg).toBe('rgba(255, 255, 255, 0.08)');
       expect(colors.viewBadgeBg).toBe('rgba(255, 255, 255, 0.08)');
       expect(colors.categoryBadgeBg).toBe('rgba(249, 68, 96, 0.15)');
 
-      // Warning colors
       expect(colors.warning).toBe('#F59E0B');
       expect(colors.warningBg).toBe('rgba(245, 158, 11, 0.15)');
 
-      // Icon colors
       expect(colors.icon).toBe(Colors.dark.icon);
       expect(colors.icon).toBe('#CDCDE0');
 
-      // Surface backgrounds
       expect(colors.surfaceAltBackground).toBe(Colors.dark.surfaceAltBackground);
       expect(colors.surfaceAltBackground).toBe('#252537');
 
-      // Interactive element backgrounds
       expect(colors.shareButtonBg).toBe('rgba(255, 255, 255, 0.1)');
     });
 
@@ -113,7 +94,6 @@ describe('getThemeColors', () => {
     it('should use white-based rgba colors for borders and backgrounds', () => {
       const colors = getThemeColors('dark');
 
-      // Dark mode should use white with low opacity
       expect(colors.cardBorder).toContain('rgba(255, 255, 255,');
       expect(colors.badgeBg).toContain('rgba(255, 255, 255,');
       expect(colors.shareButtonBg).toContain('rgba(255, 255, 255,');
@@ -139,7 +119,6 @@ describe('getThemeColors', () => {
     it('should return an object with all expected color properties', () => {
       const colors = getThemeColors('light');
 
-      // Verify all properties exist
       expect(colors).toHaveProperty('tint');
       expect(colors).toHaveProperty('success');
       expect(colors).toHaveProperty('error');
@@ -157,7 +136,6 @@ describe('getThemeColors', () => {
       expect(colors).toHaveProperty('modalBackdrop');
     });
 
-    // Green text on a light background needs a darker green than the fill color.
     it('darkens the green used for text in light mode only', () => {
       expect(getThemeColors('light').liveText).toBe('#2E9C63');
       expect(getThemeColors('dark').liveText).toBe(getThemeColors('dark').live);
@@ -167,13 +145,6 @@ describe('getThemeColors', () => {
       const colors = getThemeColors('light');
       const propertyCount = Object.keys(colors).length;
 
-      // Dynamically validate against actual source — count should stay in sync
-      // 51 = 34 original tokens + surfaceAltBackground (calendar tab redesign)
-      //    + 8 map overlay tokens (maps tab) + live/liveBg ("En cours" badge)
-      //    + liveBorder (upcoming timeline ongoing rows)
-      //    + liveText/modalBackdrop (drafts redesign: contrast-safe green text,
-      //      recessed triage backdrop)
-      //    + errorText/errorBg (inline form validation) + cta (button fills)
       expect(propertyCount).toBe(51);
     });
 
@@ -200,7 +171,6 @@ describe('getThemeColors', () => {
       const lightColors = getThemeColors('light');
       const darkColors = getThemeColors('dark');
 
-      // Semantic colors should be identical across themes
       expect(lightColors.success).toBe(darkColors.success);
       expect(lightColors.error).toBe(darkColors.error);
       expect(lightColors.warning).toBe(darkColors.warning);
@@ -279,7 +249,6 @@ describe('getThemeColors', () => {
     it('should return valid hex color codes for solid colors in light mode', () => {
       const colors = getThemeColors('light');
 
-      // Hex color format: #RRGGBB
       expect(colors.tint).toMatch(/^#[0-9A-F]{6}$/i);
       expect(colors.success).toMatch(/^#[0-9A-F]{6}$/i);
       expect(colors.error).toMatch(/^#[0-9A-F]{6}$/i);
@@ -292,7 +261,6 @@ describe('getThemeColors', () => {
     it('should return valid rgba color codes for translucent colors in light mode', () => {
       const colors = getThemeColors('light');
 
-      // RGBA format: rgba(r, g, b, a)
       expect(colors.cardBorder).toMatch(/^rgba\(\d+,\s*\d+,\s*\d+,\s*[\d.]+\)$/);
       expect(colors.badgeBg).toMatch(/^rgba\(\d+,\s*\d+,\s*\d+,\s*[\d.]+\)$/);
       expect(colors.viewBadgeBg).toMatch(/^rgba\(\d+,\s*\d+,\s*\d+,\s*[\d.]+\)$/);
@@ -330,10 +298,8 @@ describe('getThemeColors', () => {
       const lightColors = getThemeColors('light');
       const darkColors = getThemeColors('dark');
 
-      // Light mode: rgba(249, 68, 96, 0.1)
       expect(lightColors.categoryBadgeBg).toContain('0.1)');
 
-      // Dark mode: rgba(249, 68, 96, 0.15)
       expect(darkColors.categoryBadgeBg).toContain('0.15)');
     });
 
@@ -341,7 +307,6 @@ describe('getThemeColors', () => {
       const lightColors = getThemeColors('light');
       const darkColors = getThemeColors('dark');
 
-      // Both should use RGB values from tint color #F94460 = rgb(249, 68, 96)
       expect(lightColors.categoryBadgeBg).toContain('249, 68, 96');
       expect(darkColors.categoryBadgeBg).toContain('249, 68, 96');
     });
@@ -351,7 +316,6 @@ describe('getThemeColors', () => {
     it('should satisfy ThemeColors type', () => {
       const colors = getThemeColors('light');
 
-      // TypeScript compilation should validate this
       const typedColors: ThemeColors = colors;
 
       expect(typedColors).toBeDefined();
@@ -359,7 +323,6 @@ describe('getThemeColors', () => {
     });
 
     it('should allow ThemeColors type to be used for props', () => {
-      // This tests that the exported type can be used in component props
       const mockComponentProps = (colors: ThemeColors) => {
         expect(colors.tint).toBeDefined();
         expect(colors.success).toBeDefined();
@@ -378,7 +341,6 @@ describe('getThemeColors', () => {
       const light2 = getThemeColors('light');
       const dark2 = getThemeColors('dark');
 
-      // Results should be consistent across multiple calls
       expect(light1).toEqual(light2);
       expect(dark1).toEqual(dark2);
     });
@@ -387,17 +349,14 @@ describe('getThemeColors', () => {
       const colors1 = getThemeColors('light');
       const colors2 = getThemeColors('light');
 
-      // Should be equal in value but not the same reference
       expect(colors1).toEqual(colors2);
       expect(colors1).not.toBe(colors2);
     });
 
     it('should handle case-sensitive colorScheme values', () => {
-      // TypeScript types prevent invalid values, but test runtime behavior
       const lightColors = getThemeColors('light');
       const darkColors = getThemeColors('dark');
 
-      // Values should be correct despite being case-sensitive
       expect(lightColors.cardBorder).toBe('rgba(0, 0, 0, 0.08)');
       expect(darkColors.cardBorder).toBe('rgba(255, 255, 255, 0.1)');
     });

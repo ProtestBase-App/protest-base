@@ -1,10 +1,3 @@
-/**
- * PermissionStatusItem Component
- *
- * Displays a single permission with its name, description, and current status.
- * Used in the Privacy Center to show app permission states.
- */
-
 import React from 'react';
 import { StyleSheet, Pressable, View } from 'react-native';
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -18,22 +11,16 @@ import { getThemeColors } from '@/utils/themeColors';
 import { t } from '@/utils/i18n';
 
 interface PermissionStatusItemProps {
-  /** Display name of the permission */
   name: string;
-  /** Description of what the permission is used for */
   description: string;
-  /** Current permission status */
   status: PermissionStatus;
-  /** Localized status labels */
   statusLabels: {
     granted: string;
     denied: string;
     undetermined: string;
     notUsed?: string;
   };
-  /** Callback when user wants to open settings (only for denied status) */
   onOpenSettings?: () => void;
-  /** Label for the "Open Settings" button */
   openSettingsLabel?: string;
 }
 
@@ -167,7 +154,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.md,
     borderRadius: BorderRadius.md,
-    backgroundColor: `${Colors.semantic.info}1A`, // 10% opacity
+    backgroundColor: `${Colors.semantic.info}1A`,
   },
   settingsButtonPressed: {
     opacity: 0.7,

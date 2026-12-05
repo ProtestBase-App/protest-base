@@ -37,22 +37,15 @@ import { getInstalledAppVersion } from '@/utils/appVersion';
 import { logger } from '@/utils/logger';
 import { t } from '@/utils/i18n';
 
-// Stat-tile accents from the More-tab handoff. Theme-independent accent
-// constants like constants/CategoryColors.ts; purple uses the app's lightened
-// #B35CC9 variant for readability (see CategoryColors.ts). The "upcoming" tile
-// uses themeColors.tint / categoryBadgeBg instead.
 const TILE_ACCENTS = {
   past: { color: '#B35CC9', chipBg: 'rgba(179, 92, 201, 0.12)' },
   drafts: { color: '#FF9800', chipBg: 'rgba(255, 152, 0, 0.12)' },
   templates: { color: '#2196F3', chipBg: 'rgba(33, 150, 243, 0.12)' },
 } as const;
 
-// Accent-tinted hero surface; the tint (#F94460) is identical in both themes,
-// so these stay theme-independent (maps-tab ACCENT_* convention).
 const HERO_GRADIENT: [string, string] = ['rgba(249, 68, 96, 0.16)', 'rgba(249, 68, 96, 0.04)'];
 const HERO_BORDER = 'rgba(249, 68, 96, 0.3)';
 
-/** The handoff's content entrance: fade + slide up 10pt over 0.28s. */
 function fadeSlideIn() {
   'worklet';
   return {
@@ -78,10 +71,8 @@ export default function MoreScreen() {
     scrollRef.current?.scrollTo({ y: 0, animated: false });
   }, [isLogged]);
 
-  // null means counts haven't loaded yet.
   const eventCounts = userEventCounts ?? { upcoming: 0, past: 0, draft: 0 };
 
-  // __DEV__ ensures dev tools are stripped from production builds.
   const showDevTools = __DEV__;
 
   const appVersion = getInstalledAppVersion();
@@ -90,11 +81,6 @@ export default function MoreScreen() {
     userOrganizations.find((org) => org.$id === selectedOrganizationId) ?? userOrganizations[0];
   const identityName = selectedOrganization?.Name ?? user?.name ?? '';
 
-  // Refresh stat-tile counts when the user returns to this screen; cached
-  // values render immediately while the refresh happens in the background.
-  // The focus callback reads through a ref and keeps a stable identity:
-  // useFocusEffect re-runs whenever the callback identity changes even while
-  // the screen stays focused, which would duplicate fetches on dep changes.
   const hasFocusedRef = useRef(false);
   const refreshOnFocusRef = useRef(() => {});
   useEffect(() => {
@@ -133,7 +119,6 @@ export default function MoreScreen() {
       }
 
       const now = new Date();
-      // Today + 1 year at 10:00 (start) and the following day at 10:00 (end).
       const startDate = new Date(now);
       startDate.setFullYear(startDate.getFullYear() + 1);
       startDate.setHours(10, 0, 0, 0);
@@ -153,10 +138,6 @@ export default function MoreScreen() {
         region: undefined,
         country: 'belgium',
         postal_code: '1000',
-        // Explicit Gare du Nord (Brussels-North) coordinates: the backend adopts
-        // these and skips geocoding. Without them the vague "Gare du Nord" string
-        // mis-geocodes to the Ardennes, leaving a Brussels-postcode event with
-        // far-off coords that drags the Maps home-area center off Brussels.
         geocod_lat: 50.8597,
         geocod_lng: 4.3608,
         website_url: 'https://protestbase.be',
@@ -168,12 +149,6 @@ export default function MoreScreen() {
         co_organizers: [],
       };
 
-      // Every fake event shares one website_url and start time, so the backend's
-      // duplicate guard refuses the second one once block mode is on. Retry with
-      // the override rather than sending it upfront: an older backend rejects the
-      // unknown field outright (additionalProperties:false), and this is the one
-      // place an automatic retry is right — a __DEV__ generator acknowledging its
-      // own deliberate duplicate, with no user decision to bypass.
       try {
         await createEventBackend(fakeEvent);
       } catch (error) {
@@ -237,12 +212,10 @@ export default function MoreScreen() {
     return <LoadingState />;
   }
 
-  // Show the splash only on first load; counts are cached on subsequent visits.
   if (isLogged && userEventCounts === null) {
     return <LoadingState />;
   }
 
-  // Resources + Settings groups are identical in both states.
   const staticSections = (
     <>
       <SectionHeader title={t('more.resources')} style={styles.sectionLabel} />
@@ -494,7 +467,6 @@ const styles = StyleSheet.create({
   container: {
     paddingHorizontal: Spacing.lg,
   },
-  // 28 is a deliberate non-token size from the handoff (maps-tab title precedent).
   pageTitle: {
     fontSize: 28,
     lineHeight: 36,

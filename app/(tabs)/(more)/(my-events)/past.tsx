@@ -37,7 +37,6 @@ export default function PastEventsScreen() {
     refreshPastEvents,
   } = usePastEvents();
 
-  // Local state for paginating beyond the cache.
   const [additionalEvents, setAdditionalEvents] = useState<PastEventSummaryItem[]>([]);
   const [loadingMore, setLoadingMore] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -143,7 +142,6 @@ export default function PastEventsScreen() {
     return <Redirect href="/(tabs)/(more)/more" />;
   }
 
-  // Show the full loader only when the cache is empty.
   if (authLoading || (providerLoading && cachedPastEvents.length === 0)) {
     return (
       <ThemedView style={styles.wrapper}>

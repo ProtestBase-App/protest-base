@@ -128,8 +128,6 @@ describe('FormFieldNumeric', () => {
     it('handles regular key press without crashing', () => {
       render(<FormFieldNumeric {...defaultProps} />);
       const input = screen.getByPlaceholderText('Enter postal code');
-      // Only fire non-paste keys to avoid triggering e.preventDefault() which
-      // is not available in the test environment
       fireEvent(input, 'keyPress', {
         nativeEvent: { key: '5', metaKey: false, ctrlKey: false },
       });

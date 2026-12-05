@@ -1,4 +1,3 @@
-// Mocks (must be hoisted before imports)
 const mockGetEventWeather = jest.fn();
 
 jest.mock('@/services/weather.service', () => ({
@@ -14,8 +13,6 @@ import { EventWeather } from '@/types/weather.types';
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 
-// Eligibility runs against the real clock, so fixtures are relative to now —
-// fixed once, so two fixtures describe the same window (same fingerprint).
 const START_MS = Date.now() + DAY_MS;
 const START = new Date(START_MS).toISOString();
 const END = new Date(START_MS + 3 * HOUR_MS).toISOString();

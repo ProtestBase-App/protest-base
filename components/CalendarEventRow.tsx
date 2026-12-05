@@ -25,24 +25,14 @@ import { getThemeColors } from '@/utils/themeColors';
 
 export interface CalendarEventRowProps {
   entry: CalendarDayEntry;
-  /** Belgium-TZ YYYY-MM-DD for today — drives the "in progress" badge. */
   todayKey: string;
   isSaved: boolean;
-  /** Parent navigates to the event detail screen. */
   onPress: (eventId: string) => void;
   onToggleSave: (event: Event, currentlySaved: boolean) => void;
   userLanguage: string;
-  /** Resolved sub-municipality label; falls back to event.city. */
   cityLabel?: string;
-  /** Show the tinted attendee count segment. Default true. */
   showAttendees?: boolean;
-  /**
-   * Category to surface on the row (icon tint + badge). Defaults to the
-   * event's primary category; pass the filter-matched category
-   * (`getDisplayCategory`) while category filters are active.
-   */
   displayCategory?: string;
-  /** Prefix for the row's E2E ids: `${testID}` and `${testID}-save`. */
   testID?: string;
 }
 
@@ -72,8 +62,6 @@ function CalendarEventRow({
   const isMultiDay = totalDays > 1;
   const inProgress = isEventInProgress(event, todayKey);
 
-  // "En cours" dot pulse: opacity 1 → 0.3 → 1 over 1.6s, ease-in-out, forever.
-  // With Reduce Motion enabled the dot stays static at full opacity.
   const pulseOpacity = useSharedValue(1);
   useEffect(() => {
     if (!inProgress || reducedMotion) {
@@ -207,7 +195,6 @@ function CalendarEventRow({
         accessibilityHint={t('a11y.hints.toggleSave')}
         accessibilityState={{ selected: isSaved }}
       >
-        {/* Keyed remount fades the fill/color swap in per the handoff's 0.15s spec. */}
         <Animated.View key={isSaved ? 'saved' : 'unsaved'} entering={FadeIn.duration(150)}>
           <IconSymbol
             name={isSaved ? 'bookmark.fill' : 'bookmark'}
@@ -302,8 +289,6 @@ const styles = StyleSheet.create({
 });
 
 export default memo(CalendarEventRow, (prevProps, nextProps) => {
-  // Compare the event by reference: cache refetches build new Event objects,
-  // so reference equality is what detects fresh server data for a row.
   return (
     prevProps.entry.event === nextProps.entry.event &&
     prevProps.entry.dayIndex === nextProps.entry.dayIndex &&

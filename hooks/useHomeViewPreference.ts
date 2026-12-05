@@ -7,7 +7,6 @@ export type HomeViewMode = 'month' | 'agenda';
 
 const DEFAULT_VIEW: HomeViewMode = 'month';
 
-/** Values persisted before the calendar tab redesign map onto the new modes. */
 const LEGACY_VIEW_MAP: Record<string, HomeViewMode> = {
   calendar: 'month',
   list: 'agenda',

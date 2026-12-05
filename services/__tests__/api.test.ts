@@ -1,15 +1,3 @@
-// ============================================================
-// api.ts test strategy:
-//
-// api.ts calls axios.create() at module load time and registers
-// interceptors. To test the interceptor logic we:
-// 1. Mock axios so create() returns a controlled instance
-// 2. The interceptors.use() implementations store handler functions
-//    into global.__apiTestStore__ which is initialized INSIDE the factory
-//    (before any use() calls happen)
-// 3. Tests access the stored handlers via getStore() helper
-// ============================================================
-
 jest.mock('expo-secure-store', () => ({
   getItemAsync: jest.fn().mockResolvedValue(null),
   setItemAsync: jest.fn().mockResolvedValue(undefined),
@@ -21,7 +9,6 @@ jest.mock('expo-constants', () => {
     expoConfig: {
       extra: {
         apiBaseUrl: 'https://api.example.com',
-        // Captured into API_KEY at api.ts module load.
         apiKey: 'test-api-key',
       },
     },
@@ -47,7 +34,6 @@ jest.mock('@/utils/appVersion', () => ({
   getInstalledAppVersion: jest.fn(() => '1.2.3'),
 }));
 
-// The app language, which api.ts reads on every request for Accept-Language.
 const mockGetCurrentLocale = jest.fn(() => 'en');
 jest.mock('@/utils/i18n', () => ({
   __esModule: true,
@@ -55,7 +41,6 @@ jest.mock('@/utils/i18n', () => ({
 }));
 
 jest.mock('axios', () => {
-  // Initialize global store inside factory (runs before interceptors are registered)
   (global as any).__apiTestStore__ = {
     requestFulfilled: null,
     requestRejected: null,
@@ -94,15 +79,11 @@ jest.mock('axios', () => {
     default: {
       create: jest.fn(() => mockInstance),
       post: jest.fn(),
-      // utils/networkError.ts calls axios.isAxiosError; return false by default
-      // so the tests' plain-object error fixtures take the non-network path
-      // (logger.error, the pre-existing behaviour these tests were written for).
       isAxiosError: jest.fn(() => false),
     },
   };
 });
 
-// Import modules AFTER all mocks are declared
 import * as SecureStore from 'expo-secure-store';
 import axios from 'axios';
 import { FORCE_LOGOUT_CODES, markSessionActive, setTokenExpirationCallback } from '@/services/api';
@@ -135,16 +116,12 @@ describe('services/api.ts', () => {
     mockSecureStore.deleteItemAsync.mockResolvedValue(undefined);
     (mockAxios.post as jest.Mock).mockReset();
     getStore().retryFn?.mockReset();
-    // The one-shot sign-out guard is module state: re-arm it as a fresh login would.
     markSessionActive();
     jest.useRealTimers();
     mockGetCurrentLocale.mockReset();
     mockGetCurrentLocale.mockReturnValue('en');
   });
 
-  // ============================================================
-  // Module initialization
-  // ============================================================
   describe('Module initialization', () => {
     it('calls axios.create once on module import', () => {
       expect(mockAxios.create).toHaveBeenCalledTimes(1);
@@ -177,9 +154,6 @@ describe('services/api.ts', () => {
     });
   });
 
-  // ============================================================
-  // setTokenExpirationCallback
-  // ============================================================
   describe('setTokenExpirationCallback', () => {
     it('accepts a callback without throwing', () => {
       expect(() => setTokenExpirationCallback(jest.fn())).not.toThrow();
@@ -193,9 +167,6 @@ describe('services/api.ts', () => {
     });
   });
 
-  // ============================================================
-  // Request interceptor - fulfilled handler
-  // ============================================================
   describe('Request interceptor (fulfilled handler)', () => {
     it('injects Authorization header when token exists in SecureStore', async () => {
       mockSecureStore.getItemAsync.mockResolvedValueOnce('my-access-token');
@@ -275,7 +246,6 @@ describe('services/api.ts', () => {
       });
       expect(login.headers['Accept-Language']).toBe('fr');
 
-      // A language change applies to the very next request.
       mockGetCurrentLocale.mockReturnValue('nl');
       const next = await getStore().requestFulfilled({
         headers: {},
@@ -327,9 +297,6 @@ describe('services/api.ts', () => {
     });
   });
 
-  // ============================================================
-  // Request interceptor - rejected handler
-  // ============================================================
   describe('Request interceptor (rejected handler)', () => {
     it('rejects with the original error', async () => {
       const error = new Error('Request setup failed');
@@ -337,9 +304,6 @@ describe('services/api.ts', () => {
     });
   });
 
-  // ============================================================
-  // Response interceptor - fulfilled handler
-  // ============================================================
   describe('Response interceptor (fulfilled handler)', () => {
     it('passes response through unchanged', () => {
       const response = { data: { success: true }, status: 200 };
@@ -347,12 +311,8 @@ describe('services/api.ts', () => {
     });
   });
 
-  // ============================================================
-  // Response interceptor - TOKEN_EXPIRED refresh flow
-  // ============================================================
   describe('Response interceptor (rejected handler) - TOKEN_EXPIRED', () => {
     it('attempts token refresh and retries the original request', async () => {
-      // The stored access token is the one the request carried, so nothing refreshed it yet.
       mockSecureStore.getItemAsync.mockImplementation(async (key: string) =>
         key === 'refresh_token' ? 'old-refresh-token' : key === 'access_token' ? 'old-token' : null
       );
@@ -382,8 +342,6 @@ describe('services/api.ts', () => {
       await getStore().responseRejected(error);
 
       expect(mockSecureStore.getItemAsync).toHaveBeenCalledWith('refresh_token');
-      // The raw refresh call bypasses the request interceptor, so it must carry
-      // the API key and the app language itself.
       expect(mockAxios.post).toHaveBeenCalledWith(
         'https://api.example.com/auth/token/refresh',
         { refreshToken: 'old-refresh-token' },
@@ -394,7 +352,6 @@ describe('services/api.ts', () => {
             'X-App-Platform': 'ios',
             'Accept-Language': 'en',
           }),
-          // A stalled refresh must not hold every queued request.
           timeout: 8000,
         })
       );
@@ -422,10 +379,8 @@ describe('services/api.ts', () => {
         message: 'Unauthorized',
       };
 
-      // Returns a never-settling promise to prevent error propagation
       getStore().responseRejected(error);
 
-      // Wait for async side effects to complete
       await new Promise((resolve) => setTimeout(resolve, 50));
 
       expect(mockSecureStore.deleteItemAsync).toHaveBeenCalledWith('access_token');
@@ -439,7 +394,7 @@ describe('services/api.ts', () => {
     it('clears tokens and calls callback when refresh response has invalid token data', async () => {
       mockSecureStore.getItemAsync.mockResolvedValueOnce('old-refresh-token');
       (mockAxios.post as jest.Mock).mockResolvedValueOnce({
-        data: { data: { refreshToken: 'some-token' } }, // missing accessToken
+        data: { data: { refreshToken: 'some-token' } },
       });
 
       const tokenExpiredCallback = jest.fn();
@@ -451,10 +406,8 @@ describe('services/api.ts', () => {
         message: 'Unauthorized',
       };
 
-      // Returns a never-settling promise to prevent error propagation
       getStore().responseRejected(error);
 
-      // Wait for async side effects to complete
       await new Promise((resolve) => setTimeout(resolve, 50));
 
       expect(mockSecureStore.deleteItemAsync).toHaveBeenCalledWith('access_token');
@@ -475,10 +428,6 @@ describe('services/api.ts', () => {
     });
 
     it('queues concurrent requests while refresh is in progress and resolves them on success', async () => {
-      // Set up: first request triggers a refresh (takes time), second request
-      // arrives while first is still refreshing and gets queued.
-      // This covers the processQueue(null, token) path (lines 51-54 in api.ts).
-
       let resolveRefresh!: (value: any) => void;
       const refreshPromise = new Promise((resolve) => {
         resolveRefresh = resolve;
@@ -500,13 +449,10 @@ describe('services/api.ts', () => {
         message: 'Unauthorized',
       };
 
-      // Start first request — this triggers the refresh flow and sets isRefreshing = true
       const promise1 = getStore().responseRejected(error1);
 
-      // Start second request while refresh is in progress — should be queued
       const promise2 = getStore().responseRejected(error2);
 
-      // Now resolve the refresh with valid tokens
       resolveRefresh({
         data: {
           data: {
@@ -516,7 +462,6 @@ describe('services/api.ts', () => {
         },
       });
 
-      // Both requests should resolve successfully
       await Promise.all([promise1, promise2]);
 
       expect(mockSecureStore.setItemAsync).toHaveBeenCalledWith(
@@ -527,9 +472,6 @@ describe('services/api.ts', () => {
     });
 
     it('clears tokens and invokes callback when refresh fails (never-settling promise)', async () => {
-      // When refresh fails, the interceptor returns a never-settling promise
-      // to prevent error propagation. Verify side effects instead.
-
       let rejectRefresh!: (error: any) => void;
       const refreshPromise = new Promise((_resolve, reject) => {
         rejectRefresh = reject;
@@ -547,16 +489,12 @@ describe('services/api.ts', () => {
         message: 'Unauthorized',
       };
 
-      // Start the request — this triggers the refresh flow
       getStore().responseRejected(error1);
 
-      // Fail the refresh with an answer from the backend (a lost response is retried instead)
       rejectRefresh({ response: { status: 401, data: { code: 'INVALID_REFRESH_TOKEN' } } });
 
-      // Wait for async side effects to complete
       await new Promise((resolve) => setTimeout(resolve, 50));
 
-      // Tokens should be cleared and callback invoked
       expect(mockSecureStore.deleteItemAsync).toHaveBeenCalledWith('access_token');
       expect(mockSecureStore.deleteItemAsync).toHaveBeenCalledWith('refresh_token');
       expect(mockSecureStore.deleteItemAsync).toHaveBeenCalledWith('session_id');
@@ -566,9 +504,6 @@ describe('services/api.ts', () => {
     });
   });
 
-  // ============================================================
-  // Refresh outcomes: 15-minute tokens, the 30 s rotation grace, disabled accounts
-  // ============================================================
   describe('Response interceptor (rejected handler) - refresh outcomes', () => {
     const expiredError = (headers: Record<string, string> = {}) => ({
       config: { _retry: false, headers, method: 'get', url: '/protected' },
@@ -612,7 +547,6 @@ describe('services/api.ts', () => {
         expect(mockSecureStore.deleteItemAsync).toHaveBeenCalledWith('session_id');
         expect(callback).toHaveBeenCalledTimes(1);
         expect(callback).toHaveBeenCalledWith(reason);
-        // An answer from the backend is final: it is never retried.
         expect(mockAxios.post).toHaveBeenCalledTimes(1);
       }
     );
@@ -630,8 +564,6 @@ describe('services/api.ts', () => {
       await jest.advanceTimersByTimeAsync(1000);
 
       await expect(result).resolves.toEqual({ data: { ok: true } });
-      // The retry replays the same refresh token: within 30 s the backend answers with the
-      // pair it already issued.
       expect(mockAxios.post).toHaveBeenCalledTimes(2);
       expect((mockAxios.post as jest.Mock).mock.calls[1][1]).toEqual({
         refreshToken: 'old-refresh-token',
@@ -644,8 +576,6 @@ describe('services/api.ts', () => {
       expect(callback).not.toHaveBeenCalled();
     });
 
-    // The backend never answered, so nothing says the account changed: the session ends (the
-    // token may have been rotated) but as 'unreachable', which keeps the user's data on the phone.
     it('signs out as unreachable once the transit retries are spent', async () => {
       jest.useFakeTimers();
       const callback = jest.fn();
@@ -705,12 +635,10 @@ describe('services/api.ts', () => {
       );
       const refreshFailure = { response: { status: 401, data: { code: 'INVALID_REFRESH_TOKEN' } } };
       (mockAxios.post as jest.Mock).mockImplementationOnce(async () => {
-        // The user signed in again while this refresh was on its way.
         stored = 'new-session-refresh-token';
         throw refreshFailure;
       });
 
-      // The old session's request fails rather than hanging, and isn't retried with new tokens.
       await expect(getStore().responseRejected(expiredError())).rejects.toBe(refreshFailure);
 
       expect(getStore().retryFn).not.toHaveBeenCalled();
@@ -726,7 +654,6 @@ describe('services/api.ts', () => {
 
       getStore().responseRejected(expiredError());
       await jest.advanceTimersByTimeAsync(10);
-      // Backgrounded during the 1 s wait: iOS fires the timer half a minute later.
       jest.setSystemTime(Date.now() + 30_000);
       await jest.advanceTimersByTimeAsync(1000);
 
@@ -763,9 +690,6 @@ describe('services/api.ts', () => {
     });
   });
 
-  // ============================================================
-  // Response interceptor - disabled account (403 ACCOUNT_DISABLED)
-  // ============================================================
   describe('Response interceptor (rejected handler) - disabled account', () => {
     const disabledError = (headers: Record<string, string>) => ({
       config: { method: 'get', url: '/auth/user/info', headers },
@@ -815,7 +739,6 @@ describe('services/api.ts', () => {
       await settle();
       expect(callback).toHaveBeenCalledTimes(1);
 
-      // The next session's end is reported again.
       markSessionActive();
       getStore().responseRejected(disabledError({ Authorization: 'Bearer access-token' }));
       await settle();
@@ -823,9 +746,6 @@ describe('services/api.ts', () => {
     });
   });
 
-  // ============================================================
-  // Response interceptor - force logout codes
-  // ============================================================
   describe('Response interceptor (rejected handler) - force logout codes', () => {
     const forceLogoutCodes = [
       'INVALID_TOKEN',
@@ -845,11 +765,8 @@ describe('services/api.ts', () => {
           message: 'Unauthorized',
         };
 
-        // The interceptor returns a never-settling promise for force logout codes
-        // to prevent error propagation. Fire and forget, then check side effects.
         getStore().responseRejected(error);
 
-        // Wait for async side effects (deleteItemAsync) to complete
         await new Promise((resolve) => setTimeout(resolve, 50));
 
         expect(mockSecureStore.deleteItemAsync).toHaveBeenCalledWith('access_token');
@@ -912,12 +829,7 @@ describe('services/api.ts', () => {
     });
   });
 
-  // ============================================================
-  // Response interceptor - API key rejections
-  // ============================================================
   describe('Response interceptor (rejected handler) - API key rejections', () => {
-    // The backend records a threat violation for each of these (3 per hour
-    // bans the IP), so a replay would only speed up the ban.
     ['INVALID_API_KEY', 'INSTALL_TOKEN_MISSING'].forEach((code) => {
       it(`rejects 401 ${code} without retrying or touching the session`, async () => {
         const tokenExpiredCallback = jest.fn();
@@ -952,9 +864,6 @@ describe('services/api.ts', () => {
     });
   });
 
-  // ============================================================
-  // Response interceptor - 429 rate limiting
-  // ============================================================
   describe('Response interceptor (rejected handler) - 429 rate limiting', () => {
     it('creates rate limit error with code RATE_LIMIT_EXCEEDED for status 429', async () => {
       const error = {
@@ -1049,9 +958,6 @@ describe('services/api.ts', () => {
     });
   });
 
-  // ============================================================
-  // Response interceptor - other errors pass-through
-  // ============================================================
   describe('Response interceptor (rejected handler) - other errors pass-through', () => {
     it('re-throws 500 errors unchanged', async () => {
       const error = {

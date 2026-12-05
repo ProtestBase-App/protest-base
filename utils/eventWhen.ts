@@ -16,19 +16,16 @@ type EventDates = Pick<FormState, 'start_time' | 'end_time'>;
 
 const toMs = (value: string) => parseAsUTC(value).getTime();
 
-/** A new start. The end moves with it, so the event keeps its length. */
 export function moveStart(dates: EventDates, start: string): EventDates {
   if (!dates.start_time || !dates.end_time) return { ...dates, start_time: start };
   const length = toMs(dates.end_time) - toMs(dates.start_time);
   return { start_time: start, end_time: new Date(toMs(start) + length).toISOString() };
 }
 
-/** The same time on another Brussels day. */
 export function moveToDay(dates: EventDates, day: string): EventDates {
   return moveStart(dates, brusselsInstant(day, brusselsTimeOf(dates.start_time)));
 }
 
-/** An end picked as a time of day. Before the start means the next day. */
 export function endAtTime(dates: EventDates, time: string): EventDates {
   const sameDay = toMs(brusselsInstant(brusselsDateOf(dates.start_time), time));
   const end = sameDay < toMs(dates.start_time) ? sameDay + DAY_MS : sameDay;
@@ -39,7 +36,6 @@ export function endAfterHours(dates: EventDates, hours: number): EventDates {
   return { ...dates, end_time: new Date(toMs(dates.start_time) + hours * HOUR_MS).toISOString() };
 }
 
-/** Hours from start to end, when that is a whole number; a duration chip can then show it. */
 export function durationHours({ start_time, end_time }: EventDates): number | null {
   if (!start_time || !end_time) return null;
   const hours = (toMs(end_time) - toMs(start_time)) / HOUR_MS;
@@ -55,7 +51,6 @@ export interface FormRowSummary {
   subtitle?: string;
 }
 
-/** The When row once a date is set. */
 export function whenSummary(
   dates: EventDates,
   userLanguage: string,
@@ -89,7 +84,6 @@ const FREQUENCY_KEYS: Record<RepeatFormState['frequency'], string> = {
   monthly: 'series.repeat.monthly',
 };
 
-/** Where the map pin goes: picked now, or saved while the street is unchanged. */
 export function formPin(
   form: Pick<FormState, 'street_address' | 'geocod_lat' | 'geocod_lng'>,
   savedPin?: SavedPin | null
@@ -101,7 +95,6 @@ export function formPin(
   return savedPin?.street === form.street_address ? savedPin : null;
 }
 
-/** The When row of a series. */
 export function repeatSummary(repeat: RepeatFormState): FormRowSummary {
   const day = t(`series.weekdays.${repeat.weekday}`);
   return {
@@ -110,7 +103,6 @@ export function repeatSummary(repeat: RepeatFormState): FormRowSummary {
   };
 }
 
-/** The Where row once a place is set. */
 export function whereSummary(
   form: Pick<FormState, 'street_address' | 'city' | 'postal_code'>
 ): FormRowSummary | null {

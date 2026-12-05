@@ -34,13 +34,10 @@ export function CTAButton({
   const backgroundColor = isPrimary ? themeColors.cta : themeColors.buttonSecondaryBackground;
   const borderColor = isPrimary ? themeColors.cta : themeColors.buttonSecondaryBorder;
 
-  // Primary: white text/icons for contrast on pink/red background
-  // Secondary: uses theme text color
   const iconColor = isPrimary ? '#FFFFFF' : themeColors.text;
   const chevronColor = isPrimary ? '#FFFFFF' : themeColors.chevron;
   const textColor = isPrimary ? '#FFFFFF' : themeColors.text;
 
-  // Badge formatting and styling
   const formatBadgeText = (value: number | string): string => {
     if (typeof value === 'number') {
       return value > 99 ? '99+' : value.toString();
@@ -51,8 +48,6 @@ export function CTAButton({
   const badgeText = badge !== undefined ? formatBadgeText(badge) : '';
   const showBadge = badge !== undefined && badge !== '' && badge !== 0;
 
-  // Neutral count chip: a subtle, theme-aware pill with a high-contrast number,
-  // sitting inline (vertically centered) just before the chevron.
   const badgeBackground = isPrimary ? 'rgba(255, 255, 255, 0.22)' : themeColors.badgeBg;
 
   return (

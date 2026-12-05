@@ -1,4 +1,3 @@
-// Mock dependencies BEFORE imports
 jest.mock('expo-image', () => {
   const React = require('react');
   return {
@@ -15,7 +14,6 @@ describe('OrganizerAvatar', () => {
   let useColorSchemeSpy: jest.SpyInstance;
 
   beforeEach(() => {
-    // OrganizerAvatar imports useColorScheme from 'react-native', so spy on it there
     useColorSchemeSpy = jest.spyOn(ReactNative, 'useColorScheme').mockReturnValue('light');
   });
 
@@ -79,7 +77,6 @@ describe('OrganizerAvatar', () => {
       );
       const { Image } = require('expo-image');
 
-      // No load or error callback ever fires — the hung-request case.
       expect(screen.getByText('TO')).toBeTruthy();
       expect(UNSAFE_getByType(Image)).toBeTruthy();
     });

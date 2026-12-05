@@ -106,7 +106,6 @@ describe('Explore Screen', () => {
     it('renders the filter button', () => {
       const { UNSAFE_getAllByType } = renderWithProviders(<ExploreTab />);
 
-      // Filter button is a TouchableOpacity with IconSymbol
       const filterButtons = UNSAFE_getAllByType(require('react-native').TouchableOpacity);
       expect(filterButtons.length).toBeGreaterThan(0);
     });
@@ -243,7 +242,6 @@ describe('Explore Screen', () => {
           expandLocations: expandLocationTokens,
         })
       );
-      // Expansion is only the hook's legacy fallback, never done up front.
       expect(expandLocationTokens).not.toHaveBeenCalled();
     });
 
@@ -334,8 +332,6 @@ describe('Explore Screen', () => {
     });
 
     it('renders the event list on first load without waiting for image prefetch', () => {
-      // A real image URL would have triggered the old ExpoImage.prefetch splash
-      // gate; the list must now paint immediately and let images fill in.
       (useExplorePagination as jest.Mock).mockReturnValue({
         events: [
           {
@@ -367,7 +363,6 @@ describe('Explore Screen', () => {
       const { getByText, UNSAFE_queryByType } = renderWithProviders(<ExploreTab />);
 
       expect(getByText('Image Event')).toBeTruthy();
-      // No splash / footer loader is shown for a fully-loaded list.
       expect(UNSAFE_queryByType(BrandLoader)).toBeNull();
     });
 
@@ -450,7 +445,6 @@ describe('Explore Screen', () => {
       const SearchInput = require('@/components/SearchInput').default;
       const searchInput = UNSAFE_getByType(SearchInput);
 
-      // Trigger search via props
       fireEvent(searchInput, 'onSearch', 'climate protest');
 
       expect(mockSetSearchQuery).toHaveBeenCalledWith('climate protest');
@@ -478,8 +472,6 @@ describe('Explore Screen', () => {
         },
       });
 
-      // useDebouncedValue is mocked to return the value immediately
-      // In real scenario, it would debounce
       expect(mockSetSearchQuery).toBeDefined();
     });
   });
@@ -506,7 +498,6 @@ describe('Explore Screen', () => {
     it('opens the filters sheet when the filter button is pressed', async () => {
       const { getByLabelText, getByText, queryByText } = renderWithProviders(<ExploreTab />);
 
-      // Sheet content is not rendered until the filter button is pressed
       expect(queryByText('filters.title')).toBeNull();
       expect(queryByText('filters.category')).toBeNull();
 
@@ -515,7 +506,6 @@ describe('Explore Screen', () => {
       expect(getByText('filters.title')).toBeTruthy();
       expect(getByText('filters.category')).toBeTruthy();
 
-      // Flush the debounced live-count fetch fired on open
       await act(async () => {
         jest.advanceTimersByTime(400);
       });
@@ -525,7 +515,6 @@ describe('Explore Screen', () => {
         [],
         expect.any(Function)
       );
-      // Mock returns total: 0 -> "no events" apply label
       expect(getByText('home.filterApplyNone')).toBeTruthy();
     });
 
@@ -544,10 +533,8 @@ describe('Explore Screen', () => {
 
       fireEvent.press(getByLabelText('filters.title'));
 
-      // Toggle a category in the sheet's draft
       fireEvent.press(getByText('categories.protest'));
 
-      // Apply (label is the fallback while the debounced count is still pending)
       fireEvent.press(getByText('filters.confirmFilters'));
 
       expect(mockSetAppliedFilters).toHaveBeenCalledWith({
@@ -558,7 +545,6 @@ describe('Explore Screen', () => {
         organizations: [],
       });
       expect(mockSetShouldScrollToTop).toHaveBeenCalledWith(true);
-      // Sheet closes after apply
       expect(queryByText('filters.category')).toBeNull();
     });
   });
@@ -682,7 +668,6 @@ describe('Explore Screen', () => {
 
       expect(getByText('categories.protest')).toBeTruthy();
       expect(getByText('filters.today')).toBeTruthy();
-      // Default resolveLocationLabel mock is identity
       expect(getByText('m:be:1000')).toBeTruthy();
     });
 
@@ -767,7 +752,6 @@ describe('Explore Screen', () => {
 
       renderWithProviders(<ExploreTab />);
 
-      // The FlatList receives handleRefresh as onRefresh prop
       expect(mockHandleRefresh).toBeDefined();
     });
   });
@@ -814,7 +798,6 @@ describe('Explore Screen', () => {
         },
       });
 
-      // Event card renders with save functionality
       expect(mockSaveEvent).toBeDefined();
       expect(mockIsSaved).toBeDefined();
     });

@@ -1,10 +1,3 @@
-/**
- * Template CRUD Flow Integration Tests
- *
- * Wires real GlobalProvider + TemplatesProvider with mocked API responses.
- * Tests: create template appears in list, edit template updates,
- * delete template removes, optimistic updates with rollback.
- */
 import React from 'react';
 import { renderHook, act } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -19,10 +12,6 @@ import {
 } from './test-utils';
 import type { ParsedEventTemplate } from '@/types/template.types';
 import { SECURE_STORE_KEYS } from '@/constants/StorageConfig';
-
-// ============================================
-// Mock ONLY the API/storage boundary
-// ============================================
 
 const mockSecureStore: Record<string, string> = {};
 jest.mock('expo-secure-store', () => ({
@@ -45,7 +34,6 @@ jest.mock('expo-constants', () => ({
   expoConfig: { extra: { apiBaseUrl: 'http://test' } },
 }));
 
-// Mock auth service - logged in user
 const mockUser = createMockUser();
 const mockSession = createMockSession(mockUser.$id, 'session-1');
 
@@ -54,7 +42,6 @@ jest.mock('@/services/auth.service', () => ({
   getCurrentUserSessions: jest.fn(() => Promise.resolve({ total: 1, session: [mockSession] })),
 }));
 
-// Mock event service
 jest.mock('@/services/event.service', () => ({
   getEventsBackend: jest.fn(() => Promise.resolve({ events: [], total: 0, limit: 100, offset: 0 })),
   fetchEventCounts: jest.fn(() => Promise.resolve({ upcoming: 0, past: 0 })),
@@ -66,8 +53,6 @@ jest.mock('@/services/api', () => ({
   setTokenExpirationCallback: jest.fn(),
 }));
 
-// Keep GlobalProvider's snapshot persistence inert so fire-and-forget writes
-// can't leak state between tests via the shared stateful AsyncStorage mock.
 jest.mock('@/services/eventsCacheStorage', () => ({
   loadPersistedEvents: jest.fn(() => Promise.resolve(null)),
   persistEvents: jest.fn(() => Promise.resolve()),
@@ -78,7 +63,6 @@ jest.mock('react-native/Libraries/Alert/Alert', () => ({
   default: { alert: jest.fn() },
 }));
 
-// Mock template service (API boundary)
 const mockGetTemplates = jest.fn();
 const mockCreateTemplate = jest.fn();
 const mockUpdateTemplate = jest.fn();
@@ -90,10 +74,6 @@ jest.mock('@/services/template.service', () => ({
   deleteTemplate: (...args: any[]) => mockDeleteTemplate(...args),
 }));
 
-// ============================================
-// Tests
-// ============================================
-
 describe('Template CRUD Flow Integration', () => {
   let template1: ParsedEventTemplate;
   let template2: ParsedEventTemplate;
@@ -103,7 +83,6 @@ describe('Template CRUD Flow Integration', () => {
     resetTestState();
     Object.keys(mockSecureStore).forEach((key) => delete mockSecureStore[key]);
 
-    // Setup logged-in state
     mockSecureStore[SECURE_STORE_KEYS.ACCESS_TOKEN] = 'valid-token';
     mockSecureStore[SECURE_STORE_KEYS.SESSION_ID] = 'session-1';
 
@@ -118,7 +97,6 @@ describe('Template CRUD Flow Integration', () => {
       $updatedAt: '2025-01-02T00:00:00.000Z',
     });
 
-    // Default: no cached templates
     (AsyncStorage.getItem as jest.Mock).mockResolvedValue(null);
     (AsyncStorage.setItem as jest.Mock).mockResolvedValue(undefined);
     (AsyncStorage.removeItem as jest.Mock).mockResolvedValue(undefined);
@@ -147,13 +125,11 @@ describe('Template CRUD Flow Integration', () => {
       await flushPromises();
     });
 
-    // Wait for templates to load (may need extra flush for nested provider)
     await act(async () => {
       await flushPromises();
     });
 
     expect(result.current.templates.templates).toHaveLength(2);
-    // Should be sorted by updatedAt DESC
     expect(result.current.templates.templates[0].name).toBe('Monthly Rally');
     expect(result.current.templates.templates[1].name).toBe('Weekly Protest');
     expect(result.current.templates.loading).toBe(false);
@@ -173,7 +149,6 @@ describe('Template CRUD Flow Integration', () => {
 
     expect(result.current.templates.templates).toHaveLength(1);
 
-    // Create a new template
     const newTemplate = createMockTemplate({
       $id: 't-new',
       name: 'New Template',
@@ -189,7 +164,6 @@ describe('Template CRUD Flow Integration', () => {
       });
     });
 
-    // New template should appear in list
     expect(result.current.templates.templates).toHaveLength(2);
     expect(result.current.templates.templates.find((t) => t.$id === 't-new')).toBeDefined();
   });
@@ -219,7 +193,6 @@ describe('Template CRUD Flow Integration', () => {
       });
     });
 
-    // Template should be updated in place
     expect(result.current.templates.templates).toHaveLength(1);
     expect(result.current.templates.templates[0].name).toBe('Updated Weekly Protest');
   });
@@ -238,14 +211,12 @@ describe('Template CRUD Flow Integration', () => {
 
     expect(result.current.templates.templates).toHaveLength(2);
 
-    // Delete template
     mockDeleteTemplate.mockResolvedValue(undefined);
 
     await act(async () => {
       await result.current.templates.removeTemplate('t1');
     });
 
-    // Template should be removed
     expect(result.current.templates.templates).toHaveLength(1);
     expect(result.current.templates.templates[0].$id).toBe('t2');
   });
@@ -264,7 +235,6 @@ describe('Template CRUD Flow Integration', () => {
 
     expect(result.current.templates.templates).toHaveLength(2);
 
-    // Delete fails
     mockDeleteTemplate.mockRejectedValue(new Error('Server error'));
 
     await expect(
@@ -273,7 +243,6 @@ describe('Template CRUD Flow Integration', () => {
       })
     ).rejects.toThrow('Server error');
 
-    // Template should be rolled back (still present)
     expect(result.current.templates.templates).toHaveLength(2);
     expect(result.current.templates.templates.find((t) => t.$id === 't1')).toBeDefined();
   });
@@ -290,13 +259,11 @@ describe('Template CRUD Flow Integration', () => {
       await flushPromises();
     });
 
-    // Just fetched, should not be stale
     expect(result.current.templates.isStale()).toBe(false);
     expect(result.current.templates.lastFetchTime).not.toBeNull();
   });
 
   it('should not load templates when user is not logged in', async () => {
-    // Override logged-in state from beforeEach
     delete mockSecureStore['access_token'];
     delete mockSecureStore['session_id'];
 
@@ -357,7 +324,6 @@ describe('Template CRUD Flow Integration', () => {
       })
     ).rejects.toThrow('Validation error');
 
-    // Templates list should be unchanged
     expect(result.current.templates.templates).toHaveLength(1);
     expect(result.current.templates.templates[0].$id).toBe('t1');
   });
@@ -382,13 +348,12 @@ describe('Template CRUD Flow Integration', () => {
       })
     ).rejects.toThrow('Update failed');
 
-    // Template should be unchanged
     expect(result.current.templates.templates[0].name).toBe('Weekly Protest');
   });
 
   it('should use fresh cached data without calling backend', async () => {
     const cachedTemplates = [template1, template2];
-    const recentTimestamp = Date.now() - 60000; // 1 minute ago (within 5min freshness)
+    const recentTimestamp = Date.now() - 60000;
 
     (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
       if (key === 'templatesCache') {
@@ -409,16 +374,14 @@ describe('Template CRUD Flow Integration', () => {
       await flushPromises();
     });
 
-    // Should have loaded from cache
     expect(result.current.templates.templates).toHaveLength(2);
-    // Backend should NOT have been called (cache is fresh)
     expect(mockGetTemplates).not.toHaveBeenCalled();
   });
 
   it('should refresh templates from backend when refreshTemplates is called', async () => {
     mockGetTemplates
-      .mockResolvedValueOnce([template1]) // initial load
-      .mockResolvedValueOnce([template1, template2]); // refresh
+      .mockResolvedValueOnce([template1])
+      .mockResolvedValueOnce([template1, template2]);
 
     const { result } = renderHook(() => useTestHook(), { wrapper });
 
@@ -431,7 +394,6 @@ describe('Template CRUD Flow Integration', () => {
 
     expect(result.current.templates.templates).toHaveLength(1);
 
-    // Call refreshTemplates
     await act(async () => {
       await result.current.templates.refreshTemplates();
     });
@@ -442,8 +404,8 @@ describe('Template CRUD Flow Integration', () => {
 
   it('should set error state when refreshTemplates fails', async () => {
     mockGetTemplates
-      .mockResolvedValueOnce([template1]) // initial load
-      .mockRejectedValueOnce(new Error('Refresh failed')); // refresh fails
+      .mockResolvedValueOnce([template1])
+      .mockRejectedValueOnce(new Error('Refresh failed'));
 
     const { result } = renderHook(() => useTestHook(), { wrapper });
 
@@ -456,7 +418,6 @@ describe('Template CRUD Flow Integration', () => {
 
     expect(result.current.templates.templates).toHaveLength(1);
 
-    // Refresh fails
     await act(async () => {
       await result.current.templates.refreshTemplates();
     });
@@ -478,10 +439,8 @@ describe('Template CRUD Flow Integration', () => {
       await flushPromises();
     });
 
-    // Should be loading while fetch is pending
     expect(result.current.templates.loading).toBe(true);
 
-    // Resolve the fetch
     await act(async () => {
       resolveTemplates!([template1]);
       await flushPromises();

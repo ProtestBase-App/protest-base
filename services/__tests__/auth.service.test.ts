@@ -1,4 +1,3 @@
-// Mock dependencies before imports
 jest.mock('@/services/api', () => ({
   __esModule: true,
   default: {
@@ -54,9 +53,6 @@ describe('auth.service', () => {
     jest.clearAllMocks();
   });
 
-  // ============================================================
-  // login
-  // ============================================================
   describe('login', () => {
     it('stores tokens and returns user on success', async () => {
       mockApi.post.mockResolvedValueOnce({
@@ -97,7 +93,6 @@ describe('auth.service', () => {
         'sess-1',
         expect.any(Object)
       );
-      // Re-arms the one-shot sign-out guard, so this session's own end is reported.
       expect(markSessionActive).toHaveBeenCalledTimes(1);
     });
 
@@ -147,7 +142,6 @@ describe('auth.service', () => {
         data: {
           success: true,
           data: {
-            // no accessToken
             refreshToken: 'refresh-tok',
             session: { $id: 'sess-1' },
             user: mockUser,
@@ -155,7 +149,6 @@ describe('auth.service', () => {
         },
       });
 
-      // Internal throw has no response.data.error → outer catch yields 'Login failed'
       await expect(login('user@example.com', 'password123')).rejects.toThrow('Login failed');
       expect(mockSecureStore.setItemAsync).not.toHaveBeenCalled();
     });
@@ -166,14 +159,12 @@ describe('auth.service', () => {
           success: true,
           data: {
             accessToken: 'access-tok',
-            // no refreshToken
             session: { $id: 'sess-1' },
             user: mockUser,
           },
         },
       });
 
-      // Internal throw has no response.data.error → outer catch yields 'Login failed'
       await expect(login('user@example.com', 'password123')).rejects.toThrow('Login failed');
       expect(mockSecureStore.setItemAsync).not.toHaveBeenCalled();
     });
@@ -185,7 +176,6 @@ describe('auth.service', () => {
           data: {
             accessToken: 'access-tok',
             refreshToken: 'refresh-tok',
-            // no session
             user: mockUser,
           },
         },
@@ -203,7 +193,6 @@ describe('auth.service', () => {
             accessToken: 'access-tok',
             refreshToken: 'refresh-tok',
             session: { $id: 'sess-1' },
-            // no user
           },
         },
       });
@@ -235,11 +224,6 @@ describe('auth.service', () => {
       await expect(login('user@example.com', 'password123')).rejects.toThrow('Login failed');
     });
 
-    // Regression: the response interceptor rejects with a RateLimitError that
-    // carries `code`/`isRateLimited` but has NO `.response`. login() must forward
-    // it intact so the UI can show the rate-limit / lockout message. Before the
-    // guarded re-throw, login() collapsed it into a bare Error('Login failed'),
-    // silently discarding the signal.
     it('re-throws a rate-limit error from the interceptor without collapsing it', async () => {
       const rateLimitError = Object.assign(
         new Error('Too many requests. Please wait a moment and try again.'),
@@ -261,9 +245,6 @@ describe('auth.service', () => {
     });
   });
 
-  // ============================================================
-  // getCurrentUser
-  // ============================================================
   describe('getCurrentUser', () => {
     it('returns the user on success', async () => {
       mockApi.get.mockResolvedValueOnce({
@@ -309,9 +290,6 @@ describe('auth.service', () => {
     });
   });
 
-  // ============================================================
-  // getCurrentUserSessions
-  // ============================================================
   describe('getCurrentUserSessions', () => {
     const mockSessionData = {
       total: 1,
@@ -384,9 +362,6 @@ describe('auth.service', () => {
     });
   });
 
-  // ============================================================
-  // logout
-  // ============================================================
   describe('logout', () => {
     it('calls logout endpoint and clears all tokens', async () => {
       mockApi.post.mockResolvedValueOnce({ data: {} });
@@ -419,9 +394,6 @@ describe('auth.service', () => {
     });
   });
 
-  // ============================================================
-  // logoutAll
-  // ============================================================
   describe('logoutAll', () => {
     it('calls logout-all endpoint and clears all tokens', async () => {
       mockApi.post.mockResolvedValueOnce({ data: {} });
@@ -445,9 +417,6 @@ describe('auth.service', () => {
     });
   });
 
-  // ============================================================
-  // forgotPassword
-  // ============================================================
   describe('forgotPassword', () => {
     it('returns success response on success', async () => {
       mockApi.post.mockResolvedValueOnce({
@@ -457,7 +426,6 @@ describe('auth.service', () => {
       const result = await forgotPassword('user@example.com');
 
       expect(result.success).toBe(true);
-      // The app's language travels with the request, so the reset mail is in it.
       expect(mockApi.post).toHaveBeenCalledWith('/auth/forgot-password', {
         email: 'user@example.com',
         lang: 'nl',
@@ -481,8 +449,6 @@ describe('auth.service', () => {
       );
     });
 
-    // Same swallow bug as login(): the interceptor's RateLimitError has no
-    // `.response`, so it must be forwarded intact rather than collapsed.
     it('re-throws a rate-limit error from the interceptor without collapsing it', async () => {
       const rateLimitError = Object.assign(
         new Error('Too many requests. Please wait a moment and try again.'),
@@ -504,9 +470,6 @@ describe('auth.service', () => {
     });
   });
 
-  // ============================================================
-  // deleteAccount
-  // ============================================================
   describe('deleteAccount', () => {
     it('deletes account and clears all tokens on success', async () => {
       mockApi.delete.mockResolvedValueOnce({ data: {} });
@@ -545,10 +508,6 @@ describe('auth.service', () => {
       await expect(deleteAccount('password123')).rejects.toThrow('Failed to delete account');
     });
 
-    // The response interceptor rewrites rate-limit / lockout responses globally
-    // (any endpoint, incl. DELETE /auth/account) into an Error with code/isRateLimited
-    // but no `.response`. deleteAccount() must forward it intact so the delete-account
-    // screen's rate-limit branch (deleteAccountMessage) is reachable.
     it('re-throws a rate-limit error from the interceptor without collapsing it', async () => {
       const rateLimitError = Object.assign(
         new Error('Too many requests. Please wait a moment and try again.'),
@@ -595,7 +554,6 @@ describe('auth.service', () => {
       expect(mockSecureStore.deleteItemAsync).not.toHaveBeenCalled();
     });
 
-    // The screen tells the user the server wasn't reached and retries with the same proof.
     it('passes a network failure through unchanged', async () => {
       const offline = Object.assign(new Error('Network Error'), {
         isAxiosError: true,
@@ -608,9 +566,6 @@ describe('auth.service', () => {
     });
   });
 
-  // ============================================================
-  // storeSession
-  // ============================================================
   describe('storeSession', () => {
     it('stores the tokens, re-arms the session-end alert and returns the user', async () => {
       const user = await storeSession({

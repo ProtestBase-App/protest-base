@@ -10,23 +10,13 @@ import { t } from '@/utils/i18n';
 import { getThemeColors } from '@/utils/themeColors';
 
 export interface TriageEntryCardProps {
-  /** Drafts needing a decision (past-dated or incomplete). */
   queueCount: number;
-  /** How many of those are past-dated. */
   pastCount: number;
-  /** Drafts already ready to publish (not part of the queue). */
   readyCount: number;
   onStartTriage: () => void;
-  /** Omit to drop the publish shortcut while still reporting `readyCount`. */
   onPublishReady?: () => void;
 }
 
-/**
- * Entry point for triage mode, shown above the drafts list whenever the queue —
- * past-dated or incomplete drafts — is non-empty. Names the two shapes of work,
- * decisions to make and drafts that need none, so the user can pick the cheap
- * one. Counts are account-wide, as the chip counts are.
- */
 export default function TriageEntryCard({
   queueCount,
   pastCount,

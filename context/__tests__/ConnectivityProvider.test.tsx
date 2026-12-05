@@ -1,9 +1,3 @@
-/**
- * ConnectivityProvider Tests
- *
- * Covers the isOffline policy matrix (null/unknown = online), the going-offline
- * debounce, the immediate online recovery, and the hook guard.
- */
 import React from 'react';
 import { renderHook, act } from '@testing-library/react-native';
 import { getNetworkStateAsync, useNetworkState } from 'expo-network';
@@ -62,7 +56,6 @@ describe('ConnectivityProvider', () => {
       const { result } = renderHook(() => useConnectivity(), { wrapper });
 
       expect(result.current.isOffline).toBe(false);
-      // Even after any debounce window, unknown never flips offline.
       act(() => {
         jest.advanceTimersByTime(5000);
       });
@@ -83,7 +76,6 @@ describe('ConnectivityProvider', () => {
       setNetwork({ isConnected: false, isInternetReachable: false });
       const { result } = renderHook(() => useConnectivity(), { wrapper });
 
-      // Debounced: not offline immediately.
       expect(result.current.isOffline).toBe(false);
 
       await passDebounce();
@@ -145,13 +137,11 @@ describe('ConnectivityProvider', () => {
       setNetwork({ isConnected: false, isInternetReachable: false });
       const { result, rerender } = renderHook(() => useConnectivity(), { wrapper });
 
-      // Partway through the debounce window.
       act(() => {
         jest.advanceTimersByTime(1000);
       });
       expect(result.current.isOffline).toBe(false);
 
-      // Recover, then let the original timer's deadline pass.
       setNetwork({ isConnected: true, isInternetReachable: true });
       act(() => {
         rerender({});
@@ -173,7 +163,6 @@ describe('ConnectivityProvider', () => {
       act(() => {
         rerender({});
       });
-      // No timer advance — recovery is instant.
       expect(result.current.isOffline).toBe(false);
     });
   });

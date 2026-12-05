@@ -44,22 +44,13 @@ import { t } from '@/utils/i18n';
 import { getThemeColors } from '@/utils/themeColors';
 import { Typography, Spacing, BorderRadius, IconSizes } from '@/constants/DesignTokens';
 
-const MODAL_FADE_ANIMATION_DURATION = 300; // ms — must match the modal's fade animation
-const INPUT_FOCUS_DELAY = 100; // ms
-// Room kept between a focused field and the keyboard, so the Sign In button
-// under the password field stays reachable while typing.
+const MODAL_FADE_ANIMATION_DURATION = 300;
+const INPUT_FOCUS_DELAY = 100;
 const KEYBOARD_BOTTOM_OFFSET = 112;
 
-// Escalating cooldown between failed attempts, indexed by attempt count. This is
-// client-side only: it smooths repeat-tapping from the app itself and does not
-// (and cannot) stop direct-API abuse, which is enforced server-side.
 const COOLDOWN_SCHEDULE_MS = [2_000, 5_000, 15_000, 30_000, 60_000];
 const COOLDOWN_TICK_INTERVAL_MS = 1_000;
-// After this many failed sign-ins, surface a "reset your password?" nudge so a
-// confused legitimate user is routed to recovery instead of retrying a forgotten
-// password.
 const NUDGE_AFTER_FAILURES = 2;
-// After a recovery code, warn when this few are left.
 const LOW_RECOVERY_CODES = 2;
 
 export default function SignIn() {
@@ -67,9 +58,7 @@ export default function SignIn() {
   const { returnTo } = useLocalSearchParams<{ returnTo?: string }>();
   const navigation = useNavigation();
   const [secondStep, setSecondStep] = useState<MfaSecondStep | null>(null);
-  // While new recovery codes are on screen, nothing may leave it.
   const [leaveBlocked, setLeaveBlocked] = useState(false);
-  // While a code is being checked, leaving would drop the answer.
   const [stepBusy, setStepBusy] = useState(false);
   const [backup, setBackup] = useState<{
     user: User;
@@ -178,18 +167,13 @@ export default function SignIn() {
     void clearPendingEnrollment();
   }, []);
 
-  // Leaving the screen (the iOS swipe back) ends an unfinished setup, so the next sign-in on
-  // this phone doesn't open it. A system kill sends no event and keeps it to resume.
   useEffect(() => {
     const unsubscribe = navigation.addListener('removed', () => {
       void clearPendingEnrollment();
     });
-    // The event comes after this screen's effects are cleaned up.
     return () => queueMicrotask(unsubscribe);
   }, [navigation]);
 
-  // A setup the system interrupted (the app was closed while the user was in their
-  // authenticator app) picks up where it was, with the same key.
   useEffect(() => {
     let active = true;
     void loadPendingEnrollment().then((enrollment) => {
@@ -202,8 +186,6 @@ export default function SignIn() {
     };
   }, []);
 
-  // Android back on a second step returns to the password, and does nothing over new recovery
-  // codes or while a code is being checked.
   useEffect(() => {
     if (!secondStep) return;
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -213,7 +195,6 @@ export default function SignIn() {
     return () => subscription.remove();
   }, [secondStep, holdStep, restartSignIn]);
 
-  // The iOS swipe back belongs to the root stack's (auth) screen, one level up.
   useEffect(() => {
     if (!holdStep) return;
     const parent = navigation.getParent();
@@ -227,9 +208,6 @@ export default function SignIn() {
     setUser(user);
     setIsLogged(true);
 
-    // Event counts are refreshed by UserOrganizationsProvider once the
-    // user's organizations finish loading.
-
     if (returnTo === SIGN_IN_RETURN_TO_MORE && router.canGoBack()) {
       router.back();
       return;
@@ -242,7 +220,6 @@ export default function SignIn() {
     recoveryCodesRemaining,
     addFactorProof,
   }: MfaSignInResult) => {
-    // Read before completeSignIn: an account without an authenticator has only these codes here.
     const passkeyOnly =
       secondStep?.kind === 'challenge' && !acceptsAuthenticatorCode(secondStep.challenge.methods);
     const lowCodesWarning =
@@ -314,7 +291,6 @@ export default function SignIn() {
     } catch (error) {
       const step = secondStepFromError(error);
       if (step) {
-        // The password was right: no cooldown, and the second step doesn't need it again.
         setFailedAttempts(0);
         setCooldownEndTime(null);
         setForm((prev) => ({ ...prev, password: '' }));
@@ -325,7 +301,6 @@ export default function SignIn() {
 
       const errorCode = (error as { code?: string })?.code;
 
-      // A disabled account is not a wrong password: no cooldown, no reset-password nudge.
       if (errorCode === 'ACCOUNT_DISABLED') {
         Alert.alert(t('session.accountDisabled'), t('auth.accountDisabledMessage'));
         return;
@@ -339,8 +314,6 @@ export default function SignIn() {
         errorCode === 'RATE_LIMIT_EXCEEDED' ||
         (error as { isRateLimited?: boolean })?.isRateLimited;
 
-      // Account lockout carries its own message. It also sets isRateLimited, so
-      // it must be handled before the generic rate-limit branch.
       if (errorCode === 'ACCOUNT_LOCKED') {
         Alert.alert(t('errors.rateLimit.title'), t('errors.rateLimit.accountLockedMessage'));
       } else if (isRateLimitError) {
@@ -374,7 +347,6 @@ export default function SignIn() {
     setResetPasswordStatus('idle');
 
     try {
-      // forgotPassword throws on error and returns { success, data, message? } on success.
       const response = await forgotPassword(email);
 
       const successMessage = response.message || t('auth.resetPasswordSuccess');
@@ -391,7 +363,6 @@ export default function SignIn() {
 
       setResetPasswordStatus('error');
 
-      // Don't reveal whether the email exists — this prevents account enumeration.
       if (error.code === 'RATE_LIMIT_EXCEEDED' || error.isRateLimited) {
         setResetPasswordMessage(t('errors.rateLimit.forgotPasswordMessage'));
       } else if (
@@ -409,8 +380,6 @@ export default function SignIn() {
 
   const handleCloseModal = () => {
     setModalVisible(false);
-    // Wait for the fade animation before resetting state so the form doesn't
-    // flash briefly while the modal is closing.
     setTimeout(() => {
       setEmailResetPassword('');
       setResetEmailError('');
@@ -425,7 +394,6 @@ export default function SignIn() {
   const handleOpenModal = (mode: 'forgot' | 'firstTime' = 'forgot') => {
     setModalMode(mode);
     setModalVisible(true);
-    // Delay focus until the modal has rendered.
     setTimeout(() => {
       emailInputRef.current?.focus();
     }, INPUT_FOCUS_DELAY);

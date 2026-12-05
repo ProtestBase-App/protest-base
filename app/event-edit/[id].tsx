@@ -65,15 +65,9 @@ export default function EditEvent() {
   const validation = useEventFormValidation((intent) => validateEventForm(form, { intent }));
 
   const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
-  // Baseline snapshot of the freshly loaded form; drives the unsaved-changes
-  // guard so leaving without saving prompts only when something actually changed.
   const initialFormRef = useRef<FormState | null>(null);
-  // Whether the event ARRIVED date-only. A ref rather than form state: it never
-  // changes after load, and the dirty check above stringifies the whole form.
   const wasAllDayRef = useRef(false);
 
-  // One date of a series, while the feature is on. "Edit all upcoming" opens the form
-  // on the first date in scope, and then there is no choice left to offer.
   const seriesId = recurringEnabled ? (eventDetail[0]?.series_id ?? null) : null;
   const editsAllUpcoming = !!seriesId && allUpcoming === 'true';
 
@@ -82,12 +76,6 @@ export default function EditEvent() {
       try {
         setLoading(true);
 
-        // Always fetch fresh — never seed from eventsCache. The form populates
-        // every field from this object and writes them all back on submit, so a
-        // stale cached copy (long session, or disk-hydrated snapshot) would
-        // silently revert changes made from another device. Skipping the cache
-        // also keeps the open form stable while background refreshes replace
-        // eventsCache wholesale.
         const fetchedEvent = await getEventByIdBackend(eventId);
         const formatted = formatEventForDisplay(fetchedEvent, userLanguage);
         setEventDetail([formatted]);
@@ -107,7 +95,6 @@ export default function EditEvent() {
     }
   }, [eventId, userLanguage]);
 
-  // Populate form once event data is available.
   useEffect(() => {
     if (eventDetail && eventDetail.length > 0) {
       const postalCode = toPostalCodeString(eventDetail[0].postal_code);
@@ -138,7 +125,6 @@ export default function EditEvent() {
           help_description: eventDetail[0].help_description || '',
           owner_is_co_organizer: eventDetail[0].owner_organizer_role !== null,
         };
-        // Snapshot the loaded state as the dirty-check baseline.
         initialFormRef.current = next;
         return next;
       });
@@ -171,8 +157,6 @@ export default function EditEvent() {
     performExit();
   }, [isDirty, performExit]);
 
-  // Intercept the Android hardware back so it honours the unsaved-changes guard
-  // instead of silently discarding edits.
   useEffect(() => {
     if (EVENT_FORM_SHELL.eventEdit) return;
 
@@ -200,25 +184,17 @@ export default function EditEvent() {
     }
   };
 
-  /** Everything but the schedule, shared by the one-event and the series save. */
   const contentFields = (): SeriesEditRequest => {
-    // co_organizers holds org IDs (the dropdown values) — sent through as-is.
     const finalCoOrganizers = form.co_organizers?.length ? form.co_organizers : undefined;
     const locationUpdate = buildLocationUpdate(form, initialFormRef.current);
 
-    // organizer_name is intentionally not sent — it's tied to the creator.
     return {
       title: form.title,
       description: form.description,
-      // Emptied fields go as '' (clear); untouched blank ones are omitted.
       ...locationUpdate,
-      // Re-picking the street this session adopts the confirmed pin (healing a
-      // stale/wrong one); omitted when the street wasn't re-picked or is cleared.
       ...(locationUpdate.street_address
         ? { geocod_lat: form.geocod_lat ?? undefined, geocod_lng: form.geocod_lng ?? undefined }
         : {}),
-      // Authoritative full ordered list (kept URLs + new files); an emptied
-      // list is an explicit removal of every image.
       images: form.images.length ? form.images : null,
       website_url: form.website_url || undefined,
       categories: form.categories,
@@ -258,13 +234,11 @@ export default function EditEvent() {
     }
   };
 
-  // Null when the form asks for a schedule change, which a series cannot take.
   const seriesTimes =
     seriesId && initialFormRef.current
       ? seriesTimesFromForm(form, initialFormRef.current.start_time)
       : null;
 
-  /** Save this date and every later one, or with `allUpcoming` every upcoming date. */
   const saveSeries = async () => {
     if (!seriesId) return;
     if (!seriesTimes) {
@@ -275,7 +249,6 @@ export default function EditEvent() {
     try {
       const result = await editSeries(
         seriesId,
-        // An all-day series has no wall-clock times to set.
         { ...contentFields(), ...(wasAllDayRef.current ? {} : seriesTimes) },
         editsAllUpcoming ? undefined : { fromEventId: eventId }
       );
@@ -300,9 +273,6 @@ export default function EditEvent() {
     return <Redirect href="/(tabs)/(more)/more" />;
   }
 
-  // Only the initial fetch takes over the screen. During save the form stays
-  // mounted and the Save button shows its own spinner, so the page doesn't blink
-  // out from under the user.
   if (loading) {
     return (
       <ThemedView style={styles.splashContainer}>
@@ -517,8 +487,6 @@ const styles = StyleSheet.create({
   closeButtonDisabled: {
     opacity: 0.4,
   },
-  // Slim action bar: equal-width buttons override CustomButton's tall default
-  // (containerStyles win over the base minHeight).
   buttonCancel: {
     flex: 1,
     minHeight: 48,

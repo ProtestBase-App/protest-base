@@ -32,14 +32,11 @@ export interface DetailsSectionProps {
   errors: EventFormErrors;
   isDark: boolean;
   scrollViewRef?: EventFormProps['scrollViewRef'];
-  /** Which of the details to show. */
   fields?: OptionalField[];
-  /** The field just added, whose label takes `addedLabelRef`. */
   addedField?: OptionalField | null;
   addedLabelRef?: Ref<TextInstance>;
 }
 
-/** The link, co-organizers, volunteers and the good-to-know text. */
 export function DetailsSection({
   form,
   setForm,
@@ -60,12 +57,10 @@ export function DetailsSection({
     ensureOrganizations,
   } = useOrganizations();
 
-  // The listing is not fetched at app start.
   React.useEffect(() => {
     void ensureOrganizations();
   }, [ensureOrganizations]);
 
-  // O(1) lookup when resolving co-organizer chip labels.
   const orgLookup = useMemo(
     () => new Map(organizations.map((o) => [o.value, o.label])),
     [organizations]
@@ -81,7 +76,6 @@ export function DetailsSection({
     [orgLookup]
   );
 
-  // Scroll to end when the disclaimer focuses; delay lets the keyboard appear first.
   const handleDisclaimerFocus = useCallback(() => {
     if (scrollViewRef?.current) {
       setTimeout(() => {

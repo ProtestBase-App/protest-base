@@ -38,10 +38,7 @@ import { isNetworkError } from '@/utils/networkError';
 import { assertOnlineOrAlert } from '@/utils/offlineGuard';
 import { getThemeColors } from '@/utils/themeColors';
 
-// Room kept between a focused field and the keyboard, so the confirm button
-// under the password field stays reachable while typing.
 const KEYBOARD_BOTTOM_OFFSET = 112;
-// The backend's proof lasts 5 minutes; it is reused for 4.5 so it can't run out on the way.
 const PROOF_REUSE_MS = 270_000;
 
 export default function DeleteAccountScreen() {
@@ -60,22 +57,17 @@ export default function DeleteAccountScreen() {
     password: false,
   });
 
-  // An account with a second factor confirms with a code after the password (REAUTH_REQUIRED).
   const [needsCode, setNeedsCode] = useState(false);
   const [isVerifyingCode, setVerifyingCode] = useState(false);
   const [codeFailure, setCodeFailure] = useState<MfaFailure | null>(null);
-  // A proof the delete didn't use up (network failure, rate limit). Asking for a new code instead
-  // would make the user type the same code again, which the backend counts as a wrong one.
   const proofRef = useRef<{ token: string; expiresAt: number } | null>(null);
   const impact = useAccountDeletionImpact();
   const sharedOrganizations =
     impact.status === 'ready' ? impact.organizations.filter((org) => org.shared) : [];
 
   const finishDeletion = async () => {
-    // Clear all auth state and user data (tokens, caches, drafts, saved events)
     await clearAuthState();
 
-    // Show success message then navigate
     Alert.alert(t('common.success'), t('account.deleteSuccess'), [
       {
         text: t('common.ok'),
@@ -108,12 +100,10 @@ export default function DeleteAccountScreen() {
         errorCode === 'INVALID_CREDENTIALS' ||
         (error as Error)?.message === 'INVALID_CREDENTIALS'
       ) {
-        // The password stopped working since it was checked: start again from it.
         proofRef.current = null;
         setNeedsCode(false);
         Alert.alert(t('common.error'), t('account.incorrectPassword'));
       } else if (errorCode === 'REAUTH_REQUIRED') {
-        // The proof expired or was used up between the two calls.
         proofRef.current = null;
         setCodeFailure({ kind: 'other', message: t('mfa.reauthExpired') });
       } else {
@@ -129,7 +119,6 @@ export default function DeleteAccountScreen() {
     setCodeFailure(null);
   };
 
-  // Handle Delete Account
   const handleDeleteAccount = async () => {
     if (!assertOnlineOrAlert(isOffline)) return;
     const newEmptyFields = {
@@ -149,7 +138,6 @@ export default function DeleteAccountScreen() {
       return;
     }
 
-    // Sign-in ignores the email's case, so this confirmation does too.
     if (form.email.trim().toLowerCase() !== (user?.email ?? '').trim().toLowerCase()) {
       Alert.alert(t('common.error'), t('account.incorrectEmail'));
       return;
@@ -169,7 +157,6 @@ export default function DeleteAccountScreen() {
         return;
       }
 
-      // Check for rate limit error and show specific message
       const isRateLimitError =
         (error as { code?: string })?.code === 'RATE_LIMIT_EXCEEDED' ||
         (error as { isRateLimited?: boolean })?.isRateLimited;
@@ -310,7 +297,6 @@ export default function DeleteAccountScreen() {
   );
 }
 
-// The glyph sits in its own column so wrapped lines align under the text.
 function Bullet({ text }: { text: string }) {
   return (
     <ThemedView style={styles.bulletRow}>
@@ -322,8 +308,6 @@ function Bullet({ text }: { text: string }) {
   );
 }
 
-// What happens to the user's organizations. It must never promise more than the backend
-// deletes: an organization with other members keeps all its content.
 function DeletionImpactItems({
   impact,
   loaderColor,

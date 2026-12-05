@@ -52,7 +52,6 @@ export function TemplatesProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [lastFetchTime, setLastFetchTime] = useState<number | null>(null);
 
-  // Tracks the user we've fetched templates for, to avoid duplicate fetches.
   const fetchedForUserRef = useRef<string | null>(null);
   const isFetchingRef = useRef(false);
 
@@ -112,7 +111,6 @@ export function TemplatesProvider({ children }: { children: ReactNode }) {
     return response;
   }, []);
 
-  /** Force refetch from the backend, bypassing cache freshness checks. */
   const refreshTemplates = useCallback(async () => {
     if (!user?.$id || !isLogged) {
       setLoading(false);
@@ -147,7 +145,6 @@ export function TemplatesProvider({ children }: { children: ReactNode }) {
     }
   }, [user?.$id, isLogged, fetchFromBackend, saveCacheData]);
 
-  /** Optimistically prepend a new template; persists to cache in the background. */
   const addTemplate = useCallback(
     async (templateData: CreateTemplateRequest): Promise<ParsedEventTemplate> => {
       const createdTemplate = await createTemplate(templateData);
@@ -178,7 +175,6 @@ export function TemplatesProvider({ children }: { children: ReactNode }) {
     [saveCacheData]
   );
 
-  /** Optimistically remove a template, rolling back local state if the API call fails. */
   const removeTemplate = useCallback(
     async (templateId: string): Promise<void> => {
       const previousTemplates = templates;
@@ -200,7 +196,6 @@ export function TemplatesProvider({ children }: { children: ReactNode }) {
     [templates, saveCacheData]
   );
 
-  // Load cached data first for instant UI, then fetch fresh if stale.
   useEffect(() => {
     let isMounted = true;
 

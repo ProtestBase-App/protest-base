@@ -29,7 +29,6 @@ import { logger } from '@/utils/logger';
 export interface ExploreFiltersSheetProps {
   visible: boolean;
   initialFilters: ExploreAppliedFilters;
-  /** Current search text — included in the live result count. */
   searchQuery: string;
   onApply: (filters: ExploreAppliedFilters) => void;
   onClose: () => void;
@@ -55,18 +54,6 @@ function isDraftDefault(draft: ExploreAppliedFilters): boolean {
   );
 }
 
-/**
- * Bottom-sheet filter editor for the explore tab. Edits a local draft of the
- * filters; changes only propagate on Apply — closing the sheet (scrim tap,
- * close button, back gesture) discards the draft.
- *
- * Unlike the calendar sheet, explore filters server-side, so the live result
- * count for the Apply button comes from a debounced limit-1 backend request.
- *
- * Like the maps sheet, the country row is single-select and scopes the location
- * picker; location areas outside the selected country are dropped from the draft
- * because the backend ANDs the two and they could never match.
- */
 export function ExploreFiltersSheet({
   visible,
   initialFilters,
@@ -91,8 +78,6 @@ export function ExploreFiltersSheet({
     if (visible) setDraft(initialFilters);
   }, [visible, initialFilters]);
 
-  // The listing is not fetched at app start — opening the sheet is what makes
-  // it needed.
   useEffect(() => {
     if (visible) void ensureOrganizations();
   }, [visible, ensureOrganizations]);
@@ -105,8 +90,6 @@ export function ExploreFiltersSheet({
     setDraft((prev) => ({ ...prev, dateFilter: prev.dateFilter === value ? null : value }));
   }, []);
 
-  // Re-tapping the selected country deselects it (back to all). Raw postal codes
-  // from older saved state carry no country, so they are kept.
   const selectCountry = useCallback((value: EventCountry | null) => {
     setDraft((prev) => {
       const country = prev.country === value ? null : value;
@@ -156,27 +139,19 @@ export function ExploreFiltersSheet({
     [isLocationSelectionTooBroad, draft.locations]
   );
 
-  // Live result count from the backend; null = unknown/loading (label falls back).
   const [matchCount, setMatchCount] = useState<number | null>(null);
-  // Monotonic request id; lets in-flight handlers detect when their result is stale.
   const requestIdRef = useRef<number>(0);
 
   useEffect(() => {
     if (!visible) {
-      // Invalidate any in-flight count fetch from the just-closed session and
-      // drop the now-meaningless count so reopening starts from the fallback
-      // label instead of flashing the discarded draft's count.
       requestIdRef.current++;
       setMatchCount(null);
       return;
     }
 
-    // Invalidate any in-flight count fetch as soon as the inputs change.
     const currentRequestId = ++requestIdRef.current;
     setMatchCount(null);
 
-    // A too-broad selection disables Apply anyway — skip the (potentially huge)
-    // token expansion and the request entirely.
     if (isLocationSelectionTooBroad(draft.locations)) return;
 
     const timer = setTimeout(async () => {
@@ -200,7 +175,6 @@ export function ExploreFiltersSheet({
 
         const response = await getEventsForLocations(params, draft.locations, expandLocationTokens);
 
-        // Discard if a newer count request was issued while this one was in flight.
         if (currentRequestId !== requestIdRef.current) return;
         setMatchCount(response.total);
       } catch (error) {

@@ -1,16 +1,6 @@
-/**
- * French (fr) Translation File
- *
- * Complete French translations for ProtestBase application.
- * Structure mirrors English translation file for consistency.
- */
-
 import { LocaleData } from '@/types/i18n.types';
 
 const fr: LocaleData = {
-  // ============================================
-  // Tabs - Bottom tab bar labels
-  // ============================================
   tabs: {
     home: 'Calendrier',
     explore: 'Explorer',
@@ -18,9 +8,6 @@ const fr: LocaleData = {
     more: 'Plus',
   },
 
-  // ============================================
-  // Maps - Map tab (events on a map)
-  // ============================================
   maps: {
     title: 'Carte',
     actionCount: {
@@ -48,9 +35,6 @@ const fr: LocaleData = {
     nearMe: 'Près de moi',
   },
 
-  // ============================================
-  // Home area - « Près de moi » sans GPS
-  // ============================================
   homeArea: {
     title: 'Ma zone',
     settingsRow: 'Ma zone',
@@ -61,9 +45,6 @@ const fr: LocaleData = {
       'Choisissez votre zone pour afficher d’abord les actions à proximité et y centrer la carte. Sans GPS : votre choix reste sur cet appareil.',
   },
 
-  // ============================================
-  // Filters - Filter screens and options
-  // ============================================
   filters: {
     title: 'Filtres',
     country: 'Pays',
@@ -85,9 +66,6 @@ const fr: LocaleData = {
     selectionTooBroad: 'Sélection trop large. Choisissez moins de zones ou des zones plus petites.',
   },
 
-  // ============================================
-  // Categories - Event categories
-  // ============================================
   categories: {
     protest: 'Manifestation',
     act: 'Action',
@@ -96,9 +74,6 @@ const fr: LocaleData = {
     strike: 'Grève',
   },
 
-  // ============================================
-  // Common - General UI elements
-  // ============================================
   common: {
     saving: 'Enregistrement…',
     publishing: 'Publication…',
@@ -150,9 +125,6 @@ const fr: LocaleData = {
     invalidDateError: "Date invalide. Impossible d'ajouter au calendrier.",
   },
 
-  // ============================================
-  // Connectivity - Offline awareness
-  // ============================================
   connectivity: {
     banner: 'Vous êtes hors ligne. Contenu enregistré affiché.',
     actionUnavailableOffline:
@@ -161,15 +133,10 @@ const fr: LocaleData = {
       "Impossible d'actualiser hors ligne. Les événements déjà chargés sont affichés.",
   },
 
-  // ============================================
-  // Template - Event template management
-  // ============================================
   template: {
-    // Titles
     createTitle: 'Nouveau modèle',
     editTitle: 'Modifier le modèle',
 
-    // Subtitles and descriptions
     createSubtitle:
       "Enregistrez les détails de votre événement comme modèle réutilisable pour accélérer la création d'événements futurs.",
     eventDetailsSection: "Détails de l'événement à enregistrer",
@@ -178,22 +145,18 @@ const fr: LocaleData = {
     imageHelper:
       "Ajoutez jusqu'à 5 images. Elles sont enregistrées avec ce modèle et ajoutées aux événements créés à partir de ce modèle",
 
-    // Field labels
     nameLabel: 'Nom du modèle *',
     descriptionLabel: 'Description du modèle (Facultatif)',
     namePlaceholder: 'ex. : Veillée mensuelle pour le logement',
     descriptionPlaceholder: 'À quoi sert ce modèle ?',
 
-    // Buttons
     saveButton: 'Enregistrer le modèle',
     deleteButton: 'Supprimer le modèle',
 
-    // Success messages
     createdSuccess: 'Modèle enregistré avec succès !',
     updatedSuccess: 'Modèle mis à jour avec succès !',
     deletedSuccess: 'Modèle supprimé avec succès !',
 
-    // Error messages
     nameMissing: 'Veuillez entrer un nom de modèle.',
     dataTooLong: 'Ce modèle est trop long pour être enregistré. Raccourcissez la description.',
     volunteerDescMissing: 'Veuillez décrire comment les bénévoles peuvent aider.',
@@ -207,17 +170,12 @@ const fr: LocaleData = {
     dateAsked: 'Date et heure',
     dateAskedHint: 'Vous les choisissez en utilisant le modèle',
 
-    // Delete confirmation
     deleteConfirmTitle: 'Supprimer le modèle',
     deleteConfirmMessage: 'Supprimer "{{name}}" définitivement ? Cette action est irréversible.',
 
-    // Loading states
     deleting: 'Suppression du modèle...',
   },
 
-  // ============================================
-  // Create Event Options
-  // ============================================
   createEventOptions: {
     startGroup: 'Commencer',
     templatesGroup: 'Vos modèles',
@@ -230,9 +188,6 @@ const fr: LocaleData = {
     templateSubtitle: "Partir des détails d'un événement enregistré",
   },
 
-  // ============================================
-  // Event Edit
-  // ============================================
   eventEdit: {
     title: "Modifier l'événement",
     successMessage: 'Événement modifié avec succès !',
@@ -244,14 +199,9 @@ const fr: LocaleData = {
       'Vous avez des modifications non enregistrées. Si vous quittez maintenant, elles seront perdues.',
     keepEditing: 'Continuer les modifications',
     discardConfirm: 'Abandonner',
-    // Under the date field of a date-only event. Picking a clock time is what
-    // turns it into a normal timed event — there is no toggle.
     allDayHint: 'Aucune heure de début. Choisissez une heure pour cet événement.',
   },
 
-  // ============================================
-  // Auth - Authentication & user access
-  // ============================================
   auth: {
     signIn: 'Connexion',
     signOut: 'Se déconnecter',
@@ -324,9 +274,6 @@ const fr: LocaleData = {
     migrationBannerAction: 'Réinitialiser le mot de passe',
   },
 
-  // ============================================
-  // Two-step verification: sign-in step, setup, step-up
-  // ============================================
   mfa: {
     challengeTitle: 'Validation en deux étapes',
     challengeIntro: "Saisissez le code à 6 chiffres de votre application d'authentification.",
@@ -498,9 +445,6 @@ const fr: LocaleData = {
     reauthExpired: 'Le délai est dépassé. Saisissez un nouveau code.',
   },
 
-  // ============================================
-  // Home - Calendar/saved events screen
-  // ============================================
   home: {
     refreshFailed: "Échec de l'actualisation",
     refreshFailedMessage:
@@ -536,9 +480,6 @@ const fr: LocaleData = {
     nextMonth: 'Mois suivant',
   },
 
-  // ============================================
-  // Explore - Event discovery screen
-  // ============================================
   explore: {
     searchPlaceholder: 'Rechercher une manifestation',
     noResults: 'Aucun événement trouvé',
@@ -561,17 +502,12 @@ const fr: LocaleData = {
       "Les organisateurs n'ont pas encore créé d'événements à venir. Revenez bientôt !",
   },
 
-  // ============================================
-  // More - Additional features hub
-  // ============================================
   more: {
-    // Section Headers
     resources: 'Ressources',
     account: 'Compte',
     settings: 'Paramètres',
     devTools: 'Outils de développement',
 
-    // Action Buttons
     createEvent: 'Créer un événement',
     createNewEvent: 'Créer un nouvel événement',
     myEvents: 'Mes événements',
@@ -588,7 +524,6 @@ const fr: LocaleData = {
     createFakeEventDev: 'Créer un faux événement (Dev)',
     creating: 'Création...',
 
-    // Organizer hub (More tab redesign)
     upcoming: 'À venir',
     past: 'Passés',
     drafts: 'Brouillons',
@@ -603,22 +538,16 @@ const fr: LocaleData = {
     logoutConfirmMessage: 'Vous déconnecter maintenant ?',
     versionLabel: 'ProtestBase v{{version}}',
 
-    // Alerts
     logoutError: 'Échec de la déconnexion. Veuillez réessayer.',
     privacyCenter: 'Centre de confidentialité',
   },
 
-  // ============================================
-  // Events - Event detail & actions
-  // ============================================
   events: {
-    // Event Detail Labels
     title: "Titre de l'événement",
     viewImage: "Voir l'image de l'événement",
     description: 'Description',
     date: 'Date',
     time: 'Heure',
-    // Shown instead of a clock time when the event is date-only (all_day).
     allDay: 'Toute la journée',
     location: 'Lieu',
     organizer: 'Organisateur',
@@ -631,7 +560,6 @@ const fr: LocaleData = {
     attention: 'Attention',
     moreInfo: "Plus d'infos",
 
-    // Actions
     save: 'Sauvegarder',
     saved: 'Sauvegardé',
     unsave: 'Retirer',
@@ -641,24 +569,20 @@ const fr: LocaleData = {
     getDirections: "Obtenir l'itinéraire",
     viewOnMap: 'Voir sur la carte',
 
-    // Confirmations
     saveSuccess: 'Événement sauvegardé dans votre calendrier',
     unsaveSuccess: 'Événement retiré de votre calendrier',
     reportSubmitted: 'Signalement soumis avec succès',
     eventSaved: 'Événement sauvegardé',
     eventUnsaved: 'Événement retiré',
 
-    // Delete
     deleteButton: "Supprimer l'événement",
     deleteConfirmTitle: "Supprimer l'événement",
     deleteConfirmMessage: 'Supprimer "{{name}}" définitivement ? Cette action est irréversible.',
     deleting: "Suppression de l'événement...",
 
-    // Badges & Labels
     views: 'Vues',
     helpWanted: 'Aide recherchée',
 
-    // Redesigned event detail — sticky bar
     saveEvent: 'Sauvegarder',
     savedEvent: 'Sauvegardé',
     directions: 'Itinéraire',
@@ -666,15 +590,12 @@ const fr: LocaleData = {
     editEvent: "Modifier l'événement",
     modifyPill: 'Modifier',
 
-    // Creator stats banner
     yourEvent: 'VOTRE ÉVÉNEMENT',
     viewCount: 'Vues',
     savesCount: 'Sauvegardes',
 
-    // Organizer row
     viewProfile: 'Voir le profil',
 
-    // Creator action sheet
     editDetails: 'Modifier les détails',
     editDetailsDesc: 'Titre, date, lieu, description',
     notifyParticipants: 'Notifier les participants',
@@ -685,7 +606,6 @@ const fr: LocaleData = {
     cancelEventDesc: 'Cette action est irréversible',
     comingSoon: 'Bientôt disponible',
 
-    // Cancellation / lifecycle banners
     cancelledBadge: 'Annulé',
     cancelledBanner: 'Cet événement a été annulé',
     cancelledReasonLabel: 'Raison',
@@ -699,13 +619,11 @@ const fr: LocaleData = {
     alreadyCancelled: 'Cet événement a déjà été annulé.',
     cancelError: "Impossible d'annuler l'événement. Veuillez réessayer.",
 
-    // Event detail loading
     detailNotFound: 'Événement introuvable. Il a pu être supprimé.',
     detailNetworkError:
       'Impossible de joindre le serveur. Vérifiez votre connexion internet et réessayez.',
     detailLoadError: "L'événement n'a pas pu être chargé. Veuillez réessayer.",
 
-    // Like
     likeEvent: "J'aime",
     likedEvent: 'Aimé',
     likesCount: "J'aime",
@@ -727,7 +645,6 @@ const fr: LocaleData = {
     report: 'Signaler cet organisateur',
     followComingSoon: 'Fonctionnalité bientôt disponible',
 
-    // Rich profile
     bio: 'À propos',
     noBio: 'Aucune description disponible pour le moment.',
     website: 'Site web',
@@ -738,23 +655,17 @@ const fr: LocaleData = {
     notFoundBody: "Elle a été supprimée, son profil n'est donc plus disponible.",
   },
 
-  // ============================================
-  // Create Event - Event creation form
-  // ============================================
   createEvent: {
-    // Organization Selection
     organization: 'Organisation',
     selectOrganization: 'Sélectionnez une organisation',
     organizationRequired: 'Veuillez sélectionner une organisation',
 
-    // Section Headers
     basicInformation: 'INFORMATIONS DE BASE',
     dateAndTime: 'DATE ET HEURE',
     locationSection: 'LIEU',
     additionalInfo: 'Informations supplémentaires',
     mediaAndAdditionalDetails: 'MÉDIAS ET DÉTAILS SUPPLÉMENTAIRES',
 
-    // Field Labels
     title: 'Titre',
     description: 'Description',
     category: 'Catégorie',
@@ -775,7 +686,6 @@ const fr: LocaleData = {
     volunteerRoles: 'Comment aider ?',
     disclaimer: 'Bon à savoir',
 
-    // Placeholders
     titlePlaceholder: "Titre de l'événement",
     descriptionPlaceholder: 'Quel est le sujet, qui devrait venir ?',
     selectCategory: 'Sélectionnez une catégorie',
@@ -794,7 +704,6 @@ const fr: LocaleData = {
     searchNoResults: 'Aucun résultat',
     searchMinLength: 'Saisissez au moins {{count}} caractères',
     streetAddressPlaceholder: 'Nom et numéro de rue',
-    // Address autocomplete
     addressSearchPlaceholder: 'Rechercher une adresse…',
     addressSearching: 'Recherche…',
     addressNoResults: 'Aucune adresse correspondante',
@@ -802,7 +711,6 @@ const fr: LocaleData = {
     addressUnavailable:
       'La recherche d’adresses est indisponible pour le moment. Vous pouvez quand même enregistrer.',
     clearStreetAddressAccessibilityLabel: 'Effacer l’adresse',
-    // Postal confirmation card (filled state)
     postalFilledFromAddress: 'Rempli automatiquement à partir de l’adresse',
     postalChange: 'Modifier',
     changePostalAccessibilityLabel: 'Modifier le code postal',
@@ -816,7 +724,6 @@ const fr: LocaleData = {
     disclaimerPlaceholder:
       "Informations de sécurité importantes, détails d'accessibilité, ce qu'il faut apporter...",
 
-    // Helper text
     categoryHelper: 'Aide les gens à découvrir votre événement grâce aux filtres',
     endTimeHelper: "Laissez vide si la durée de l'événement est flexible",
     locationHelper:
@@ -834,14 +741,11 @@ const fr: LocaleData = {
     disclaimerHelper:
       'Informations importantes que les participants doivent connaître (sécurité, accessibilité, exigences, etc.)',
 
-    // Checkbox labels
     needHelpCheckbox: 'Nous cherchons des bénévoles',
 
-    // Labels
     selected: 'Sélectionné',
     mainImageBadge: 'Principale',
 
-    // Validation Messages
     titleRequired: "Le titre de l'événement est obligatoire",
     descriptionRequired: 'La description est obligatoire',
     categoryRequired: 'Veuillez sélectionner une catégorie',
@@ -895,7 +799,6 @@ const fr: LocaleData = {
       other: "{{count}} points à corriger avant d'enregistrer",
     },
 
-    // Progress & Actions
     progressText: 'Champs obligatoires complétés',
     stillNeeded: 'Il manque : {{fields}}',
     allRequiredFilled: 'Tous les champs obligatoires sont remplis',
@@ -910,14 +813,11 @@ const fr: LocaleData = {
     creating: "Création de l'événement...",
     updating: "Mise à jour de l'événement...",
 
-    // Template
     templateError: 'Erreur de modèle',
     templateErrorMessage:
       'Impossible de charger les données du modèle. Vous pouvez continuer à créer votre événement depuis zéro.',
-    // Additional validation
     fillMandatoryFields: 'Veuillez remplir tous les champs obligatoires.',
     organizationsLoading: 'Veuillez attendre le chargement des organisations avant de soumettre.',
-    // Accessibility
     closeAccessibilityLabel: "Fermer l'écran de création d'événement",
     progressAccessibilityLabel: 'Progression du formulaire : {{percentage}}% complété',
     removeImageAccessibilityLabel: "Supprimer l'image sélectionnée",
@@ -928,7 +828,6 @@ const fr: LocaleData = {
     clearPostalCodeAccessibilityLabel: 'Effacer la sélection du code postal',
     clearCoOrganizersAccessibilityLabel: 'Effacer la sélection des coorganisateurs',
 
-    // Error messages for data loading
     postalCodeLoadError: 'Échec du chargement des codes postaux. Veuillez réessayer.',
     imagePickerError: "Échec de la sélection de l'image. Veuillez réessayer.",
     imageProcessingError: {
@@ -939,16 +838,11 @@ const fr: LocaleData = {
     maxImagesReached: "Vous pouvez ajouter jusqu'à {{max}} images.",
   },
 
-  // ============================================
-  // My Events - User's created events
-  // ============================================
   myEvents: {
-    // Tabs
     upcoming: 'À venir',
     past: 'Passés',
     all: 'Tous les événements',
 
-    // Empty States
     emptyUpcoming: 'Aucun événement à venir',
     emptyUpcomingMessage: "Vous n'avez pas encore créé d'événements à venir.",
     emptyPast: 'Aucun événement passé',
@@ -957,12 +851,10 @@ const fr: LocaleData = {
     emptyAllMessage:
       "Vous n'avez pas encore créé d'événements. Créez votre premier événement pour commencer !",
 
-    // List Headers
     listHeaderUpcoming: 'Vos événements à venir',
     listHeaderPast: 'Vos événements passés',
     listHeaderAll: 'Tous vos événements',
 
-    // Upcoming timeline (organizer redesign)
     today: "Aujourd'hui",
     nowLabel: 'Live',
     nextUp: 'À suivre',
@@ -975,8 +867,6 @@ const fr: LocaleData = {
       },
     },
     nextUpSimultaneous: '{{count}} événements à {{time}}',
-    // French keeps the noun singular after zero, but the default i18n-js
-    // pluralizer maps 0 to 'other' — the explicit 'zero' variant wins.
     eventCount: {
       zero: '{{count}} événement',
       one: '{{count}} événement',
@@ -992,14 +882,10 @@ const fr: LocaleData = {
     emptyUpcomingHelp: "Les événements que vous publiez apparaîtront ici jusqu'à leur fin.",
     viewPastEvents: 'Voir les événements passés',
 
-    // Subtitles
     eventsScheduled: '{{count}} événements programmés',
     completedEvents: '{{count}} événements terminés',
   },
 
-  // ============================================
-  // Templates - Event template management
-  // ============================================
   templates: {
     editTemplate: 'Modifier le modèle',
     deleteTemplate: 'Supprimer le modèle',
@@ -1008,7 +894,6 @@ const fr: LocaleData = {
     loadError: 'Échec du chargement des modèles',
     loadingTemplate: 'Chargement du modèle...',
 
-    // Launchpad redesign (June 2026)
     subtitle: 'Créez un nouvel événement en quelques secondes',
     newTemplateTile: 'Nouveau modèle',
     newTemplateTileSub: 'Des détails enregistrés une fois, réutilisés à chaque fois',
@@ -1024,9 +909,6 @@ const fr: LocaleData = {
     hintEmpty: 'Utiliser un événement passé crée automatiquement un modèle.',
   },
 
-  // ============================================
-  // Account - Account management
-  // ============================================
   account: {
     title: 'Détails du compte',
     fullName: 'Nom complet',
@@ -1036,14 +918,12 @@ const fr: LocaleData = {
     verified: 'Vérifié',
     unverified: 'Non vérifié',
 
-    // Organization & Role
     organization: 'Organisation',
     role: 'Rôle',
     roleOwner: 'Propriétaire',
     roleMember: 'Membre',
     roleAdmin: 'Administrateur',
 
-    // Delete Account
     deleteTitle: 'Supprimer mon compte',
     deleteWarning: 'La suppression de votre compte entraînera :',
     deleteWarningItems: {
@@ -1075,9 +955,6 @@ const fr: LocaleData = {
     deleteSuccess: 'Compte supprimé avec succès',
   },
 
-  // ============================================
-  // Errors - Error messages
-  // ============================================
   errors: {
     generic: "Une erreur s'est produite. Veuillez réessayer.",
     network: 'Erreur réseau. Veuillez vérifier votre connexion internet.',
@@ -1104,9 +981,6 @@ const fr: LocaleData = {
     },
   },
 
-  // ============================================
-  // Alerts - Success/error alerts for operations
-  // ============================================
   alerts: {
     eventCreated: 'Événement créé avec succès !',
     eventUpdated: 'Événement mis à jour avec succès !',
@@ -1124,9 +998,6 @@ const fr: LocaleData = {
     feedbackFormOpenError: "Échec de l'ouverture du formulaire de feedback",
   },
 
-  // ============================================
-  // Calendar - Calendar integration
-  // ============================================
   calendar: {
     permissionsNotGranted: 'Autorisations du calendrier requises',
     permissionsMessage:
@@ -1137,9 +1008,6 @@ const fr: LocaleData = {
     eventSaved: 'Événement enregistré avec succès !',
   },
 
-  // ============================================
-  // Help - Help needed section
-  // ============================================
   help: {
     title: 'Aide Recherchée',
     subtitle: "L'organisateur recherche des bénévoles pour aider avec cet événement",
@@ -1150,9 +1018,6 @@ const fr: LocaleData = {
     gotIt: "J'ai compris",
   },
 
-  // ============================================
-  // Notifications - Saved-event day-of reminders
-  // ============================================
   notifications: {
     channelName: 'Événements sauvegardés',
     actions: {
@@ -1181,9 +1046,6 @@ const fr: LocaleData = {
     permissionNotice: 'Activez les notifications pour être prévenu·e le jour J',
   },
 
-  // ============================================
-  // Search - Search functionality
-  // ============================================
   search: {
     placeholder: 'Rechercher des événements...',
     noResults: 'Aucun résultat trouvé',
@@ -1191,9 +1053,6 @@ const fr: LocaleData = {
     clearRecent: 'Effacer les récents',
   },
 
-  // ============================================
-  // Session - Session management
-  // ============================================
   session: {
     expired: 'Session expirée',
     expiredMessage: 'Votre session a expiré. Veuillez vous reconnecter pour continuer.',
@@ -1212,9 +1071,6 @@ const fr: LocaleData = {
       "Ce compte a été désactivé, vous avez donc été déconnecté. Vous pouvez continuer à utiliser ProtestBase en tant qu'invité. Si vous pensez qu'il s'agit d'une erreur, contactez ProtestBase.",
   },
 
-  // ============================================
-  // About - About ProtestBase
-  // ============================================
   about: {
     thankYou: "Merci d'avoir téléchargé ProtestBase, le calendrier des manifestations !",
     appDescription: 'ProtestBase est une application de calendrier conçue pour aider :',
@@ -1245,9 +1101,6 @@ const fr: LocaleData = {
       "Ensemble, nous pouvons créer un outil qui soutient les manifestations, favorise la communauté et défend nos droits et valeurs démocratiques. Merci de faire partie de la communauté ProtestBase. Rendons l'action collective plus accessible et percutante !",
   },
 
-  // ============================================
-  // Report - Report event functionality
-  // ============================================
   report: {
     title: "Signaler l'événement",
     description:
@@ -1259,9 +1112,6 @@ const fr: LocaleData = {
       'Cette fonctionnalité est actuellement en construction. Veuillez revenir plus tard.',
   },
 
-  // ============================================
-  // Version - App version management
-  // ============================================
   integrity: {
     blocked: {
       title: "ProtestBase ne peut pas s'ouvrir pour le moment",
@@ -1310,9 +1160,6 @@ const fr: LocaleData = {
     },
   },
 
-  // ============================================
-  // Form - Form validation & messages
-  // ============================================
   form: {
     required: 'Ce champ est obligatoire',
     optional: 'Optionnel',
@@ -1322,9 +1169,6 @@ const fr: LocaleData = {
     selectOption: 'Veuillez sélectionner une option',
   },
 
-  // ============================================
-  // Become Organizer - Organizer application
-  // ============================================
   becomeOrganizer: {
     title: 'Devenir organisateur',
     descriptionStart:
@@ -1334,20 +1178,15 @@ const fr: LocaleData = {
     createEventRequirement: "Vous devez faire partie d'une organisation pour créer des événements.",
   },
 
-  // ============================================
-  // Terms and Conditions
-  // ============================================
   termsAndConditions: {
     title: 'Conditions générales de ProtestBase',
     lastUpdated: 'Dernière mise à jour : 8 novembre 2026',
 
-    // Introduction
     intro1:
       "Bienvenue sur ProtestBase ! Nous sommes ravis de vous accueillir. Ces Conditions Générales (« Conditions ») régissent votre utilisation de ProtestBase, une application de calendrier de manifestations. L'application est conçue pour vous aider à trouver facilement des manifestations et les organisations qui les organisent. En utilisant l'Application, vous acceptez ces Conditions. Si vous n'êtes pas d'accord, veuillez vous abstenir d'utiliser l'Application.",
     intro2:
       "Notre mission est de soutenir les manifestations pacifiques et l'action collective, et nous nous engageons à créer un espace sûr, accueillant et convivial pour tous. En avant !",
 
-    // Section 1: Acceptance of Terms
     section1Title: '1. Acceptation des conditions',
     section1Intro:
       'En utilisant ProtestBase, vous confirmez que vous remplissez les conditions suivantes :',
@@ -1356,7 +1195,6 @@ const fr: LocaleData = {
     section1Bullet2:
       "Si vous créez un compte en tant qu'organisation, vous avez au moins 18 ans et avez l'autorité légale et la permission de représenter votre organisation.",
 
-    // Section 2: Your Rights as an EU Citizen
     section2Title: "2. Vos droits en tant que citoyen de l'UE",
     section2Intro:
       "Chez ProtestBase, nous soutenons fermement le droit démocratique de manifester. En tant que citoyen de l'UE, vous êtes protégé par les droits suivants en vertu de la Charte des droits fondamentaux de l'UE :",
@@ -1369,7 +1207,6 @@ const fr: LocaleData = {
     section2Conclusion:
       "ProtestBase est conçu pour soutenir ces droits en aidant les utilisateurs à trouver et participer à des manifestations pacifiques. Nous croyons au pouvoir de l'action collective et nous efforçons de rendre la manifestation accessible à tous.",
 
-    // Section 3: For Users (Without Log-In)
     section3Title: '3. Pour les utilisateurs (sans connexion)',
     section3Intro:
       "Si vous utilisez ProtestBase en tant qu'invité (sans vous connecter), voici ce que vous devez savoir :",
@@ -1390,7 +1227,6 @@ const fr: LocaleData = {
     section3_3Bullet2:
       'Il vous incombe de vous assurer que votre participation à toute manifestation est légale et sûre pour vous et pour les personnes qui vous entourent.',
 
-    // Section 4: For Organisations (With Log-In)
     section4Title: '4. Pour les organisations (avec connexion)',
     section4Intro:
       "Si vous êtes une organisation utilisant ProtestBase pour promouvoir vos événements, voici ce qui s'applique à vous :",
@@ -1425,7 +1261,6 @@ const fr: LocaleData = {
     section4_4Nested3:
       'Prendre des mesures pour minimiser les risques et assurer un environnement pacifique.',
 
-    // Section 5: Disclaimer of Responsibility
     section5Title: '5. Exclusion de responsabilité',
     section5Intro:
       'ProtestBase est une plateforme pour découvrir et promouvoir des manifestations, mais nous ne pouvons être tenus responsables de :',
@@ -1435,7 +1270,6 @@ const fr: LocaleData = {
     section5Bullet3: "L'exactitude ou la légalité des événements répertoriés dans l'Application.",
     section5Conclusion: 'En utilisant ProtestBase, vous reconnaissez et acceptez ces limitations.',
 
-    // Section 6: Safety First
     section6Title: '6. La sécurité avant tout',
     section6Intro:
       'Nous nous soucions profondément de la sécurité des manifestants. Bien que nous ne puissions pas contrôler ce qui se passe lors des événements, nous encourageons les organisateurs et les participants à :',
@@ -1443,37 +1277,27 @@ const fr: LocaleData = {
     section6Bullet2: 'Respecter les lois et réglementations locales.',
     section6Bullet3: 'Veiller les uns sur les autres et agir de manière responsable.',
 
-    // Section 7: Changes to These Terms
     section7Title: '7. Modifications de ces conditions',
     section7Text:
       "Nous pouvons mettre à jour ces Conditions de temps en temps. Si nous apportons des modifications significatives, nous vous en informerons via l'Application ou par courriel. Votre utilisation continue de ProtestBase après l'entrée en vigueur des modifications signifie que vous acceptez les Conditions mises à jour.",
 
-    // Section 8: Governing Law
     section8Title: '8. Droit applicable',
     section8Text:
       "Ces Conditions sont régies par les lois de l'Union européenne et de la Belgique. Tout litige découlant de ces Conditions sera résolu devant les tribunaux de Belgique.",
 
-    // Section 9: Contact Us
     section9Title: '9. Nous contacter',
     section9Intro: "Si vous avez des questions ou besoin d'assistance, veuillez nous contacter à :",
 
-    // Conclusion
     conclusion:
       "Merci d'utiliser ProtestBase ! Ensemble, nous pouvons rendre l'action collective plus accessible, pacifique et impactante.",
   },
 
-  // ============================================
-  // Not Found - 404 screen
-  // ============================================
   notFound: {
     headerTitle: 'Oups !',
     title: "Cette page n'existe pas.",
     goHome: "Retour à l'accueil !",
   },
 
-  // ============================================
-  // Draft - Event draft management
-  // ============================================
   draft: {
     replaceTitle: 'Remplacer votre événement inachevé ?',
     replaceMessage:
@@ -1498,10 +1322,6 @@ const fr: LocaleData = {
       "Votre brouillon n'a pas pu être enregistré automatiquement. Vos modifications pourraient être perdues si vous quittez cet écran. Veuillez essayer d'enregistrer manuellement ou vérifier le stockage de votre appareil.",
   },
 
-  // ============================================
-  // Drafts - Backend draft events (save-now-publish-later).
-  // NOTE: distinct from the `draft` namespace above (local form-autosave).
-  // ============================================
   drafts: {
     editTitle: 'Modifier le brouillon',
     saveAsDraft: 'Enregistrer comme brouillon',
@@ -1521,14 +1341,11 @@ const fr: LocaleData = {
     deleteConfirmMessage:
       'Ce brouillon sera définitivement supprimé. Cette action est irréversible.',
 
-    // Drafts list redesign (June 2026)
     draftCount: {
       zero: '{{count}} brouillon',
       one: '{{count}} brouillon',
       other: '{{count}} brouillons',
     },
-    // Plural object: the adjective agrees with the draft count ("1 brouillon ·
-    // visible…" / "2 brouillons · visibles…"); en/nl are number-invariant.
     onlyVisibleToYou: {
       one: 'visible uniquement par vous',
       other: 'visibles uniquement par vous',
@@ -1557,7 +1374,6 @@ const fr: LocaleData = {
     emptyHelp:
       'Commencez à créer un événement et enregistrez ce brouillon pour le terminer plus tard.',
 
-    // Filtres côté serveur + origine du brouillon (août 2026)
     searchPlaceholder: 'Rechercher parmi {{count}} brouillons',
     sourceManual: 'Manuel',
     sourceAutomation: 'Automatisation',
@@ -1572,7 +1388,6 @@ const fr: LocaleData = {
     clearFilters: 'Effacer les filtres',
     alreadyPublished: 'Déjà publié ailleurs',
 
-    // Refonte de la liste des brouillons (août 2026)
     filterAll: 'Tous {{count}}',
     filterReady: 'Prêts {{count}}',
     filterPastDate: 'Date passée {{count}}',
@@ -1609,7 +1424,6 @@ const fr: LocaleData = {
     accessibilityRowHint: "Ouvre l'éditeur. Actions : publier, supprimer.",
     accessibilityRowHintNotReady: "Ouvre l'éditeur. Action : supprimer.",
 
-    // Mode tri
     triageTitle: 'FILE DE TRI',
     triageHeadline: '{{count}} brouillons à décider',
     triageHelper: '{{past}} ont une date passée. {{ready}} sont prêts à partir.',
@@ -1647,9 +1461,6 @@ const fr: LocaleData = {
     queueRemaining: '{{count}} brouillons restants dans votre liste.',
   },
 
-  // ============================================
-  // Duplicates - garde anti-doublon du backend (409 DUPLICATE_EVENT)
-  // ============================================
   duplicates: {
     createTitle: 'Cet événement ressemble à un événement existant',
     publishTitle: 'Ce brouillon ressemble à un événement existant',
@@ -1681,9 +1492,6 @@ const fr: LocaleData = {
     accessibilityOpen: 'Ouvrir « {{title}} »',
   },
 
-  // ============================================
-  // Series - recurring events
-  // ============================================
   series: {
     repeat: {
       label: 'Répétition',
@@ -1893,9 +1701,6 @@ const fr: LocaleData = {
     },
   },
 
-  // ============================================
-  // Share - Event sharing
-  // ============================================
   share: {
     cta: 'Rejoignez cet événement sur ProtestBase !',
     errorTitle: 'Erreur',
@@ -1903,44 +1708,34 @@ const fr: LocaleData = {
     shareFailed: "Échec du partage de l'événement. Veuillez réessayer.",
   },
 
-  // ============================================
-  // Privacy Center - Privacy transparency screen
-  // ============================================
   privacyCenter: {
-    // Header
     title: 'Ta vie privée, protégée',
     subtitle:
       "Pour nous, la vie privée c'est un droit, pas une option. Voici comment on protège la tienne.",
 
-    // What we don't collect section
     notCollectedTitle: "Ce qu'on ne collecte pas",
     noIpAddresses: 'Adresses IP : on ne trace pas ta connexion',
     noTrackingCookies: 'Cookies de tracking : zéro analytics, zéro fingerprinting',
     noPersonalData: 'Données perso : pas besoin de compte',
     noBehavioralData: 'Données comportementales : on sait pas ce que tu regardes ou sauvegardes',
 
-    // What stays on device section
     onDeviceTitle: 'Ce qui reste sur ton gsm',
     onDeviceDescription:
       'Quand tu sauvegardes un événement ou définis tes préférences, tout reste sur ton gsm. On voit rien, on stocke rien, on synchronise rien.',
     viewCounterNote: 'Le compteur de vues ? Complètement anonyme, aucune info sur toi.',
 
-    // Where we operate section
     locationTitle: 'Où on opère',
     locationDescription:
       'Nos serveurs sont situés en Europe et sont entièrement conformes au RGPD.',
 
-    // Transparency section
     transparencyTitle: 'Transparence',
     transparencyDescription:
       'Notre code source est publiquement disponible, comme ça tu peux le vérifier sans nous croire sur parole. Fais confiance, mais vérifie.',
 
-    // For organizations section
     forOrgsTitle: 'Pour les orgas',
     forOrgsDescription:
       "Si t'as un compte orga pour gérer des events, on garde trace de tes connexions (sécu de base). Tout ce qui précède s'applique aux utilisateurs sans compte.",
 
-    // Permissions section
     permissionsTitle: "Autorisations de l'appli",
     permissionsDescription:
       "ProtestBase demande des autorisations uniquement quand c'est nécessaire :",
@@ -1951,7 +1746,6 @@ const fr: LocaleData = {
     notificationsPermission: 'Notifications',
     notificationsDescription: 'Pour te rappeler le jour J des events que tu as enregistrés',
 
-    // Permission status labels
     statusGranted: 'Autorisé',
     statusDenied: 'Refusé',
     statusUndetermined: 'Pas encore demandé',
@@ -1959,9 +1753,6 @@ const fr: LocaleData = {
     manageAllPermissions: 'Gérer les autorisations dans les Réglages',
   },
 
-  // ============================================
-  // Privacy Info Modal - Saved events privacy info
-  // ============================================
   privacyInfo: {
     title: 'Votre vie privée compte',
     subtitle: 'Voici comment nous protégeons vos données lorsque vous sauvegardez des événements',
@@ -1978,9 +1769,6 @@ const fr: LocaleData = {
     closeAccessibility: 'Fermer les informations de confidentialité',
   },
 
-  // ============================================
-  // Permissions - Pre-permission dialogs
-  // ============================================
   permissions: {
     calendarPreTitle: 'Ajouter au calendrier',
     calendarPreMessage:
@@ -1992,17 +1780,12 @@ const fr: LocaleData = {
     notNow: 'Pas maintenant',
   },
 
-  // ============================================
-  // Weather - "Protest forecast" card on event detail
-  // ============================================
   weather: {
     title: 'Météo de la manif',
     mayChange: 'Peut encore changer',
     updatedHoursAgo: 'Mis à jour il y a {{count}} h',
-    // Open-Meteo's CC BY 4.0 terms require a link wherever their data is shown.
     attribution: "D'après les données d'Open-Meteo",
     attributionLinkA11y: 'Ouvrir le site Open-Meteo',
-    // Shown only when the forecast does not cover the whole event.
     windowFromNow: 'De maintenant à {{time}}',
     windowForDay: 'Prévisions pour {{day}}',
     metrics: {
@@ -2026,9 +1809,6 @@ const fr: LocaleData = {
       thunder: 'Orages',
       unknown: 'Prévisions',
     },
-    // Never discourage attending or imply safety. Informal Belgian French
-    // throughout ("tu", dracher, fort chaud, GSM…). Keys ending in _N are
-    // alternative wordings of one situation; the card shows one per event.
     tips: {
       thunder: 'Orages possibles. Garde un œil sur les infos des organisateur·ices.',
       thunder_rain_1: 'Orage et pluie : prends un imperméable ou un poncho.',
@@ -2186,6 +1966,5 @@ const fr: LocaleData = {
   },
 };
 
-// Export as default and named export
 export default fr;
 export { fr };

@@ -1,4 +1,3 @@
-// Mock dependencies before imports
 jest.mock('@/services/api', () => ({
   __esModule: true,
   default: {
@@ -192,7 +191,6 @@ describe('weather.service', () => {
       expect(await getEventWeather('event-1', { fingerprint: FP })).not.toBeNull();
       expect(mockApi.get).toHaveBeenCalledTimes(1);
 
-      // The organizer moved the event: the old answer must not be shown.
       respondWith({ success: true, data: withoutForecast('too_early', null) });
       expect(await getEventWeather('event-1', { fingerprint: 'moved|end|50.85|4.35' })).toBeNull();
       expect(mockApi.get).toHaveBeenCalledTimes(2);
@@ -300,7 +298,6 @@ describe('weather.service', () => {
         days: [day],
       });
 
-      // …but not for a different window or pin.
       mockApi.get.mockRejectedValueOnce(new AxiosError('Network Error', 'ERR_NETWORK'));
       expect(await getEventWeather('event-1', { fingerprint: 'moved' })).toBeNull();
     });

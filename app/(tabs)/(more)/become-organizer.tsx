@@ -16,7 +16,6 @@ export default function BecomeOrganizerScreen() {
   const colorScheme = useColorScheme();
   const themeColors = getThemeColors(colorScheme);
 
-  // Determine if user was redirected from create-event or create-template
   const isRedirected = params.from === 'create-event' || params.from === 'create-template';
 
   return (

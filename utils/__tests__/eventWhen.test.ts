@@ -16,7 +16,6 @@ import {
   whereSummary,
 } from '@/utils/eventWhen';
 
-// 14:00 to 16:00 in Brussels on Saturday 14 November 2026 (winter time, UTC+1).
 const dates = { start_time: '2026-11-14T13:00:00.000Z', end_time: '2026-11-14T15:00:00.000Z' };
 
 describe('moveStart', () => {
@@ -34,7 +33,6 @@ describe('moveStart', () => {
 
 describe('moveToDay', () => {
   it('keeps the Brussels time across a clock change', () => {
-    // 28 June is summer time: 14:00 in Brussels is 12:00 UTC.
     expect(moveToDay({ ...dates, end_time: '' }, '2026-06-28').start_time).toBe(
       '2026-06-28T12:00:00.000Z'
     );

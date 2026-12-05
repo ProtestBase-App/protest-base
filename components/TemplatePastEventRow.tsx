@@ -13,14 +13,9 @@ import { getThemeColors } from '@/utils/themeColors';
 
 export interface TemplatePastEventRowProps {
   event: PastEventForTemplate;
-  /** "Use": opens Create Event filled in from this event. */
   onUse: () => void;
 }
 
-/**
- * Compact "reuse a past event" row: history-icon category tile, single-line
- * title, date · location meta, and a ghost Use pill.
- */
 export default function TemplatePastEventRow({ event, onUse }: TemplatePastEventRowProps) {
   const colorScheme = useColorScheme();
   const themeColors = getThemeColors(colorScheme);

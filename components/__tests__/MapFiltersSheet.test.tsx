@@ -258,7 +258,6 @@ describe('MapFiltersSheet', () => {
 
   describe('Country selection scopes postal codes', () => {
     it('prunes out-of-country postal tokens and sets country when a country chip is tapped', () => {
-      // Arrange — one Belgian event and one Dutch event, each with a postal code.
       const belgianEvent = createMockEvent({
         country: 'belgium',
         postal_code: '1000',
@@ -270,7 +269,6 @@ describe('MapFiltersSheet', () => {
         start_time: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
       });
 
-      // Token format: `${canonical country}:${postal_code}` (countryOfPostalToken / postalTokenForEvent)
       const belgiumToken = 'belgium:1000';
       const netherlandsToken = 'netherlands:1234';
 
@@ -290,13 +288,10 @@ describe('MapFiltersSheet', () => {
         />
       );
 
-      // Act — tap the Belgium country chip (label comes from countries.ts en label, not an i18n key)
       fireEvent.press(getByLabelText('Belgium'));
 
-      // Apply the draft
       fireEvent.press(getByText('maps.filterApplyCount'));
 
-      // Assert — only the belgium token survives; netherlands token was pruned
       expect(onApply).toHaveBeenCalledTimes(1);
       expect(onApply).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -347,11 +342,9 @@ describe('MapFiltersSheet', () => {
         <MapFiltersSheet {...defaultProps} onApply={onApply} />
       );
 
-      // Edit the draft, then close without applying.
       fireEvent.press(getByText('categories.protest'));
       rerender(<MapFiltersSheet {...defaultProps} visible={false} onApply={onApply} />);
 
-      // Reopen and apply immediately — the draft must be back to the defaults.
       rerender(<MapFiltersSheet {...defaultProps} visible={true} onApply={onApply} />);
       fireEvent.press(getByText('maps.filterApplyCount'));
 

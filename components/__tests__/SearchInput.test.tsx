@@ -53,10 +53,8 @@ describe('SearchInput', () => {
 
       fireEvent.changeText(screen.getByPlaceholderText('explore.searchPlaceholder'), 'climate');
 
-      // Should not be called yet
       expect(onSearch).not.toHaveBeenCalled();
 
-      // Advance past debounce delay
       act(() => {
         jest.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
       });
@@ -97,7 +95,6 @@ describe('SearchInput', () => {
 
       fireEvent.changeText(input, 'cli');
 
-      // Should not have been called yet for any intermediate values
       expect(onSearch).not.toHaveBeenCalledWith('c');
       expect(onSearch).not.toHaveBeenCalledWith('cl');
 
@@ -128,9 +125,6 @@ describe('SearchInput', () => {
 
       fireEvent.changeText(input, 'rally');
 
-      // There should be a touchable for the search icon
-      // The search icon is a TouchableOpacity wrapping the magnifyingglass icon
-      // Since we can't easily find it by icon, let's trigger submit
       fireEvent(input, 'submitEditing');
       expect(onSearch).toHaveBeenCalledWith('rally');
     });
@@ -186,7 +180,6 @@ describe('SearchInput', () => {
       const input = screen.getByPlaceholderText('explore.searchPlaceholder');
       fireEvent.changeText(input, 'brussels');
 
-      // Trigger immediate search via keyboard submit
       fireEvent(input, 'submitEditing');
 
       expect(onSearch).toHaveBeenCalledWith('brussels');
@@ -198,13 +191,11 @@ describe('SearchInput', () => {
       const input = screen.getByPlaceholderText('explore.searchPlaceholder');
 
       fireEvent.changeText(input, 'climate');
-      // Submit immediately without waiting for debounce
       fireEvent(input, 'submitEditing');
 
       expect(onSearch).toHaveBeenCalledTimes(1);
       expect(onSearch).toHaveBeenCalledWith('climate');
 
-      // Advance timers — the debounce was cleared so no second call should fire
       act(() => {
         jest.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
       });
@@ -246,9 +237,6 @@ describe('SearchInput', () => {
       const input = screen.getByPlaceholderText('explore.searchPlaceholder');
       fireEvent.changeText(input, 'test query');
 
-      // handleSearch is shared by both the icon TouchableOpacity and submitEditing.
-      // We test the shared path via submitEditing since the icon's TouchableOpacity
-      // lacks a testID and getAllByRole('button') is unreliable for RN TouchableOpacity.
       fireEvent(input, 'submitEditing');
 
       expect(onSearch).toHaveBeenCalledWith('test query');

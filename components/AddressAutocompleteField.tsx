@@ -26,52 +26,23 @@ import {
 } from '@/services/address.service';
 import { t } from '@/utils/i18n';
 
-/** Minimum characters before the endpoint is called (matches the backend's ≥3 rule). */
 const MIN_QUERY_LENGTH = 3;
-/** Max suggestions the backend returns; we render them as plain rows (no virtualization). */
 const MAX_VISIBLE_RESULTS = 8;
-/**
- * Blur is reported to the keyboard host on this delay so a tap on a suggestion
- * row lands before the reserved band collapses (mirrors SheetSearchMultiSelect).
- */
 const BLUR_SIGNAL_DELAY_MS = 120;
 
 type SearchStatus = 'idle' | 'searching' | 'no_results' | 'error' | 'unavailable';
 
 export interface AddressAutocompleteFieldProps {
-  /** The accepted street address (i.e. `form.street_address`). Source of truth. */
   value: string;
-  /** Mapped country code; `null` when no country is selected (field inert). */
   countryCode: AddressCountryCode | null;
-  /** Language hint passed to the endpoint. */
   lang?: AddressLang;
-  /**
-   * Selected postcode, forwarded to the endpoint as a search hint that scopes/biases
-   * results and kills cross-town street-name collisions. Omit when none is selected.
-   */
   postalCode?: string;
-  /** Fired when the user taps a suggestion — the parent commits it to form state. */
   onSelect: (suggestion: AddressSuggestion) => void;
-  /** Fired when the user clears the field — the parent should reset `street_address`. */
   onClear: () => void;
-  /**
-   * Fired when the user edits the field text, i.e. the displayed query diverges
-   * from the accepted suggestion. Lets the parent release any lock tied to that
-   * suggestion (e.g. re-enable manual postal-code picking). Not fired by the
-   * upstream re-sync (loads/country changes) or by selecting a suggestion.
-   */
   onEdit?: () => void;
-  /**
-   * Focus/blur signal for a keyboard-aware host (FormScreenScaffold's
-   * setDropdownFocused) to reserve room below the input so the suggestion list
-   * renders above the keyboard. Blur fires on a short delay — and on unmount
-   * while focused — so the reserved band is always released, never collapsed
-   * out from under a row the user is mid-tap on.
-   */
   onFocusChange?: (focused: boolean) => void;
   title: string;
   placeholder: string;
-  /** Localized copy for the transient states. */
   searchingText: string;
   noResultsText: string;
   errorText: string;
@@ -81,19 +52,6 @@ export interface AddressAutocompleteFieldProps {
   otherStyles?: StyleProp<ViewStyle>;
 }
 
-/**
- * Suggestion-only street-address input.
- *
- * Anti-corruption model (the whole point of the feature): typing never commits
- * a value — `value`/`form.street_address` only ever holds a string derived from a
- * chosen suggestion. The TextInput is backed by a local `query` + `dirty` flag;
- * `onSelect` is the only path that writes the address upstream.
- *
- * The reset effect (keyed on `value`) re-syncs the display whenever the accepted
- * value changes underneath us — legacy/draft loads that populate the field after
- * an async fetch, and country-change clears — so pending typed text can never
- * survive into a save and a legacy address is never wiped.
- */
 export default function AddressAutocompleteField({
   value,
   countryCode,
@@ -122,12 +80,8 @@ export default function AddressAutocompleteField({
   const [status, setStatus] = useState<SearchStatus>('idle');
   const [isFocused, setIsFocused] = useState(false);
 
-  // Monotonic request id — only the latest in-flight search may write state.
   const seqRef = useRef(0);
-  // Pending delayed-blur signal to the keyboard host.
   const blurTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Latest-refs so the unmount cleanup releases the host's reserved headroom
-  // (e.g. country deselected while typing) without re-running on prop churn.
   const onFocusChangeRef = useRef(onFocusChange);
   const isFocusedRef = useRef(false);
   useEffect(() => {
@@ -160,18 +114,14 @@ export default function AddressAutocompleteField({
 
   const debouncedQuery = useDebouncedValue(query, 300);
 
-  // Re-sync the display to the accepted value whenever it changes upstream.
-  // Idempotent on our own select-write; clears pending text on country-change.
   useEffect(() => {
     setQuery(value);
     setDirty(false);
     setResults([]);
     setStatus('idle');
-    seqRef.current++; // invalidate any in-flight search
+    seqRef.current++;
   }, [value]);
 
-  // Debounced search — only when the user is actively editing (`dirty`), a
-  // country is selected, and the query meets the length floor.
   useEffect(() => {
     const trimmed = debouncedQuery.trim();
     if (!dirty || !countryCode || trimmed.length < MIN_QUERY_LENGTH) {
@@ -188,15 +138,11 @@ export default function AddressAutocompleteField({
     void (async () => {
       try {
         const data = await searchAddress(trimmed, countryCode, lang, postalCode, controller.signal);
-        if (seq !== seqRef.current) return; // a newer search superseded this one
+        if (seq !== seqRef.current) return;
         setResults(data);
         setStatus(data.length === 0 ? 'no_results' : 'idle');
       } catch (err) {
-        // The sequence guard is the single source of truth for staleness: any
-        // abort happens via this effect's cleanup, which re-runs the effect and
-        // bumps `seqRef`, so a superseded request fails this check.
         if (seq !== seqRef.current) return;
-        // Ignore an intentional cancellation that somehow reached us as current.
         const e = err as { code?: string; name?: string };
         if (e?.code === 'ERR_CANCELED' || e?.name === 'CanceledError' || e?.name === 'AbortError') {
           return;
@@ -213,14 +159,12 @@ export default function AddressAutocompleteField({
   const handleChangeText = (text: string) => {
     setQuery(text);
     setDirty(true);
-    // The text now diverges from any accepted suggestion — let the parent unlock
-    // fields derived from it. Idempotent: the parent just clears a flag.
     onEdit?.();
   };
 
   const handleSelect = (suggestion: AddressSuggestion) => {
     Keyboard.dismiss();
-    seqRef.current++; // drop any in-flight results
+    seqRef.current++;
     setQuery(suggestion.street_address);
     setDirty(false);
     setResults([]);
@@ -299,10 +243,6 @@ export default function AddressAutocompleteField({
             { backgroundColor: themeColors.cardBackground, borderColor: themeColors.inputBorder },
           ]}
         >
-          {/* Capped to the host's reserved keyboard headroom and internally
-              scrollable so every row stays reachable above the keyboard.
-              Nested scroll views don't inherit the parent's tap handling, and
-              Android needs nestedScrollEnabled to scroll inside the form. */}
           <ScrollView
             style={styles.resultsScroll}
             keyboardShouldPersistTaps="handled"
@@ -392,7 +332,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   resultsScroll: {
-    // The list must fit inside the band the scaffold clears above the keyboard.
     maxHeight: DROPDOWN_HEADROOM,
   },
   resultRow: {

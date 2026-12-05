@@ -23,10 +23,6 @@ import {
   SavedEntry,
 } from '../localStorageService';
 
-// ============================================================================
-// Stateful in-memory SecureStore mock (overrides the global jest.setup mock).
-// ============================================================================
-
 let secureStoreMem: Map<string, string>;
 
 beforeEach(() => {
@@ -50,10 +46,6 @@ beforeEach(() => {
 });
 
 const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
-
-// ============================================================================
-// Saved events (entry-based, encrypted)
-// ============================================================================
 
 describe('saveEventIdLocally', () => {
   it('writes a new entry to SecureStore with the provided endsAt', async () => {
@@ -167,10 +159,6 @@ describe('clearSavedEventIdsLocally', () => {
   });
 });
 
-// ============================================================================
-// Migration from legacy AsyncStorage
-// ============================================================================
-
 describe('legacy AsyncStorage → SecureStore migration', () => {
   it('migrates legacy savedEventIds (string[]) and upgrades to SavedEntry[]', async () => {
     (AsyncStorage.getItem as jest.Mock).mockImplementation(async (key: string) => {
@@ -183,16 +171,13 @@ describe('legacy AsyncStorage → SecureStore migration', () => {
     const after = Date.now();
 
     expect(entries.map((e) => e.id)).toEqual(['evt-a', 'evt-b']);
-    // Each upgraded entry has endsAt ≈ now + 1 year
     entries.forEach((entry: SavedEntry) => {
       expect(entry.endsAt).toBeGreaterThanOrEqual(before + ONE_YEAR_MS);
       expect(entry.endsAt).toBeLessThanOrEqual(after + ONE_YEAR_MS);
     });
 
-    // Legacy AsyncStorage key was removed
     expect(AsyncStorage.removeItem).toHaveBeenCalledWith(STORAGE_KEYS.SAVED_EVENT_IDS);
 
-    // SecureStore now holds the upgraded SavedEntry[] (subsequent reads skip the upgrade)
     const stored = JSON.parse(secureStoreMem.get(SECURE_LIST_KEYS.SAVED_EVENT_IDS)!);
     expect(stored).toHaveLength(2);
     expect(stored[0]).toHaveProperty('id', 'evt-a');
@@ -205,7 +190,6 @@ describe('legacy AsyncStorage → SecureStore migration', () => {
 
     const result = await fetchSavedEntriesLocally();
     expect(result).toEqual(entries);
-    // No migration write should happen
     expect(SecureStore.setItemAsync).not.toHaveBeenCalled();
   });
 
@@ -230,15 +214,10 @@ describe('legacy AsyncStorage → SecureStore migration', () => {
     const result = await fetchFollowedOrgIdsLocally();
     expect(result).toEqual(['org-1', 'org-2']);
     expect(AsyncStorage.removeItem).toHaveBeenCalledWith(STORAGE_KEYS.FOLLOWED_ORG_IDS);
-    // Stored as plain string[] in SecureStore
     const stored = JSON.parse(secureStoreMem.get(SECURE_LIST_KEYS.FOLLOWED_ORG_IDS)!);
     expect(stored).toEqual(['org-1', 'org-2']);
   });
 });
-
-// ============================================================================
-// Followed orgs round-trip
-// ============================================================================
 
 describe('writeFollowedOrgIdsLocally / fetchFollowedOrgIdsLocally', () => {
   it('round-trips followed org IDs', async () => {
@@ -248,10 +227,6 @@ describe('writeFollowedOrgIdsLocally / fetchFollowedOrgIdsLocally', () => {
   });
 });
 
-// ============================================================================
-// clearAllUserData
-// ============================================================================
-
 describe('clearAllUserData', () => {
   it('clears AsyncStorage user data and the three SecureStore lists', async () => {
     secureStoreMem.set(SECURE_LIST_KEYS.SAVED_EVENT_IDS, JSON.stringify([{ id: 'a', endsAt: 1 }]));
@@ -260,7 +235,6 @@ describe('clearAllUserData', () => {
 
     await clearAllUserData();
 
-    // AsyncStorage multiRemove was invoked with the legacy keys
     expect(AsyncStorage.multiRemove).toHaveBeenCalled();
     const removedKeys = (AsyncStorage.multiRemove as jest.Mock).mock.calls[0][0] as string[];
     expect(removedKeys).toEqual(expect.arrayContaining([STORAGE_KEYS.SAVED_EVENT_IDS]));
@@ -268,7 +242,6 @@ describe('clearAllUserData', () => {
     expect(removedKeys).toEqual(expect.arrayContaining([STORAGE_KEYS.FOLLOWED_ORG_IDS]));
     expect(removedKeys).toEqual(expect.arrayContaining(['rsvpedEventIds']));
 
-    // SecureStore lists are gone
     expect(secureStoreMem.has(SECURE_LIST_KEYS.SAVED_EVENT_IDS)).toBe(false);
     expect(secureStoreMem.has(SECURE_LIST_KEYS.LIKED_EVENT_IDS)).toBe(false);
     expect(secureStoreMem.has(SECURE_LIST_KEYS.FOLLOWED_ORG_IDS)).toBe(false);
@@ -288,8 +261,6 @@ describe('clearAllUserData', () => {
   });
 });
 
-// A sign-out the network forced keeps the signed-in account's data on the phone; whoever signs
-// in next must not inherit it unless it is the same account.
 describe('claimLocalData', () => {
   it('keeps a guest’s data, which becomes the account’s', async () => {
     (AsyncStorage.getItem as jest.Mock).mockResolvedValueOnce(null);
@@ -319,10 +290,6 @@ describe('claimLocalData', () => {
     expect(AsyncStorage.setItem).toHaveBeenCalledWith(STORAGE_KEYS.LOCAL_DATA_OWNER, 'user-b');
   });
 });
-
-// ============================================================================
-// Event Drafts (unchanged - stays in AsyncStorage)
-// ============================================================================
 
 describe('saveEventDraft', () => {
   it('saves draft with timestamp', async () => {
@@ -423,17 +390,7 @@ describe('hasEventDraft', () => {
   });
 });
 
-// ============================================================================
-// writeSavedEntriesLocally direct API (large payload chunking smoke test)
-// ============================================================================
-
-// ============================================================================
-// Home area (anonymous "near me" preference, AsyncStorage)
-// ============================================================================
-
 describe('home area (get/set/clear)', () => {
-  // Stateful AsyncStorage mock so a set→get round-trip actually persists
-  // (the outer beforeEach stubs getItem to always return null).
   let asyncMem: Map<string, string>;
 
   beforeEach(() => {
@@ -489,7 +446,6 @@ describe('writeSavedEntriesLocally', () => {
     expect(top).toHaveProperty('__chunks');
     expect(top.__chunks).toBeGreaterThan(1);
 
-    // Round-trip
     const result = await fetchSavedEntriesLocally();
     expect(result).toEqual(big);
   });

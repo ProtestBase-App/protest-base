@@ -18,45 +18,23 @@ import { getThemeColors } from '@/utils/themeColors';
 
 export interface ToastAction {
   label: string;
-  /** What pressing it does, when the label alone does not say. */
   hint?: string;
   onPress: () => void;
 }
 
 export interface ToastProps {
-  /** Nothing renders when false. */
   visible: boolean;
   title: string;
   helper?: string;
   icon?: IconSymbolName;
-  /** Tint for the icon; defaults to the theme's secondary text. */
   iconColor?: string;
-  /** Trailing action (e.g. Undo). */
   action?: ToastAction;
-  /**
-   * Auto-dismiss delay in ms. Also drives the draining progress line, which is
-   * only shown when this is set — the line is a countdown, so a toast without a
-   * deadline must not pretend to have one.
-   */
   durationMs?: number;
-  /** Fired when `durationMs` elapses. */
   onTimeout?: () => void;
-  /** Distance from the bottom of the screen. */
   bottom?: number;
   testID?: string;
 }
 
-/**
- * Floating blurred toast used for reversible outcomes — a deleted draft with an
- * Undo, or a neutral "already published elsewhere" notice. Deliberately not an
- * Alert: these report something that already happened and must not block, and
- * an Alert cannot carry an inline Undo.
- *
- * The countdown is owned by the CALLER (it also owns the pending work being
- * counted down); this component only reports the deadline via `onTimeout` and
- * animates the line. That keeps the timer alive across re-renders and lets the
- * caller flush its pending work on unmount.
- */
 export function Toast({
   visible,
   title,
@@ -73,7 +51,6 @@ export function Toast({
   const themeColors = getThemeColors(colorScheme);
   const isDark = colorScheme === 'dark';
 
-  // Latest-ref so restarting the timer doesn't depend on the callback identity.
   const onTimeoutRef = React.useRef(onTimeout);
   useEffect(() => {
     onTimeoutRef.current = onTimeout;
@@ -85,8 +62,6 @@ export function Toast({
     return () => clearTimeout(id);
   }, [visible, durationMs, title]);
 
-  // Countdown line. Restarts whenever the toast content changes, so a
-  // replacement toast doesn't inherit the previous one's progress.
   const progress = useSharedValue(1);
   useEffect(() => {
     if (!visible || !durationMs) return;

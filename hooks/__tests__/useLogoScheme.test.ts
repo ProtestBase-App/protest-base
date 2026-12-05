@@ -1,18 +1,9 @@
-/**
- * Tests for hooks/useLogoScheme.ts
- *
- * useLogoScheme returns a different logo asset based on the current color scheme:
- * - dark → auth-icon-dark.png
- * - light (or any other value) → auth-icon-light.png
- */
-
 let mockColorScheme: 'light' | 'dark' | null = 'light';
 
 jest.mock('@/hooks/useColorScheme', () => ({
   useColorScheme: () => mockColorScheme,
 }));
 
-// Mock image assets so require() calls return deterministic values
 jest.mock('@/assets/images/auth-icon-dark.png', () => 'mock-dark-logo', { virtual: true });
 jest.mock('@/assets/images/auth-icon-light.png', () => 'mock-light-logo', { virtual: true });
 
@@ -47,7 +38,6 @@ describe('useLogoScheme', () => {
 
       const { result } = renderHook(() => useLogoScheme());
 
-      // null is not === 'dark', so the else branch fires → light logo
       expect(result.current).toBe('mock-light-logo');
     });
   });

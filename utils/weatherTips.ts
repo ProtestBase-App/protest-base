@@ -1,9 +1,3 @@
-/**
- * Pure rules turning a `WeatherDay` summary into the "Protest forecast" card's
- * content: tips (keys into `weather.tips.*`), the condition glyph, the metric
- * lines and the optional time note. Copy lives in the locale files.
- */
-
 import { WeatherDay } from '@/types/weather.types';
 import {
   WEATHER_MAX_TIPS,
@@ -37,10 +31,6 @@ export type WeatherTipKey =
   | 'sunny'
   | 'perfect';
 
-/**
- * Situations with several wordings, stored as `weather.tips.<key>_1` … `_N`.
- * Every other key has a single `weather.tips.<key>`.
- */
 export const WEATHER_TIP_VARIANTS: Partial<Record<WeatherTipKey, number>> = {
   thunder_rain: 2,
   heat: 3,
@@ -54,12 +44,6 @@ export const WEATHER_TIP_VARIANTS: Partial<Record<WeatherTipKey, number>> = {
   sunny: 3,
 };
 
-/**
- * SF Symbol names the card may use. Declared here rather than imported from
- * `components/ui/IconSymbol` so utils never depend on components; the
- * compiler still checks each one against the IconSymbol mapping at the call
- * site.
- */
 export type WeatherIconName =
   | 'sun.max.fill'
   | 'moon.stars.fill'
@@ -82,9 +66,7 @@ export type WeatherIconName =
 
 export interface WeatherTip {
   key: WeatherTipKey;
-  /** The locale key under `weather.tips`: `key`, or `key_N` for the wording picked. */
   textKey: string;
-  /** Plain, non-playful wording and the warning colour. */
   serious: boolean;
   icon: WeatherIconName;
   params?: { time: string };
@@ -105,20 +87,16 @@ export type WeatherMetricKey =
   | 'rain'
   | 'gusts';
 
-/** Params are pre-formatted strings so negatives carry a real minus sign. */
 export interface WeatherMetricItem {
   key: WeatherMetricKey;
   params: Record<string, string>;
 }
 
 export interface WeatherMetrics {
-  /** Goes in the headline next to the condition. */
   temperature: WeatherMetricItem | null;
-  /** The secondary line, in display order. */
   details: WeatherMetricItem[];
 }
 
-/** A time is shown only when the forecast does not cover the whole event. */
 export type WeatherWindowNote =
   { key: 'fromNow'; params: { time: string } } | { key: 'forDay'; params: { day: string } };
 
@@ -129,14 +107,11 @@ const MINUTE_MS = 60 * 1000;
 const num = (value: unknown): number | null =>
   typeof value === 'number' && Number.isFinite(value) ? value : null;
 
-// `Math.round(-0.4)` is -0, which template literals render as "0" but toFixed
-// would render as "-0"; normalise so no formatter can ever see it.
 const whole = (value: number): number => {
   const rounded = Math.round(value);
   return Object.is(rounded, -0) ? 0 : rounded;
 };
 
-// A hyphen-minus next to the range dash reads as "−7––4"; use the real sign.
 const signed = (value: number): string => (value < 0 ? `\u2212${Math.abs(value)}` : String(value));
 
 const parseInstant = (iso: string | null | undefined): Date | null => {
@@ -149,7 +124,6 @@ const resolveLocale = (locale: string): string => LOCALE_MAP[locale] || 'en-US';
 
 const capitalise = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
-// en-CA outputs YYYY-MM-DD; the Brussels calendar date, like calendarUtils.
 const brusselsDateKey = (date: Date): string =>
   getDateFormatter('en-CA', {
     timeZone: EVENT_TIMEZONE,
@@ -158,11 +132,6 @@ const brusselsDateKey = (date: Date): string =>
     day: '2-digit',
   }).format(date);
 
-/**
- * Sunset when it falls strictly inside the window — the moment the crowd
- * will actually watch the light go. A window that starts after dark gets no
- * "it gets dark at…" (they already know), one that ends before it neither.
- */
 function sunsetInsideWindow(day: WeatherDay): Date | null {
   const sunset = parseInstant(day.sunset);
   const start = parseInstant(day.window_start);
@@ -171,24 +140,12 @@ function sunsetInsideWindow(day: WeatherDay): Date | null {
   return start < sunset && sunset < end ? sunset : null;
 }
 
-// A stable pick, so the wording never changes between renders or refreshes
-// but differs from one event to the next.
 const pickVariant = (seed: string, count: number): number => {
   let hash = 0;
   for (let i = 0; i < seed.length; i += 1) hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
   return (hash % count) + 1;
 };
 
-/**
- * Up to WEATHER_MAX_TIPS tips, highest priority first. Rain is judged on
- * probability and amount, never on `condition` alone: the probability comes
- * from a coarser model and can legitimately disagree with the weather code.
- * Feels-like falls back to the air temperature so a hot day with a missing
- * apparent temperature still gets its heat tip.
- *
- * `seed` picks among a situation's wordings (the event start is a good one);
- * it defaults to the forecast date.
- */
 export function getWeatherTips(
   day: WeatherDay,
   locale: string,
@@ -215,7 +172,6 @@ export function getWeatherTips(
     tips.push(params ? { key, textKey, serious, icon, params } : { key, textKey, serious, icon });
   };
 
-  // "clear" covers mainly-clear skies too; "cloudy" includes overcast, so it never counts as sunny.
   const sunnyDay = day.condition === 'clear' && !day.is_night;
   const rain =
     (probability !== null && probability >= T.RAIN_PROBABILITY_PCT) ||
@@ -229,7 +185,6 @@ export function getWeatherTips(
   const cold = !freezing && feelsMin !== null && feelsMin <= T.COLD_FEELS_C;
   const warm = !hot && feelsMax !== null && feelsMax >= T.WARM_FEELS_C;
 
-  // A combined wording replaces both of its rows, so the card never says "rain" twice.
   const thunderRain = day.condition === 'thunder' && rain;
   const coldRain = !thunderRain && cold && rain;
   const windRain = !thunderRain && !coldRain && windy && rain;
@@ -247,7 +202,6 @@ export function getWeatherTips(
   else if (!thunderRain && rain) add('rain', false, 'umbrella.fill');
   else if (showers) add('showers', false, 'cloud.drizzle.fill');
 
-  // The sunny-and-warm wordings already cover sun protection.
   if (uv !== null && uv >= T.UV_HIGH && !(warm && sunnyDay)) add('uv_high', false, 'sun.max.fill');
   if (warm) add(sunnyDay ? 'sunny_warm' : 'warm', false, sunnyDay ? 'sun.max.fill' : 'drop.fill');
   if (windy && !windRain) add('wind', false, 'wind');
@@ -262,7 +216,6 @@ export function getWeatherTips(
   return tips.slice(0, WEATHER_MAX_TIPS);
 }
 
-/** Glyph and label for the header. Unknown values (a future condition) get a neutral thermometer. */
 export function getWeatherConditionMeta(
   condition: string | null,
   isNight: boolean
@@ -294,8 +247,6 @@ export function getWeatherConditionMeta(
 
 type RangeKeys = { range: WeatherMetricKey; single: WeatherMetricKey; belowZero: WeatherMetricKey };
 
-// "16–18" reads fine; "−7–−4" does not, so a range with a negative bound gets
-// the worded form ("−7 to −4").
 function rangeItem(min: number, max: number, keys: RangeKeys): WeatherMetricItem {
   const low = whole(min);
   const high = whole(max);
@@ -306,7 +257,6 @@ function rangeItem(min: number, max: number, keys: RangeKeys): WeatherMetricItem
   };
 }
 
-/** The headline temperature and the detail metrics; anything without a value is left out. */
 export function buildWeatherMetrics(day: WeatherDay): WeatherMetrics {
   const tempMin = num(day.temp_min);
   const tempMax = num(day.temp_max);
@@ -340,7 +290,6 @@ export function buildWeatherMetrics(day: WeatherDay): WeatherMetrics {
   return { temperature, details };
 }
 
-/** "Fri, Sep 18" (en) / "Ven. 18 sept." (fr) / "Vr 18 sep" (nl): the Brussels date the window starts on. */
 export function formatWeatherWindowDay(day: WeatherDay, locale: string): string {
   const start = parseInstant(day.window_start);
   if (!start) return '';
@@ -354,12 +303,6 @@ export function formatWeatherWindowDay(day: WeatherDay, locale: string): string 
   );
 }
 
-/**
- * The calendar card already shows the event's date and time, so the card
- * mentions a time only when the forecast covers less than the event: the
- * window starts after the event did (it is under way → "from now until …"),
- * or the event runs on past the window's day (multi-day → "forecast for <day>").
- */
 export function getWeatherWindowNote(
   day: WeatherDay,
   eventStart: string | null | undefined,
@@ -386,12 +329,6 @@ export function getWeatherWindowNote(
   return null;
 }
 
-/**
- * Whole hours since the forecast was fetched, at least 1, for the "Updated
- * N h ago" caption on a stale card. null when unknown or in the future (clock
- * skew). Clamped to what the backend would ever serve: the copy keeps ageing
- * in memory after that, and the caption matters most then.
- */
 export function getWeatherUpdatedHoursAgo(generatedAt: string | null, now: Date): number | null {
   const generated = parseInstant(generatedAt);
   if (!generated) return null;

@@ -1,5 +1,3 @@
-// Mock dependencies BEFORE imports
-
 jest.mock('@/hooks/useColorScheme', () => ({
   useColorScheme: jest.fn().mockReturnValue('light'),
 }));
@@ -66,10 +64,6 @@ import { t } from '@/utils/i18n';
 const mockedT = t as jest.MockedFunction<typeof t>;
 const mockedRouter = router as jest.Mocked<typeof router>;
 
-// ---------------------------------------------------------------------------
-// Shared fixtures
-// ---------------------------------------------------------------------------
-
 const makeTemplate = (
   overrides: Partial<{
     $id: string;
@@ -115,7 +109,6 @@ const makePastEvent = (
 describe('EventTemplatesScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    // Default t mock — return the key
     mockedT.mockImplementation((key: string, params?: Record<string, unknown>) => {
       if (params && typeof params.name === 'string') {
         return `${params.name} (copy)`;
@@ -124,23 +117,14 @@ describe('EventTemplatesScreen', () => {
     });
   });
 
-  // -------------------------------------------------------------------------
-  // Header
-  // -------------------------------------------------------------------------
-
   describe('Header', () => {
     it('renders the title from more.templates and subtitle from templates.subtitle', () => {
       const { getByText } = renderWithProviders(<EventTemplatesScreen />);
 
-      // t() returns the key for mocked i18n
       expect(getByText('more.templates')).toBeTruthy();
       expect(getByText('templates.subtitle')).toBeTruthy();
     });
   });
-
-  // -------------------------------------------------------------------------
-  // Loading state
-  // -------------------------------------------------------------------------
 
   describe('Loading state', () => {
     it('renders LoadingState when templates are loading and list is empty', () => {
@@ -173,10 +157,6 @@ describe('EventTemplatesScreen', () => {
       expect(getByTestId('template-new-tile')).toBeTruthy();
     });
   });
-
-  // -------------------------------------------------------------------------
-  // Error state
-  // -------------------------------------------------------------------------
 
   describe('Error state', () => {
     it('renders the error message when templatesError is set and list is empty', () => {
@@ -226,10 +206,6 @@ describe('EventTemplatesScreen', () => {
     });
   });
 
-  // -------------------------------------------------------------------------
-  // Grid: New template tile
-  // -------------------------------------------------------------------------
-
   describe('New template tile', () => {
     it('always renders the new-template tile (testID template-new-tile)', () => {
       const { getByTestId } = renderWithProviders(<EventTemplatesScreen />);
@@ -242,10 +218,6 @@ describe('EventTemplatesScreen', () => {
       expect(mockedRouter.push).toHaveBeenCalledWith('/create-template');
     });
   });
-
-  // -------------------------------------------------------------------------
-  // Grid: Placeholder tile (empty templates)
-  // -------------------------------------------------------------------------
 
   describe('Placeholder tile (empty templates)', () => {
     it('renders the placeholder card text when there are no templates', () => {
@@ -269,10 +241,6 @@ describe('EventTemplatesScreen', () => {
       expect(queryByText('templates.placeholderCard')).toBeNull();
     });
   });
-
-  // -------------------------------------------------------------------------
-  // Grid: Template launch tiles
-  // -------------------------------------------------------------------------
 
   describe('Template launch tiles', () => {
     it('renders a tile per template using testID template-tile-<id>', () => {
@@ -303,7 +271,6 @@ describe('EventTemplatesScreen', () => {
 
       const { getAllByText } = renderWithProviders(<EventTemplatesScreen />, {
         providerOverrides: {
-          // Pass older first — sort should flip them
           templatesContext: { templates: [older, newer], loading: false, error: null },
         },
       });
@@ -332,10 +299,6 @@ describe('EventTemplatesScreen', () => {
       );
     });
   });
-
-  // -------------------------------------------------------------------------
-  // Past-event rows
-  // -------------------------------------------------------------------------
 
   describe('Past-event rows', () => {
     it('renders past event rows with testID past-event-row-<id>', () => {
@@ -429,10 +392,6 @@ describe('EventTemplatesScreen', () => {
     });
   });
 
-  // -------------------------------------------------------------------------
-  // Past-event section header label
-  // -------------------------------------------------------------------------
-
   describe('Past-event section header', () => {
     it('shows "Or reuse a past event" variant when there are no templates', () => {
       const event = makePastEvent({ $id: 'past-header-1' });
@@ -447,7 +406,6 @@ describe('EventTemplatesScreen', () => {
         },
       });
 
-      // t() returns the key; templates.orReusePastEvent is used when empty
       expect(getByText('templates.orReusePastEvent')).toBeTruthy();
     });
 

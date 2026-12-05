@@ -58,10 +58,6 @@ import {
 } from '@/utils/mapTabUtils';
 import { getThemeColors } from '@/utils/themeColors';
 
-// Dynamically load MapLibre: v11 calls TurboModuleRegistry.getEnforcing at
-// import time, which throws when the native modules are missing (Expo Go,
-// Jest) — so probe non-throwingly first and require behind a guard
-// (same pattern as EventDetailed.tsx).
 let MapLibreMap: any = null;
 let Camera: any = null;
 let Marker: any = null;
@@ -84,20 +80,14 @@ if (TurboModuleRegistry.get('MLRNMapViewModule')) {
   logger.info('[MapsTab] MapLibre native module not available — map hidden');
 }
 
-// Default camera: Brussels. The app never uses geolocation, so this is the
-// only recentering anchor (product constraint — no locate-me affordance).
 const BRUSSELS_CENTER = [4.3528, 50.8466];
 const DEFAULT_ZOOM = 11.5;
-/** Selecting an event zooms in to at least this level. */
 const SELECT_MIN_ZOOM = 12;
-/** Camera offset so a selected pin lands clear of the card carousel. */
 const CAROUSEL_CAMERA_PADDING_BOTTOM = 110;
 
 const CARD_STEP = MAP_CARD_WIDTH + MAP_CARD_GAP;
-/** Ignore carousel scroll events for this long after a programmatic scroll. */
 const PROGRAMMATIC_SCROLL_MS = 650;
 
-// Accent tints shared with the quick chips (tint #F94460 at handoff alphas).
 const ACCENT_ACTIVE_BG = 'rgba(249, 68, 96, 0.22)';
 const ACCENT_ACTIVE_BORDER = 'rgba(249, 68, 96, 0.5)';
 const ACCENT_MUTED_BG = 'rgba(249, 68, 96, 0.12)';
@@ -115,8 +105,6 @@ export default function MapsScreen() {
   const { eventsCache, eventsLoading, userLanguage } = useGlobalContext();
   const { isSaved, saveEvent, unsaveEvent, savedEventIds } = useSavedEvents();
   const { homeAreaToken, homeAreaMatch, loading: homeAreaLoading } = useHomeArea();
-  // Reactive focus: the home area is picked on the More tab (Maps blurred), so
-  // the recenter must fire when Maps regains focus, not silently off-screen.
   const isFocused = useIsFocused();
 
   const [timeFilter, setTimeFilter] = useState<MapTimeFilter>('all');
@@ -124,30 +112,19 @@ export default function MapsScreen() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mapReady, setMapReady] = useState(false);
-  // "Near me" list sort: opt-in (off by default). The home-area map *recenter*
-  // is the passive default; reordering the carousel stays user-initiated.
   const [nearMeSort, setNearMeSort] = useState(false);
 
   const mapRef = useRef<any>(null);
   const cameraRef = useRef<any>(null);
   const listRef = useRef<FlatList<Event>>(null);
   const selectionSourceRef = useRef<SelectionSource | null>(null);
-  /** Timestamp until which carousel scroll events are programmatic. */
   const programmaticScrollUntilRef = useRef(0);
-  /** One-shot guard: the home-area recenter runs once per mount (re-armed on token change). */
   const hasRecenteredRef = useRef(false);
-  /** Home token at the last recenter; `undefined` until the first recenter runs. */
   const lastRecenteredTokenRef = useRef<string | null | undefined>(undefined);
-  /** True after the initial home recenter, so the racing auto-select skips its camera fly. */
   const homeOwnsInitialCameraRef = useRef(false);
 
   const todayKey = getTodayDateKeyInBelgium();
 
-  // Clock value the ended-event cutoff is evaluated against. Refreshed when
-  // the tab regains focus so events that ended in the meantime drop off the
-  // map without waiting for a cache refresh. The functional updater keeps the
-  // previous Date when the time hasn't advanced (also protects tests, where
-  // the focus callback runs during render under fake timers).
   const [now, setNow] = useState(() => new Date());
   useFocusEffect(
     useCallback(() => {
@@ -158,7 +135,6 @@ export default function MapsScreen() {
     }, [])
   );
 
-  // Upcoming events with coordinates — online/ungeocoded events never appear.
   const geocodedEvents = useMemo(
     () =>
       Object.values(eventsCache).filter(
@@ -167,8 +143,6 @@ export default function MapsScreen() {
     [eventsCache, now]
   );
 
-  // Latest geocoded set for the recenter effect to read without depending on
-  // eventsCache (which would re-run the camera on every refresh — a yank).
   const geocodedEventsRef = useRef(geocodedEvents);
   geocodedEventsRef.current = geocodedEvents;
 
@@ -182,7 +156,6 @@ export default function MapsScreen() {
         matchesTimeWindow(event, timeFilter, todayKey, now) &&
         matchesMapFilters(event, filters, filterContext)
     );
-    // "Near me" reorders by home-area rank; otherwise soonest-first.
     return nearMeSort && homeAreaMatch
       ? sortEventsByHomeArea(filtered, homeAreaMatch)
       : sortEventsChronologically(filtered);
@@ -197,8 +170,6 @@ export default function MapsScreen() {
     homeAreaMatch,
   ]);
 
-  // Latest-value refs so the camera effect below can depend on selectedId only
-  // (selection changes fly the camera; filter changes alone must not re-fly).
   const mapEventsRef = useRef(mapEvents);
   mapEventsRef.current = mapEvents;
 
@@ -207,8 +178,6 @@ export default function MapsScreen() {
     setSelectedId(eventId);
   }, []);
 
-  // Keep the selection valid: preserve it while it still matches the filters,
-  // otherwise fall back to the first (soonest) event; none when empty.
   useEffect(() => {
     if (mapEvents.length === 0) {
       setSelectedId(null);
@@ -239,38 +208,22 @@ export default function MapsScreen() {
     });
   }, []);
 
-  // One-shot home-area recenter: once the map + first events batch + stored
-  // token have settled, fly to the derived center (Brussels when no in-area
-  // event has coordinates). Sequenced before the auto-select camera fly via
-  // homeOwnsInitialCameraRef, and re-armed when the home token changes (e.g.
-  // picked in More) so the map recenters on the new area. Reads the event set
-  // through a ref so a cache refresh never re-runs the camera.
   useEffect(() => {
     if (hasRecenteredRef.current && homeAreaToken !== lastRecenteredTokenRef.current) {
-      hasRecenteredRef.current = false; // a new home area re-arms the one-shot
+      hasRecenteredRef.current = false;
     }
     if (hasRecenteredRef.current) return;
-    // Recenter only while on-screen so the fly is visible. An off-screen token
-    // change (set in More) re-armed the one-shot above but defers here; the
-    // recenter then fires when Maps regains focus.
     if (!isFocused) return;
     if (!mapReady || isInitialEventsLoad || homeAreaLoading) return;
-    // A token is set but its postcode match hasn't resolved yet (postal data
-    // still loading) — wait so we recenter on the area, not the fallback.
     if (homeAreaToken && !homeAreaMatch) return;
 
     const isInitialRecenter = lastRecenteredTokenRef.current === undefined;
     hasRecenteredRef.current = true;
     lastRecenteredTokenRef.current = homeAreaToken;
-    if (!homeAreaMatch) return; // no home area → the auto-select fly drives the camera
+    if (!homeAreaMatch) return;
 
-    // Only the very first recenter races a pending auto-selection; suppress
-    // that one fly. Later token-change recenters have no competing auto-fly.
     if (isInitialRecenter) homeOwnsInitialCameraRef.current = true;
 
-    // Center on the picked area itself (curated centroid), tier-zoomed to frame
-    // it. Fall back to the in-area event mean, then Brussels, only for tokens the
-    // centroid table doesn't cover (e.g. a legacy raw postal code).
     const center =
       resolveHomeAreaCenter(homeAreaMatch) ??
       deriveHomeAreaCenter(geocodedEventsRef.current, homeAreaMatch) ??
@@ -279,15 +232,12 @@ export default function MapsScreen() {
     cameraRef.current?.flyTo({ center, zoom, duration: 700 });
   }, [isFocused, mapReady, isInitialEventsLoad, homeAreaLoading, homeAreaToken, homeAreaMatch]);
 
-  // Selection drives the camera and the carousel position (two-way sync).
   useEffect(() => {
     if (!selectedId || !mapReady) return;
     const events = mapEventsRef.current;
     const index = events.findIndex((event) => event.$id === selectedId);
     if (index < 0) return;
 
-    // Skip the initial auto-select fly when the home recenter owns the opening
-    // camera; the carousel still syncs to the selected card.
     const skipFly = selectionSourceRef.current === 'auto' && homeOwnsInitialCameraRef.current;
     homeOwnsInitialCameraRef.current = false;
 
@@ -313,7 +263,6 @@ export default function MapsScreen() {
   }, []);
 
   const handleScrollBeginDrag = useCallback(() => {
-    // The user grabbed the carousel — any in-flight programmatic scroll is moot.
     programmaticScrollUntilRef.current = 0;
   }, []);
 
@@ -429,9 +378,6 @@ export default function MapsScreen() {
   }
 
   return (
-    // Full-bleed map screen: the map fills the viewport and every control
-    // floats above it, so the usual SafeAreaView wrapper is intentionally
-    // replaced by inset-aware overlay padding.
     <ThemedView style={styles.wrapper}>
       <MapLibreMap
         ref={mapRef}
@@ -454,8 +400,6 @@ export default function MapsScreen() {
               key={event.$id}
               id={event.$id}
               lngLat={[event.geocod_lng!, event.geocod_lat!]}
-              // The teardrop's visual tip sits ~8pt above the footprint
-              // bottom, so anchor at the bottom and push down to the tip.
               anchor="bottom"
               offset={[0, PIN_HEIGHT - PIN_TIP_Y]}
               selected={event.$id === selectedId}
@@ -481,7 +425,6 @@ export default function MapsScreen() {
         </View>
       )}
 
-      {/* Header overlay on a fade-out gradient. */}
       <View
         style={[styles.headerOverlay, { paddingTop: insets.top + 14 }]}
         pointerEvents="box-none"
@@ -547,7 +490,6 @@ export default function MapsScreen() {
         />
       </View>
 
-      {/* Bottom stack: legend + zoom controls, then empty state or carousel. */}
       <View style={[styles.bottomStack, { bottom: bottomStackOffset }]} pointerEvents="box-none">
         <View style={styles.legendZoomRow} pointerEvents="box-none">
           {filters.categories.length === 0 ? (

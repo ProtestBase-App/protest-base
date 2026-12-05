@@ -6,19 +6,9 @@ import { logger } from '@/utils/logger';
 
 interface NotificationPermissionState {
   permissionStatus: Notifications.NotificationPermissionsStatus | null;
-  /**
-   * True only for an explicit denial. Undetermined (never asked) is not
-   * denied — the contextual first-save prompt covers that case — and iOS
-   * provisional authorization delivers quietly, so it counts as granted.
-   */
   isDenied: boolean;
 }
 
-/**
- * Live notification-permission status: checked on mount and re-checked every
- * time the app returns to the foreground, since the user may toggle the
- * permission in system settings at any moment.
- */
 export function useNotificationPermissionStatus(): NotificationPermissionState {
   const [permissionStatus, setPermissionStatus] =
     useState<Notifications.NotificationPermissionsStatus | null>(null);
@@ -30,8 +20,6 @@ export function useNotificationPermissionStatus(): NotificationPermissionState {
       try {
         const status = await Notifications.getPermissionsAsync();
         if (isMounted) {
-          // Keep the previous object when nothing meaningful changed, so
-          // consumers don't re-render on every foreground transition.
           setPermissionStatus((prev) =>
             prev &&
             prev.granted === status.granted &&

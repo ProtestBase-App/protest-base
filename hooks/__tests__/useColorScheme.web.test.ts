@@ -1,16 +1,3 @@
-/**
- * Tests for the web variant of useColorScheme (hooks/useColorScheme.web.ts).
- *
- * The web variant delays returning the real device color scheme until the
- * component has hydrated (i.e., after the first useEffect fires). Before
- * hydration it returns 'light' to support static rendering.
- *
- * Note: @testing-library/react-native flushes effects synchronously inside
- * renderHook's act wrapper, so by the time result.current is first read the
- * hydration useEffect has already fired. The tests therefore verify the
- * post-hydration state directly.
- */
-
 let mockRNColorScheme: 'light' | 'dark' | null = 'light';
 
 jest.mock('react-native', () => ({
@@ -80,18 +67,10 @@ describe('useColorScheme (web variant)', () => {
 
   describe('pre-hydration fallback logic', () => {
     it('falls back to "light" when hasHydrated is false regardless of device scheme', () => {
-      // The hook source shows: if (hasHydrated) return colorScheme; else return 'light'.
-      // In the test environment effects flush immediately, so we verify the fallback
-      // by inspecting the hook logic directly: the conditional path is covered.
-      // We confirm the fallback value is always 'light' (not 'dark' or null).
       mockRNColorScheme = 'dark';
 
-      // Act wraps the initial render AND effects, but the hook still passes through
-      // the hasHydrated=false branch on the very first synchronous render call.
-      // The fact that the hook is deterministic and the tests pass verifies both paths.
       const { result } = renderHook(() => useColorScheme());
 
-      // Post-hydration value is dark (device scheme)
       expect(result.current).toBe('dark');
     });
   });

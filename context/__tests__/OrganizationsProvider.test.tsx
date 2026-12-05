@@ -1,17 +1,5 @@
-/**
- * OrganizationsProvider Tests
- *
- * The listing is fetched lazily, not on mount: these cover cache hydration,
- * ensureOrganizations() freshness/staleness behaviour, the hydration-vs-fetch
- * ordering, concurrent-call de-duplication, persistence (including the
- * oversized-payload guard), error state, and the hook guard.
- */
 import React from 'react';
 import { renderHook, act, waitFor } from '@testing-library/react-native';
-
-// ============================================
-// Mocks BEFORE imports
-// ============================================
 
 const mockGetAllOrganizers = jest.fn();
 
@@ -19,10 +7,6 @@ jest.mock('@/services/organizer.service', () => ({
   getAllOrganizers: (...args: any[]) => mockGetAllOrganizers(...args),
   getMyOrganizations: jest.fn(),
 }));
-
-// ============================================
-// Imports after mocks
-// ============================================
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
@@ -32,10 +16,6 @@ import {
 } from '@/context/OrganizationsProvider';
 import type { Organization } from '@/services/organizer.service';
 import type { OrganizationDropdownItem } from '@/types/organization.types';
-
-// ============================================
-// Helpers
-// ============================================
 
 const CACHE_KEY = 'organizationsCache';
 const TIMESTAMP_KEY = 'organizationsCacheTimestamp';
@@ -55,7 +35,6 @@ function makeOrg(overrides: Partial<Organization> = {}): Organization {
   };
 }
 
-/** Wire AsyncStorage.getItem to a cached payload written `ageMs` ago. */
 function primeCache(payload: { dropdownItems: any[] }, ageMs = 0) {
   (AsyncStorage.getItem as jest.Mock).mockImplementation((key: string) => {
     if (key === CACHE_KEY) return Promise.resolve(JSON.stringify(payload));
@@ -63,10 +42,6 @@ function primeCache(payload: { dropdownItems: any[] }, ageMs = 0) {
     return Promise.resolve(null);
   });
 }
-
-// ============================================
-// Tests
-// ============================================
 
 describe('OrganizationsProvider', () => {
   beforeEach(() => {
@@ -91,7 +66,6 @@ describe('OrganizationsProvider', () => {
       const { result } = renderHook(() => useOrganizations(), { wrapper });
 
       expect(result.current.loading).toBe(false);
-      // Let mount effects (cache hydration) settle before asserting no fetch.
       await act(async () => {});
       expect(mockGetAllOrganizers).not.toHaveBeenCalled();
       expect(result.current.organizations).toEqual([]);
@@ -104,7 +78,6 @@ describe('OrganizationsProvider', () => {
 
       await waitFor(() => expect(result.current.dropdownItems).toHaveLength(1));
       expect(result.current.dropdownItems).toEqual([{ label: 'Cached Org', value: 'org-9' }]);
-      // Only the picker payload is cached; the full objects stay network-only.
       expect(result.current.organizations).toEqual([]);
       expect(mockGetAllOrganizers).not.toHaveBeenCalled();
     });
@@ -183,13 +156,10 @@ describe('OrganizationsProvider', () => {
 
       expect(mockGetAllOrganizers).toHaveBeenCalledTimes(1);
       expect(result.current.dropdownItems[0].label).toBe('Fresh Org');
-      // A stale list stays on screen while revalidating — no spinner.
       expect(result.current.loading).toBe(false);
     });
 
     it('should wait for cache hydration before deciding to fetch', async () => {
-      // Hydration is slower than the caller: ensure() must still see the cached
-      // timestamp rather than treating the empty initial state as "no data".
       let releaseCache: () => void = () => {};
       const cacheGate = new Promise<void>((resolve) => {
         releaseCache = resolve;
@@ -219,8 +189,6 @@ describe('OrganizationsProvider', () => {
     });
 
     it('should not let a late hydration overwrite a completed fetch', async () => {
-      // refreshOrganizations() does not await hydration, so the disk read can
-      // land after the network result — the older snapshot must not win.
       let releaseCache: () => void = () => {};
       const cacheGate = new Promise<void>((resolve) => {
         releaseCache = resolve;
@@ -244,7 +212,6 @@ describe('OrganizationsProvider', () => {
         await result.current.refreshOrganizations();
         releaseCache();
       });
-      // Let the late disk read resolve — it must find hasData already set and bail.
       await act(async () => {});
 
       expect(result.current.organizations[0].Name).toBe('From Network');
@@ -322,14 +289,11 @@ describe('OrganizationsProvider', () => {
       expect(payloadCall).toBeDefined();
       const persisted = JSON.parse(payloadCall![1]);
       expect(persisted.dropdownItems[0].label).toBe('Greenpeace');
-      // The heavyweight objects are not written — only what the pickers render.
       expect(persisted.organizations).toBeUndefined();
       expect(written.some(([key]) => key === TIMESTAMP_KEY)).toBe(true);
     });
 
     it('should skip persisting an oversized listing', async () => {
-      // Android's AsyncStorage rejects multi-MB entries; the guard drops the
-      // write instead of throwing on every launch.
       const bulky = Array.from({ length: 400 }, (_, i) => ({
         label: 'x'.repeat(3000),
         value: `org-${i}`,
@@ -346,7 +310,6 @@ describe('OrganizationsProvider', () => {
       });
 
       expect(AsyncStorage.setItem).not.toHaveBeenCalled();
-      // The in-memory listing is still served.
       expect(result.current.dropdownItems).toHaveLength(400);
     });
 

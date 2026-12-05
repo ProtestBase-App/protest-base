@@ -44,7 +44,5 @@ const styles = StyleSheet.create({
   sectionGroup: {
     marginBottom: Spacing.xl,
   },
-  sectionContent: {
-    // No background for default sections
-  },
+  sectionContent: {},
 });

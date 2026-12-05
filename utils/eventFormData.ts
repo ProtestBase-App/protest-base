@@ -2,7 +2,6 @@ import type { FormState } from '@/types/eventForm.types';
 import type { RecurrenceInput } from '@/types/eventSeries.types';
 import type { TemplateEventData } from '@/types/template.types';
 
-/** An empty form, with whatever the screen already knows laid over it. */
 export function createBlankForm(overrides: Partial<FormState> = {}): FormState {
   return {
     organization_id: '',
@@ -43,7 +42,6 @@ function trimEventForm(form: FormState): FormState {
   };
 }
 
-/** What a create sends, for an event or a draft. Empty fields are left out. */
 export function buildEventRequest(
   form: FormState,
   organizationId: string,
@@ -66,7 +64,6 @@ export function buildEventRequest(
     region: trimmed.region || undefined,
     country: trimmed.country || undefined,
     postal_code: trimmed.postal_code || undefined,
-    // Only set by a street picked this session: the backend adopts the confirmed pin.
     geocod_lat: trimmed.geocod_lat ?? undefined,
     geocod_lng: trimmed.geocod_lng ?? undefined,
     images: trimmed.images.length ? trimmed.images : undefined,
@@ -92,7 +89,6 @@ export function ownerCoOrganizerUpdate(
     : { owner_is_co_organizer: answer };
 }
 
-/** A template's `event_data`: static details only, no dates or organizer. */
 export function buildTemplateEventData(form: FormState, organizationId: string): TemplateEventData {
   const eventData: TemplateEventData = {};
 

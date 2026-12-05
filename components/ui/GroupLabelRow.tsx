@@ -8,15 +8,10 @@ import { getThemeColors } from '@/utils/themeColors';
 
 export interface GroupLabelRowProps {
   label: string;
-  /** Label color override (e.g. tint for "today"); defaults to secondaryText. */
   color?: string;
   style?: StyleProp<ViewStyle>;
 }
 
-/**
- * Uppercase group header with a trailing hairline rule, from the C2 design
- * system (upcoming timeline date groups, templates "reuse a past event").
- */
 export function GroupLabelRow({ label, color, style }: GroupLabelRowProps) {
   const colorScheme = useColorScheme();
   const themeColors = getThemeColors(colorScheme);

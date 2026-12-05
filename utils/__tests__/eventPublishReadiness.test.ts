@@ -4,7 +4,6 @@ import {
   PublishReadinessInput,
 } from '@/utils/eventPublishReadiness';
 
-// Fixed far-future / far-past dates so the suite doesn't depend on the wall clock.
 const FUTURE = '2999-01-01T10:00:00Z';
 const PAST = '2000-01-01T10:00:00Z';
 
@@ -38,10 +37,6 @@ describe('getPublishIssues', () => {
     expect(codes({ ...validInput, categories: ['Strike'] })).not.toContain('CATEGORY_REQUIRED');
   });
 
-  // The backend's collectPublishReadinessErrors gates description + categories
-  // only, and the website's equivalent util deliberately skips location too.
-  // Gating it here refused publishes the web performs — automation drafts
-  // routinely arrive with no city.
   it('does NOT block publishing when both city and street_address are empty', () => {
     expect(codes({ ...validInput, city: '', street_address: '' })).not.toContain(
       'LOCATION_REQUIRED'
@@ -73,7 +68,6 @@ describe('getPublishIssues', () => {
         'START_TIME_FUTURE_REQUIRED',
       ])
     );
-    // Three rules, not four — location is not one of them.
     expect(result).toHaveLength(3);
   });
 

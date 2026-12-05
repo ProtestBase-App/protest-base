@@ -1,26 +1,6 @@
-/**
- * GlobalProvider Tests
- *
- * Focuses on branches NOT covered by the auth-flow integration tests:
- * - No session_id in SecureStore
- * - No sessions array from backend
- * - Cached event counts loaded on valid session
- * - refreshUserEventCounts with no orgs (zero counts path)
- * - refreshUserEventCounts with orgs (API call path)
- * - refreshUserEventCounts error handling
- * - refetchEvents error re-throw
- * - Token expiration alert callback
- * - clearAuthState storage error path
- * - Guest launch preserves device-local user data (no wipe)
- * - useGlobalContext hook guard
- */
 import React from 'react';
 import { renderHook, act, waitFor } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
-// ============================================
-// Mocks BEFORE imports
-// ============================================
 
 const mockSecureStore: Record<string, string> = {};
 
@@ -71,12 +51,10 @@ jest.mock('@/services/api', () => ({
   __esModule: true,
   default: {},
   setTokenExpirationCallback: (...args: any[]) => mockSetTokenExpirationCallback(...args),
-  // Read by eventsBootstrap, which GlobalProvider claims its launch fetch from.
   apiPrefixReady: Promise.resolve(),
   hasKnownApiPrefix: () => true,
 }));
 
-// expo-router mock (needed for token expiration handler navigation)
 jest.mock('expo-router', () => ({
   router: {
     replace: jest.fn(),
@@ -85,17 +63,9 @@ jest.mock('expo-router', () => ({
   },
 }));
 
-// ============================================
-// Imports after mocks
-// ============================================
-
 import { Alert } from 'react-native';
 import GlobalProvider, { useGlobalContext } from '@/context/GlobalProvider';
 import { deleteSessionKeyAsync } from '@/modules/session-key';
-
-// ============================================
-// Helpers
-// ============================================
 
 function wrapper({ children }: { children: React.ReactNode }) {
   return <GlobalProvider>{children}</GlobalProvider>;
@@ -122,10 +92,6 @@ function createMockSession(userId: string, sessionId: string) {
   return { $id: sessionId, userId, expire: new Date(Date.now() + 86400000).toISOString() };
 }
 
-// ============================================
-// Tests
-// ============================================
-
 describe('GlobalProvider', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -137,7 +103,6 @@ describe('GlobalProvider', () => {
     mockFetchEventCounts.mockResolvedValue({ upcoming: 0, past: 0 });
     mockLoadPersistedEvents.mockResolvedValue(null);
     mockPersistEvents.mockResolvedValue(undefined);
-    // Restore getLocales default after clearAllMocks resets it
     const { getLocales } = require('expo-localization');
     (getLocales as jest.Mock).mockReturnValue([{ languageCode: 'en' }]);
   });
@@ -152,7 +117,6 @@ describe('GlobalProvider', () => {
 
   it('should clear auth when access_token exists but session_id is missing', async () => {
     mockSecureStore['access_token'] = 'valid-token';
-    // no session_id in store
     mockGetCurrentUser.mockResolvedValue(createMockUser());
 
     const { result } = renderHook(() => useGlobalContext(), { wrapper });
@@ -162,7 +126,6 @@ describe('GlobalProvider', () => {
     expect(result.current.isLogged).toBe(false);
     expect(result.current.user).toBeNull();
     expect(result.current.loading).toBe(false);
-    // getCurrentUser should NOT have been called
     expect(mockGetCurrentUser).not.toHaveBeenCalled();
   });
 
@@ -183,7 +146,7 @@ describe('GlobalProvider', () => {
     mockSecureStore['access_token'] = 'valid-token';
     mockSecureStore['session_id'] = 'session-1';
     mockGetCurrentUser.mockResolvedValue(createMockUser());
-    mockGetCurrentUserSessions.mockResolvedValue({ total: 0 }); // no .session property
+    mockGetCurrentUserSessions.mockResolvedValue({ total: 0 });
 
     const { result } = renderHook(() => useGlobalContext(), { wrapper });
 
@@ -228,7 +191,6 @@ describe('GlobalProvider', () => {
 
     await flushPromises();
 
-    // Should still log in despite storage error
     expect(result.current.isLogged).toBe(true);
     expect(result.current.userEventCounts).toBeNull();
   });
@@ -315,7 +277,6 @@ describe('GlobalProvider', () => {
     });
 
     it('should not clear existing counts when fetchEventCounts fails', async () => {
-      // First set some counts
       mockFetchEventCounts.mockResolvedValueOnce({ upcoming: 4, past: 1 });
 
       const { result } = renderHook(() => useGlobalContext(), { wrapper });
@@ -327,14 +288,12 @@ describe('GlobalProvider', () => {
 
       expect(result.current.userEventCounts).toEqual({ upcoming: 4, past: 1 });
 
-      // Now fail
       mockFetchEventCounts.mockRejectedValueOnce(new Error('API error'));
 
       await act(async () => {
         await result.current.refreshUserEventCounts(['org-1']);
       });
 
-      // Counts should remain stale (not cleared)
       expect(result.current.userEventCounts).toEqual({ upcoming: 4, past: 1 });
       expect(result.current.userEventCountsLoading).toBe(false);
     });
@@ -355,7 +314,6 @@ describe('GlobalProvider', () => {
         })
       ).rejects.toThrow('Network error');
 
-      // eventsLoading should be false after error
       expect(result.current.eventsLoading).toBe(false);
     });
   });
@@ -397,22 +355,18 @@ describe('GlobalProvider', () => {
       const { result } = renderHook(() => useGlobalContext(), { wrapper });
       await flushPromises();
 
-      // Should not throw
       await expect(
         act(async () => {
           await result.current.clearAuthState();
         })
       ).resolves.not.toThrow();
 
-      // State should still be cleared
       expect(result.current.isLogged).toBe(false);
       expect(result.current.user).toBeNull();
       expect(result.current.userEventCounts).toBeNull();
     });
   });
 
-  // A refresh the backend never answered ends the session without wiping; every other end
-  // wipes as before. Whoever signs in next takes over the data only if it is the same account.
   describe('session ends and the device data', () => {
     const sessionEndCallback = () =>
       mockSetTokenExpirationCallback.mock.calls[
@@ -535,14 +489,11 @@ describe('GlobalProvider', () => {
 
   describe('session validation - invalid session match (lines 203-207)', () => {
     it('should clear auth when session exists but userId does not match current user', async () => {
-      // Arrange: session_id exists and getCurrentUser returns a user,
-      // but the session's userId does NOT match the current user's $id.
-      // This hits the else branch at line 203 (isValidSession === false).
-      const mockUser = createMockUser(); // userId: 'user-1'
-      const otherUserId = 'user-2'; // Different user's session
+      const mockUser = createMockUser();
+      const otherUserId = 'user-2';
       const session = {
         $id: 'session-1',
-        userId: otherUserId, // Mismatch!
+        userId: otherUserId,
         expire: new Date(Date.now() + 86400000).toISOString(),
       };
       mockSecureStore['access_token'] = 'valid-token';
@@ -559,10 +510,9 @@ describe('GlobalProvider', () => {
     });
 
     it('should clear auth when session $id does not match stored session_id', async () => {
-      // Session exists but $id doesn't match the stored session_id
       const mockUser = createMockUser();
       const session = {
-        $id: 'different-session-id', // Doesn't match stored 'session-1'
+        $id: 'different-session-id',
         userId: mockUser.$id,
         expire: new Date(Date.now() + 86400000).toISOString(),
       };
@@ -579,7 +529,6 @@ describe('GlobalProvider', () => {
     });
 
     it('should clear auth when getCurrentUserSessions throws (outer catch, lines 205-207)', async () => {
-      // getCurrentUserSessions throws — triggers the outer catch block
       mockSecureStore['access_token'] = 'valid-token';
       mockSecureStore['session_id'] = 'session-1';
       mockGetCurrentUser.mockResolvedValue(createMockUser());
@@ -605,14 +554,12 @@ describe('GlobalProvider', () => {
 
       expect(result.current.isLogged).toBe(false);
       expect(result.current.loading).toBe(false);
-      // Saved events survive the launch and no bulk user-data wipe ran.
       expect(mockSecureStore['securelist.savedEventIds']).toBe(savedList);
       expect(AsyncStorage.multiRemove).not.toHaveBeenCalled();
       expect(mockGetCurrentUser).not.toHaveBeenCalled();
     });
 
     it('removes orphaned auth keys but keeps user data when only the access token is missing', async () => {
-      // Half-written login: refresh token + session id without an access token.
       mockSecureStore['refresh_token'] = 'orphan-refresh';
       mockSecureStore['session_id'] = 'orphan-session';
       mockSecureStore['securelist.savedEventIds'] = savedList;
@@ -633,7 +580,6 @@ describe('GlobalProvider', () => {
       renderHook(() => useGlobalContext(), { wrapper });
       await flushPromises();
 
-      // The orphan token is removed, the user's lists are not.
       expect(mockSecureStore['access_token']).toBeUndefined();
       expect(mockSecureStore['securelist.savedEventIds']).toBe(savedList);
       expect(AsyncStorage.multiRemove).not.toHaveBeenCalled();
@@ -650,7 +596,6 @@ describe('GlobalProvider', () => {
 
       expect(result.current.isLogged).toBe(false);
       expect(result.current.loading).toBe(false);
-      // Tokens survive so the next launch can revalidate; nothing was wiped.
       expect(mockSecureStore['access_token']).toBe('valid-token');
       expect(mockSecureStore['session_id']).toBe('session-1');
       expect(mockSecureStore['securelist.savedEventIds']).toBe(savedList);
@@ -669,7 +614,6 @@ describe('GlobalProvider', () => {
         country: 'BE',
         start_time: new Date(Date.now() + 86400000).toISOString(),
       };
-      // Return events on the initial fetch
       mockGetEventsBackend.mockResolvedValue({ events: [event], total: 1, limit: 100, offset: 0 });
 
       const { result } = renderHook(() => useGlobalContext(), { wrapper });
@@ -677,7 +621,6 @@ describe('GlobalProvider', () => {
       await flushPromises();
       await flushPromises();
 
-      // eventsCache should contain the event
       expect(result.current.eventsCache['event-1']).toBeDefined();
       expect(result.current.eventsCache['event-1'].title).toBe('Test Event');
     });
@@ -690,7 +633,6 @@ describe('GlobalProvider', () => {
       await flushPromises();
       await flushPromises();
 
-      // eventsCache remains empty but does not throw
       expect(result.current.eventsCache).toEqual({});
       expect(result.current.eventsLoading).toBe(false);
     });
@@ -717,10 +659,8 @@ describe('GlobalProvider', () => {
         start_time: new Date(Date.now() + 172800000).toISOString(),
       };
 
-      // Initial fetch returns empty
       mockGetEventsBackend
         .mockResolvedValueOnce({ events: [], total: 0, limit: 100, offset: 0 })
-        // refetchEvents returns both events
         .mockResolvedValueOnce({ events: [event1, event2], total: 2, limit: 100, offset: 0 });
 
       const { result } = renderHook(() => useGlobalContext(), { wrapper });
@@ -747,10 +687,8 @@ describe('GlobalProvider', () => {
 
       expect(mockGetEventsBackend).toHaveBeenCalledWith(
         expect.objectContaining({ limit: 500, offset: 0, includeEnded: true }),
-        // Large single-response fetch gets a longer budget than the 10s default.
         expect.objectContaining({ timeout: expect.any(Number) })
       );
-      // Single page — the old up-to-5-call waterfall is gone.
       expect(mockGetEventsBackend).toHaveBeenCalledTimes(1);
     });
 
@@ -775,8 +713,6 @@ describe('GlobalProvider', () => {
       await flushPromises();
       await flushPromises();
 
-      // A deep-linked past event (older than the 20-day lookback) warmed into
-      // the cache by the detail screen.
       const oldEvent = {
         $id: 'old-deep-link',
         id: 'old-deep-link',
@@ -794,7 +730,6 @@ describe('GlobalProvider', () => {
         await result.current.refetchEvents();
       });
 
-      // The wholesale replace keeps the entry the fetch window cannot see...
       expect(result.current.eventsCache['old-deep-link']).toBeDefined();
       expect(result.current.eventsCache['fresh']).toBeDefined();
     });
@@ -860,7 +795,6 @@ describe('GlobalProvider', () => {
 
       await flushPromises();
 
-      // Painted from persistence while the network fetch is still pending.
       expect(result.current.eventsCache['p1']).toBeDefined();
 
       const fresh = {
@@ -876,7 +810,6 @@ describe('GlobalProvider', () => {
         resolveFetch({ events: [fresh], total: 1, limit: 500, offset: 0 });
       });
 
-      // Fresh fetch replaces the persisted snapshot wholesale.
       expect(result.current.eventsCache['fresh']).toBeDefined();
       expect(result.current.eventsCache['p1']).toBeUndefined();
     });
@@ -942,7 +875,6 @@ describe('GlobalProvider', () => {
         country: 'BE',
         start_time: new Date(Date.now() + 86400000).toISOString(),
       };
-      // total > returned: the backend has more than the ceiling gave us.
       mockGetEventsBackend.mockResolvedValue({
         events: [event],
         total: 900,
@@ -955,8 +887,6 @@ describe('GlobalProvider', () => {
       await flushPromises();
       await flushPromises();
 
-      // eventsCacheStorage drops the ETag on this claim, so the next launch
-      // cannot 304 itself into a permanently truncated cache.
       expect(mockPersistEvents).toHaveBeenCalledWith([event], {
         etag: 'W/"partial"',
         coversWindow: false,
@@ -991,10 +921,7 @@ describe('GlobalProvider', () => {
         expect.anything(),
         expect.objectContaining({ ifNoneMatch: 'W/"abc"' })
       );
-      // A bodyless 304 must never be mistaken for an empty result set.
       expect(result.current.eventsCache['p1']).toBeDefined();
-      // Nothing changed, so the stored snapshot is left exactly as it was —
-      // re-persisting would restamp its age and extend the hydration window.
       expect(mockPersistEvents).not.toHaveBeenCalled();
     });
 
@@ -1019,11 +946,9 @@ describe('GlobalProvider', () => {
       const { result } = renderHook(() => useGlobalContext(), { wrapper });
       await flushPromises();
 
-      // Get the registered callback
       expect(mockSetTokenExpirationCallback).toHaveBeenCalledWith(expect.any(Function));
       const expirationCallback = mockSetTokenExpirationCallback.mock.calls[0][0];
 
-      // Trigger expiration
       await act(async () => {
         expirationCallback();
         await new Promise((resolve) => setTimeout(resolve, 0));
@@ -1054,12 +979,10 @@ describe('GlobalProvider', () => {
       );
       const [, , buttons] = alertSpy.mock.calls[0];
       buttons?.[0]?.onPress?.();
-      // Signing in again can't work for a disabled account, so not the sign-in screen.
       expect(router.replace).toHaveBeenCalledWith('/explore');
       alertSpy.mockRestore();
     });
 
-    // Seen on iOS: Delete Account stayed presented over Explore, waiting on its request.
     it('closes a screen open over the tabs before going to Explore', async () => {
       const { router } = jest.requireMock('expo-router') as {
         router: { replace: jest.Mock; dismissAll: jest.Mock; canDismiss: jest.Mock };
@@ -1086,8 +1009,6 @@ describe('GlobalProvider', () => {
     });
 
     it('stops loading when the session ends during a launch check that never settles', async () => {
-      // The interceptor answers a dying session with a promise that never settles, so the
-      // launch check's `finally` never runs; app/index.tsx would wait on `loading` forever.
       mockSecureStore['access_token'] = 'access-token';
       mockSecureStore['session_id'] = 'session-1';
       mockGetCurrentUser.mockReturnValueOnce(new Promise(() => {}));
@@ -1116,8 +1037,6 @@ describe('GlobalProvider', () => {
     });
 
     it('should fall back to "en" when locale is an unsupported language (line 104 false branch)', async () => {
-      // 'de' is not in supportedLanguages — triggers the ': "en"' fallback.
-      // We override mockReturnValue (set in beforeEach) with the unsupported locale.
       const { getLocales } = require('expo-localization');
       (getLocales as jest.Mock).mockReturnValue([{ languageCode: 'de' }]);
 

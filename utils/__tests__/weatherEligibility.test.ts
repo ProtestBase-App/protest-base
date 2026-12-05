@@ -6,7 +6,6 @@ import {
 } from '@/utils/weatherEligibility';
 import { WEATHER_NO_LOCATION_SENTINEL } from '@/constants/WeatherConfig';
 
-// 14:00 Brussels (CEST) on TODAY_KEY.
 const TODAY_KEY = '2026-06-10';
 const NOW = new Date('2026-06-10T12:00:00.000Z');
 
@@ -15,7 +14,6 @@ function geocodedEvent(overrides: Parameters<typeof createMockEvent>[0] = {}) {
     geocod_status: 'OK',
     geocod_lat: 50.8466,
     geocod_lng: 4.3528,
-    // Tomorrow 14:00–17:00 Brussels.
     start_time: '2026-06-11T12:00:00.000Z',
     end_time: '2026-06-11T15:00:00.000Z',
     ...overrides,
@@ -85,7 +83,6 @@ describe('isWeatherEligible', () => {
   });
 
   it('applies the default 2 h duration when there is no end time', () => {
-    // Started 09:00Z → ended 11:00Z, before NOW.
     expect(
       isWeatherEligible(
         geocodedEvent({ start_time: '2026-06-10T09:00:00.000Z', end_time: undefined }),
@@ -93,7 +90,6 @@ describe('isWeatherEligible', () => {
         NOW
       )
     ).toBe(false);
-    // Started 11:00Z → ends 13:00Z, still on.
     expect(
       isWeatherEligible(
         geocodedEvent({ start_time: '2026-06-10T11:00:00.000Z', end_time: undefined }),
@@ -142,7 +138,6 @@ describe('isWeatherEligible', () => {
   });
 
   it('uses the Brussels date for the horizon, not the UTC one', () => {
-    // 22:30Z on the 17th is 00:30 on the 18th in Brussels (CEST) → day + 8.
     expect(
       isWeatherEligible(
         geocodedEvent({ start_time: '2026-06-17T22:30:00.000Z', end_time: undefined }),
@@ -187,7 +182,6 @@ describe('isWeatherEligible', () => {
   });
 
   it('reads an end that is not after the start as the default 2 h, like the backend', () => {
-    // end === start, checked 1 h in → still on.
     expect(
       isWeatherEligible(
         geocodedEvent({
@@ -198,7 +192,6 @@ describe('isWeatherEligible', () => {
         NOW
       )
     ).toBe(true);
-    // end before start, checked 3 h in → over.
     expect(
       isWeatherEligible(
         geocodedEvent({

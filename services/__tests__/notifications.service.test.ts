@@ -1,4 +1,3 @@
-// Mock expo-notifications BEFORE imports (jest.setup.js does NOT mock it globally)
 jest.mock('expo-notifications', () => ({
   __esModule: true,
   AndroidImportance: { DEFAULT: 3 } as const,
@@ -21,8 +20,6 @@ jest.mock('@/utils/mapHelpers', () => ({
   __esModule: true,
   openMap: jest.fn(),
 }));
-
-// AsyncStorage is globally mocked in jest.setup.js
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
@@ -52,15 +49,9 @@ import {
 } from '@/constants/NotificationsConfig';
 import { openMap } from '@/utils/mapHelpers';
 
-// ---------------------------------------------------------------------------
-// Typed mock references
-// ---------------------------------------------------------------------------
 const mockNotifications = Notifications as jest.Mocked<typeof Notifications>;
 const mockAsyncStorage = AsyncStorage as jest.Mocked<typeof AsyncStorage>;
 
-// ---------------------------------------------------------------------------
-// Helper: build a minimal valid Event with optional field overrides
-// ---------------------------------------------------------------------------
 function makeEvent(overrides: Partial<Event> = {}): Event {
   return {
     $id: 'evt-default',
@@ -75,9 +66,6 @@ function makeEvent(overrides: Partial<Event> = {}): Event {
   };
 }
 
-// ---------------------------------------------------------------------------
-// Helper: build a mock scheduled notification request
-// ---------------------------------------------------------------------------
 function makeScheduledRequest(
   identifier: string,
   data?: Record<string, unknown>
@@ -96,16 +84,9 @@ function makeScheduledRequest(
   };
 }
 
-// ===========================================================================
-// 1. buildSavedDayContent
-// ===========================================================================
 describe('buildSavedDayContent', () => {
-  // -------------------------------------------------------------------------
-  // Single-event: FR with street + city
-  // -------------------------------------------------------------------------
   describe('single event', () => {
     it('FR: produces exact body with middots (·) for event with street + city', () => {
-      // 2026-06-15T12:00:00Z = 14:00 CEST (Brussels UTC+2 in summer)
       const event = makeEvent({
         $id: 'evt-1',
         title: 'Marche pour le climat',
@@ -118,8 +99,7 @@ describe('buildSavedDayContent', () => {
 
       expect(result.title).toBe("C'est aujourd'hui");
       expect(result.body).toBe('Marche pour le climat · 14:00 · Place De Brouckère, Bruxelles.');
-      // Explicit glyph checks
-      expect(result.body).toContain('·'); // U+00B7 middle dot ·
+      expect(result.body).toContain('·');
       expect(result.body).not.toMatch(/[—–]/);
       expect(result.categoryIdentifier).toBe(NOTIFICATION_CATEGORIES.EVENT_TODAY);
       expect(result.data).toEqual({
@@ -165,7 +145,6 @@ describe('buildSavedDayContent', () => {
 
       const result = buildSavedDayContent('2026-06-15', [event], 'fr');
 
-      // bodyNoPlace: '{{name}} · {{time}}.'
       expect(result.body).toBe('Event sans lieu · 14:00.');
       expect(result.body).not.toMatch(/[—–]/);
     });
@@ -174,7 +153,7 @@ describe('buildSavedDayContent', () => {
       const event = makeEvent({
         $id: 'evt-en',
         title: 'Climate March',
-        start_time: '2026-06-20T12:00:00Z', // 14:00 CEST
+        start_time: '2026-06-20T12:00:00Z',
         city: 'Brussels',
         street_address: null,
       });
@@ -182,7 +161,6 @@ describe('buildSavedDayContent', () => {
       const result = buildSavedDayContent('2026-06-20', [event], 'en');
 
       expect(result.title).toBe("It's today");
-      // 24h — no "AM"/"PM" suffix
       expect(result.body).toBe('Climate March · 14:00 · Brussels.');
       expect(result.body).not.toMatch(/AM|PM/i);
     });
@@ -209,21 +187,17 @@ describe('buildSavedDayContent', () => {
     });
   });
 
-  // -------------------------------------------------------------------------
-  // Digest (2+ events)
-  // -------------------------------------------------------------------------
   describe('digest (2+ events)', () => {
     it('FR: sorts 2 events passed in REVERSE order → ascending body with "à" connector', () => {
-      // A at 14:00, B at 18:00 — passed in reverse
       const eventB = makeEvent({
         $id: 'evt-b',
         title: 'B',
-        start_time: '2026-06-20T16:00:00Z', // 18:00 CEST
+        start_time: '2026-06-20T16:00:00Z',
       });
       const eventA = makeEvent({
         $id: 'evt-a',
         title: 'A',
-        start_time: '2026-06-20T12:00:00Z', // 14:00 CEST
+        start_time: '2026-06-20T12:00:00Z',
       });
 
       const result = buildSavedDayContent('2026-06-20', [eventB, eventA], 'fr');
@@ -231,7 +205,6 @@ describe('buildSavedDayContent', () => {
       expect(result.body).toBe('A à 14:00 · B à 18:00.');
       expect(result.title).toBe("2 manifestations aujourd'hui");
       expect(result.categoryIdentifier).toBe(NOTIFICATION_CATEGORIES.EVENTS_TODAY_DIGEST);
-      // eventIds must be chronological (A then B)
       expect((result.data as { eventIds: string[] }).eventIds).toEqual(['evt-a', 'evt-b']);
     });
 
@@ -272,19 +245,11 @@ describe('buildSavedDayContent', () => {
     });
   });
 
-  // -------------------------------------------------------------------------
-  // Truncation
-  // -------------------------------------------------------------------------
   describe('digest truncation', () => {
-    /**
-     * Build events with very long titles so the full join exceeds
-     * DIGEST_BODY_MAX_CHARS (178 chars), triggering the truncation branch.
-     * Truncation only fires when sorted.length > 2.
-     */
     function makeLongTitleEvent(id: string, startTimeUtc: string): Event {
       return makeEvent({
         $id: id,
-        title: 'A'.repeat(60), // 60-char title per event
+        title: 'A'.repeat(60),
         start_time: startTimeUtc,
       });
     }
@@ -296,10 +261,8 @@ describe('buildSavedDayContent', () => {
 
       const result = buildSavedDayContent('2026-06-20', [e1, e2, e3], 'fr');
 
-      // Must end with singular "autre" (count=1) — French singular key is 'one'
       expect(result.body).toMatch(/ · et 1 autre\.$/);
-      // Must start with first 2 items joined by ' · '
-      const item1 = `${'A'.repeat(60)} à 10:00`; // 10:00 CEST (UTC+2)
+      const item1 = `${'A'.repeat(60)} à 10:00`;
       const item2 = `${'A'.repeat(60)} à 12:00`;
       expect(result.body).toContain(`${item1} · ${item2}`);
     });
@@ -314,26 +277,21 @@ describe('buildSavedDayContent', () => {
 
       const result = buildSavedDayContent('2026-06-20', events, 'fr');
 
-      // 4 - 2 = 2 remaining → plural
       expect(result.body).toMatch(/ · et 2 autres\.$/);
     });
 
     it('2-event body LONGER than 178 chars is NOT truncated (rule requires 3+ events)', () => {
-      // 2 events with very long titles — would exceed 178 if 3 were present,
-      // but the truncation guard requires sorted.length > 2
       const longTitle = 'X'.repeat(90);
       const evtA = makeEvent({ $id: 'a', title: longTitle, start_time: '2026-06-20T08:00:00Z' });
       const evtB = makeEvent({ $id: 'b', title: longTitle, start_time: '2026-06-20T10:00:00Z' });
 
       const result = buildSavedDayContent('2026-06-20', [evtA, evtB], 'fr');
 
-      // Body should be the full two items — no truncation
       expect(result.body).not.toMatch(/autre/);
       expect(result.body).toContain(longTitle);
     });
 
     it('3-event body SHORTER than 178 chars is NOT truncated', () => {
-      // Short titles → joined body is well under 178 chars
       const evtA = makeEvent({ $id: 'a', title: 'A', start_time: '2026-06-20T08:00:00Z' });
       const evtB = makeEvent({ $id: 'b', title: 'B', start_time: '2026-06-20T10:00:00Z' });
       const evtC = makeEvent({ $id: 'c', title: 'C', start_time: '2026-06-20T12:00:00Z' });
@@ -341,7 +299,6 @@ describe('buildSavedDayContent', () => {
       const result = buildSavedDayContent('2026-06-20', [evtA, evtB, evtC], 'fr');
 
       expect(result.body).not.toMatch(/autre/);
-      // All three items should be in the body
       expect(result.body).toContain('A');
       expect(result.body).toContain('B');
       expect(result.body).toContain('C');
@@ -349,16 +306,12 @@ describe('buildSavedDayContent', () => {
   });
 });
 
-// ===========================================================================
-// 2. computeSavedDayTriggerDate
-// ===========================================================================
 describe('computeSavedDayTriggerDate', () => {
   it('returns a Date whose local components are year=2026, month=5 (June), day=15, hours=8, minutes=30', () => {
     const result = computeSavedDayTriggerDate('2026-06-15');
 
-    // Component assertions are TZ-independent (new Date(year, month-1, day, h, m) is local)
     expect(result.getFullYear()).toBe(2026);
-    expect(result.getMonth()).toBe(5); // 0-indexed: 5 = June
+    expect(result.getMonth()).toBe(5);
     expect(result.getDate()).toBe(15);
     expect(result.getHours()).toBe(8);
     expect(result.getMinutes()).toBe(30);
@@ -370,7 +323,7 @@ describe('computeSavedDayTriggerDate', () => {
     const result = computeSavedDayTriggerDate('2026-01-01');
 
     expect(result.getFullYear()).toBe(2026);
-    expect(result.getMonth()).toBe(0); // January
+    expect(result.getMonth()).toBe(0);
     expect(result.getDate()).toBe(1);
     expect(result.getHours()).toBe(8);
     expect(result.getMinutes()).toBe(30);
@@ -380,14 +333,11 @@ describe('computeSavedDayTriggerDate', () => {
     const result = computeSavedDayTriggerDate('2026-12-31');
 
     expect(result.getFullYear()).toBe(2026);
-    expect(result.getMonth()).toBe(11); // December
+    expect(result.getMonth()).toBe(11);
     expect(result.getDate()).toBe(31);
   });
 });
 
-// ===========================================================================
-// 3. reconcileSavedDayNotifications
-// ===========================================================================
 describe('reconcileSavedDayNotifications', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -401,12 +351,8 @@ describe('reconcileSavedDayNotifications', () => {
     jest.useRealTimers();
   });
 
-  // -------------------------------------------------------------------------
-  // Basic scheduling
-  // -------------------------------------------------------------------------
   describe('scheduling future days', () => {
     it('schedules a saved-day-<dateKey> notification for a future event', async () => {
-      // Use a date far in the future relative to any machine TZ
       const futureDate = '2027-03-15';
       const event = makeEvent({
         $id: 'evt-future',
@@ -450,7 +396,6 @@ describe('reconcileSavedDayNotifications', () => {
       expect(mockNotifications.scheduleNotificationAsync).toHaveBeenCalledTimes(1);
       const call = mockNotifications.scheduleNotificationAsync.mock.calls[0][0];
       expect(call.identifier).toBe(`${SAVED_DAY_NOTIFICATION_PREFIX}${sameDay}`);
-      // Digest category — 2 events
       expect(call.content.categoryIdentifier).toBe(NOTIFICATION_CATEGORIES.EVENTS_TODAY_DIGEST);
     });
 
@@ -478,9 +423,6 @@ describe('reconcileSavedDayNotifications', () => {
     });
   });
 
-  // -------------------------------------------------------------------------
-  // Cancellation
-  // -------------------------------------------------------------------------
   describe('cancellation', () => {
     it('cancels a pending saved-day-X that is no longer desired', async () => {
       const staleId = `${SAVED_DAY_NOTIFICATION_PREFIX}2027-01-01`;
@@ -489,7 +431,7 @@ describe('reconcileSavedDayNotifications', () => {
       ]);
 
       const params: SavedDayReconcileParams = {
-        savedEventIds: [], // nothing saved → nothing desired
+        savedEventIds: [],
         eventsCache: {},
         language: 'en',
       };
@@ -524,7 +466,7 @@ describe('reconcileSavedDayNotifications', () => {
       ]);
 
       const params: SavedDayReconcileParams = {
-        savedEventIds: [], // evt-unsaved is NOT saved
+        savedEventIds: [],
         eventsCache: {},
         language: 'en',
       };
@@ -541,7 +483,7 @@ describe('reconcileSavedDayNotifications', () => {
       ]);
 
       const params: SavedDayReconcileParams = {
-        savedEventIds: ['evt-saved-no-cache'], // saved but not in cache
+        savedEventIds: ['evt-saved-no-cache'],
         eventsCache: {},
         language: 'en',
       };
@@ -588,14 +530,11 @@ describe('reconcileSavedDayNotifications', () => {
     });
   });
 
-  // -------------------------------------------------------------------------
-  // Skipping rules
-  // -------------------------------------------------------------------------
   describe('skipping rules', () => {
     it('skips saved ids that are missing from eventsCache', async () => {
       const params: SavedDayReconcileParams = {
         savedEventIds: ['missing-id'],
-        eventsCache: {}, // id not present
+        eventsCache: {},
         language: 'en',
       };
 
@@ -641,7 +580,6 @@ describe('reconcileSavedDayNotifications', () => {
     });
 
     it('skips days whose Belgium dateKey is strictly before today-key', async () => {
-      // Use a start_time whose Belgium dateKey will always be before today
       const event = makeEvent({
         $id: 'evt-old',
         start_time: '2020-01-01T10:00:00Z',
@@ -661,14 +599,11 @@ describe('reconcileSavedDayNotifications', () => {
 
     it('skips today when it is already past 08:30 local time (trigger in past)', async () => {
       jest.useFakeTimers();
-      // Set now to 20:45 UTC on 2026-06-10 (Belgium date = 2026-06-10 at 22:45 CEST).
-      // device-local 08:30 of 2026-06-10 is ≤ 20:30 UTC for any offset in [-12, +14].
       jest.setSystemTime(new Date('2026-06-10T20:45:00Z'));
 
-      // Event on Belgium-today (2026-06-10 in CEST)
       const event = makeEvent({
         $id: 'evt-today',
-        start_time: '2026-06-10T10:00:00Z', // 12:00 CEST on June 10
+        start_time: '2026-06-10T10:00:00Z',
         status: 'active',
       });
 
@@ -680,22 +615,15 @@ describe('reconcileSavedDayNotifications', () => {
 
       await reconcileSavedDayNotifications(params);
 
-      // The trigger date (device-local 08:30 on June 10) is in the past → skipped
       expect(mockNotifications.scheduleNotificationAsync).not.toHaveBeenCalled();
     });
   });
 
-  // -------------------------------------------------------------------------
-  // Horizon cap
-  // -------------------------------------------------------------------------
   describe('horizon cap', () => {
     it(`caps at ${SAVED_DAY_MAX_SCHEDULED_DAYS} days even with 31+ distinct future day-keys`, async () => {
-      // Build 35 events each on a unique future date — spread across
-      // months to avoid invalid calendar dates (e.g. Jan 32).
       const savedIds: string[] = [];
       const cache: Record<string, Event> = {};
 
-      // 31 days in March 2028 + 4 in April = 35 distinct dates, all valid.
       const startBase = new Date('2028-03-01T10:00:00Z');
       for (let i = 0; i < 35; i++) {
         const d = new Date(startBase);
@@ -727,9 +655,6 @@ describe('reconcileSavedDayNotifications', () => {
     });
   });
 
-  // -------------------------------------------------------------------------
-  // getAllScheduledNotificationsAsync throwing
-  // -------------------------------------------------------------------------
   describe('getAllScheduledNotificationsAsync failure', () => {
     it('logs and returns without scheduling when getAllScheduledNotificationsAsync throws', async () => {
       mockNotifications.getAllScheduledNotificationsAsync.mockRejectedValue(
@@ -748,16 +673,11 @@ describe('reconcileSavedDayNotifications', () => {
         language: 'en',
       };
 
-      // Must not throw
       await expect(reconcileSavedDayNotifications(params)).resolves.toBeUndefined();
-      // Must not schedule (early return)
       expect(mockNotifications.scheduleNotificationAsync).not.toHaveBeenCalled();
     });
   });
 
-  // -------------------------------------------------------------------------
-  // scheduleNotificationAsync failure is swallowed (per-notification try/catch)
-  // -------------------------------------------------------------------------
   it('swallows per-notification schedule failures without throwing', async () => {
     mockNotifications.scheduleNotificationAsync.mockRejectedValue(
       new Error('ERR_NOTIFICATIONS_FAILED_TO_SCHEDULE')
@@ -779,9 +699,6 @@ describe('reconcileSavedDayNotifications', () => {
   });
 });
 
-// ===========================================================================
-// 4. requestSavedDayReconcile — serialization & coalescing
-// ===========================================================================
 describe('requestSavedDayReconcile', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -792,26 +709,7 @@ describe('requestSavedDayReconcile', () => {
     jest.useRealTimers();
   });
 
-  /**
-   * Strategy: give getAllScheduledNotificationsAsync a controlled resolve so we
-   * can ensure the in-flight run completes before asserting.  We fire three
-   * calls synchronously; the first starts an async run (in-flight), calls 2
-   * and 3 update pendingReconcile with successively different params.
-   *
-   * After all micro-tasks flush:
-   *   - run with params #1 completed
-   *   - run with params #3 ran (latest wins, #2 was overwritten)
-   *   - run with params #2 data never reached scheduleNotificationAsync
-   *
-   * We distinguish the three param sets by the number of saved events:
-   *   params1: ['id-first']
-   *   params2: ['id-middle'] ← must NOT appear as the sole schedule call
-   *   params3: ['id-last']
-   *
-   * Each event is on a unique future day.
-   */
   it('coalesces rapid calls: never runs with the middle params', async () => {
-    // Events on unique far-future days
     const evtFirst = makeEvent({
       $id: 'id-first',
       start_time: '2028-02-01T10:00:00Z',
@@ -834,7 +732,6 @@ describe('requestSavedDayReconcile', () => {
       'id-last': evtLast,
     };
 
-    // Track invocations of getAllScheduledNotificationsAsync
     let getAllCallCount = 0;
     mockNotifications.getAllScheduledNotificationsAsync.mockImplementation(async () => {
       getAllCallCount++;
@@ -858,26 +755,18 @@ describe('requestSavedDayReconcile', () => {
       language: 'en',
     };
 
-    // Fire 3 times synchronously
     requestSavedDayReconcile(params1);
     requestSavedDayReconcile(params2);
     requestSavedDayReconcile(params3);
 
-    // Flush all microtasks / macrotasks
     await new Promise<void>((resolve) => setTimeout(resolve, 50));
 
-    // At most 2 full runs (in-flight + 1 coalesced latest)
     expect(getAllCallCount).toBeLessThanOrEqual(2);
 
-    // The schedule calls correspond to actual runs.
-    // The identifiers scheduled must never be ONLY id-middle's day
     const scheduledIdentifiers = mockNotifications.scheduleNotificationAsync.mock.calls.map(
       (call) => call[0].identifier
     );
 
-    // If a middle-only run had fired, it would produce ONLY saved-day-2028-02-02
-    // and never saved-day-2028-02-03. Verify that if 2028-02-03 was scheduled it
-    // dominates — or at minimum 2028-02-02 was not the *only* identifier.
     const onlyMiddle =
       scheduledIdentifiers.length === 1 &&
       scheduledIdentifiers[0] === `${SAVED_DAY_NOTIFICATION_PREFIX}2028-02-02`;
@@ -905,18 +794,13 @@ describe('requestSavedDayReconcile', () => {
 
     await new Promise<void>((resolve) => setTimeout(resolve, 50));
 
-    // Serialization contract: at most 2 runs (in-flight + 1 coalesced)
     expect(callCount).toBeLessThanOrEqual(2);
   });
 });
 
-// ===========================================================================
-// 5. requestNotificationPermissionsOnFirstSave
-// ===========================================================================
 describe('requestNotificationPermissionsOnFirstSave', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    // Default: AsyncStorage returns null (flag not set)
     mockAsyncStorage.getItem.mockResolvedValue(null);
     mockAsyncStorage.setItem.mockResolvedValue(undefined);
   });
@@ -955,7 +839,6 @@ describe('requestNotificationPermissionsOnFirstSave', () => {
 
     expect(mockNotifications.getPermissionsAsync).not.toHaveBeenCalled();
     expect(mockNotifications.requestPermissionsAsync).not.toHaveBeenCalled();
-    // setItem should also NOT be called (early return before it)
     expect(mockAsyncStorage.setItem).not.toHaveBeenCalled();
   });
 
@@ -1040,9 +923,6 @@ describe('requestNotificationPermissionsOnFirstSave', () => {
   });
 });
 
-// ===========================================================================
-// 6. reconcileSavedDayNotifications — keep semantics (offline / margin window)
-// ===========================================================================
 describe('reconcileSavedDayNotifications keep semantics', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -1069,7 +949,7 @@ describe('reconcileSavedDayNotifications keep semantics', () => {
 
     const params: SavedDayReconcileParams = {
       savedEventIds: ['evt-offline'],
-      eventsCache: {}, // bulk fetch failed / offline — nothing hydrated
+      eventsCache: {},
       language: 'en',
     };
 
@@ -1090,7 +970,7 @@ describe('reconcileSavedDayNotifications keep semantics', () => {
     ]);
 
     const params: SavedDayReconcileParams = {
-      savedEventIds: [], // unsaved everywhere
+      savedEventIds: [],
       eventsCache: {},
       language: 'en',
     };
@@ -1119,8 +999,6 @@ describe('reconcileSavedDayNotifications keep semantics', () => {
 
   it('KEEPS a pending saved-day-<today> when reconcile runs past 08:30 (margin-skipped day is not stale)', async () => {
     jest.useFakeTimers();
-    // 20:45 UTC on 2026-06-10: Belgium date is still 2026-06-10, and the
-    // device-local 08:30 of that day is in the past for any TZ in [-12, +14].
     jest.setSystemTime(new Date('2026-06-10T20:45:00Z'));
 
     const event = makeEvent({
@@ -1140,7 +1018,7 @@ describe('reconcileSavedDayNotifications keep semantics', () => {
 
     const params: SavedDayReconcileParams = {
       savedEventIds: ['evt-today'],
-      eventsCache: { 'evt-today': event }, // hydrated — only the margin keep applies
+      eventsCache: { 'evt-today': event },
       language: 'en',
     };
 
@@ -1151,9 +1029,6 @@ describe('reconcileSavedDayNotifications keep semantics', () => {
   });
 });
 
-// ===========================================================================
-// 7. cancelAllSavedEventNotifications (logout / account deletion)
-// ===========================================================================
 describe('cancelAllSavedEventNotifications', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -1199,9 +1074,6 @@ describe('cancelAllSavedEventNotifications', () => {
   });
 });
 
-// ===========================================================================
-// 8. scheduleRemind1hForSnapshot
-// ===========================================================================
 describe('scheduleRemind1hForSnapshot', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -1214,7 +1086,6 @@ describe('scheduleRemind1hForSnapshot', () => {
   });
 
   function makeSnapshot(overrides: Partial<SavedDayEventSnapshot> = {}): SavedDayEventSnapshot {
-    // Start 6 hours from now — start − 1h is comfortably in the future.
     const start = new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString();
     return {
       id: 'abcdef0123456789abcd',
@@ -1261,7 +1132,6 @@ describe('scheduleRemind1hForSnapshot', () => {
   });
 
   it('returns false without scheduling when start − 1h is already past', async () => {
-    // Event starts in 30 minutes — the reminder moment has passed.
     const snapshot = makeSnapshot({
       start: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
     });
@@ -1281,18 +1151,12 @@ describe('scheduleRemind1hForSnapshot', () => {
   });
 });
 
-// ===========================================================================
-// 9. handleNotificationResponse
-// ===========================================================================
 describe('handleNotificationResponse', () => {
   const mockRouter = router as jest.Mocked<typeof router>;
   const mockOpenMap = openMap as jest.Mock;
-  // 20-char hex strings pass isValidEventId
   const VALID_ID = 'abcdef0123456789abcd';
   const VALID_ID_2 = '0123456789abcdef0123';
 
-  // The handler dedupes on identifier|action|date at module level — every
-  // test must use a unique `date` so earlier tests can't shadow later ones.
   let uniqueDate = 1000;
 
   beforeEach(() => {
@@ -1524,8 +1388,6 @@ describe('handleNotificationResponse', () => {
     expect(handleNotificationResponse(response, 'push')).toBe(true);
     expect(mockRouter.push).toHaveBeenCalledTimes(1);
 
-    // An Android action tap doesn't dismiss the notification; a later re-tap
-    // delivers the identical identifier|action|date and must route again.
     jest.setSystemTime(new Date('2027-01-01T10:00:15Z'));
     expect(handleNotificationResponse(response, 'push')).toBe(true);
     expect(mockRouter.push).toHaveBeenCalledTimes(2);
@@ -1555,7 +1417,6 @@ describe('handleNotificationResponse', () => {
         dateKey: '2027-06-27',
         eventIds: [VALID_ID],
         lang: 'en',
-        // no `events` — older/diverged payload shape
       },
       NOTIFICATION_ACTIONS.REMIND_1H
     );

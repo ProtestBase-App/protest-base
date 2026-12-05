@@ -117,7 +117,6 @@ describe('SettingsButton', () => {
       const callback = jest.fn().mockRejectedValue(new Error('Failed'));
       render(<SettingsButton text="Error" onPressCallback={callback} />);
 
-      // Should not throw
       fireEvent.press(screen.getByText('Error'));
       await waitFor(() => {
         expect(callback).toHaveBeenCalled();
@@ -128,7 +127,6 @@ describe('SettingsButton', () => {
   describe('Disabled state', () => {
     it('is disabled when no target and no callback', () => {
       render(<SettingsButton text="Disabled" />);
-      // The button should still render
       expect(screen.getByText('Disabled')).toBeTruthy();
     });
   });

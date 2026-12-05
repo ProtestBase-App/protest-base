@@ -1,16 +1,3 @@
-/**
- * OfflineBanner
- *
- * A LIVE, non-blocking offline indicator. Renders `null` while online (so it
- * never intercepts touches), and a thin warning-colored strip pinned to the top
- * of the screen when the device has been offline past the provider's debounce.
- *
- * Distinct from the blocking `ConnectionGate` (a one-time, full-screen startup
- * gate): the two never co-show, since the gate replaces the tree before this
- * banner ever mounts. Auto-dismisses on reconnect because `isOffline` flips
- * back to false.
- */
-
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -34,8 +21,6 @@ export function OfflineBanner(): React.ReactElement | null {
 
   return (
     <View
-      // `none`: the strip floats over the very top of the screen but never
-      // blocks taps on whatever sits beneath it (e.g. a header back button).
       pointerEvents="none"
       style={[styles.container, { paddingTop: insets.top, backgroundColor: themeColors.warningBg }]}
       accessibilityRole="alert"

@@ -1,12 +1,3 @@
-/**
- * Connection Error Screen
- *
- * BLOCKING screen displayed when the backend is unreachable at app startup.
- * Shows a friendly message and a retry button.
- *
- * Matches the design language of MaintenanceScreen / UpdateRequiredScreen.
- */
-
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Image, Animated, Easing } from 'react-native';
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -23,9 +14,6 @@ interface ConnectionErrorScreenProps {
   onRetry: () => Promise<void>;
 }
 
-/**
- * Full-screen blocking connection error display with retry
- */
 export function ConnectionErrorScreen({ onRetry }: ConnectionErrorScreenProps): React.ReactElement {
   const colorScheme = useColorScheme();
   const themeColors = getThemeColors(colorScheme);
@@ -71,7 +59,6 @@ export function ConnectionErrorScreen({ onRetry }: ConnectionErrorScreenProps): 
     <ThemedView style={styles.wrapper}>
       <SafeAreaView style={styles.safeArea}>
         <ThemedView style={styles.container}>
-          {/* Logo */}
           <Image
             accessibilityIgnoresInvertColors
             source={logoSource}
@@ -80,20 +67,16 @@ export function ConnectionErrorScreen({ onRetry }: ConnectionErrorScreenProps): 
             aria-label="ProtestBase"
           />
 
-          {/* Cloud-offline icon with pulse animation */}
           <Animated.View style={{ transform: [{ scale: pulseAnim }] }}>
             <Ionicons name="cloud-offline-outline" size={56} color={themeColors.tint} />
           </Animated.View>
 
-          {/* Title */}
           <ThemedText style={styles.title}>{t('version.connectionError.title')}</ThemedText>
 
-          {/* Subtitle */}
           <ThemedText style={[styles.subtitle, { color: themeColors.secondaryText }]}>
             {t('version.connectionError.message')}
           </ThemedText>
 
-          {/* Retry button */}
           <CustomButton
             title={t('version.connectionError.button')}
             handlePress={handleRetry}
@@ -101,7 +84,6 @@ export function ConnectionErrorScreen({ onRetry }: ConnectionErrorScreenProps): 
             containerStyles={styles.button}
           />
 
-          {/* Pill badge */}
           <ThemedView style={[styles.pill, { backgroundColor: themeColors.cta }]}>
             <ThemedText style={styles.pillText}>{t('version.connectionError.badge')}</ThemedText>
           </ThemedView>

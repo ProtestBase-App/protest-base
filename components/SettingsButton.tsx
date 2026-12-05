@@ -7,6 +7,7 @@ import { ThemedText } from './ThemedText';
 import { IconSymbol, IconSymbolName } from './ui/IconSymbol';
 import { useRouter } from 'expo-router';
 import { Typography } from '@/constants/DesignTokens';
+import { logger } from '@/utils/logger';
 
 interface SettingsButtonProps {
   leftIcon?: IconSymbolName;
@@ -16,7 +17,6 @@ interface SettingsButtonProps {
   style?: StyleProp<ViewStyle>;
   badge?: number | string;
   badgeColor?: string;
-  /** What pressing it does, when the label alone does not say. */
   accessibilityHint?: string;
 }
 
@@ -41,8 +41,10 @@ const SettingsButton: React.FC<SettingsButtonProps> = ({
     if (onPressCallback) {
       try {
         await onPressCallback();
-      } catch {
-        // Error handled silently
+      } catch (error) {
+        logger.warn('[SettingsButton] Press callback failed', {
+          error: error instanceof Error ? error.message : String(error),
+        });
       }
     }
 
@@ -54,15 +56,19 @@ const SettingsButton: React.FC<SettingsButtonProps> = ({
       if (supported) {
         try {
           await Linking.openURL(navigationTarget);
-        } catch {
-          // Failed to open URL
+        } catch (error) {
+          logger.warn('[SettingsButton] Failed to open URL', {
+            error: error instanceof Error ? error.message : String(error),
+          });
         }
       }
     } else {
       try {
         router.push(navigationTarget as any);
-      } catch {
-        // Navigation error handled silently
+      } catch (error) {
+        logger.warn('[SettingsButton] Navigation failed', {
+          error: error instanceof Error ? error.message : String(error),
+        });
       }
     }
   };

@@ -34,7 +34,6 @@ jest.mock('expo-calendar/legacy', () => ({
   },
 }));
 
-// Only iOS 16 asks for calendar access before the add-event screen; each test says which case it is.
 const mockCalendarNeedsPermission = jest.fn(() => true);
 jest.mock('@/utils/permissionHelpers', () => ({
   ...jest.requireActual('@/utils/permissionHelpers'),
@@ -67,8 +66,6 @@ jest.mock('@/utils/eventFormatters', () => ({
   parseAsUTC: jest.fn((dateStr: string) => new Date(dateStr)),
 }));
 
-// The real card needs the full formatter module, which this file stubs down
-// to parseAsUTC — a marker is enough to prove the mount point.
 jest.mock('@/components/EventWeatherCard', () => {
   const React = require('react');
   const { Text } = require('react-native');
@@ -338,7 +335,6 @@ describe('EventDetailed — calendar integration without a permission (Android, 
     expect(Calendar.getCalendarPermissionsAsync).not.toHaveBeenCalled();
     expect(Calendar.requestCalendarPermissionsAsync).not.toHaveBeenCalled();
     expect(Calendar.createEventInCalendarAsync).toHaveBeenCalledTimes(1);
-    // No explanation dialog either: there is no system prompt to explain.
     expect(alertSpy).not.toHaveBeenCalled();
     alertSpy.mockRestore();
   });
@@ -384,8 +380,6 @@ describe('EventDetailed — calendar integration (iOS 16, which asks for access)
   });
 
   describe('all-day events', () => {
-    // The formatter has already turned start_time into the label and blanked
-    // end_time by the time the card sees the event.
     const allDayEvent = {
       ...mockEvent,
       start_time: 'All day',
@@ -598,7 +592,6 @@ describe('EventDetailed — openMap cooldown setTimeout reset', () => {
     });
     expect(openURLSpy).toHaveBeenCalledTimes(2);
 
-    // Flush module-level cooldown state so subsequent tests start clean
     await act(async () => {
       jest.advanceTimersByTime(3001);
     });
@@ -636,7 +629,6 @@ describe('EventDetailed — map and location', () => {
       geocod_lng: null,
     };
     render(<EventDetailed {...defaultProps} event={postalOnlyEvent} />);
-    // City label resolved from the postal code (mocked getSubMunicipalityName).
     expect(screen.getAllByText('Brussels').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('1000')).toBeTruthy();
     expect(screen.queryByText(/View on map/)).toBeNull();
@@ -744,9 +736,6 @@ describe('EventDetailed — co-organizers rendering', () => {
   });
 
   it('does not render raw co_organizers values when avatars are absent', () => {
-    // co_organizers holds org IDs; co-organizers are displayed only via
-    // co_organizer_avatars[].name. Without avatars nothing is rendered, so raw
-    // IDs never leak into the UI.
     const coOrgEvent = {
       ...mockEvent,
       co_organizer_avatars: [],
@@ -762,8 +751,6 @@ describe('EventDetailed — co-organizers rendering', () => {
     expect(screen.getByText('Climate Org')).toBeTruthy();
   });
 
-  // organizer_name is the creating member's own account name. A guest on a fresh install has
-  // no organization list, so the event's organization_name is what names the organization.
   it("shows the event's organization_name when the organization list doesn't have it", () => {
     const orgEvent = {
       ...mockEvent,
@@ -915,8 +902,6 @@ describe('EventDetailed — end time display variations', () => {
       ...mockEvent,
       startDateNoFormat: '2025-03-15',
       endDateNoFormat: '2025-03-16',
-      // The rendered branch is driven by isMultiDay (compared in Brussels), not
-      // by the UTC *NoFormat pair, which straddles midnight.
       isMultiDay: true,
       end_date: 'March 16, 2025',
       end_time: '10:00',
@@ -1020,7 +1005,6 @@ describe('EventDetailed — openMap cooldown guard', () => {
 
     expect(openURLSpy).toHaveBeenCalledTimes(1);
 
-    // Flush module-level cooldown so subsequent tests start clean
     await act(async () => {
       jest.advanceTimersByTime(3001);
     });
@@ -1035,7 +1019,6 @@ describe('EventDetailed — map interactions', () => {
   });
 
   afterEach(async () => {
-    // Flush module-level openMap cooldown so the next test starts clean
     await act(async () => {
       jest.advanceTimersByTime(3001);
     });
@@ -1068,7 +1051,6 @@ describe('EventDetailed — map interactions', () => {
       fireEvent.press(brusselsTexts[0]);
     });
 
-    // Let the rejected promise propagate to the .catch handler
     await act(async () => {
       await Promise.resolve();
       await Promise.resolve();

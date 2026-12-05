@@ -1,11 +1,3 @@
-/**
- * Update Prompt
- *
- * DISMISSIBLE modal displayed when the user's app version is below
- * the minimum required version BUT forceUpdate is false.
- * User can choose to update or skip and continue to the app.
- */
-
 import React from 'react';
 import { View, StyleSheet, Modal, TouchableOpacity, Platform } from 'react-native';
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -18,19 +10,12 @@ import { Spacing, BorderRadius, IconSizes, Shadows } from '@/constants/DesignTok
 import { t } from '@/utils/i18n';
 
 interface UpdatePromptProps {
-  /** Whether the modal is visible */
   visible: boolean;
-  /** Message from backend, or null for default message */
   message: string | null;
-  /** Callback to open the store URL */
   onUpdate: () => void;
-  /** Callback to dismiss the prompt */
   onDismiss: () => void;
 }
 
-/**
- * Dismissible update prompt modal
- */
 export function UpdatePrompt({
   visible,
   message,

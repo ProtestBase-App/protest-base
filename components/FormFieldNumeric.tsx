@@ -15,7 +15,6 @@ interface FormFieldNumericProps {
   otherStyles?: object;
   hasError?: boolean;
   maxLength?: number;
-  /** Test ID for E2E testing (Maestro, etc.) */
   testID?: string;
   [key: string]: any;
 }
@@ -38,13 +37,11 @@ export default function FormFieldNumeric({
   const fieldMargin = title ? 8 : 0;
 
   const handleTextChange = (text: string) => {
-    // Replace any non-numeric characters with an empty space
     const numericText = text.replace(/[^0-9]/g, '');
     handleChangeText(numericText);
   };
 
   const handleKeyPress = (e: any) => {
-    // Prevent paste action
     if (e.nativeEvent.key === 'v' && (e.nativeEvent.metaKey || e.nativeEvent.ctrlKey)) {
       e.preventDefault();
     }

@@ -24,18 +24,8 @@ import { pruneStaleEntries, RETENTION_DAYS } from '@/utils/listCleanup';
 
 const ENDS_AT_FALLBACK_MS = 365 * 24 * 60 * 60 * 1000;
 
-/**
- * Tracks which events the user has liked. Liked state is device-local only and
- * encrypted at rest via expo-secure-store. The aggregate `like_count` is
- * returned by the server and is authoritative.
- *
- * Callers with full event data (event detail screen, deep links) SHOULD pass
- * `endsAt` to `likeEvent` so cleanup uses the real end time rather than a
- * 1-year fallback.
- */
 interface LikedEventsContextType {
   likedEventIds: string[];
-  /** Returns the new server like_count so the caller can update `event.like_count`. */
   likeEvent: (eventId: string, endsAt?: number) => Promise<number | null>;
   unlikeEvent: (eventId: string) => Promise<number | null>;
   isLiked: (eventId: string) => boolean;
@@ -79,9 +69,6 @@ export function LikedEventsProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // This provider never remounts: after the device's user data is wiped (sign-out, or another
-  // account's cleared at sign-in), the list would outlive the wipe and the next like would write
-  // it back. Reload it instead.
   const generationRef = useRef(localDataGeneration);
   useEffect(() => {
     if (generationRef.current === localDataGeneration) return;
@@ -162,7 +149,6 @@ export function LikedEventsProvider({ children }: { children: ReactNode }) {
           eventId,
           error: error instanceof Error ? error.message : String(error),
         });
-        // Restore to whatever the storage actually has
         const current = await fetchLikedEntriesLocally();
         setLikedEventIds(current.map((e: LikedEntry) => e.id));
         return null;

@@ -1,13 +1,3 @@
-/**
- * Pure helpers for the Maps (Carte) tab: coordinate guards, time-window and
- * filter matching, chronological sorting, filter-option derivation, and the
- * compact card date label.
- *
- * All day keys are Belgium-timezone YYYY-MM-DD strings, consistent with
- * `utils/calendarUtils.ts` (events display in Europe/Brussels regardless of
- * device timezone).
- */
-
 import { Event, EventCountry } from '@/types/event.types';
 import { getEventDateKeyInBelgium } from '@/utils/calendarUtils';
 import { EVENT_TIMEZONE, parseAsUTC } from '@/utils/eventFormatters';
@@ -17,13 +7,9 @@ import { isEventOngoing } from '@/utils/eventStatus';
 export type MapTimeFilter = 'all' | 'today' | 'week';
 
 export interface MapFilters {
-  /** Backend category values, e.g. ['Protest', 'Strike']. Empty = all. */
   categories: string[];
-  /** Canonical country value or null = all. */
   country: EventCountry | null;
-  /** Postal-code tokens (see `postalTokenForEvent`). Empty = all. */
   postalCodes: string[];
-  /** Organization IDs. Empty = all. */
   organizations: string[];
   savedOnly: boolean;
   helpNeeded: boolean;
@@ -42,7 +28,6 @@ export interface MapFilterContext {
   isSaved: (eventId: string) => boolean;
 }
 
-/** Events without geocoded coordinates (incl. online events) are excluded. */
 export function hasMapCoordinates<T extends Pick<Event, 'geocod_lat' | 'geocod_lng'>>(
   event: T
 ): event is T & { geocod_lat: number; geocod_lng: number } {
@@ -54,14 +39,12 @@ export function hasMapCoordinates<T extends Pick<Event, 'geocod_lat' | 'geocod_l
   );
 }
 
-/** Belgium-TZ day key the event ends on (start day when no end_time). */
 function eventEndDateKey(event: Event): string {
   return event.end_time
     ? getEventDateKeyInBelgium(event.end_time)
     : getEventDateKeyInBelgium(event.start_time);
 }
 
-/** Shift a YYYY-MM-DD key by `days` (date-only math, no timezone involved). */
 export function addDaysToDateKey(dateKey: string, days: number): string {
   const [year, month, day] = dateKey.split('-').map(Number);
   const date = new Date(year, month - 1, day + days);
@@ -70,21 +53,11 @@ export function addDaysToDateKey(dateKey: string, days: number): string {
   return `${date.getFullYear()}-${m}-${d}`;
 }
 
-/**
- * Past events never appear on the map. Time-granular: an event is "ended" as
- * soon as its effective end time passes (a 6–7 PM event disappears at 7 PM,
- * not at midnight). Events without `end_time` use the default duration.
- */
 export function isNotEnded(event: Event, now: Date): boolean {
   if (!event.start_time) return false;
   return isEventOngoing(event, now);
 }
 
-/**
- * Quick time chips. 'today' includes multi-day events spanning today;
- * 'week' = events starting within the next 7 days (ongoing ones included).
- * Ended events (per `isNotEnded`) match no window.
- */
 export function matchesTimeWindow(
   event: Event,
   timeFilter: MapTimeFilter,
@@ -96,17 +69,9 @@ export function matchesTimeWindow(
 
   const startKey = getEventDateKeyInBelgium(event.start_time);
   if (timeFilter === 'today') return startKey <= todayKey;
-  // 'week'
   return startKey <= addDaysToDateKey(todayKey, 7);
 }
 
-/**
- * Postal-code filter token. Prefixed with the canonical country (spelling
- * variants like 'Belgique' fold into 'belgium') so identical numeric codes in
- * Belgium and the Netherlands don't collide; an unknown country keeps its
- * lowercased value. A French code takes its canonical 5-digit form ("F-75011"
- * → "75011"); the others stay as stored.
- */
 export function postalTokenForEvent(event: Event): string | null {
   if (event.postal_code === null || event.postal_code === undefined) return null;
   if (!event.country) return null;
@@ -118,15 +83,10 @@ export function postalTokenForEvent(event: Event): string | null {
   return `${country}:${code}`;
 }
 
-/** Country value a postal token belongs to ('belgium:1000' → 'belgium'). */
 export function countryOfPostalToken(token: string): string {
   return token.split(':')[0];
 }
 
-/**
- * Client-side filter matching for the map, mirroring the calendar tab's
- * semantics (categories overlap, organizations via `organization_id`).
- */
 export function matchesMapFilters(
   event: Event,
   filters: MapFilters,
@@ -139,8 +99,6 @@ export function matchesMapFilters(
     }
   }
 
-  // Same rule as the backend's `country` filter: any stored spelling of the
-  // country matches, an unknown or missing one never does.
   if (filters.country && canonicalCountry(event.country) !== filters.country) return false;
 
   if (filters.postalCodes.length > 0) {
@@ -166,7 +124,6 @@ export function matchesMapFilters(
   return true;
 }
 
-/** Soonest first; stable tiebreak on id so reorderings don't flicker. */
 export function sortEventsChronologically(events: Event[]): Event[] {
   return [...events].sort((a, b) => {
     const diff = parseAsUTC(a.start_time).getTime() - parseAsUTC(b.start_time).getTime();
@@ -175,10 +132,6 @@ export function sortEventsChronologically(events: Event[]): Event[] {
   });
 }
 
-/**
- * Active-filter count for the header badge: categories count as one group,
- * country as one, postal codes and organizations one per selection.
- */
 export function countActiveMapFilters(filters: MapFilters): number {
   return (
     (filters.categories.length > 0 ? 1 : 0) +
@@ -195,20 +148,12 @@ export function hasActiveMapFilters(filters: MapFilters): boolean {
 }
 
 export interface MapPostalCodeOption {
-  /** Filter token, e.g. 'belgium:1000'. */
   value: string;
-  /** Display label, e.g. '1000 · Bruxelles'. */
   label: string;
-  /** Lowercased haystack so users can search by code or commune name. */
   searchText: string;
-  /** Country value the code belongs to, for country scoping. */
   country: string;
 }
 
-/**
- * Distinct postal codes among the given events, labeled "{code} · {commune}".
- * `resolveCommune` is PostalCodeProvider's `getSubMunicipalityName`.
- */
 export function buildPostalCodeOptions(
   events: Event[],
   resolveCommune: (postalCode: string, country: string, fallbackCity?: string | null) => string
@@ -258,14 +203,6 @@ function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-/**
- * Compact date label for the carousel cards (priority order mirrors the
- * design prototype — the range wins even when the event spans today):
- * - multi-day, same month:  "19–22 juin"
- * - multi-day, two months:  "28 juin – 1 juil."
- * - single-day, today:      the localized "Today" label (`todayLabel`)
- * - otherwise:              "Sam. 20 juin"
- */
 export function formatMapCardDateLabel(
   event: Event,
   locale: string,

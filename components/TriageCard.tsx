@@ -28,17 +28,12 @@ export interface TriageCardProps {
   event: Event;
   status: DraftStatus;
   userLanguage: string;
-  /** Render-stable clock shared with the screen's status derivation. */
   now: Date;
-  /** Reschedule shortcuts for a past-dated draft (empty otherwise). */
   rescheduleOptions: RescheduleOption[];
-  /** Date chosen this session but not yet saved. */
   pendingDate?: string;
   onPickDate: (isoDate: string) => void;
-  /** Opens the platform date picker for a free choice. */
   onOpenDatePicker: () => void;
   onOpenEditor: () => void;
-  /** Inline error from a failed save/publish, shown instead of an Alert. */
   errorMessage?: string | null;
 }
 
@@ -59,15 +54,6 @@ const CHECK_META: Record<
   notChecked: { icon: 'questionmark.circle', labelKey: 'drafts.checkNotChecked', tone: 'muted' },
 };
 
-/**
- * The card under the user's thumb in triage mode: everything needed to decide a
- * single draft, without opening the editor.
- *
- * Three variants share this shell — a past-dated draft (date block + reschedule
- * shortcuts), a ready draft (date confirmation + description preview, because
- * publishing is what makes the description public), and a human-made draft
- * (no confidence anything, stated explicitly rather than left blank).
- */
 export default function TriageCard({
   event,
   status,
@@ -103,7 +89,6 @@ export default function TriageCard({
   const ranCount = countChecksRan(checks);
   const cappedByDate = isCappedByStartDate(event.confidence_details);
 
-  // A pending date turns the block green: the decision is made, the save isn't.
   const effectiveDate = pendingDate ?? event.start_time;
   const dateResolved = !!pendingDate || status.kind !== 'pastDate';
   const dateLine = formatDraftDateLine(effectiveDate, userLanguage, event.all_day);
@@ -122,9 +107,6 @@ export default function TriageCard({
   const toneBackground = (tone: 'live' | 'warning' | 'destructive' | 'muted') =>
     tone === 'muted' ? themeColors.badgeBg : hexAlpha(toneColor(tone), 0.12);
 
-  // Measured against the screen's render-stable clock, the same instant every
-  // card status is derived from — a fresh Date.now() here would also be an
-  // impure call during render.
   const relativeDays = (() => {
     if (!effectiveDate) return null;
     const ms = parseAsUTC(effectiveDate).getTime();
@@ -324,8 +306,6 @@ export default function TriageCard({
           </View>
         </View>
       ) : (
-        // The visible consequence of null ≠ 0: say why there is no score rather
-        // than leaving a gap the user has to interpret.
         <View style={[styles.notScoredRow, { backgroundColor: themeColors.badgeBg }]}>
           <IconSymbol name="person.crop.circle" size={16} color={themeColors.placeholder} />
           <ThemedText style={[styles.notScoredText, { color: themeColors.placeholder }]}>
@@ -372,8 +352,6 @@ function CheckChip({
   return (
     <View
       style={[styles.checkChip, { backgroundColor: background }]}
-      // A ratio is a word-overlap measure, not a correctness percentage — it
-      // belongs in assistive text only, matching the website.
       aria-label={
         check.ratio !== undefined
           ? `${fieldLabel}: ${stateLabel} (${Math.round(check.ratio * 100)}%)`

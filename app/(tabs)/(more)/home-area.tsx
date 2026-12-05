@@ -17,14 +17,6 @@ import { useColorScheme } from '@/hooks/useColorScheme';
 import { getThemeColors } from '@/utils/themeColors';
 import { t } from '@/utils/i18n';
 
-/**
- * "Home area" settings screen: pick a single administrative area (city,
- * province, or region) that the Maps tab uses to sort nearby protests first and
- * recenter the map. No GPS — the choice is a public admin token stored only on
- * this device. The picker hosts ~940 searchable options, so the screen sets
- * keyboardShouldPersistTaps="handled" for row taps while the keyboard is up, and
- * keeps room for the picker's dropdown between the input and the keyboard.
- */
 export default function HomeAreaScreen() {
   const colorScheme = useColorScheme();
   const themeColors = getThemeColors(colorScheme);
@@ -36,7 +28,6 @@ export default function HomeAreaScreen() {
       loading
         ? []
         : locationFilterOptions
-            // A whole country is no "area": nothing to rank by or center on.
             .filter((option) => option.tier !== 'country')
             .map((option) => ({
               value: option.value,
@@ -58,7 +49,6 @@ export default function HomeAreaScreen() {
   );
 
   return (
-    // The Stack header sits above, so only the side and bottom edges are padded.
     <FormScreenScaffold
       edges={['left', 'right', 'bottom']}
       contentContainerStyle={styles.scrollContent}
@@ -93,7 +83,6 @@ export default function HomeAreaScreen() {
   );
 }
 
-/** The picker, reporting focus to the scaffold so it keeps room for the dropdown. */
 function HomeAreaPicker(props: SheetSearchMultiSelectProps) {
   const { setDropdownFocused } = useFormKeyboard();
   return <SheetSearchMultiSelect {...props} onFocusChange={setDropdownFocused} />;

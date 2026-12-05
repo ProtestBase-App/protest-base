@@ -1,14 +1,4 @@
-/**
- * Dutch (Belgium) Translation File
- *
- * Comprehensive translations for all app namespaces.
- * Structure matches the English translation file.
- */
-
 const nl = {
-  // ============================================
-  // Tabs - Bottom tab bar labels
-  // ============================================
   tabs: {
     home: 'Kalender',
     explore: 'Ontdekken',
@@ -16,9 +6,6 @@ const nl = {
     more: 'Meer',
   },
 
-  // ============================================
-  // Maps - Map tab (events on a map)
-  // ============================================
   maps: {
     title: 'Kaart',
     actionCount: {
@@ -46,9 +33,6 @@ const nl = {
     nearMe: 'Bij mij in de buurt',
   },
 
-  // ============================================
-  // Home area - "Bij mij in de buurt" zonder GPS
-  // ============================================
   homeArea: {
     title: 'Mijn gebied',
     settingsRow: 'Mijn gebied',
@@ -59,9 +43,6 @@ const nl = {
       'Kies je gebied om acties in de buurt eerst te tonen en de kaart daar te centreren. Zonder GPS: je keuze blijft op dit apparaat.',
   },
 
-  // ============================================
-  // Filters - Filter screens and options
-  // ============================================
   filters: {
     title: 'Filters',
     country: 'Land',
@@ -83,9 +64,6 @@ const nl = {
     selectionTooBroad: 'Selectie te breed. Kies minder of kleinere gebieden.',
   },
 
-  // ============================================
-  // Categories - Event categories
-  // ============================================
   categories: {
     all: 'Alle',
     protest: 'Protest',
@@ -111,9 +89,6 @@ const nl = {
     other: 'Andere',
   },
 
-  // ============================================
-  // Common translations used across the app
-  // ============================================
   common: {
     saving: 'Opslaan…',
     publishing: 'Publiceren…',
@@ -166,9 +141,6 @@ const nl = {
     invalidDateError: 'Ongeldige datum. Kan niet aan agenda toevoegen.',
   },
 
-  // ============================================
-  // Connectivity - Offline awareness
-  // ============================================
   connectivity: {
     banner: 'Je bent offline. Opgeslagen inhoud wordt getoond.',
     actionUnavailableOffline: 'Je bent offline. Maak verbinding met internet om dit te doen.',
@@ -176,15 +148,10 @@ const nl = {
       'Kan niet vernieuwen zonder verbinding. De reeds geladen evenementen worden getoond.',
   },
 
-  // ============================================
-  // Template - Event template management
-  // ============================================
   template: {
-    // Titles
     createTitle: 'Nieuw sjabloon',
     editTitle: 'Sjabloon bewerken',
 
-    // Subtitles and descriptions
     createSubtitle:
       'Sla je evenementdetails op als herbruikbaar sjabloon om toekomstige evenementen sneller aan te maken.',
     eventDetailsSection: 'Evenementdetails om op te slaan',
@@ -193,22 +160,18 @@ const nl = {
     imageHelper:
       'Voeg tot 5 afbeeldingen toe. Ze worden bij dit sjabloon opgeslagen en toegevoegd aan evenementen die je ermee aanmaakt',
 
-    // Field labels
     nameLabel: 'Sjabloonnaam *',
     descriptionLabel: 'Sjabloonbeschrijving (Optioneel)',
     namePlaceholder: 'bv. Maandelijkse wake voor wonen',
     descriptionPlaceholder: 'Waar is dit sjabloon voor?',
 
-    // Buttons
     saveButton: 'Sjabloon opslaan',
     deleteButton: 'Sjabloon verwijderen',
 
-    // Success messages
     createdSuccess: 'Sjabloon succesvol opgeslagen!',
     updatedSuccess: 'Sjabloon succesvol bijgewerkt!',
     deletedSuccess: 'Sjabloon succesvol verwijderd!',
 
-    // Error messages
     nameMissing: 'Voer een sjabloonnaam in.',
     dataTooLong: 'Deze sjabloon is te lang om op te slaan. Maak de beschrijving korter.',
     volunteerDescMissing: 'Beschrijf hoe vrijwilligers kunnen helpen.',
@@ -222,18 +185,13 @@ const nl = {
     dateAsked: 'Datum en tijd',
     dateAskedHint: 'Die kies je wanneer je het sjabloon gebruikt',
 
-    // Delete confirmation
     deleteConfirmTitle: 'Sjabloon verwijderen',
     deleteConfirmMessage:
       'Weet je zeker dat je "{{name}}" wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.',
 
-    // Loading states
     deleting: 'Sjabloon verwijderen...',
   },
 
-  // ============================================
-  // Create Event Options
-  // ============================================
   createEventOptions: {
     startGroup: 'Beginnen',
     templatesGroup: 'Je sjablonen',
@@ -246,9 +204,6 @@ const nl = {
     templateSubtitle: 'Vooraf invullen met opgeslagen evenementdetails',
   },
 
-  // ============================================
-  // Event Edit
-  // ============================================
   eventEdit: {
     title: 'Evenement bewerken',
     successMessage: 'Evenement succesvol bewerkt!',
@@ -260,14 +215,9 @@ const nl = {
       'Je hebt wijzigingen die niet zijn opgeslagen. Als je nu weggaat, gaan ze verloren.',
     keepEditing: 'Verder bewerken',
     discardConfirm: 'Negeren',
-    // Under the date field of a date-only event. Picking a clock time is what
-    // turns it into a normal timed event — there is no toggle.
     allDayHint: 'Geen starttijd ingesteld. Kies er een om dit evenement een tijd te geven.',
   },
 
-  // ============================================
-  // Authentication & Authorization
-  // ============================================
   auth: {
     signIn: 'Inloggen',
     signOut: 'Afmelden',
@@ -341,9 +291,6 @@ const nl = {
     migrationBannerAction: 'Wachtwoord herstellen',
   },
 
-  // ============================================
-  // Two-step verification: sign-in step, setup, step-up
-  // ============================================
   mfa: {
     challengeTitle: 'Verificatie in twee stappen',
     challengeIntro: 'Voer de code van 6 cijfers uit je authenticatorapp in.',
@@ -511,9 +458,6 @@ const nl = {
     reauthExpired: 'Dat duurde te lang. Voer een nieuwe code in.',
   },
 
-  // ============================================
-  // Home / My Calendar Screen
-  // ============================================
   home: {
     refreshFailed: 'Vernieuwen mislukt',
     refreshFailedMessage: 'Kan evenementen niet vernieuwen. Controleer je verbinding.',
@@ -548,9 +492,6 @@ const nl = {
     nextMonth: 'Volgende maand',
   },
 
-  // ============================================
-  // Explore / Discovery Screen
-  // ============================================
   explore: {
     title: 'Verkennen',
     searchPlaceholder: 'Zoek een protest',
@@ -576,9 +517,6 @@ const nl = {
       'Organisatoren hebben nog geen aankomende evenementen aangemaakt. Kom snel terug!',
   },
 
-  // ============================================
-  // More Tab (Hub)
-  // ============================================
   more: {
     title: 'Meer',
     resources: 'Bronnen',
@@ -604,7 +542,6 @@ const nl = {
     help: 'Hulp',
     version: 'Versie',
 
-    // Organizer hub (More tab redesign)
     upcoming: 'Aankomend',
     past: 'Afgelopen',
     drafts: 'Concepten',
@@ -619,21 +556,16 @@ const nl = {
     logoutConfirmMessage: 'Weet je zeker dat je je wilt afmelden?',
     versionLabel: 'ProtestBase v{{version}}',
 
-    // Alerts
     logoutError: 'Afmelden mislukt. Probeer het opnieuw.',
     privacyCenter: 'Privacycentrum',
   },
 
-  // ============================================
-  // Event Details & Display
-  // ============================================
   events: {
     title: 'Titel',
     viewImage: 'Bekijk afbeelding van evenement',
     description: 'Beschrijving',
     date: 'Datum',
     time: 'Tijd',
-    // Shown instead of a clock time when the event is date-only (all_day).
     allDay: 'Hele dag',
     location: 'Locatie',
     organizer: 'Organisator',
@@ -681,33 +613,27 @@ const nl = {
       other: '{{count}} evenementen',
     },
 
-    // Delete
     deleteButton: 'Evenement verwijderen',
     deleteConfirmTitle: 'Evenement verwijderen',
     deleteConfirmMessage:
       'Weet je zeker dat je "{{name}}" wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.',
     deleting: 'Evenement verwijderen...',
 
-    // Badges & Labels
     views: 'Weergaven',
     helpWanted: 'Hulp gezocht',
 
-    // Redesigned event detail — sticky bar
     saveEvent: 'Opslaan',
     savedEvent: 'Opgeslagen',
     directions: 'Route',
     manage: 'Beheren',
     modifyPill: 'Bewerken',
 
-    // Creator stats banner
     yourEvent: 'UW EVENEMENT',
     viewCount: 'Weergaven',
     savesCount: 'Opgeslagen',
 
-    // Organizer row
     viewProfile: 'Profiel bekijken',
 
-    // Creator action sheet
     editDetails: 'Details bewerken',
     editDetailsDesc: 'Titel, datum, locatie, beschrijving',
     notifyParticipants: 'Deelnemers informeren',
@@ -718,7 +644,6 @@ const nl = {
     cancelEventDesc: 'Dit kan niet ongedaan worden gemaakt',
     comingSoon: 'Binnenkort beschikbaar',
 
-    // Cancellation / lifecycle banners
     cancelledBadge: 'Geannuleerd',
     cancelledBanner: 'Dit evenement is geannuleerd',
     cancelledReasonLabel: 'Reden',
@@ -733,13 +658,11 @@ const nl = {
     alreadyCancelled: 'Dit evenement is al geannuleerd.',
     cancelError: 'Het evenement kon niet worden geannuleerd. Probeer opnieuw.',
 
-    // Event detail loading
     detailNotFound: 'Evenement niet gevonden. Mogelijk is het verwijderd.',
     detailNetworkError:
       'Kan de server niet bereiken. Controleer je internetverbinding en probeer opnieuw.',
     detailLoadError: 'Het evenement kon niet worden geladen. Probeer opnieuw.',
 
-    // Like
     likeEvent: 'Vind ik leuk',
     likedEvent: 'Vind ik leuk',
     likesCount: 'Likes',
@@ -761,7 +684,6 @@ const nl = {
     report: 'Meld deze organisator',
     followComingSoon: 'Functie binnenkort beschikbaar',
 
-    // Rich profile
     bio: 'Over',
     noBio: 'Nog geen beschrijving beschikbaar.',
     website: 'Website',
@@ -772,16 +694,11 @@ const nl = {
     notFoundBody: 'Ze is verwijderd, dus haar profiel is niet langer beschikbaar.',
   },
 
-  // ============================================
-  // Create/Edit Event Form
-  // ============================================
   createEvent: {
-    // Organization Selection
     organization: 'Organisatie',
     selectOrganization: 'Selecteer organisatie',
     organizationRequired: 'Selecteer een organisatie',
 
-    // Section Headers
     title: 'Titel',
     editTitle: 'Evenement bewerken',
     basicInformation: 'BASISINFORMATIE',
@@ -790,7 +707,6 @@ const nl = {
     additionalInfo: 'Aanvullende informatie',
     mediaAndAdditionalDetails: 'MEDIA EN AANVULLENDE DETAILS',
 
-    // Field Labels
     eventTitle: 'Titel',
     description: 'Beschrijving',
     category: 'Categorie',
@@ -816,7 +732,6 @@ const nl = {
     volunteerDetails: 'Wat voor vrijwilligers heb je nodig?',
     disclaimer: 'Goed om te weten',
 
-    // Placeholders
     titlePlaceholder: 'Titel van het evenement',
     descriptionPlaceholder: 'Waar gaat het over, wie moet er komen?',
     selectCategory: 'Selecteer een categorie',
@@ -835,14 +750,12 @@ const nl = {
     searchNoResults: 'Geen resultaten',
     searchMinLength: 'Typ minstens {{count}} tekens',
     streetAddressPlaceholder: 'Straat en huisnummer',
-    // Address autocomplete
     addressSearchPlaceholder: 'Zoek een adres…',
     addressSearching: 'Zoeken…',
     addressNoResults: 'Geen overeenkomende adressen gevonden',
     addressError: 'Adressen zoeken mislukt. Probeer opnieuw.',
     addressUnavailable: 'Adres zoeken is momenteel niet beschikbaar. Je kunt nog steeds opslaan.',
     clearStreetAddressAccessibilityLabel: 'Adres wissen',
-    // Postal confirmation card (filled state)
     postalFilledFromAddress: 'Automatisch ingevuld op basis van het adres',
     postalChange: 'Wijzigen',
     changePostalAccessibilityLabel: 'Postcode wijzigen',
@@ -855,7 +768,6 @@ const nl = {
     disclaimerPlaceholder:
       'Belangrijke veiligheidsinformatie, toegankelijkheidsdetails, wat mee te nemen...',
 
-    // Helper text
     categoryHelper: 'Helpt mensen je evenement te ontdekken via filters',
     endTimeHelper: 'Laat leeg als de duur van het evenement flexibel is',
     locationHelper:
@@ -870,14 +782,11 @@ const nl = {
     disclaimerHelper:
       'Belangrijke informatie die deelnemers moeten weten (veiligheid, toegankelijkheid, vereisten, etc.)',
 
-    // Checkbox labels
     needHelpCheckbox: 'We zoeken vrijwilligers',
 
-    // Labels
     selected: 'Geselecteerd',
     mainImageBadge: 'Hoofd',
 
-    // Progress & Actions
     stillNeeded: 'Nog nodig: {{fields}}',
     allRequiredFilled: 'Alle verplichte velden zijn ingevuld',
     neededFields: {
@@ -898,7 +807,6 @@ const nl = {
     createError: 'Kon evenement niet aanmaken',
     updateError: 'Kon evenement niet bijwerken',
 
-    // Validation Messages
     validationError: 'Gelieve alle verplichte velden in te vullen',
     invalidDate: 'Ongeldige datum of tijd',
     pastDate: 'Evenement kan niet in het verleden starten',
@@ -908,7 +816,6 @@ const nl = {
     categoryRequired: 'Selecteer een categorie',
     startTimeRequired: 'Starttijd is verplicht',
 
-    // Template
     selectFromTemplate: 'Of selecteer uit een sjabloon',
     useTemplate: 'Sjabloon gebruiken',
     selectPastEvent: 'Of kies een eerder evenement',
@@ -916,7 +823,6 @@ const nl = {
     templateError: 'Sjabloonfout',
     templateErrorMessage:
       'Kon sjabloongegevens niet laden. Je kunt doorgaan met het maken van je evenement vanaf nul.',
-    // Additional validation
     fillMandatoryFields: 'Vul alle verplichte velden in.',
     organizationsLoading: 'Wacht tot de organisaties zijn geladen voordat je indient.',
     invalidUrlFormat: 'Voer een geldige link in, zoals example.com.',
@@ -963,7 +869,6 @@ const nl = {
       one: '1 punt om op te lossen voor je opslaat',
       other: '{{count}} punten om op te lossen voor je opslaat',
     },
-    // Accessibility
     closeAccessibilityLabel: 'Sluit evenement aanmaken scherm',
     progressAccessibilityLabel: 'Formuliervoortgang: {{percentage}}% voltooid',
     removeImageAccessibilityLabel: 'Geselecteerde afbeelding verwijderen',
@@ -974,7 +879,6 @@ const nl = {
     clearPostalCodeAccessibilityLabel: 'Postcodeselectie wissen',
     clearCoOrganizersAccessibilityLabel: 'Selectie van groepen die mee organiseren wissen',
 
-    // Error messages for data loading
     postalCodeLoadError: 'Kon postcodes niet laden. Probeer het opnieuw.',
     imagePickerError: 'Kon afbeelding niet selecteren. Probeer het opnieuw.',
     imageProcessingError: {
@@ -985,9 +889,6 @@ const nl = {
     maxImagesReached: 'Je kunt maximaal {{max}} afbeeldingen toevoegen.',
   },
 
-  // ============================================
-  // My Events Management
-  // ============================================
   myEvents: {
     title: 'Mijn evenementen',
     upcoming: 'Aankomend',
@@ -1009,12 +910,10 @@ const nl = {
     duplicateEvent: 'Dupliceren',
     saveAsTemplate: 'Opslaan als sjabloon',
 
-    // List Headers
     listHeaderUpcoming: 'Jouw aankomende evenementen',
     listHeaderPast: 'Jouw afgelopen evenementen',
     listHeaderAll: 'Al jouw evenementen',
 
-    // Upcoming timeline (organizer redesign)
     today: 'Vandaag',
     nowLabel: 'Nu',
     nextUp: 'Hierna',
@@ -1040,14 +939,10 @@ const nl = {
     emptyUpcomingHelp: 'Evenementen die je publiceert verschijnen hier totdat ze zijn afgelopen.',
     viewPastEvents: 'Bekijk afgelopen evenementen',
 
-    // Subtitles
     eventsScheduled: '{{count}} evenementen gepland',
     completedEvents: '{{count}} voltooide evenementen',
   },
 
-  // ============================================
-  // Event Templates
-  // ============================================
   templates: {
     fromScratch: 'Vanaf nul',
     editTemplate: 'Sjabloon bewerken',
@@ -1068,12 +963,9 @@ const nl = {
     templateSaved: 'Opgeslagen als sjabloon',
     loadError: 'Kon sjablonen niet laden',
     loadingTemplate: 'Sjabloon laden...',
-    // en/fr use confirmDelete for this dialog; nl only had the shorter
-    // deleteConfirm, which silently fell back to English.
     confirmDelete:
       'Weet je zeker dat je dit sjabloon wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.',
 
-    // Launchpad redesign (June 2026)
     subtitle: 'Start een nieuw evenement in enkele seconden',
     newTemplateTile: 'Nieuw sjabloon',
     newTemplateTileSub: 'Sla details één keer op en hergebruik ze elke keer',
@@ -1089,9 +981,6 @@ const nl = {
     hintEmpty: 'Een eerder evenement gebruiken maakt er automatisch een sjabloon van.',
   },
 
-  // ============================================
-  // Account & Settings
-  // ============================================
   account: {
     title: 'Accountgegevens',
     fullName: 'Volledige naam',
@@ -1154,9 +1043,6 @@ const nl = {
     endAllSessions: 'Alle sessies beëindigen',
   },
 
-  // ============================================
-  // Error Messages
-  // ============================================
   errors: {
     generic: 'Er is een fout opgetreden',
     network: 'Netwerkfout. Controleer je internetverbinding.',
@@ -1203,9 +1089,6 @@ const nl = {
     },
   },
 
-  // ============================================
-  // Calendar Integration
-  // ============================================
   calendar: {
     permissionsNotGranted: 'Kalendertoegang niet toegestaan',
     permissionsMessage:
@@ -1229,9 +1112,6 @@ const nl = {
     },
   },
 
-  // ============================================
-  // Help & Support
-  // ============================================
   help: {
     title: 'Hulp Gezocht',
     subtitle: 'De organisator zoekt vrijwilligers om te helpen bij dit evenement',
@@ -1249,9 +1129,6 @@ const nl = {
     tutorials: 'Handleidingen',
   },
 
-  // ============================================
-  // Session Management
-  // ============================================
   session: {
     expired: 'Sessie verlopen',
     expiredMessage: 'Je sessie is verlopen. Meld je opnieuw aan.',
@@ -1274,9 +1151,6 @@ const nl = {
       'Dit account is uitgeschakeld, daarom ben je afgemeld. Je kunt ProtestBase als gast blijven gebruiken. Denk je dat dit een vergissing is? Neem dan contact op met ProtestBase.',
   },
 
-  // ============================================
-  // About Screen
-  // ============================================
   about: {
     title: 'Over ProtestBase',
     thankYou: 'Bedankt voor het downloaden van ProtestBase, de protestkalender!',
@@ -1314,9 +1188,6 @@ const nl = {
     terms: 'Gebruiksvoorwaarden',
   },
 
-  // ============================================
-  // Report Event
-  // ============================================
   report: {
     title: 'Evenement melden',
     reason: 'Reden',
@@ -1342,9 +1213,6 @@ const nl = {
     underConstruction: 'Deze pagina is in ontwikkeling.',
   },
 
-  // ============================================
-  // Version Check & Maintenance Screens
-  // ============================================
   integrity: {
     blocked: {
       title: 'ProtestBase kan nu niet openen',
@@ -1390,15 +1258,11 @@ const nl = {
       button: 'Opnieuw proberen',
       badge: 'Controleer je verbinding',
     },
-    // Additional keys for version checking
     checking: 'Versie controleren...',
     upToDate: 'Je app is bijgewerkt',
     newVersionAvailable: 'Nieuwe versie beschikbaar',
   },
 
-  // ============================================
-  // Become Organizer
-  // ============================================
   becomeOrganizer: {
     title: 'Word organisator',
     subtitle: 'Begin met het organiseren van evenementen en het opbouwen van je gemeenschap',
@@ -1429,9 +1293,6 @@ const nl = {
     termsAcceptance: 'Ik ga akkoord met de organisator voorwaarden',
   },
 
-  // ============================================
-  // Share & Social
-  // ============================================
   share: {
     shareEvent: 'Evenement delen',
     shareMessage: 'Bekijk dit evenement op ProtestBase: {{title}}',
@@ -1451,9 +1312,6 @@ const nl = {
     shareFailed: 'Delen van evenement mislukt. Probeer het opnieuw.',
   },
 
-  // ============================================
-  // Notifications - Saved-event day-of reminders
-  // ============================================
   notifications: {
     channelName: 'Opgeslagen evenementen',
     actions: {
@@ -1482,9 +1340,6 @@ const nl = {
     permissionNotice: 'Schakel meldingen in om op de dag zelf een herinnering te krijgen',
   },
 
-  // ============================================
-  // Search
-  // ============================================
   search: {
     placeholder: 'Zoeken...',
     recent: 'Recente zoekopdrachten',
@@ -1498,9 +1353,6 @@ const nl = {
     searchLocations: 'Locaties zoeken',
   },
 
-  // ============================================
-  // Date & Time Formatting
-  // ============================================
   dateTime: {
     today: 'Vandaag',
     tomorrow: 'Morgen',
@@ -1569,9 +1421,6 @@ const nl = {
     },
   },
 
-  // ============================================
-  // Location & Maps
-  // ============================================
   location: {
     currentLocation: 'Huidige locatie',
     useCurrentLocation: 'Gebruik huidige locatie',
@@ -1582,9 +1431,6 @@ const nl = {
     meters: 'm',
   },
 
-  // ============================================
-  // Empty States
-  // ============================================
   empty: {
     noEvents: 'Geen evenementen',
     noSavedEvents: 'Geen opgeslagen evenementen',
@@ -1598,9 +1444,6 @@ const nl = {
     somethingWentWrong: 'Er is iets misgegaan',
   },
 
-  // ============================================
-  // Accessibility
-  // ============================================
   accessibility: {
     menu: 'Menu',
     closeMenu: 'Menu sluiten',
@@ -1623,20 +1466,15 @@ const nl = {
     optional: 'Optioneel',
   },
 
-  // ============================================
-  // Terms and Conditions
-  // ============================================
   termsAndConditions: {
     title: 'Algemene voorwaarden voor ProtestBase',
     lastUpdated: 'Laatst bijgewerkt: 8 november 2026',
 
-    // Introduction
     intro1:
       'Welkom bij ProtestBase! We zijn blij dat je er bent. Deze Algemene Voorwaarden ("Voorwaarden") regelen je gebruik van ProtestBase, een protestkalenderapp. De app is ontworpen om het je gemakkelijk te maken protesten en de organisaties die ze organiseren te vinden. Door de App te gebruiken, ga je akkoord met deze Voorwaarden. Als je het niet eens bent, gebruik de App dan niet.',
     intro2:
       'Onze missie is om vreedzaam protest en collectieve actie te ondersteunen, en we zijn toegewijd aan het creëren van een veilige, gastvrije en vrolijke ruimte voor iedereen. Laten we beginnen!',
 
-    // Section 1: Acceptance of Terms
     section1Title: '1. Aanvaarding van de voorwaarden',
     section1Intro:
       'Door ProtestBase te gebruiken, bevestig je dat je aan de volgende vereisten voldoet:',
@@ -1645,7 +1483,6 @@ const nl = {
     section1Bullet2:
       'Als je een account aanmaakt als organisatie, ben je minimaal 18 jaar oud en heb je de wettelijke bevoegdheid en toestemming om je organisatie te vertegenwoordigen.',
 
-    // Section 2: Your Rights as an EU Citizen
     section2Title: '2. Jouw rechten als burger van de EU',
     section2Intro:
       'Bij ProtestBase staan we stevig achter het democratische recht om te protesteren. Als burger van de EU word je beschermd door de volgende rechten uit het Handvest van de grondrechten van de Europese Unie:',
@@ -1658,7 +1495,6 @@ const nl = {
     section2Conclusion:
       'ProtestBase is ontworpen om deze rechten te ondersteunen door gebruikers te helpen vreedzame protesten te vinden en eraan deel te nemen. We geloven in de kracht van collectieve actie en streven ernaar protest voor iedereen toegankelijk te maken.',
 
-    // Section 3: For Users (Without Log-In)
     section3Title: '3. Voor gebruikers (zonder in te loggen)',
     section3Intro:
       'Als je ProtestBase als gast gebruikt (zonder in te loggen), is dit wat je moet weten:',
@@ -1679,7 +1515,6 @@ const nl = {
     section3_3Bullet2:
       'Het is jouw verantwoordelijkheid om ervoor te zorgen dat je deelname aan elk protest wettig en veilig is voor jezelf en degenen om je heen.',
 
-    // Section 4: For Organisations (With Log-In)
     section4Title: '4. Voor organisaties (met inloggen)',
     section4Intro:
       'Als je een organisatie bent die ProtestBase gebruikt om je evenementen te promoten, is dit wat voor jou van toepassing is:',
@@ -1713,7 +1548,6 @@ const nl = {
     section4_4Nested3:
       "Stappen ondernemen om risico's te minimaliseren en een vreedzame omgeving te waarborgen.",
 
-    // Section 5: Disclaimer of Responsibility
     section5Title: '5. Disclaimer van verantwoordelijkheid',
     section5Intro:
       'ProtestBase is een platform voor het ontdekken en promoten van protesten, maar we kunnen niet verantwoordelijk worden gehouden voor:',
@@ -1723,7 +1557,6 @@ const nl = {
     section5Bullet3: 'De nauwkeurigheid of legaliteit van evenementen in de App.',
     section5Conclusion: 'Door ProtestBase te gebruiken, erken en accepteer je deze beperkingen.',
 
-    // Section 6: Safety First
     section6Title: '6. Veiligheid voorop',
     section6Intro:
       'We geven diep om de veiligheid van demonstranten. Hoewel we niet kunnen controleren wat er bij evenementen gebeurt, moedigen we organisatoren en deelnemers aan om:',
@@ -1731,38 +1564,28 @@ const nl = {
     section6Bullet2: 'Lokale wetten en regelgeving te volgen.',
     section6Bullet3: 'Op elkaar te letten en verantwoordelijk te handelen.',
 
-    // Section 7: Changes to These Terms
     section7Title: '7. Wijzigingen in deze voorwaarden',
     section7Text:
       'We kunnen deze Voorwaarden van tijd tot tijd bijwerken. Als we significante wijzigingen aanbrengen, zullen we je via de App of per mail op de hoogte stellen. Je voortgezet gebruik van ProtestBase nadat de wijzigingen van kracht worden, betekent dat je de bijgewerkte Voorwaarden accepteert.',
 
-    // Section 8: Governing Law
     section8Title: '8. Toepasselijk recht',
     section8Text:
       'Deze Voorwaarden worden beheerst door de wetten van de Europese Unie en België. Alle geschillen die voortvloeien uit deze Voorwaarden zullen worden beslecht door de rechtbanken van België.',
 
-    // Section 9: Contact Us
     section9Title: '9. Neem contact met ons op',
     section9Intro:
       'Als je vragen hebt of ondersteuning nodig hebt, neem dan contact met ons op via:',
 
-    // Conclusion
     conclusion:
       'Bedankt voor het gebruik van ProtestBase! Samen kunnen we collectieve actie toegankelijker, vrediger en impactvoller maken.',
   },
 
-  // ============================================
-  // Not Found - 404 screen
-  // ============================================
   notFound: {
     headerTitle: 'Oeps!',
     title: 'Dit scherm bestaat niet.',
     goHome: 'Ga naar het startscherm!',
   },
 
-  // ============================================
-  // Draft - Event draft management
-  // ============================================
   draft: {
     replaceTitle: 'Je onafgewerkte evenement vervangen?',
     replaceMessage:
@@ -1786,10 +1609,6 @@ const nl = {
       'Je concept kon niet automatisch worden opgeslagen. Je wijzigingen kunnen verloren gaan als je dit scherm verlaat. Probeer handmatig op te slaan of controleer de opslag van je apparaat.',
   },
 
-  // ============================================
-  // Drafts - Backend draft events (save-now-publish-later).
-  // NOTE: distinct from the `draft` namespace above (local form-autosave).
-  // ============================================
   drafts: {
     editTitle: 'Concept bewerken',
     saveAsDraft: 'Opslaan als concept',
@@ -1809,7 +1628,6 @@ const nl = {
     deleteConfirmMessage:
       'Dit concept wordt definitief verwijderd. Deze actie kan niet ongedaan worden gemaakt.',
 
-    // Drafts list redesign (June 2026)
     draftCount: {
       one: '{{count}} concept',
       other: '{{count}} concepten',
@@ -1837,7 +1655,6 @@ const nl = {
     emptyTitle: 'Geen concepten',
     emptyHelp: 'Begin een evenement te maken en sla het op als concept om het later af te werken.',
 
-    // Server-side filters + herkomst van het concept (aug. 2026)
     searchPlaceholder: 'Zoek in {{count}} concepten',
     sourceManual: 'Handmatig',
     sourceAutomation: 'Automatisering',
@@ -1851,7 +1668,6 @@ const nl = {
     clearFilters: 'Filters wissen',
     alreadyPublished: 'Al elders gepubliceerd',
 
-    // Herontwerp conceptenlijst (aug. 2026)
     filterAll: 'Alle {{count}}',
     filterReady: 'Klaar {{count}}',
     filterPastDate: 'Datum verstreken {{count}}',
@@ -1888,7 +1704,6 @@ const nl = {
     accessibilityRowHint: 'Opent de editor. Acties: publiceren, verwijderen.',
     accessibilityRowHintNotReady: 'Opent de editor. Actie: verwijderen.',
 
-    // Triagemodus
     triageTitle: 'TRIAGEWACHTRIJ',
     triageHeadline: '{{count}} concepten vragen een beslissing',
     triageHelper:
@@ -1927,9 +1742,6 @@ const nl = {
     queueRemaining: '{{count}} concepten over in je lijst.',
   },
 
-  // ============================================
-  // Duplicates - dubbelcheck van de backend (409 DUPLICATE_EVENT)
-  // ============================================
   duplicates: {
     createTitle: 'Dit lijkt op een bestaand evenement',
     publishTitle: 'Dit concept lijkt op een bestaand evenement',
@@ -1961,9 +1773,6 @@ const nl = {
     accessibilityOpen: 'Open “{{title}}”',
   },
 
-  // ============================================
-  // Series - recurring events
-  // ============================================
   series: {
     repeat: {
       label: 'Herhalen',
@@ -2170,43 +1979,33 @@ const nl = {
     },
   },
 
-  // ============================================
-  // Privacy Center - Privacy transparency screen
-  // ============================================
   privacyCenter: {
-    // Header
     title: 'Jouw privacy, beschermd',
     subtitle:
       'Voor ons is privacy een recht, geen optie. Hier zie je hoe we die van jou beschermen.',
 
-    // What we don't collect section
     notCollectedTitle: 'Wat we niet verzamelen',
     noIpAddresses: 'Netwerkadressen (IP): we tracken je verbinding niet',
     noTrackingCookies: 'Tracking cookies: geen analytics, geen fingerprinting',
     noPersonalData: 'Persoonlijke gegevens: geen account nodig',
     noBehavioralData: 'Gedragsgegevens: we weten niet wat je bekijkt of bewaart',
 
-    // What stays on device section
     onDeviceTitle: 'Wat op je gsm blijft',
     onDeviceDescription:
       'Als je een event opslaat of je voorkeuren instelt, blijft dat op je gsm. We zien niks, slaan niks op, en synchroniseren niks.',
     viewCounterNote: 'De viewteller? Volledig anoniem, geen info over jou.',
 
-    // Where we operate section
     locationTitle: 'Waar we werken',
     locationDescription: 'Onze servers bevinden zich in Europa en voldoen volledig aan de AVG.',
 
-    // Transparency section
     transparencyTitle: 'Transparantie',
     transparencyDescription:
       'Onze broncode is publiek beschikbaar zodat je alles zelf kunt checken. Vertrouw, maar check.',
 
-    // For organizations section
     forOrgsTitle: 'Voor organisaties',
     forOrgsDescription:
       'Heb je een account als organisatie om events te beheren? Dan houden we je logins bij (standaard beveiliging). Al de rest hierboven geldt voor gebruikers zonder account.',
 
-    // Permissions section
     permissionsTitle: 'Appmachtigingen',
     permissionsDescription: 'ProtestBase vraagt alleen toestemming als het echt nodig is:',
     photoReadPermission: "Foto's (Lezen)",
@@ -2216,7 +2015,6 @@ const nl = {
     notificationsPermission: 'Meldingen',
     notificationsDescription: 'Om je te herinneren op de dag van events die je hebt opgeslagen',
 
-    // Permission status labels
     statusGranted: 'Toegestaan',
     statusDenied: 'Geweigerd',
     statusUndetermined: 'Nog niet gevraagd',
@@ -2224,9 +2022,6 @@ const nl = {
     manageAllPermissions: 'Beheer machtigingen in Instellingen',
   },
 
-  // ============================================
-  // Privacy Info Modal - Saved events privacy info
-  // ============================================
   privacyInfo: {
     title: 'Uw privacy is belangrijk',
     subtitle: 'Zo beschermen wij uw gegevens wanneer u evenementen opslaat',
@@ -2243,9 +2038,6 @@ const nl = {
     closeAccessibility: 'Informatie over privacy sluiten',
   },
 
-  // ============================================
-  // Permissions - Pre-permission dialogs
-  // ============================================
   permissions: {
     calendarPreTitle: 'Toevoegen aan kalender',
     calendarPreMessage:
@@ -2257,17 +2049,12 @@ const nl = {
     notNow: 'Niet nu',
   },
 
-  // ============================================
-  // Weather - "Protest forecast" card on event detail
-  // ============================================
   weather: {
     title: 'Betogingsweer',
     mayChange: 'Kan nog veranderen',
     updatedHoursAgo: '{{count}} u geleden bijgewerkt',
-    // Open-Meteo's CC BY 4.0 terms require a link wherever their data is shown.
     attribution: 'Op basis van data van Open-Meteo',
     attributionLinkA11y: 'Open de website van Open-Meteo',
-    // Shown only when the forecast does not cover the whole event.
     windowFromNow: 'Vanaf nu tot {{time}}',
     windowForDay: 'Voorspelling voor {{day}}',
     metrics: {
@@ -2291,9 +2078,6 @@ const nl = {
       thunder: 'Onweer',
       unknown: 'Weersverwachting',
     },
-    // Never discourage attending or imply safety. Informal Belgian Dutch
-    // throughout ("je", drinkbus, fluohesje, gsm…). Keys ending in _N are
-    // alternative wordings of one situation; the card shows one per event.
     tips: {
       thunder: 'Kans op onweer. Hou de berichten van de organisatie in het oog.',
       thunder_rain_1: 'Donder en regen: neem een regenjas of poncho mee.',
@@ -2450,6 +2234,5 @@ const nl = {
   },
 };
 
-// Export as both default and named export for flexibility
 export default nl;
 export { nl };

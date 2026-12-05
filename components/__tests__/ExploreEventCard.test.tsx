@@ -21,9 +21,6 @@ jest.mock('@/context/PostalCodeProvider', () => ({
 
 jest.mock('@/utils/eventFormatters', () => ({
   formatEventDateTimeLabel: jest.fn(() => 'Mar 15, 2025 14:00'),
-  // Real implementations needed: getEffectiveEndTime() (called from onSave)
-  // parses end_time via parseAsUTC, and isEventInProgress() resolves Belgium
-  // day keys via EVENT_TIMEZONE.
   EVENT_TIMEZONE: 'Europe/Brussels',
   parseAsUTC: (iso: string) =>
     iso.endsWith('Z') || /[+-]\d{2}:\d{2}$/.test(iso) ? new Date(iso) : new Date(iso + 'Z'),
@@ -85,7 +82,6 @@ const mockEvent: Event = {
 describe('ExploreEventCard', () => {
   const defaultProps = {
     event: mockEvent,
-    // Belgium-TZ day of the mock event's start — single-day today, no badge.
     todayKey: '2025-03-15',
     isSaved: false,
     onSave: jest.fn(),
@@ -130,7 +126,6 @@ describe('ExploreEventCard', () => {
     });
     expect(onSave).toHaveBeenCalledTimes(1);
     expect(onSave).toHaveBeenCalledWith('event-123', expect.any(Number));
-    // endsAt should be the parsed end_time millisecond timestamp.
     const expectedEndsAt = new Date(mockEvent.end_time as string).getTime();
     expect(onSave).toHaveBeenCalledWith('event-123', expectedEndsAt);
   });
@@ -175,8 +170,6 @@ describe('ExploreEventCard', () => {
 
   it('does not show city row when cityLabel is empty', () => {
     render(<ExploreEventCard {...defaultProps} cityLabel="" />);
-    // With empty cityLabel, the city row should not render
-    // The postal code should not be shown either since cityLabel controls the row
     expect(screen.getByLabelText(/Event: Climate March/)).toBeTruthy();
   });
 
@@ -224,7 +217,6 @@ describe('ExploreEventCard', () => {
   });
 
   describe('Ongoing badge', () => {
-    // 09:00/18:00 UTC are safely inside the same Belgium-TZ day.
     const ongoingEvent = {
       ...mockEvent,
       start_time: '2025-03-14T09:00:00.000Z',
@@ -283,7 +275,6 @@ describe('ExploreEventCard', () => {
     });
 
     it('falls back to the neutral grey for unknown categories', () => {
-      // 'Climate' is not a backend category, so it resolves to the fallback.
       render(<ExploreEventCard {...defaultProps} />);
       const badgeText = screen.getByText('Climate');
       expect(StyleSheet.flatten(badgeText.props.style).color).toBe('#8E8E93');
@@ -291,7 +282,6 @@ describe('ExploreEventCard', () => {
   });
 
   describe('screen-reader actions', () => {
-    // iOS makes the card one element, so VoiceOver can't reach the buttons inside.
     const realOS = Platform.OS;
     const card = () => screen.getByLabelText(/Event: Climate March/);
 
@@ -368,13 +358,11 @@ describe('ExploreEventCard', () => {
         start_time: '2025-03-15T09:00:00.000Z',
         end_time: '2025-03-17T18:00:00.000Z',
       };
-      // On the start day the event is not yet "ongoing"...
       const { rerender } = render(
         <ExploreEventCard {...defaultProps} event={multiDayEvent} todayKey="2025-03-15" />
       );
       expect(screen.queryByText('Ongoing')).toBeNull();
 
-      // ...after the Belgium-TZ day flips, the same props must show the badge.
       rerender(<ExploreEventCard {...defaultProps} event={multiDayEvent} todayKey="2025-03-16" />);
       expect(screen.getByText('Ongoing')).toBeTruthy();
     });
@@ -473,7 +461,6 @@ describe('ExploreEventCard', () => {
       expect(screen.queryByTestId('card-series')).toBeNull();
     });
 
-    // The row of badges is only there for a category, a live event or a series.
     it.each([
       ['an empty list', []],
       ['no list at all', undefined],

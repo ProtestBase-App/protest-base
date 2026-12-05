@@ -40,20 +40,16 @@ export default function HelpNeededModal({
         >
           <ThemedView style={styles.modalContent}>
             <ScrollView showsVerticalScrollIndicator={false}>
-              {/* Volunteer Icon */}
               <ThemedView style={styles.iconContainer}>
                 <IconSymbol name="hand.raised.fill" size={48} color={colors.tint} />
               </ThemedView>
 
-              {/* Title */}
               <ThemedText style={styles.title}>{t('help.title')}</ThemedText>
 
-              {/* Subtitle */}
               <ThemedText style={[styles.subtitle, { color: colors.icon }]}>
                 {t('help.subtitle')}
               </ThemedText>
 
-              {/* Help Description Section */}
               <ThemedView style={styles.section}>
                 <ThemedText style={styles.sectionTitle}>{t('help.whatsNeeded')}</ThemedText>
                 <ThemedText style={[styles.sectionBody, { color: colors.icon }]}>
@@ -61,7 +57,6 @@ export default function HelpNeededModal({
                 </ThemedText>
               </ThemedView>
 
-              {/* Got It Button */}
               <Pressable
                 style={[styles.button, { backgroundColor: colors.cta }]}
                 onPress={onClose}
@@ -134,6 +129,6 @@ const styles = StyleSheet.create({
   buttonText: {
     fontFamily: Typography.families.semiBold,
     fontSize: Typography.sizes.base,
-    color: '#FFFFFF', // Always white on tint background - WCAG AA validated
+    color: '#FFFFFF',
   },
 });

@@ -1,12 +1,3 @@
-/**
- * Tests for utils/triageQueue.ts — the triage-mode state machine.
- *
- * The two behaviours worth pinning are the ones a user would notice going
- * wrong: undo must put a card back exactly where it was, and the counter must
- * keep reconciling with the queue snapshot no matter what order decisions and
- * undos arrive in.
- */
-
 import { Event } from '@/types/event.types';
 import {
   createTriageState,
@@ -99,7 +90,6 @@ describe('triageQueue', () => {
       expect(state.pendingDelete?.event.$id).toBe('a');
       expect(state.pendingDelete?.index).toBe(0);
       expect(state.queue.map((e) => e.$id)).toEqual(['b', 'c']);
-      // The next card slides into the same slot.
       expect(currentDraft(state)?.$id).toBe('b');
       expect(state.decisions.a).toBe('deleted');
       expect(decidedCount(state)).toBe(1);
@@ -107,7 +97,6 @@ describe('triageQueue', () => {
 
     it('undo reinserts at the original index and steps the counter back', () => {
       let state = createTriageState(QUEUE);
-      // Decide the first card, then delete the second.
       state = reduce(
         state,
         { type: 'decide', id: 'a', decision: 'published' },
@@ -156,8 +145,6 @@ describe('triageQueue', () => {
       expect(triageReducer(state, { type: 'deleteDeferred' })).toBe(state);
     });
 
-    // The receipt promises decisions === queue length; deleting shrinks the
-    // working queue, so this is where that could silently drift.
     it('reconciles decisions against the snapshot after a delete', () => {
       let state = createTriageState(QUEUE);
       state = reduce(

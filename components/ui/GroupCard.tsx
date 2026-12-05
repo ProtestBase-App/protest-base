@@ -11,7 +11,6 @@ export interface GroupCardProps {
   style?: StyleProp<ViewStyle>;
 }
 
-/** Rounded card that groups a list of GroupRow items with hairline separators. */
 export function GroupCard({ children, style }: GroupCardProps) {
   const colorScheme = useColorScheme();
   const themeColors = getThemeColors(colorScheme);
@@ -33,10 +32,8 @@ export interface GroupRowProps {
   label: string;
   icon: IconSymbolName;
   onPress: () => void;
-  /** Suppresses the bottom separator; set on the last row of a GroupCard. */
   isLast?: boolean;
   testID?: string;
-  /** What pressing it does, when the label alone does not say. */
   accessibilityHint?: string;
 }
 
@@ -99,7 +96,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  // 15 is a deliberate non-token size from the handoff (row label).
   label: {
     flex: 1,
     fontSize: 15,

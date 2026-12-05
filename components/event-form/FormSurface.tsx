@@ -22,7 +22,6 @@ export interface FormSurfaceProps {
   children: ReactNode;
 }
 
-/** A focused step over the form, in the same screen: one back, one scroll, one keyboard. */
 export function FormSurface({
   title,
   onClose,

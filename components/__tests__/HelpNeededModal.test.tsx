@@ -1,4 +1,3 @@
-// Mock dependencies BEFORE imports
 jest.mock('@/hooks/useColorScheme', () => ({
   useColorScheme: jest.fn(() => 'light'),
 }));
@@ -99,11 +98,9 @@ describe('HelpNeededModal', () => {
       const { UNSAFE_getAllByType } = render(
         <HelpNeededModal {...defaultProps} onClose={onClose} />
       );
-      // Use View as the base type since Pressable renders as View in tests
       const { View } = require('react-native');
       const views = UNSAFE_getAllByType(View);
 
-      // Find the View that has an onPress prop (inner Pressable container)
       const innerPressable = views.find(
         (v: any) =>
           v.props.onPress && v.props.onPress !== onClose && v.props.style?.maxWidth === 480
@@ -115,10 +112,7 @@ describe('HelpNeededModal', () => {
         expect(stopPropagationMock).toHaveBeenCalledTimes(1);
         expect(onClose).not.toHaveBeenCalled();
       } else {
-        // Fallback: directly invoke the handler via the component's fiber
-        // Access the inner Pressable's onPress from the rendered instance
         const { UNSAFE_root } = render(<HelpNeededModal {...defaultProps} onClose={onClose} />);
-        // Navigate the fiber tree to find the Pressable with stopPropagation
         const findPressableWithStopProp = (node: any): any => {
           if (node?.props?.onPress && node.props.onPress.toString().includes('stopPropagation')) {
             return node;

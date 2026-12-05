@@ -18,35 +18,17 @@ import { t } from '@/utils/i18n';
 export interface ConfirmDialogShellProps {
   visible: boolean;
   title: string;
-  /** Supporting line under the title. */
   message?: string;
-  /** Dialog body between the message and the buttons. */
   children?: ReactNode;
-  /** The way out. Always shown — a dialog must never trap. */
   dismissLabel: string;
   onDismiss: () => void;
-  /** The action. Omit for a dialog that only offers the way out. */
   confirmLabel?: string;
   onConfirm?: () => void;
-  /** Paint the confirm button as destructive rather than brand-tinted. */
   destructive?: boolean;
-  /** Spinner on confirm; also blocks dismissal while the work is in flight. */
   submitting?: boolean;
-  /** Prefix for E2E ids: `${testID}-dismiss` and `${testID}-confirm`. */
   testID?: string;
 }
 
-/**
- * The centered-card confirmation dialog: scrim, card, title, optional body, and
- * a one-or-two button row.
- *
- * Extracted because every dialog of this shape was carrying its own copy of the
- * same scrim, card and button styles. Callers supply only what differs — the
- * copy and the body — the way `FiltersSheetShell` does for the bottom sheets.
- *
- * Info modals with no action row (PrivacyInfoModal, HelpNeededModal) are a
- * different component and deliberately not folded in here.
- */
 export default function ConfirmDialogShell({
   visible,
   title,
@@ -169,9 +151,6 @@ const styles = StyleSheet.create({
   buttonRow: {
     flexDirection: 'row',
     gap: Spacing.sm,
-    // md, not lg: with the message's own md bottom margin this reproduces the
-    // 24px the childless dialogs had before the shell was extracted. A dialog
-    // with a body adds its own trailing space instead.
     marginTop: Spacing.md,
   },
   secondaryButton: {

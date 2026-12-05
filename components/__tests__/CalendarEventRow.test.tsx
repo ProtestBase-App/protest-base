@@ -19,7 +19,6 @@ function buildEvent(overrides: Partial<Event> = {}): Event {
     $id: 'event-row-1',
     title: 'Climate March',
     organization_id: 'org-1',
-    // 11:00 UTC = 13:00 in Europe/Brussels (CEST) on the pinned day.
     start_time: '2026-05-12T11:00:00Z',
     city: 'Brussels',
     categories: ['Protest'],
@@ -35,7 +34,6 @@ function singleDayEntry(event: Event): CalendarDayEntry {
 
 describe('CalendarEventRow', () => {
   const defaultProps = {
-    // Matches the fake system time pinned in beforeEach (Belgium day).
     todayKey: '2026-05-12',
     isSaved: false,
     onPress: jest.fn(),
@@ -167,7 +165,6 @@ describe('CalendarEventRow', () => {
         <CalendarEventRow {...defaultProps} entry={singleDayEntry(event)} />
       );
 
-      // 11:00 UTC renders as 1:00 PM Belgium time in English.
       expect(getByText(/1:00/)).toBeTruthy();
       expect(queryByText(/home\.dayProgress/)).toBeNull();
     });
@@ -237,7 +234,6 @@ describe('CalendarEventRow', () => {
     });
 
     it('shows the in-progress badge on the same event rendered under a future day', () => {
-      // The badge states a fact about NOW, not about the displayed day.
       const event = buildEvent({
         start_time: '2026-05-10T11:00:00Z',
         end_time: '2026-05-14T16:00:00Z',
@@ -251,7 +247,7 @@ describe('CalendarEventRow', () => {
     });
 
     it('does not show the in-progress badge for a single-day event today', () => {
-      const event = buildEvent(); // starts 2026-05-12 — today
+      const event = buildEvent();
       const { queryByText } = renderWithProviders(
         <CalendarEventRow {...defaultProps} entry={singleDayEntry(event)} />
       );
@@ -370,7 +366,6 @@ describe('CalendarEventRow', () => {
       ).toBeNull();
     });
 
-    // The badges row is only there for a category, a live or multi-day event, or help.
     it('still shows the badge on an event with nothing else to badge', () => {
       const event = buildEvent({ series_id: 'series-1', categories: [], help_needed: false });
 

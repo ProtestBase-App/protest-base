@@ -20,7 +20,6 @@ export interface TemplateMetaFieldsProps {
   noteTestID: string;
 }
 
-/** The template's own name and note, above the event details it saves. */
 export function TemplateMetaFields({
   name,
   onChangeName,

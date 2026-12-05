@@ -1,4 +1,3 @@
-// Mock dependencies before imports
 jest.mock('@/services/api', () => ({
   __esModule: true,
   default: {
@@ -104,7 +103,6 @@ describe('eventView.service', () => {
       mockApi.post.mockResolvedValueOnce({
         data: {
           success: true,
-          // no view_count in either location
         },
       });
 

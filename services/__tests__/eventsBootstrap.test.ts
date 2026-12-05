@@ -1,4 +1,3 @@
-// Mock dependencies before imports
 const mockGetEventsBackend = jest.fn();
 const mockLoadPersistedEvents = jest.fn();
 const mockHasKnownApiPrefix = jest.fn();
@@ -28,11 +27,6 @@ jest.mock('@/utils/logger', () => ({
 import { API_LIMITS } from '@/constants/ApiConfig';
 import type * as EventsBootstrap from '../eventsBootstrap';
 
-/**
- * Fresh module registry per test: startEventsPrefetch/claimEventsFetch
- * coordinate through module-level state, so leaking it between tests would make
- * "exactly one request per launch" untestable.
- */
 function loadModule(): typeof EventsBootstrap {
   let mod!: typeof EventsBootstrap;
   jest.isolateModules(() => {
@@ -87,8 +81,6 @@ describe('eventsBootstrap', () => {
       const mod = loadModule();
 
       const claimed = mod.claimEventsFetch();
-      // Late arrival: without the claimed guard this would orphan a request
-      // nobody ever awaits.
       mod.startEventsPrefetch();
 
       await claimed.result;
@@ -123,7 +115,6 @@ describe('eventsBootstrap', () => {
       mod.startEventsPrefetch();
       await Promise.resolve();
 
-      // No request on the wrong path — the claim below does the real work.
       expect(mockGetEventsBackend).not.toHaveBeenCalled();
 
       const claimed = mod.claimEventsFetch();
@@ -154,9 +145,6 @@ describe('eventsBootstrap', () => {
 
       await mod.fetchAllCacheableEvents();
 
-      // Public data, and it can fly before GlobalProvider registers the
-      // token-expiration handler — a 401 there would sign the user out silently
-      // and strand the promise.
       expect(mockGetEventsBackend.mock.calls[0][1]).toEqual(
         expect.objectContaining({ skipAuth: true })
       );

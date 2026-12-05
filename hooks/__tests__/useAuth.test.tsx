@@ -1,18 +1,7 @@
-/**
- * Tests for hooks/useAuth.tsx
- *
- * useAuth is a thin wrapper around useGlobalContext that extracts only
- * auth-related state: isLogged, user, loading.
- */
-
 import React from 'react';
 import { renderHook } from '@testing-library/react-native';
 import { useAuth } from '@/hooks/useAuth';
 import type { User } from '@/types/auth.types';
-
-// ============================================
-// Mock GlobalProvider
-// ============================================
 
 const mockGlobalContextValue: {
   isLogged: boolean;

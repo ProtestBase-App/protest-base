@@ -10,7 +10,6 @@ import { useColorScheme } from '@/hooks/useColorScheme';
 import { t } from '@/utils/i18n';
 import { getThemeColors } from '@/utils/themeColors';
 
-/** Client-side status buckets the count chips filter by. */
 export type DraftStatusFilter = 'all' | 'ready' | 'pastDate' | 'missing';
 
 export interface DraftStatusCounts {
@@ -21,13 +20,9 @@ export interface DraftStatusCounts {
 }
 
 export interface DraftListControlsProps {
-  /** Seeds the field on mount only — this component owns the typed value. */
   initialSearch?: string;
-  /** Fires debounced and trimmed. */
   onSearch: (query: string) => void;
-  /** Total drafts, for the placeholder copy. */
   totalCount: number;
-  /** True when a sheet filter (category/source) or non-default sort is applied. */
   filtersActive: boolean;
   onOpenFilters: () => void;
   statusFilter: DraftStatusFilter;
@@ -35,14 +30,6 @@ export interface DraftListControlsProps {
   counts: DraftStatusCounts;
 }
 
-/**
- * Drafts list header controls: search field, filter-sheet button, and the status
- * count chips.
- *
- * Pinned above the FlatList rather than living in `ListHeaderComponent` — a
- * header element's identity changes whenever the filters change, which would
- * remount the text field and steal focus mid-typing.
- */
 export default function DraftListControls({
   initialSearch,
   onSearch,
@@ -181,7 +168,6 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: Typography.sizes.sm,
     fontFamily: Typography.families.regular,
-    // Android centers poorly without this; iOS ignores it.
     paddingVertical: 0,
   },
   filterButton: {

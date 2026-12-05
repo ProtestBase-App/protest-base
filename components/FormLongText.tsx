@@ -24,40 +24,17 @@ interface FormFieldProps extends TextInputProps {
   handleChangeText: (text: string) => void;
   otherStyles?: object;
   maxLength?: number;
-  /** The limit the counter shows, when the input must hold more than it (older text). */
   counterLimit?: number;
   hasError?: boolean;
-  /** What is wrong, shown under the field. Marks the field too. */
   errorText?: string;
-  /** 'bare' sits inside a card of its own: no box, and it grows with the text. */
   variant?: 'boxed' | 'bare';
   isLongText?: boolean;
-  /**
-   * The return key type for the keyboard.
-   * Use 'next' to move to next field, 'done' for last field.
-   */
   returnKeyType?: 'done' | 'go' | 'next' | 'search' | 'send' | 'default';
-  /**
-   * Callback when the return/submit key is pressed.
-   */
   onSubmitEditing?: () => void;
-  /**
-   * Blur the input when return/submit is pressed.
-   */
   blurOnSubmit?: boolean;
-  /**
-   * Optional callback called when the field receives focus.
-   * Used to trigger scroll behavior for fields at the bottom of forms.
-   */
   onFocusCallback?: () => void;
-  /**
-   * Whether the field should be expanded by default.
-   * Only applies when isLongText is true.
-   */
   defaultExpanded?: boolean;
-  /** Test ID for E2E testing (Maestro, etc.) */
   testID?: string;
-  /** For a screen reader to land on the label. */
   labelRef?: Ref<TextInstance>;
 }
 
@@ -81,7 +58,7 @@ export default function FormLongText({
   ...props
 }: FormFieldProps) {
   const [isFocused, setIsFocused] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(defaultExpanded); // State to manage manual expansion
+  const [isExpanded, setIsExpanded] = useState(defaultExpanded);
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
   const themeColors = getThemeColors(colorScheme);
@@ -121,7 +98,7 @@ export default function FormLongText({
             isDark ? styles.textInputDark : styles.textInputLight,
             { fontFamily: value ? Typography.families.semiBold : Typography.families.regular },
             isLongText && styles.longTextInput,
-            isExpanded && styles.expandedTextInput, // Apply expanded styles if needed
+            isExpanded && styles.expandedTextInput,
             isBare && styles.bareInput,
           ]}
           value={value}
@@ -134,8 +111,8 @@ export default function FormLongText({
           }}
           onBlur={() => setIsFocused(false)}
           maxLength={maxLength}
-          multiline={isLongText} // Enable multiline for long text
-          numberOfLines={isLongText ? (isExpanded ? 10 : 4) : 1} // Control the number of lines
+          multiline={isLongText}
+          numberOfLines={isLongText ? (isExpanded ? 10 : 4) : 1}
           accessibilityLabel={inputAccessibilityLabel(title, errorText)}
           accessibilityHint={accessibilityHint}
           {...props}
@@ -162,7 +139,6 @@ export default function FormLongText({
         )}
       </ThemedView>
       {errorText ? <FormErrorText message={errorText} /> : null}
-      {/* Character count display for long text fields */}
       {isLongText && shownLimit && (
         <ThemedView style={[styles.charCountContainer, isBare && styles.bareCounter]}>
           <ThemedText

@@ -1,14 +1,3 @@
-/**
- * Tests for hooks/usePaginatedEvents.ts
- *
- * Generic paginated event hook used by My Events screens.
- * Depends on GlobalProvider (user, isLogged) and UserOrganizationsProvider.
- */
-
-// ============================================
-// Mocks (hoisted before imports)
-// ============================================
-
 let mockUser: { $id: string } | null = { $id: 'user-1' };
 let mockIsLogged = true;
 
@@ -56,10 +45,6 @@ jest.mock('@/utils/logger', () => ({
 import { renderHook, act, waitFor } from '@testing-library/react-native';
 import { usePaginatedEvents } from '@/hooks/usePaginatedEvents';
 
-// ============================================
-// Helpers
-// ============================================
-
 interface RawEvent {
   $id: string;
   title: string;
@@ -85,10 +70,6 @@ function makeResponse(count: number, total: number, startId = 1) {
 const formatFn = (events: RawEvent[]): FormattedEvent[] =>
   events.map((e) => ({ id: e.$id, title: e.title }));
 
-// ============================================
-// Tests
-// ============================================
-
 describe('usePaginatedEvents', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -108,7 +89,6 @@ describe('usePaginatedEvents', () => {
 
       const { result } = renderHook(() => usePaginatedEvents({ fetchFn, formatFn, pageSize: 10 }));
 
-      // loading starts true before data arrives
       expect(result.current.loading).toBe(true);
     });
 
@@ -166,7 +146,6 @@ describe('usePaginatedEvents', () => {
 
       renderHook(() => usePaginatedEvents({ fetchFn, formatFn, pageSize: 10 }));
 
-      // Wait a tick to let effects run
       await act(async () => {
         await new Promise((r) => setTimeout(r, 0));
       });
@@ -244,7 +223,6 @@ describe('usePaginatedEvents', () => {
       rerender({});
       rerender({});
 
-      // Still only 1 fetch call
       expect(fetchFn).toHaveBeenCalledTimes(1);
     });
   });
@@ -319,7 +297,6 @@ describe('usePaginatedEvents', () => {
 
       expect(result.current.events).toHaveLength(2);
 
-      // Refresh call should pass offset 0
       expect(fetchFn).toHaveBeenLastCalledWith(10, 0, ['org-1']);
     });
   });
@@ -357,7 +334,6 @@ describe('usePaginatedEvents', () => {
       await waitFor(() => expect(result.current.loading).toBe(false));
       expect(result.current.hasMore).toBe(true);
 
-      // First handleEndReached starts loading more
       act(() => {
         result.current.handleEndReached();
       });
@@ -366,14 +342,12 @@ describe('usePaginatedEvents', () => {
 
       const callCountMid = fetchFn.mock.calls.length;
 
-      // Second call while loadingMore=true should be ignored
       act(() => {
         result.current.handleEndReached();
       });
 
       expect(fetchFn).toHaveBeenCalledTimes(callCountMid);
 
-      // Clean up
       await act(async () => {
         resolveLoadMore(makeResponse(10, 20, 11));
       });
@@ -398,7 +372,6 @@ describe('usePaginatedEvents', () => {
       await waitFor(() => expect(result.current.loadingMore).toBe(false));
 
       expect(result.current.events).toHaveLength(20);
-      // The new items should be appended at the end
       expect(result.current.events[10]).toEqual({ id: '11', title: 'Event 11' });
     });
 
@@ -418,7 +391,6 @@ describe('usePaginatedEvents', () => {
 
       await waitFor(() => expect(result.current.loadingMore).toBe(false));
 
-      // Second call (load more) should use offset=10 (pageSize after initial load)
       expect(fetchFn).toHaveBeenNthCalledWith(2, 10, 10, ['org-1']);
     });
 
@@ -438,15 +410,11 @@ describe('usePaginatedEvents', () => {
 
       await waitFor(() => expect(result.current.loadingMore).toBe(false));
 
-      // Error state should remain null for load more failures
       expect(result.current.error).toBeNull();
-      // Existing events should remain
       expect(result.current.events).toHaveLength(10);
     });
 
     it('updates hasMore based on the new total after load more', async () => {
-      // First page: 10 events, total 20 → hasMore = true
-      // Second page: 10 events, total 20 → offset 10 + 10 >= 20 → hasMore = false
       const fetchFn = jest
         .fn()
         .mockResolvedValueOnce(makeResponse(10, 20, 1))
@@ -515,7 +483,6 @@ describe('usePaginatedEvents', () => {
 
   describe('fetchEvents early return: no user at render time', () => {
     it('does not call fetchFn when user is null from the start', async () => {
-      // Render the hook with no user — the effect condition is not met
       mockUser = null;
       mockIsLogged = false;
 
@@ -529,7 +496,6 @@ describe('usePaginatedEvents', () => {
     });
 
     it('handleRefresh calls fetchEvents which short-circuits when user is null', async () => {
-      // Render without a user so the initial fetch is skipped
       mockUser = null;
       mockIsLogged = false;
 
@@ -539,7 +505,6 @@ describe('usePaginatedEvents', () => {
 
       await waitFor(() => expect(result.current.loading).toBe(false));
 
-      // handleRefresh calls fetchEvents; user is null → early return, loading/refreshing set false
       await act(async () => {
         result.current.handleRefresh();
       });
@@ -549,7 +514,6 @@ describe('usePaginatedEvents', () => {
     });
 
     it('loadMoreEvents short-circuits when user is null at render time', async () => {
-      // No user — hasMore defaults to true but loadMoreEvents guards with !user?.$id
       mockUser = null;
       mockIsLogged = false;
 
@@ -593,7 +557,6 @@ describe('usePaginatedEvents', () => {
       rerender({ key: 'b' });
 
       await waitFor(() => expect(fetchFn).toHaveBeenCalledTimes(2));
-      // Page 1, not a continuation of the previous filter's pagination.
       expect(fetchFn.mock.calls[1][1]).toBe(0);
     });
 
@@ -608,8 +571,6 @@ describe('usePaginatedEvents', () => {
 
       await waitFor(() => expect(result.current.loading).toBe(false));
 
-      // Never resolves: the rows from the previous filter must stay on screen
-      // instead of the screen flashing its splash.
       fetchFn.mockReturnValueOnce(new Promise(() => {}));
       rerender({ key: 'b' });
 
@@ -622,11 +583,8 @@ describe('usePaginatedEvents', () => {
       let resolveFirst: ((value: unknown) => void) | undefined;
       const fetchFn = jest
         .fn()
-        // Mount fetch, resolved so the hook reaches its loaded state.
         .mockResolvedValueOnce(makeResponse(1, 1, 1))
-        // Filter A: held open, resolves LAST with stale rows.
         .mockImplementationOnce(() => new Promise((resolve) => (resolveFirst = resolve)))
-        // Filter B: resolves immediately and must win.
         .mockResolvedValueOnce(makeResponse(1, 1, 99));
 
       const { result, rerender } = renderHook(
@@ -642,7 +600,6 @@ describe('usePaginatedEvents', () => {
       rerender({ key: 'b' });
       await waitFor(() => expect(result.current.events[0].id).toBe('99'));
 
-      // The stale response lands after the winner — it must be dropped.
       await act(async () => {
         resolveFirst?.(makeResponse(1, 1, 1));
       });

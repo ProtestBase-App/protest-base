@@ -1,4 +1,3 @@
-// Mock dependencies BEFORE imports
 jest.mock('@/hooks/useColorScheme', () => ({
   useColorScheme: jest.fn().mockReturnValue('light'),
 }));
@@ -8,8 +7,6 @@ jest.mock('@/utils/i18n', () => ({
 }));
 
 jest.mock('@/services/organizer.service', () => {
-  // Real error class so the screen's instanceof branch works against rejections
-  // created in these tests.
   class OrganizationNotFoundError extends Error {
     code = 'ORGANIZATION_NOT_FOUND' as const;
   }
@@ -65,7 +62,6 @@ const makeDetail = () => ({
   bio: 'We organize things',
 });
 
-/** Renders the screen with the followed-orgs context stubbed out. */
 function renderScreen(followedOrgsContext = {}) {
   return renderWithProviders(<OrganizerProfile />, {
     providerOverrides: {
@@ -138,7 +134,6 @@ describe('OrganizerProfile — deleted organizations (REQ-FE-002)', () => {
       expect(getEventsBackend).not.toHaveBeenCalled();
     });
 
-    // Seeded initial state, so no frame of the profile renders first.
     it('paints the gone state on the first render, without a flash', () => {
       const { queryByText } = renderScreen({
         isKnownDeletedOrg: jest.fn().mockReturnValue(true),
@@ -156,7 +151,6 @@ describe('OrganizerProfile — deleted organizations (REQ-FE-002)', () => {
 
       const { findByText, queryByText } = renderScreen({ markOrganizationDeleted });
 
-      // Falls back to the cached-listing name path; the follow button survives.
       expect(await findByText('organizer.follow')).toBeTruthy();
       expect(queryByText('organizer.notFoundTitle')).toBeNull();
       expect(markOrganizationDeleted).not.toHaveBeenCalled();

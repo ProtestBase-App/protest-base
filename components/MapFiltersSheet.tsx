@@ -33,12 +33,10 @@ import { getThemeColors } from '@/utils/themeColors';
 export interface MapFiltersSheetProps {
   visible: boolean;
   initialFilters: MapFilters;
-  /** Geocoded upcoming events — the source for the postal-code options. */
   events: Event[];
   userLanguage: string;
   onApply: (filters: MapFilters) => void;
   onClose: () => void;
-  /** Live result count for the apply button label, computed by the parent. */
   countMatches: (draft: MapFilters) => number;
 }
 
@@ -53,16 +51,6 @@ function isDraftDefault(draft: MapFilters): boolean {
   );
 }
 
-/**
- * Bottom-sheet filter editor for the Maps tab. Edits a local draft of the
- * filters; changes only propagate on Apply — closing the sheet (scrim tap,
- * close button, back gesture) discards the draft.
- *
- * Unlike the calendar sheet, location filtering follows the maps handoff:
- * a single-select country row (the same fixed list as the Explore sheet) plus a
- * postal-code multi-select scoped to the selected country (out-of-country
- * selections are dropped automatically).
- */
 export function MapFiltersSheet({
   visible,
   initialFilters,
@@ -84,8 +72,6 @@ export function MapFiltersSheet({
     if (visible) setDraft(initialFilters);
   }, [visible, initialFilters]);
 
-  // The listing is not fetched at app start — opening the sheet is what makes
-  // it needed.
   useEffect(() => {
     if (visible) void ensureOrganizations();
   }, [visible, ensureOrganizations]);
@@ -99,8 +85,6 @@ export function MapFiltersSheet({
     }));
   }, []);
 
-  // Re-tapping the selected country deselects it (back to all); postal codes
-  // outside the newly selected country are dropped automatically.
   const selectCountry = useCallback((value: EventCountry | null) => {
     setDraft((prev) => {
       const country = prev.country === value ? null : value;
@@ -302,7 +286,6 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderBottomWidth: 0.5,
   },
-  // The design has no trailing separator after the last toggle row.
   toggleRowLast: {
     borderBottomWidth: 0,
   },

@@ -14,30 +14,18 @@ import { t } from '@/utils/i18n';
 import { formatMapCardDateLabel } from '@/utils/mapTabUtils';
 import { getThemeColors } from '@/utils/themeColors';
 
-/** Card width from the handoff; the carousel snaps on width + gap. */
 export const MAP_CARD_WIDTH = 330;
 export const MAP_CARD_GAP = 10;
 
 export interface MapEventCardProps {
   event: Event;
-  /** Whether this card is the current selection (centered in the carousel). */
   active: boolean;
   saved: boolean;
   userLanguage: string;
-  /** Belgium-TZ YYYY-MM-DD for today, for the "Today" date label. */
   todayKey: string;
-  /**
-   * Category to surface on the card (icon tint + badge), kept in sync with
-   * the event's pin. Defaults to the event's primary category; pass the
-   * filter-matched category (`getDisplayCategory`) while category filters
-   * are active.
-   */
   displayCategory?: string;
-  /** Push the event detail screen. */
   onPress: () => void;
-  /** Toggle the bookmark; must not trigger navigation. */
   onToggleSave: () => void;
-  /** Prefix for the card's E2E ids: `${testID}` and `${testID}-save`. */
   testID?: string;
 }
 

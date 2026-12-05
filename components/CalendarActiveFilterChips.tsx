@@ -11,9 +11,7 @@ import { CalendarFilters, hasActiveCalendarFilters } from '@/utils/calendarTabUt
 
 export interface CalendarActiveFilterChipsProps {
   filters: CalendarFilters;
-  /** Maps a location token to its display label. */
   resolveLocationLabel: (token: string) => string;
-  /** Maps an organization ID to its display name. */
   resolveOrganizationLabel: (id: string) => string;
   onRemoveCategories: () => void;
   onRemoveLocation: (token: string) => void;
@@ -22,10 +20,6 @@ export interface CalendarActiveFilterChipsProps {
   onRemoveHelpNeeded: () => void;
 }
 
-/**
- * Horizontal summary row of the calendar tab's active filters. Each chip is
- * removable — tapping it clears that filter.
- */
 export default function CalendarActiveFilterChips({
   filters,
   resolveLocationLabel,

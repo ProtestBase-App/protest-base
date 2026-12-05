@@ -1,18 +1,5 @@
 import { parseAsUTC } from '@/utils/eventFormatters';
 
-/**
- * Client-side publish-readiness check for draft events.
- *
- * Two rules mirror the backend's collectPublishReadinessErrors (publish returns
- * 422 EVENT_INCOMPLETE): a non-empty description and at least one category. The
- * future start_time rule is FRONTEND-ONLY — the backend will happily publish a
- * past-dated draft straight into `past`. Running this check before calling
- * publishDraft() reports every problem at once and blocks the past-date footgun.
- *
- * Location is intentionally NOT a rule; see the comment in getPublishIssues.
- * The website's equivalent util makes the same three-rule choice.
- */
-
 export type PublishIssueCode =
   | 'DESCRIPTION_REQUIRED'
   | 'CATEGORY_REQUIRED'
@@ -21,17 +8,11 @@ export type PublishIssueCode =
   | 'INCOMPLETE';
 
 export interface PublishIssue {
-  /** The form/event field the issue relates to. */
   field: string;
   code: PublishIssueCode;
-  /** i18n key for the user-facing message. */
   messageKey: string;
 }
 
-/**
- * Accepts both FormState (categories as a single string) and a raw Event
- * (categories as string[]), so the editor can check the in-progress form.
- */
 export interface PublishReadinessInput {
   description?: string | null;
   categories?: string | string[] | null;
@@ -65,11 +46,6 @@ function isFutureStart(startTime: string | null | undefined, now: Date): boolean
   return date.getTime() > now.getTime();
 }
 
-/**
- * Return every publish-blocking issue at once (empty array means ready).
- * Pass `now` to evaluate the future-start rule against a render-stable clock
- * (e.g. the drafts list's per-refresh clock); it defaults to the current time.
- */
 export function getPublishIssues(
   input: PublishReadinessInput,
   now: Date = new Date()
@@ -92,13 +68,6 @@ export function getPublishIssues(
     });
   }
 
-  // Location (city/street_address) is deliberately NOT checked: the backend's
-  // collectPublishReadinessErrors gates description + categories only, so gating
-  // it here refused publishes the web dashboard performs happily — and automation
-  // drafts are the class most likely to arrive without a city. LOCATION_REQUIRED
-  // stays in the vocabulary below so a future backend 422 naming a location field
-  // still renders a real label instead of the generic fallback.
-
   if (!isFutureStart(input.start_time, now)) {
     issues.push({
       field: 'start_time',
@@ -110,11 +79,6 @@ export function getPublishIssues(
   return issues;
 }
 
-/**
- * Map a backend field name (from a 422 EVENT_INCOMPLETE `fields[]`) to a
- * publish-issue message key, so a server-side rejection can be surfaced with the
- * same wording as the client check. Unknown fields fall back to a generic key.
- */
 export function publishFieldToMessageKey(field: string): string {
   switch (field) {
     case 'description':

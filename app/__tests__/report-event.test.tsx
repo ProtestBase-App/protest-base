@@ -1,4 +1,3 @@
-// Mock dependencies BEFORE imports
 jest.mock('@/hooks/useColorScheme', () => ({
   useColorScheme: jest.fn().mockReturnValue('light'),
 }));

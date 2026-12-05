@@ -25,7 +25,6 @@ import { DROPDOWN_HEADROOM, DROPDOWN_LABEL_ROOM } from '@/utils/keyboardReveal';
 
 type MeasureInWindowCallback = (x: number, y: number, width: number, height: number) => void;
 type FocusedInput = ReturnType<typeof TextInput.State.currentlyFocusedInput>;
-// The jest preset mocks View as a class, so its instances measure through the prototype.
 const viewPrototype = View.prototype as unknown as ViewInstance;
 
 const VIEWPORT_TOP = 100;
@@ -48,7 +47,6 @@ function renderScaffold() {
       <DropdownProbe />
     </FormScreenScaffold>
   );
-  // The keyboard-controller mock renders KeyboardAwareScrollView as a ScrollView.
   const bottomOffset = () => utils.UNSAFE_getByType(ScrollView).props.bottomOffset;
   return { ...utils, bottomOffset };
 }
@@ -187,10 +185,8 @@ describe('FormScreenScaffold field jumps', () => {
       </FormScreenScaffold>
     );
     const scrollView = utils.UNSAFE_getByType(ScrollView);
-    // The mock's scrollTo is shared between instances, so it needs clearing.
     const scrollTo = jest.spyOn(scrollView.instance, 'scrollTo').mockImplementation(() => {});
     scrollTo.mockClear();
-    // The viewport is the scroll view's parent.
     act(() => {
       scrollView.parent?.props.onLayout?.({
         nativeEvent: { layout: { x: 0, y: 0, width: 375, height: VIEWPORT_HEIGHT } },
@@ -222,7 +218,6 @@ describe('FormScreenScaffold field jumps', () => {
   it('does not count a field hidden behind the footer as fitting', () => {
     mockFieldAt(600, 90);
     const { getByTestId, getByText, scrollTo } = renderForm('title', <Text>Footer</Text>);
-    // The footer's text sits in the safe area of the view that measures it.
     fireEvent(getByText('Footer').parent!.parent!, 'layout', {
       nativeEvent: { layout: { x: 0, y: 0, width: 375, height: 120 } },
     });

@@ -45,8 +45,6 @@ const areArraysEqual = (arr1: string[] | undefined, arr2: string[] | undefined):
   return sortedA.every((val, idx) => val === sortedB[idx]);
 };
 
-// Order-sensitive (reorder counts as a change); entries compare by reference
-// (string equality for kept URLs).
 const areImageListsEqual = (a: FormState['images'], b: FormState['images']): boolean =>
   a.length === b.length && a.every((img, idx) => img === b[idx]);
 
@@ -101,7 +99,6 @@ export default function EditTemplateScreen() {
     validateEventForm(form, { intent, templateName })
   );
 
-  // Initial values loaded from the template, used for change detection.
   const initialTemplateNameRef = useRef('');
   const initialTemplateDescriptionRef = useRef('');
   const initialFormRef = useRef<FormState>({
@@ -205,8 +202,6 @@ export default function EditTemplateScreen() {
           co_organizers: eventData.co_organizers || [],
           help_needed: eventData.help_needed || false,
           help_description: eventData.help_description || '',
-          // Templates carry no event pin; coordinates stay null and are never
-          // sent in event_data.
           geocod_lat: null,
           geocod_lng: null,
         };
@@ -246,8 +241,6 @@ export default function EditTemplateScreen() {
 
     setSubmitting(true);
     try {
-      // Authoritative full list: kept URLs verbatim, new picks uploaded first.
-      // An empty array clears all template images.
       const imageUrls = await resolveImageUrls(form.images);
 
       await editTemplate(templateId, {

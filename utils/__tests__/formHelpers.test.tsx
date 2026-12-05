@@ -1,4 +1,3 @@
-/* eslint-disable import/first */
 import React from 'react';
 import { Text } from 'react-native';
 import { render } from '@testing-library/react-native';
@@ -8,10 +7,6 @@ import { getThemeColors } from '../themeColors';
 const lightColors = getThemeColors('light');
 const darkColors = getThemeColors('dark');
 
-/**
- * Helper to extract the final resolved color from a RN style prop.
- * Handles nested arrays and objects — the last color value wins (RN semantics).
- */
 function extractColor(styleProp: any): string | undefined {
   if (!styleProp) return undefined;
   const flat = Array.isArray(styleProp) ? styleProp.flat(Infinity) : [styleProp];

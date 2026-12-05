@@ -25,7 +25,6 @@ describe('optimizeImageForUpload', () => {
       mimeType: 'image/jpeg',
       fileName: 'small.jpg',
     });
-    // Re-encode happens (empty action list = no resize) so metadata is dropped.
     expect(mockManipulate).toHaveBeenCalledWith(
       'file:///small.jpg',
       [],

@@ -7,7 +7,6 @@ import { useColorScheme } from '@/hooks/useColorScheme';
 import { logger } from '@/utils/logger';
 import { getThemeColors } from '@/utils/themeColors';
 
-// MapLibre throws at import when its native modules are missing (Expo Go, Jest).
 function loadMapComponents() {
   if (!TurboModuleRegistry.get('MLRNMapViewModule')) return null;
   try {
@@ -28,11 +27,6 @@ export interface EventMapPreviewProps {
   longitude: number;
 }
 
-/**
- * A still map with the event's pin. Renders nothing where MapLibre is unavailable.
- * Hidden from screen readers: the address is in the text beside it, and MapLibre's own
- * description is English and offers gestures this map turns off.
- */
 export function EventMapPreview({ latitude, longitude }: EventMapPreviewProps) {
   const colorScheme = useColorScheme();
   const themeColors = getThemeColors(colorScheme);

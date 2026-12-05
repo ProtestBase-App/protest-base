@@ -17,27 +17,21 @@ import {
 } from '@/utils/mfa';
 import { getThemeColors } from '@/utils/themeColors';
 
-// The lock countdown is shown in whole minutes.
 const LOCK_TICK_MS = 15_000;
 
 export interface MfaCodeFormProps {
-  /** Offer the authenticator code; false for an account that only has a passkey. */
   allowAuthenticator: boolean;
-  /** Offer recovery codes; false while confirming a new authenticator. */
   allowRecovery: boolean;
-  /** Text above the field, for each kind of code. */
   intro?: Partial<Record<MfaCodeMethod, string>>;
   submitLabel: string;
   submitting: boolean;
   failure: MfaFailure | null;
   onSubmit: (method: MfaCodeMethod, code: string) => void;
-  /** The user typed or switched codes: a stale failure can go. */
   onEdit?: () => void;
   autoSubmit?: boolean;
   testID: string;
 }
 
-/** One code field for every second-factor step: sign-in, setup and step-up. */
 export default function MfaCodeForm({
   allowAuthenticator,
   allowRecovery,
@@ -70,7 +64,6 @@ export default function MfaCodeForm({
   useEffect(() => {
     if (lockUntil === null) return;
     const tick = () => setNow(Date.now());
-    // The first tick right away: `now` may date from when the form opened.
     const timeoutId = setTimeout(tick, 0);
     const intervalId = setInterval(tick, LOCK_TICK_MS);
     return () => {
@@ -79,7 +72,6 @@ export default function MfaCodeForm({
     };
   }, [lockUntil]);
 
-  // The field's label carries the message, but a screen reader only reads it on focus.
   useEffect(() => {
     const message = formatError ?? mfaFailureMessage(failure, Date.now());
     if (message) AccessibilityInfo.announceForAccessibility(message);
@@ -115,7 +107,6 @@ export default function MfaCodeForm({
 
   const submit = () => {
     if (submitting || blocked) return;
-    // A malformed code would still cost one of the account's attempts.
     if (!isWellFormedMfaCode(method, code)) {
       setFormatError(isAuthenticator ? t('mfa.invalidCodeFormat') : t('mfa.invalidRecoveryFormat'));
       return;
@@ -161,8 +152,6 @@ export default function MfaCodeForm({
         containerStyles={styles.submit}
         testID={`${testID}-submit`}
       />
-      {/* Hidden while locked: switching would clear the lock text and enable Verify, and the
-          backend refuses every code until the lock ends. */}
       {allowAuthenticator && allowRecovery && !blocked ? (
         <TouchableOpacity
           accessibilityRole="button"

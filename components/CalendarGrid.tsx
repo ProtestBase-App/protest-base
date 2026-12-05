@@ -27,7 +27,6 @@ export interface CalendarGridProps {
   year: number;
   month: number;
   selectedDateKey: string;
-  /** Belgium-TZ dateKey → ordered dot colors, one per event that day. */
   dayMarkers: Record<string, string[]>;
   showLegend: boolean;
   onSelectDay: (day: CalendarDay) => void;
@@ -35,11 +34,8 @@ export interface CalendarGridProps {
   onNextMonth: () => void;
   canGoPrev: boolean;
   userLanguage: string;
-  /** Days before this one can't be picked. */
   minDateKey?: string;
-  /** Read days out in the app's language. */
   localizedDayLabels?: boolean;
-  /** What pressing a day does, where it isn't showing that day's events. */
   dayHint?: string;
 }
 
@@ -68,10 +64,8 @@ export default function CalendarGrid({
   const translateX = useSharedValue(0);
   const opacity = useSharedValue(1);
 
-  // Direction of the previous transition so the entering page slides from the correct side.
   const directionRef = useRef<'left' | 'right' | null>(null);
 
-  // Animate in when month/year changes.
   useEffect(() => {
     const dir = directionRef.current;
     if (dir) {
@@ -108,7 +102,6 @@ export default function CalendarGrid({
     [translateX, opacity, screenWidth]
   );
 
-  // Stable refs so PanResponder callbacks always read the latest values.
   const onPrevMonthRef = useRef(onPrevMonth);
   const onNextMonthRef = useRef(onNextMonth);
   const canGoPrevRef = useRef(canGoPrev);
@@ -147,7 +140,6 @@ export default function CalendarGrid({
 
   return (
     <ThemedView style={styles.container} {...panResponder.panHandlers}>
-      {/* Day-of-week headers stay fixed; only the grid below animates on swipe. */}
       <View style={styles.headerRow}>
         {dayHeaders.map((label, i) => (
           <View key={i} style={styles.dayHeaderCell}>
@@ -192,7 +184,6 @@ export default function CalendarGrid({
                   accessibilityHint={dayHint ?? t('a11y.hints.selectDay')}
                   testID={localizedDayLabels ? `calendar-day-${day.dateKey}` : undefined}
                 >
-                  {/* Android draws a flattened view square once it gains a fill or border. */}
                   <View
                     collapsable={false}
                     style={[

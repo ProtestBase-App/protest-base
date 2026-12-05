@@ -10,7 +10,6 @@ import { isBelgiumMidnight } from '@/utils/eventFormatters';
 import { HelperText, SectionHeader } from '@/utils/formHelpers';
 import { t } from '@/utils/i18n';
 
-/** Safely parse a date string, returning a valid Date or the fallback. */
 function safeParseDate(dateString: string | undefined, fallback: Date = new Date()): Date {
   if (!dateString || dateString.trim() === '') {
     return fallback;
@@ -30,7 +29,6 @@ export interface DateTimeSectionProps {
   repeat: RepeatFormState | null;
 }
 
-/** The start and end, or the Repeat rule that replaces them. */
 export function DateTimeSection({
   form,
   setForm,
@@ -41,7 +39,6 @@ export function DateTimeSection({
   showRepeat,
   repeat,
 }: DateTimeSectionProps) {
-  // Moving the start off Brussels midnight is the only way to give an all-day event a time.
   const stillAllDay = isAllDay && !!form.start_time && isBelgiumMidnight(form.start_time);
 
   const handleStartTimeChange = (isoString: string) => {
@@ -101,7 +98,6 @@ export function DateTimeSection({
               otherStyles={sectionStyles.fieldSpacing}
               errorText={errors.end_time}
               minDate={safeParseDate(form.start_time)}
-              // The end of an all-day event is a storage artifact, so no hint here.
               allDayLabel={stillAllDay ? t('events.allDay') : undefined}
             />
           </FormFieldAnchor>

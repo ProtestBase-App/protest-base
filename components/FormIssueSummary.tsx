@@ -15,11 +15,6 @@ export interface FormIssueSummaryProps {
   validation: EventFormValidation;
 }
 
-/**
- * Everything standing in the way of a refused submit, with a jump to each field.
- * Sits at the top of the form, inside the scaffold, and takes the form to the first
- * issue. It moves the form once per refused submit, never because an issue was fixed.
- */
 export function FormIssueSummary({ validation: { issues, refused } }: FormIssueSummaryProps) {
   const colorScheme = useColorScheme();
   const themeColors = getThemeColors(colorScheme);

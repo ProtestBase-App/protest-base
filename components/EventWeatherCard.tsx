@@ -21,30 +21,18 @@ import {
 export interface EventWeatherCardProps {
   weather: EventWeather;
   userLanguage: string;
-  /** The event's own window (ISO). A time is shown only when the forecast covers less than it. */
   eventStart?: string | null;
   eventEnd?: string | null;
 }
 
-// Only a stale card carries the "updated N h ago" caption; the age is read
-// against the clock at render time, outside the component body.
 const staleHoursAgo = (weather: EventWeather): number | null =>
   weather.stale ? getWeatherUpdatedHoursAgo(weather.generated_at, new Date()) : null;
 
-// A metric never wraps in the middle ("gusts 49 / km/h"): only between metrics.
-// NBSP covers the spaces; a word joiner is needed too, since line breaking
-// allows a break right after "/" ("km/" + "h").
 const unbreakable = (text: string): string =>
   text.replace(/ /g, '\u00A0').replace(/\//g, '/\u2060');
 
 const capitalise = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
-/**
- * "Protest forecast": the forecast for the event's own window plus up to three
- * preparation tips. Renders the first day only — one card, one window. The
- * caller decides whether there is anything to show; this component never
- * renders an error or empty state.
- */
 export function EventWeatherCard({
   weather,
   userLanguage,
@@ -180,7 +168,6 @@ export function EventWeatherCard({
 }
 
 const styles = StyleSheet.create({
-  // Mirrors the detail screen's infoCard / actionCard recipes.
   card: {
     borderRadius: 18,
     borderWidth: 1,
@@ -264,7 +251,6 @@ const styles = StyleSheet.create({
     fontFamily: Typography.families.regular,
     fontSize: Typography.sizes.xs,
   },
-  // Required by the data licence, kept as quiet as possible.
   attribution: {
     fontFamily: Typography.families.regular,
     fontSize: Typography.sizes.xxs,

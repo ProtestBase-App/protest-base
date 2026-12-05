@@ -10,14 +10,6 @@ import { t } from '@/utils/i18n';
 import { MapTimeFilter } from '@/utils/mapTabUtils';
 import { getThemeColors, ThemeColors } from '@/utils/themeColors';
 
-/**
- * Horizontally scrollable quick-filter chips overlaid on the map, under the
- * header: a single-select time window group, a hairline divider, then the
- * multi-select category chips (shared state with the filter sheet).
- */
-
-// Accent tints for the active time chips (tint #F94460 at handoff alphas);
-// theme-independent like the category tints in constants/CategoryColors.ts.
 const TIME_CHIP_ACTIVE_BG = 'rgba(249, 68, 96, 0.22)';
 const TIME_CHIP_ACTIVE_BORDER = 'rgba(249, 68, 96, 0.5)';
 
@@ -32,7 +24,6 @@ interface OverlayChipProps {
   active: boolean;
   onPress: () => void;
   themeColors: ThemeColors;
-  /** Active border + text color; defaults to the accent time-chip styling. */
   activeColor?: string;
   activeBackground?: string;
   activeTextColor?: string;
@@ -83,10 +74,8 @@ function OverlayChip({
 export interface MapQuickChipsRowProps {
   timeFilter: MapTimeFilter;
   onTimeFilterChange: (value: MapTimeFilter) => void;
-  /** Selected backend category values (shared with the filter sheet). */
   selectedCategories: string[];
   onToggleCategory: (value: string) => void;
-  /** Show the "Near me" sort toggle (only when a home area is set). */
   showNearMe?: boolean;
   nearMeActive?: boolean;
   onToggleNearMe?: () => void;

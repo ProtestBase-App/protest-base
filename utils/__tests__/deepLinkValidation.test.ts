@@ -1,21 +1,3 @@
-/**
- * Security Test Suite for Deep Link Validation
- *
- * This test suite covers:
- * - Valid URL formats
- * - Attack vector prevention (domain spoofing, path traversal, protocol injection)
- * - Event ID validation
- * - Edge cases and bypass attempts
- *
- * Coverage Notes:
- * - Line 16 (polyfill import): Unreachable in Jest environment (runs only in React Native)
- * - Line 62 (defensive check): Requires regex match but isValidEventId fail (defensive code)
- * - Line 156 (second protocol check): Requires dangerous protocol to pass first check (defensive code)
- * - Line 219 (outer catch): Requires unexpected runtime error during parsing
- *
- * Current coverage: 93.33% statements, 93.75% branches, 100% functions
- */
-
 import {
   parseEventDeepLink,
   isValidEventId,
@@ -459,7 +441,6 @@ describe('Deep Link Security Tests', () => {
     });
 
     it('should reject custom scheme with domain in path', () => {
-      // This tests the fix for the bypass identified in security audit
       const result = parseEventDeepLink(
         'protestbase://www.protestbase.be/event/691b875c00055a6a124e'
       );
@@ -486,7 +467,6 @@ describe('Deep Link Security Tests', () => {
 
   describe('Real-world Attack Scenarios', () => {
     it('should reject homograph attack (similar-looking domain)', () => {
-      // Using lookalike characters (0 vs O, etc.)
       const result = parseEventDeepLink('https://pr0testbase.be/event/691b875c00055a6a124e');
       expect(result.isValid).toBe(false);
       expect(result.error).toContain('Untrusted domain');
@@ -534,35 +514,30 @@ describe('Deep Link Security Tests', () => {
     });
 
     it('should accept URL with double slashes in path (normalized by URL constructor)', () => {
-      // URL constructor normalizes // to / automatically
       const result = parseEventDeepLink('https://protestbase.be//event/691b875c00055a6a124e');
       expect(result.isValid).toBe(true);
       expect(result.eventId).toBe('691b875c00055a6a124e');
     });
 
     it('should reject data: protocol with URL constructor', () => {
-      // This tests the second protocol check after URL parsing
       const result = parseEventDeepLink('data:text/html,<h1>test</h1>');
       expect(result.isValid).toBe(false);
       expect(result.error).toBeDefined();
     });
 
     it('should reject file: protocol with URL constructor', () => {
-      // This tests the second protocol check after URL parsing
       const result = parseEventDeepLink('file:///etc/passwd');
       expect(result.isValid).toBe(false);
       expect(result.error).toBeDefined();
     });
 
     it('should accept username in URL (URL constructor extracts correct hostname)', () => {
-      // URL constructor parses username correctly and extracts hostname as 'protestbase.be'
       const result = parseEventDeepLink('https://user@protestbase.be/event/691b875c00055a6a124e');
       expect(result.isValid).toBe(true);
       expect(result.eventId).toBe('691b875c00055a6a124e');
     });
 
     it('should accept password in URL (URL constructor extracts correct hostname)', () => {
-      // URL constructor parses credentials correctly and extracts hostname as 'protestbase.be'
       const result = parseEventDeepLink(
         'https://user:pass@protestbase.be/event/691b875c00055a6a124e'
       );
@@ -590,7 +565,7 @@ describe('Deep Link Security Tests', () => {
 
     it('should reject HTTPS with uppercase protocol', () => {
       const result = parseEventDeepLink('HTTPS://protestbase.be/event/691b875c00055a6a124e');
-      expect(result.isValid).toBe(true); // https is case-insensitive and allowed
+      expect(result.isValid).toBe(true);
       expect(result.eventId).toBe('691b875c00055a6a124e');
     });
 
@@ -645,7 +620,6 @@ describe('Deep Link Security Tests', () => {
 
   describe('Error Handling and Boundary Cases', () => {
     it('should handle malformed URL that causes URL constructor to throw', () => {
-      // Test with extremely malformed URL
       const result = parseEventDeepLink('https://[invalid');
       expect(result.isValid).toBe(false);
       expect(result.error).toContain('Invalid URL format');
@@ -658,22 +632,20 @@ describe('Deep Link Security Tests', () => {
     });
 
     it('should handle URL with newline in event ID (URL constructor encodes it)', () => {
-      // URL constructor encodes whitespace, so these pass through to validation
       const result = parseEventDeepLink('https://protestbase.be/event/691b875c00055a\n6a124e');
-      // The newline gets percent-encoded by URL constructor, making the ID invalid length
-      expect(result.isValid).toBe(true); // Actually passes because URL constructor normalizes it
-      expect(result.eventId).toBe('691b875c00055a6a124e'); // Whitespace is removed
+      expect(result.isValid).toBe(true);
+      expect(result.eventId).toBe('691b875c00055a6a124e');
     });
 
     it('should handle URL with tab character in event ID (URL constructor encodes it)', () => {
       const result = parseEventDeepLink('https://protestbase.be/event/691b875c00055a\t6a124e');
-      expect(result.isValid).toBe(true); // URL constructor normalizes whitespace
+      expect(result.isValid).toBe(true);
       expect(result.eventId).toBe('691b875c00055a6a124e');
     });
 
     it('should handle URL with carriage return in event ID (URL constructor encodes it)', () => {
       const result = parseEventDeepLink('https://protestbase.be/event/691b875c00055a\r6a124e');
-      expect(result.isValid).toBe(true); // URL constructor normalizes whitespace
+      expect(result.isValid).toBe(true);
       expect(result.eventId).toBe('691b875c00055a6a124e');
     });
 
@@ -717,7 +689,6 @@ describe('Deep Link Security Tests', () => {
 
   describe('Coverage and Code Quality', () => {
     it('should have comprehensive test coverage', () => {
-      // This test documents the test suite's thoroughness
       const testCategories = [
         'Valid URL formats (6 tests)',
         'Domain spoofing prevention (8 tests)',
@@ -734,18 +705,15 @@ describe('Deep Link Security Tests', () => {
         'Error handling and boundary cases (12 tests)',
       ];
 
-      // Verify we have tests for all major security concerns
       expect(testCategories.length).toBeGreaterThanOrEqual(13);
     });
 
     it('should test all exported functions', () => {
-      // Verify all exported functions are tested
       expect(typeof parseEventDeepLink).toBe('function');
       expect(typeof isValidEventId).toBe('function');
       expect(typeof validateEventDeepLink).toBe('function');
       expect(typeof buildEventDeepLinkPath).toBe('function');
 
-      // Smoke test each function
       expect(isValidEventId('691b875c00055a6a124e')).toBe(true);
       expect(validateEventDeepLink('/event/691b875c00055a6a124e')).toBe('691b875c00055a6a124e');
       expect(buildEventDeepLinkPath('691b875c00055a6a124e')).toBe('/event/691b875c00055a6a124e');
@@ -755,7 +723,6 @@ describe('Deep Link Security Tests', () => {
     });
 
     it('should maintain security through layered validation', () => {
-      // Test that security checks work in layers
       const maliciousUrls = [
         'javascript://protestbase.be/%0aalert(1)',
         'https://evil.com/event/691b875c00055a6a124e',
@@ -772,7 +739,6 @@ describe('Deep Link Security Tests', () => {
     });
 
     it('should validate all legitimate URL variations', () => {
-      // Test that all legitimate formats work
       const validUrls = [
         'https://protestbase.be/event/691b875c00055a6a124e',
         'https://www.protestbase.be/event/691b875c00055a6a124e',

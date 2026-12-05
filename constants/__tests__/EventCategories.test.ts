@@ -1,10 +1,3 @@
-/**
- * EventCategories Tests
- *
- * Validates the eventCategories constant contains all expected categories
- * with matching label and value fields, and no duplicates.
- */
-
 import { eventCategories } from '@/constants/EventCategories';
 
 describe('EventCategories', () => {

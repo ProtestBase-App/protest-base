@@ -76,7 +76,6 @@ describe('CTAButton', () => {
       <CTAButton text="Button" leftIcon="star" onPress={mockOnPress} />
     );
 
-    // Only button text should be present
     expect(getByText('Button')).toBeTruthy();
   });
 

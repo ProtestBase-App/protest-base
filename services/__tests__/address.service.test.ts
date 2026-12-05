@@ -1,4 +1,3 @@
-// Mock dependencies before imports
 jest.mock('@/services/api', () => ({
   __esModule: true,
   default: {
@@ -120,7 +119,6 @@ describe('searchAddress', () => {
   });
 
   it('classifies the interceptor-transformed rate-limit error (code, no response) as "rate_limited"', async () => {
-    // api.ts rewrites 429 into an error with `.code` and NO `.response`.
     mockGet.mockRejectedValue({ code: 'RATE_LIMIT_EXCEEDED', isRateLimited: true });
     await expect(searchAddress('x', 'be')).rejects.toMatchObject({ kind: 'rate_limited' });
   });

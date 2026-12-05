@@ -32,10 +32,8 @@ import { t } from '@/utils/i18n';
 import { toPastEventForTemplate } from '@/utils/templateUtils';
 import { getThemeColors } from '@/utils/themeColors';
 
-/** How many past events the reuse section offers (matches the old carousel). */
 const PAST_EVENTS_SHOWN = 10;
 
-/** Backend caps template names at 100 chars; reserve room for the copy suffix. */
 const TEMPLATE_NAME_MAX = 100;
 const DUPLICATE_SUFFIX_RESERVE = 12;
 
@@ -72,10 +70,8 @@ export default function EventTemplatesScreen() {
     anchor: TemplateMenuAnchor;
   } | null>(null);
   const mutationBusyRef = useRef(false);
-  // Recency labels re-anchor whenever the screen refreshes.
   const [now, setNow] = useState(() => new Date());
 
-  // Only refresh stale caches when the screen gains focus (5-minute TTL).
   useFocusEffect(
     useCallback(() => {
       setNow(new Date());
@@ -98,8 +94,6 @@ export default function EventTemplatesScreen() {
     }
   }, [refreshTemplates, refreshPastEvents]);
 
-  // Design rule: templates sorted by last used. The backend has no usage
-  // tracking yet, so last edited is the closest available recency signal.
   const gridItems = useMemo((): GridItem[] => {
     const sorted = sortDraftsByLastEdited(templates);
     const items: GridItem[] = [{ kind: 'new', key: 'new-template' }];
@@ -114,7 +108,6 @@ export default function EventTemplatesScreen() {
         }))
       );
     }
-    // Keep the last tile half-width when the count is odd.
     if (items.length % 2 === 1) {
       items.push({ kind: 'spacer', key: 'spacer' });
     }
@@ -168,8 +161,6 @@ export default function EventTemplatesScreen() {
       return;
     }
 
-    // Trim the base name so "{name} (copy)" stays under the backend's 100-char
-    // cap (which would otherwise reject the duplicate outright).
     const baseName =
       template.name.length > TEMPLATE_NAME_MAX - DUPLICATE_SUFFIX_RESERVE
         ? template.name.slice(0, TEMPLATE_NAME_MAX - DUPLICATE_SUFFIX_RESERVE).trimEnd()
@@ -267,8 +258,6 @@ export default function EventTemplatesScreen() {
               onUse={() => handleUsePastEvent(event)}
             />
           ))}
-        {/* "Tap a template…" once templates exist; the past-event hint when
-            there are only past events; nothing when there's neither. */}
         {(hasTemplates || showPast) && (
           <ThemedText style={[styles.hint, { color: themeColors.subtleText }]}>
             {hasTemplates ? t('templates.hintDefault') : t('templates.hintEmpty')}

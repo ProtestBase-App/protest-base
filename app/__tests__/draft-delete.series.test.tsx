@@ -1,4 +1,3 @@
-// Mock dependencies BEFORE imports
 jest.mock('@/hooks/useColorScheme', () => ({
   useColorScheme: jest.fn().mockReturnValue('light'),
 }));
@@ -57,7 +56,6 @@ jest.mock('@/components/ui/loaders/BrandLoader', () => ({
   BrandLoader: () => null,
 }));
 
-// A field the test can type an instant into, to move a date without a picker.
 jest.mock('@/components/FormDateField', () => {
   const React = require('react');
   const { TextInput } = require('react-native');
@@ -73,7 +71,6 @@ jest.mock('@/components/FormDateField', () => {
   };
 });
 
-// ReanimatedSwipeable throws under react-test-renderer; the row itself stays real.
 jest.mock('react-native-gesture-handler/ReanimatedSwipeable', () => {
   const ReactModule = require('react');
   const { View } = require('react-native');
@@ -110,7 +107,6 @@ const {
 const FLAG_ON = { features: { recurringEvents: true } };
 const FLAG_OFF = { features: { recurringEvents: false } };
 
-// Tuesday evenings in winter, 19:00 to 21:00 in Brussels, far ahead of the clock.
 const START = '2099-01-13T18:00:00.000Z';
 const END = '2099-01-13T20:00:00.000Z';
 
@@ -122,7 +118,6 @@ const occurrence = (
   status: EventSeriesOccurrence['status'] = 'draft'
 ): EventSeriesOccurrence => ({ $id, start_time, end_time: null, status });
 
-/** draft-0 is the week before the draft being worked on, draft-2 the week after. */
 const seriesOf = (occurrences: EventSeriesOccurrence[]): EventSeries => ({
   id: 'series-1',
   frequency: 'weekly',
@@ -240,7 +235,6 @@ describe('recurring drafts', () => {
     };
 
     describe('saving a date of a series', () => {
-      // The schedule of a series cannot change, so no edit form offers a rule.
       it('offers no Repeat control: the form keeps the date fields of the one draft', async () => {
         const utils = await renderEditor();
 
@@ -364,7 +358,6 @@ describe('recurring drafts', () => {
         expect(utils.queryByTestId('series-edit-scope-confirm')).toBeNull();
         expect(editSeries).toHaveBeenCalledTimes(1);
         expect(editSeries.mock.calls[0][0]).toBe('series-1');
-        // No `fromEventId`: every upcoming date, not this one onwards.
         expect(editSeries.mock.calls[0][2]).toBeUndefined();
         expect(patchEvent).not.toHaveBeenCalled();
       });
@@ -511,7 +504,6 @@ describe('recurring drafts', () => {
         });
         await press(utils, 'series-delete-scope-confirm');
 
-        // Whatever was chosen, only this draft goes.
         expect(deleteSeriesOccurrences).not.toHaveBeenCalled();
         expect(deleteEvent).toHaveBeenCalledWith('draft-1');
       });
@@ -725,7 +717,6 @@ describe('recurring drafts', () => {
           fireEvent.press(utils.getByTestId('series-delete-scope-confirm'));
         });
 
-        // The refetch still returns all three (the mock does not forget them).
         await waitFor(() => expect(getDraftEventsForOrganizations).toHaveBeenCalledTimes(2));
         await settle();
         expect(utils.queryByTestId('draft-row-draft-1')).toBeNull();

@@ -8,20 +8,15 @@ import { getThemeColors } from '@/utils/themeColors';
 import { t } from '@/utils/i18n';
 import { Typography } from '@/constants/DesignTokens';
 
-/** Debounce delay in milliseconds for search input */
 export const SEARCH_DEBOUNCE_MS = 300;
 
 interface SearchInputProps {
   initialQuery?: string | string[];
   onSearch?: (query: string) => void;
   styleProps?: object;
-  /** Test ID for E2E testing (Maestro, etc.) */
   testID?: string;
-  /** Placeholder override; defaults to the explore-tab wording. */
   placeholder?: string;
-  /** Accessibility label for the text field (defaults to the placeholder). */
   accessibilityLabel?: string;
-  /** What pressing it does, when the label alone does not say. */
   accessibilityHint?: string;
 }
 
@@ -42,7 +37,6 @@ const SearchInput = ({
   const themeColors = getThemeColors(colorScheme);
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Fires onSearch SEARCH_DEBOUNCE_MS after the user stops typing.
   useEffect(() => {
     if (debounceTimerRef.current) {
       clearTimeout(debounceTimerRef.current);
@@ -61,8 +55,6 @@ const SearchInput = ({
     };
   }, [query, onSearch]);
 
-  // Immediate submit (Enter key / button press). Clears the pending debounce
-  // timer to avoid double-firing.
   const handleSearch = () => {
     if (debounceTimerRef.current) {
       clearTimeout(debounceTimerRef.current);

@@ -11,7 +11,7 @@ import { getThemeColors } from '@/utils/themeColors';
 export interface PastEventSummaryItem {
   id: string;
   title: string;
-  startDateNoFormat: string; // ISO date format: "2025-10-26"
+  startDateNoFormat: string;
   view_count: number;
 }
 
@@ -24,7 +24,6 @@ export default function PastEventSummaryCard({ event, testID }: PastEventSummary
   const colorScheme = useColorScheme();
   const themeColors = getThemeColors(colorScheme);
 
-  // Format date as YYYY-MM-DD
   const formattedDate = event.startDateNoFormat;
 
   return (
@@ -35,12 +34,10 @@ export default function PastEventSummaryCard({ event, testID }: PastEventSummary
       activeOpacity={0.7}
     >
       <ThemedView style={[styles.cardContainer, { borderColor: themeColors.cardBorder }]}>
-        {/* Green checkmark icon */}
         <View style={styles.checkmarkContainer}>
           <IconSymbol name="checkmark.circle" size={IconSizes.xl} color={themeColors.success} />
         </View>
 
-        {/* Event info */}
         <View style={styles.contentContainer}>
           <ThemedText style={styles.eventTitle} numberOfLines={1} ellipsizeMode="tail">
             {event.title}
@@ -50,7 +47,6 @@ export default function PastEventSummaryCard({ event, testID }: PastEventSummary
           </ThemedText>
         </View>
 
-        {/* View count badge */}
         <View style={[styles.viewBadge, { backgroundColor: themeColors.viewBadgeBg }]}>
           <IconSymbol name="eye" size={IconSizes.sm} color={themeColors.subtleText} />
           <ThemedText style={[styles.viewCount, { color: themeColors.subtleText }]}>

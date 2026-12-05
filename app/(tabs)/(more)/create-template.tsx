@@ -51,8 +51,6 @@ const areArraysEqual = (arr1: string[] | undefined, arr2: string[] | undefined):
   return sortedA.every((val, idx) => val === sortedB[idx]);
 };
 
-// Order-sensitive (reorder counts as a change); entries compare by reference
-// (string equality for kept URLs).
 const areImageListsEqual = (a: FormState['images'], b: FormState['images']): boolean =>
   a.length === b.length && a.every((img, idx) => img === b[idx]);
 
@@ -106,10 +104,8 @@ export default function CreateTemplateScreen() {
   const [templateName, setTemplateName] = useState('');
   const [templateDescription, setTemplateDescription] = useState('');
 
-  // Reuses the EventForm shape; dates/image fields are unused in template mode.
   const [form, setForm] = useState<FormState>(createBlankForm);
 
-  // Apply organization_id from context for single-org users.
   useEffect(() => {
     if (selectedOrganizationId && !selectedOrgId) {
       setSelectedOrgId(selectedOrganizationId);
@@ -186,7 +182,6 @@ export default function CreateTemplateScreen() {
     handleCloseAttempt();
   };
 
-  // An unfinished template comes back as it was left; the autosave below keeps it.
   useEffect(() => {
     void getTemplateDraft().then((draft) => {
       if (!draft) return;
@@ -225,8 +220,6 @@ export default function CreateTemplateScreen() {
 
     setSubmitting(true);
     try {
-      // New picks are uploaded to hosted URLs first (the templates API is
-      // JSON-only); URLs kept from a past event pass through verbatim.
       const imageUrls = await resolveImageUrls(form.images);
 
       await addTemplate({

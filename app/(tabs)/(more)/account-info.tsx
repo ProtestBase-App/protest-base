@@ -30,7 +30,6 @@ export default function AccountInfoScreen() {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
-  // Theme-aware divider color matching section borders
   const dividerColor = isDark ? 'rgba(205, 205, 224, 0.2)' : 'rgba(104, 112, 118, 0.2)';
 
   return (
@@ -42,7 +41,6 @@ export default function AccountInfoScreen() {
             contentContainerStyle={styles.scrollContent}
             showsVerticalScrollIndicator={false}
           >
-            {/* Basic Information */}
             <SectionContainer title={t('account.title')}>
               <InfoRow label={t('account.fullName')} value={user?.name} numberOfLines={2} />
               <View style={[styles.divider, { backgroundColor: dividerColor }]} />
@@ -54,7 +52,6 @@ export default function AccountInfoScreen() {
               />
             </SectionContainer>
 
-            {/* Account Status */}
             <SectionContainer title={t('account.status')}>
               <ThemedView style={styles.statusRow}>
                 <ThemedText style={styles.statusLabel}>{t('account.accountStatus')}</ThemedText>
@@ -62,7 +59,6 @@ export default function AccountInfoScreen() {
               </ThemedView>
             </SectionContainer>
 
-            {/* Organization & Role */}
             {!orgsLoading && userOrganizations.length > 0 && (
               <SectionContainer title={t('account.organization')}>
                 <InfoRow label={t('account.organization')} value={userOrganizations[0].Name} />

@@ -72,12 +72,6 @@ export default function EventDetails() {
 
   const eventId = Array.isArray(id) ? id[0] : id;
 
-  // Cache-first paint: the card the user tapped was rendered from this same
-  // cache, so the event is almost always already in memory as a complete Event.
-  // Seeding the initial state from it (rather than setting it in an effect)
-  // keeps the very first render free of the spinner frame. Only the avatars —
-  // fetch-only fields, optional everywhere they're rendered — and view_count
-  // are missing; the revalidation below fills them in.
   const cachedEvent = eventId ? eventsCache[eventId] : undefined;
 
   const [rawEvent, setRawEvent] = useState<Event | null>(() => cachedEvent ?? null);
@@ -92,12 +86,8 @@ export default function EventDetails() {
   const [isCancelling, setIsCancelling] = useState(false);
   const [viewCount, setViewCount] = useState(() => cachedEvent?.view_count ?? 0);
 
-  // Fetched here, not in EventDetailed: the pre-check needs the raw event and
-  // the connectivity flag, and the presentational component stays that way.
   const { weather, refresh: refreshWeather } = useEventWeather(rawEvent, { isOffline });
 
-  // The series only matters to the organization that runs it: everyone else sees an
-  // ordinary event, with no badge and no request for the rule.
   const recurringEnabled = useRecurringEventsEnabled();
   const isOrganizationMember = useIsOrganizationMember(rawEvent?.organization_id);
   const seriesId = recurringEnabled && isOrganizationMember ? (rawEvent?.series_id ?? null) : null;
@@ -117,8 +107,6 @@ export default function EventDetails() {
 
   const trackedEventId = useRef<string | null>(null);
 
-  // Latest-ref so the load effect can read the cache when eventId changes
-  // without re-running every time a background refresh replaces the cache.
   const eventsCacheRef = useRef(eventsCache);
   useEffect(() => {
     eventsCacheRef.current = eventsCache;
@@ -133,9 +121,6 @@ export default function EventDetails() {
 
     let isMounted = true;
 
-    // Painted from cache (see cachedEvent above): render now, revalidate below.
-    // On a miss — deep link, or an event outside the bulk-fetch window — this
-    // stays on the original blocking path.
     const cached = eventsCacheRef.current[eventId];
     if (cached) {
       setRawEvent(cached);
@@ -155,16 +140,9 @@ export default function EventDetails() {
         if (!isMounted) return;
 
         setRawEvent(fetched);
-        // Warm the global events cache so the home calendar can resolve this
-        // event without an extra hydration round-trip (covers deep-link cold
-        // starts and far-future events past the bulk-fetch window).
         upsertEventInCache(fetched);
-        // Seed from the server count so the value is correct even when
-        // trackEventView fails silently.
         setViewCount(fetched.view_count ?? 0);
 
-        // View tracking deliberately stays on the revalidation path rather than
-        // the cache paint, so the displayed count always comes from the server.
         if (trackedEventId.current !== eventId) {
           trackedEventId.current = eventId;
           try {
@@ -178,9 +156,6 @@ export default function EventDetails() {
         }
       } catch (err) {
         if (!isMounted) return;
-        // A revalidation failure must never blank a screen the user is already
-        // reading. Only a confirmed 404 may — the event is genuinely gone, and
-        // the eviction below keeps it off the calendar/map too.
         if (cached && !(err instanceof EventNotFoundError)) {
           logger.warn('Event revalidation failed; keeping the cached copy', {
             eventId,
@@ -190,14 +165,8 @@ export default function EventDetails() {
         }
         logger.error('Failed to load event:', { eventId, error: err });
         setRawEvent(null);
-        // Only a confirmed backend 404 may claim the event doesn't exist —
-        // an unreachable backend (e.g. deep-link open without connectivity)
-        // must surface as a connectivity problem instead.
         if (err instanceof EventNotFoundError) {
           setError(t('events.detailNotFound'));
-          // Confirmed deleted on the backend — evict any cached copy (e.g. a
-          // disk-hydrated snapshot entry) so it stops appearing on the
-          // calendar/map lists.
           removeEventFromCache(eventId);
         } else if (err instanceof EventNetworkError) {
           setError(t('events.detailNetworkError'));
@@ -231,13 +200,10 @@ export default function EventDetails() {
     try {
       setRefreshing(true);
       setError(null);
-      // Fire-and-forget: the spinner never waits on the forecast, which can
-      // take a few seconds server-side and can't fail loudly anyway.
       void refreshWeather();
       const fetchedEvent = await getEventByIdBackend(eventId, true);
       setRawEvent(fetchedEvent);
       upsertEventInCache(fetchedEvent);
-      // Global cache refresh is best-effort — don't block the spinner on it.
       refetchEvents().catch((refreshErr) => {
         logger.warn('Global events cache refresh failed', { error: refreshErr });
       });
@@ -263,7 +229,6 @@ export default function EventDetails() {
     try {
       const endsAt = rawEvent ? getEffectiveEndTime(rawEvent).getTime() : undefined;
       const newCount = isEventSaved ? await unsaveEvent(eventId) : await saveEvent(eventId, endsAt);
-      // Trust the server: update the displayed save_count if the bump reached the backend.
       if (newCount !== null) {
         setRawEvent((prev) => (prev ? { ...prev, save_count: newCount } : prev));
       }
@@ -292,7 +257,6 @@ export default function EventDetails() {
     try {
       setIsCancelling(true);
       const result = await cancelEvent(eventId);
-      // Merge the server response into local state to avoid a full refetch.
       setRawEvent((prev) =>
         prev
           ? {
@@ -305,7 +269,6 @@ export default function EventDetails() {
       );
       setCancelModalOpen(false);
       Alert.alert(t('common.success'), t('events.cancelSuccess'));
-      // Fire-and-forget: refresh the global cache so other screens see the change.
       refetchEvents().catch((refreshErr) => {
         logger.warn('Global events cache refresh failed', { error: refreshErr });
       });
@@ -313,12 +276,11 @@ export default function EventDetails() {
       if (err instanceof EventAlreadyCancelledError) {
         setCancelModalOpen(false);
         Alert.alert(t('events.alreadyCancelled'), '');
-        // Best-effort refetch so the UI reflects the actual cancelled state.
         try {
           const fetched = await getEventByIdBackend(eventId, true);
           setRawEvent(fetched);
-        } catch (_refetchErr) {
-          // Swallow — the banner just won't appear until the next refresh.
+        } catch (refetchErr) {
+          logger.warn('Event refetch after cancel conflict failed', { eventId, error: refetchErr });
         }
         return;
       }
@@ -329,7 +291,6 @@ export default function EventDetails() {
     }
   };
 
-  /** Cancel this date and every later one. No reason, as for a single event. */
   const cancelFollowing = async (id: string) => {
     try {
       setIsCancelling(true);
@@ -366,7 +327,6 @@ export default function EventDetails() {
       event.postal_code && event.country
         ? getSubMunicipalityName(String(event.postal_code), event.country, event.city)
         : '';
-    // The country disambiguates same-named places (a "Grand-Rue" in Belgium or Luxembourg).
     const address = [
       event.street_address,
       event.postal_code,
@@ -378,17 +338,12 @@ export default function EventDetails() {
     openMap(event.geocod_lat, event.geocod_lng, address);
   };
 
-  // Ref (not state): a double-tap lands before any re-render, so only a
-  // synchronous flag reliably prevents a second native share sheet.
   const isSharingRef = useRef(false);
 
   const handleShare = async () => {
     if (!rawEvent || isSharingRef.current) return;
     isSharingRef.current = true;
     try {
-      // shareEventWithAlert re-formats the event itself, so it needs the raw
-      // Event (not the FormattedEvent). cityLabel is resolved the same way as
-      // directions/sharing elsewhere so the shared message stays consistent.
       const cityLabel = resolveEventCityLabel(rawEvent, getSubMunicipalityName);
       await shareEventWithAlert(rawEvent, userLanguage, cityLabel);
     } finally {
@@ -431,7 +386,6 @@ export default function EventDetails() {
 
   return (
     <ThemedView style={styles.wrapper}>
-      {/* SafeAreaView omits 'top' so the hero can extend behind the status bar. */}
       <SafeAreaView style={styles.safeArea} edges={['left', 'right', 'bottom']}>
         <ThemedView style={styles.container} aria-hidden={saveTemplateOpen}>
           <EventDetailed

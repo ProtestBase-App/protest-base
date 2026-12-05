@@ -5,5 +5,3 @@ export const eventCategories = [
   { label: 'Support', value: 'Support' },
   { label: 'Strike', value: 'Strike' },
 ];
-
-// If we change the list of categories, UPDATE explore screen filters.

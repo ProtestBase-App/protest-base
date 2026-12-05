@@ -1,22 +1,3 @@
-/**
- * Pure helpers for the privacy-clean "near me" (home-area) feature.
- *
- * A "home area" is a single administrative-hierarchy token the user picks
- * manually (no GPS, no device ID): a municipality (`m:be:7500`), province
- * (`p:be:hainaut` / `p:nl:overijssel`), or region (`r:be:wallonia`). These
- * helpers rank/sort events toward that area and derive a map-recenter point —
- * all from postcodes already in memory, with NO network call.
- *
- * Token-shape trap: the explore hierarchy tokens (`m:be:7500`) are a DIFFERENT
- * scheme from `mapTabUtils.postalTokenForEvent` (`belgium:7500`). We never
- * compare the two — matching is by postcode-string membership against expanded
- * sets, gated by country. Belgian and Dutch postcodes both span 1000–9999, so
- * the country gate is load-bearing: without it an NL event with postcode 7500
- * would falsely rank inside Belgian Hainaut.
- *
- * Pure module — no React, no i18n (mirrors `utils/locationFilterOptions.ts`).
- */
-
 import { HOME_AREA_CENTROIDS } from '@/constants/HomeAreaCentroids';
 import { Event } from '@/types/event.types';
 import { parseAsUTC } from '@/utils/eventFormatters';
@@ -25,34 +6,17 @@ import { countryOfLocationToken, LocationFilterOption } from '@/utils/locationFi
 import { canonicalCountry, normalizeEventPostcode } from '@/utils/eventLocation';
 
 export interface HomeAreaMatch {
-  /** The original home-area token this match was built from (for centroid lookup). */
   token: string;
-  /**
-   * Backend country value the home token belongs to (e.g. 'belgium'), or null for
-   * a raw/unknown token. Gates event matching against the BE/NL postcode-range
-   * collision.
-   */
   country: string | null;
-  /** Postcodes in the home municipality (empty unless the token is municipality-tier). */
   municipalityCodes: Set<string>;
-  /** Postcodes in the home province (empty for a region-tier home). */
   provinceCodes: Set<string>;
-  /** Postcodes in the home region (empty for NL, which has no region tier). */
   regionCodes: Set<string>;
-  /** Resolved province token (e.g. 'p:be:antwerp'); null when unresolved/NL-raw. */
   provinceToken: string | null;
-  /** Resolved region token (e.g. 'r:be:flanders'); null for NL and raw tokens. */
   regionToken: string | null;
 }
 
 type ExpandTokens = (values: string[]) => { codes: string[]; truncated: boolean };
 
-/**
- * Find the option at `tierPrefix` (e.g. 'p:be:') whose member postcodes include
- * `code`, returning both its token and its expanded code set. Since municipality
- * ⊂ province ⊂ region, the containing option is unique. Bounded cost (~10
- * provinces / ~3 regions), run once per home change.
- */
 function findContainingTier(
   options: LocationFilterOption[],
   tierPrefix: string,
@@ -67,14 +31,6 @@ function findContainingTier(
   return null;
 }
 
-/**
- * Resolve a home token to the three graduated postcode sets (municipality →
- * province → region) plus the country gate. The BE/NL/LU datasets carry no
- * parent pointers, so parents are resolved by postcode-containment against the
- * same-country options of each broader tier; a French département names its
- * région instead, since a few French codes span two régions. Returns null for
- * an empty/unresolvable token (e.g. postal data not loaded yet, or a stale token).
- */
 export function buildHomeAreaMatch(
   token: string | null,
   options: LocationFilterOption[],
@@ -85,9 +41,8 @@ export function buildHomeAreaMatch(
   const homeCodes = new Set(expandTokens([token]).codes);
   if (homeCodes.size === 0) return null;
 
-  // Token shape: <tier>:<country>:<rest> e.g. m:be:7500 / p:nl:overijssel.
   const parts = token.split(':');
-  const tierPrefix = parts.length >= 3 ? parts[0] : ''; // 'm' | 'p' | 'r' | '' (raw code)
+  const tierPrefix = parts.length >= 3 ? parts[0] : '';
   const countrySegment = parts.length >= 3 ? parts[1] : '';
   const country = countryOfLocationToken(token);
 
@@ -104,11 +59,9 @@ export function buildHomeAreaMatch(
     regionCodes = homeCodes;
     regionToken = token;
   } else {
-    // Municipality token, or a raw postal code treated as the finest tier.
     municipalityCodes = homeCodes;
   }
 
-  // Resolve broader tiers by containment (only when the token names a country).
   if (country && (tierPrefix === 'm' || tierPrefix === 'p' || tierPrefix === '')) {
     const rep = homeCodes.values().next().value as string;
     if (tierPrefix !== 'p') {
@@ -139,12 +92,6 @@ export function buildHomeAreaMatch(
   };
 }
 
-/**
- * Rank an event by proximity to the home area: 0 same municipality, 1 same
- * province, 2 same region, 3 elsewhere. Checked narrow → broad (the sets are
- * nested supersets). The country gate runs first: BE and NL postcodes collide
- * numerically, so a bare postcode match is unsafe across countries.
- */
 export function rankEventByHomeArea(event: Event, match: HomeAreaMatch): 0 | 1 | 2 | 3 {
   if (match.country && canonicalCountry(event.country) !== match.country) return 3;
   if (event.postal_code === null || event.postal_code === undefined) return 3;
@@ -156,11 +103,6 @@ export function rankEventByHomeArea(event: Event, match: HomeAreaMatch): 0 | 1 |
   return 3;
 }
 
-/**
- * Near-area-first ordering: by rank, then soonest-first, then `$id` for a
- * stable tiebreak (mirrors `mapTabUtils.sortEventsChronologically` so the
- * carousel two-way sync keeps a deterministic order).
- */
 export function sortEventsByHomeArea(events: Event[], match: HomeAreaMatch): Event[] {
   return [...events].sort((a, b) => {
     const rankDiff = rankEventByHomeArea(a, match) - rankEventByHomeArea(b, match);
@@ -171,7 +113,6 @@ export function sortEventsByHomeArea(events: Event[], match: HomeAreaMatch): Eve
   });
 }
 
-/** Mean [lng, lat] of geocoded events whose postcode is in `codes`; null if none. */
 function meanCenter(
   events: Event[],
   match: HomeAreaMatch,
@@ -190,19 +131,10 @@ function meanCenter(
     sumLat += event.geocod_lat!;
     n += 1;
   }
-  if (n === 0) return null; // guard: mean of ∅ is NaN
+  if (n === 0) return null;
   return [sumLng / n, sumLat / n];
 }
 
-/**
- * Static map-recenter point for the home area: the curated geographic center of
- * the picked area, tightest tier first (municipality → province → region), or
- * null when none of the three tiers is in the centroid table (e.g. a raw postal
- * code). This is preferred over {@link deriveHomeAreaCenter} because it centers
- * on *the area itself* rather than on where protests happen to be — so picking a
- * city with no nearby protests still recenters on that city, not on the
- * region-wide protest cluster.
- */
 export function resolveHomeAreaCenter(match: HomeAreaMatch): [number, number] | null {
   for (const tokenAtTier of [match.token, match.provinceToken, match.regionToken]) {
     if (!tokenAtTier) continue;
@@ -212,15 +144,6 @@ export function resolveHomeAreaCenter(match: HomeAreaMatch): [number, number] | 
   return null;
 }
 
-/**
- * Map-recenter point: the arithmetic mean of geocoded events in the home area,
- * tightest tier first (municipality → province → region), or null when no
- * in-area event has coordinates (caller falls back to a static center).
- *
- * Centers on "where protests in your area are", not the geographic centroid —
- * kept as a fallback behind {@link resolveHomeAreaCenter} for tokens the curated
- * centroid table doesn't cover.
- */
 export function deriveHomeAreaCenter(
   events: Event[],
   match: HomeAreaMatch

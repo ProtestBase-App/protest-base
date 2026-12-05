@@ -1,4 +1,3 @@
-# Build artifacts
 ios/
 android/
 coverage/
@@ -6,18 +5,15 @@ coverage-*/
 dist/
 build/
 
-# Auto-generated
 expo-env.d.ts
 .expo/
 node_modules/
 
-# Config & tooling
 .*/
 !.github/
 !.eas/
 !.vscode/
 .maestro/
 
-# Untracked notes at the repo root; README is the only tracked markdown
 /*.md
 !/README.md

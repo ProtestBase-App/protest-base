@@ -19,18 +19,11 @@ import { getOngoingDayProgress } from '@/utils/upcomingTimelineUtils';
 
 export interface UpcomingTimelineRowProps {
   event: Event;
-  /** Render the green NOW treatment (started, not yet ended). */
   ongoing: boolean;
-  /** Belgium-TZ YYYY-MM-DD for today — drives "Day x/y" on ongoing rows. */
   todayKey: string;
   userLanguage: string;
 }
 
-/**
- * One row of the organizer's upcoming timeline: a 46pt time rail (start time
- * in the category color, or NOW + day progress while ongoing), the title,
- * a location/views meta line and a chevron. The whole row opens the event.
- */
 function UpcomingTimelineRow({ event, ongoing, todayKey, userLanguage }: UpcomingTimelineRowProps) {
   const colorScheme = useColorScheme();
   const themeColors = getThemeColors(colorScheme);

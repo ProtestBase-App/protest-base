@@ -46,8 +46,6 @@ export function PastEventsProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [lastFetchTime, setLastFetchTime] = useState<number | null>(null);
 
-  // Memoized to avoid recreating the array each render — without this,
-  // useCallback dependencies churn and trigger refetch loops.
   const organizationIds = useMemo(
     () => userOrganizations.map((org) => org.$id),
     [userOrganizations]
@@ -157,7 +155,6 @@ export function PastEventsProvider({ children }: { children: ReactNode }) {
     }
   }, [user?.$id, isLogged, organizationIds, fetchFromBackend, saveCacheData]);
 
-  // Load cached data first for instant UI, then fetch fresh if stale.
   useEffect(() => {
     let isMounted = true;
 

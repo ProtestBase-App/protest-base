@@ -1,9 +1,5 @@
 import { BackHandler } from 'react-native';
 
-/**
- * Stands in for Android's back button, which the test runtime's iOS stub ignores.
- * Mirrors the real order: the newest listener runs first, and `true` stops the rest.
- */
 export function spyOnBackHandler() {
   const listeners: Parameters<typeof BackHandler.addEventListener>[1][] = [];
 
@@ -18,7 +14,6 @@ export function spyOnBackHandler() {
   });
 
   return {
-    /** Returns whether a listener handled the press. */
     pressBack: () =>
       [...listeners]
         .reverse()

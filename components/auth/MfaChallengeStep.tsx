@@ -26,9 +26,7 @@ import { getThemeColors } from '@/utils/themeColors';
 export interface MfaChallengeStepProps {
   challenge: MfaChallenge;
   onSignedIn: (result: { user: User; recoveryCodesRemaining?: number }) => void;
-  /** Back to the password: the user chose to, or the challenge can't be answered any more. */
   onRestart: () => void;
-  /** True while a code is being checked, when leaving would drop an answer on its way. */
   onBusyChange?: (busy: boolean) => void;
 }
 
@@ -51,7 +49,6 @@ function rejectedMessage(attemptsRemaining: number | null): string {
     : `${t('mfa.passkeyRejected')} ${t('mfa.attemptsLeft', { count: attemptsRemaining })}`;
 }
 
-/** The second step of a sign-in: a code from the authenticator app, or a recovery code. */
 export default function MfaChallengeStep({
   challenge,
   onSignedIn,

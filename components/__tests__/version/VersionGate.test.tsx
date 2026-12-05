@@ -100,7 +100,6 @@ describe('VersionGate', () => {
         }
       );
 
-      // Maintenance takes priority
       expect(getByText('Maintenance mode')).toBeTruthy();
       expect(queryByText('Update required')).toBeNull();
       expect(queryByTestId('test-children')).toBeNull();

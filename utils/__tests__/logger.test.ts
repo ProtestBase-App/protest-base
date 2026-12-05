@@ -1,40 +1,21 @@
-// utils/__tests__/logger.test.ts
-
-/**
- * Tests for the logger utility
- *
- * This test suite verifies:
- * 1. All log levels (error, warn, info, debug) work correctly
- * 2. Logging only happens in development mode (__DEV__ === true)
- * 3. No logging occurs in production mode (__DEV__ === false)
- * 4. Handles multiple arguments (message + context)
- * 5. Handles different data types (strings, objects, arrays, errors)
- * 6. Edge cases (null, undefined, empty strings, empty objects)
- */
-
 /* eslint-disable @typescript-eslint/no-require-imports */
-// Note: We use require() intentionally to test different __DEV__ values by reloading the module
 
-// Mock console methods BEFORE importing logger
 const mockConsoleError = jest.spyOn(console, 'error').mockImplementation();
 const mockConsoleWarn = jest.spyOn(console, 'warn').mockImplementation();
 const mockConsoleLog = jest.spyOn(console, 'log').mockImplementation();
 const mockConsoleDebug = jest.spyOn(console, 'debug').mockImplementation();
 
 describe('logger', () => {
-  // Store original __DEV__ value and process.env
   let originalDev: boolean | undefined;
   let originalNodeEnv: string | undefined;
 
   beforeEach(() => {
     jest.clearAllMocks();
-    // Store original values
     originalDev = (global as any).__DEV__;
     originalNodeEnv = process.env.NODE_ENV;
   });
 
   afterEach(() => {
-    // Restore original values
     if (originalDev !== undefined) {
       (global as any).__DEV__ = originalDev;
     } else {
@@ -48,7 +29,6 @@ describe('logger', () => {
   });
 
   afterAll(() => {
-    // Restore console methods
     mockConsoleError.mockRestore();
     mockConsoleWarn.mockRestore();
     mockConsoleLog.mockRestore();
@@ -57,9 +37,7 @@ describe('logger', () => {
 
   describe('Development Mode (__DEV__ === true)', () => {
     beforeEach(() => {
-      // Set development mode
       (global as any).__DEV__ = true;
-      // Clear module cache to reload logger with new __DEV__ value
       jest.resetModules();
     });
 
@@ -118,7 +96,6 @@ describe('logger', () => {
 
         logger.error('Error message', null as any);
 
-        // The logger uses `context || ''` so null becomes empty string
         expect(mockConsoleError).toHaveBeenCalledWith('Error message', '');
       });
 
@@ -198,7 +175,6 @@ describe('logger', () => {
 
         logger.warn('Warning message', null as any);
 
-        // The logger uses `context || ''` so null becomes empty string
         expect(mockConsoleWarn).toHaveBeenCalledWith('Warning message', '');
       });
 
@@ -261,7 +237,6 @@ describe('logger', () => {
 
         logger.info('Info message', null as any);
 
-        // The logger uses `context || ''` so null becomes empty string
         expect(mockConsoleLog).toHaveBeenCalledWith('Info message', '');
       });
 
@@ -324,7 +299,6 @@ describe('logger', () => {
 
         logger.debug('Debug message', null as any);
 
-        // The logger uses `context || ''` so null becomes empty string
         expect(mockConsoleDebug).toHaveBeenCalledWith('Debug message', '');
       });
 
@@ -392,9 +366,7 @@ describe('logger', () => {
 
   describe('Production Mode (__DEV__ === false)', () => {
     beforeEach(() => {
-      // Set production mode
       (global as any).__DEV__ = false;
-      // Clear module cache to reload logger with new __DEV__ value
       jest.resetModules();
     });
 
@@ -493,7 +465,6 @@ describe('logger', () => {
 
   describe('Fallback to process.env.NODE_ENV when __DEV__ is undefined', () => {
     beforeEach(() => {
-      // Remove __DEV__ to test fallback
       delete (global as any).__DEV__;
       jest.resetModules();
     });
@@ -581,7 +552,6 @@ describe('logger', () => {
       const circularContext: any = { name: 'test' };
       circularContext.self = circularContext;
 
-      // Should not throw error, console methods handle circular refs
       logger.info('Circular reference', circularContext);
 
       expect(mockConsoleLog).toHaveBeenCalledWith('Circular reference', circularContext);
@@ -700,7 +670,6 @@ describe('logger', () => {
     it('should accept string messages for all log methods', () => {
       const { logger } = require('../logger');
 
-      // These should all compile and run without TypeScript errors
       logger.error('error message');
       logger.warn('warn message');
       logger.info('info message');

@@ -9,19 +9,12 @@ import { PlacardLoader } from '@/components/ui/loaders/PlacardLoader';
 export type LoadingVariant = 'spinner' | 'brand' | 'placard';
 
 interface LoadingStateProps {
-  /** Loader style. 'spinner' (default) preserves the ActivityIndicator behaviour. */
   variant?: LoadingVariant;
-  /** Color of the activity indicator. Defaults to theme tint color. Ignored for non-spinner variants. */
   color?: string;
-  /** Size of the activity indicator. Defaults to 'large'. Ignored for non-spinner variants. */
   size?: ActivityIndicatorProps['size'];
-  /** Style overrides for the container */
   containerStyles?: ViewStyle | ViewStyle[];
-  /** What is loading, for screen readers. */
   label?: string;
-  /** Scale multiplier for the BrandLoader/PlacardLoader variants */
   scale?: number;
-  /** Test ID forwarded to the root element */
   testID?: string;
 }
 

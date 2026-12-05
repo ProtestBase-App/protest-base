@@ -120,8 +120,6 @@ describe('SheetSearchMultiSelect', () => {
       fireEvent(getInput(), 'focus');
       fireEvent.changeText(getInput(), 'bru');
 
-      // Option rows are labelled with the plain option label; the selected
-      // chip uses "Remove Brussels", so an exact "Brussels" match means a row.
       expect(screen.queryByLabelText('Brussels')).toBeNull();
       expect(screen.getByLabelText('Bruges')).toBeTruthy();
     });
@@ -204,7 +202,6 @@ describe('SheetSearchMultiSelect', () => {
       fireEvent.changeText(getInput(), 'ant');
       fireEvent.press(screen.getByLabelText('Antwerp'));
 
-      // Single-select replaces the prior value rather than adding to it.
       expect(onChange).toHaveBeenCalledTimes(1);
       expect(onChange).toHaveBeenCalledWith(['opt-antwerp']);
     });
@@ -240,7 +237,6 @@ describe('SheetSearchMultiSelect', () => {
 
       fireEvent(getInput(), 'focus');
 
-      // At the cap, the remaining unselected option is not offered.
       expect(screen.queryByLabelText('Antwerp')).toBeNull();
     });
 
@@ -271,14 +267,12 @@ describe('SheetSearchMultiSelect', () => {
       fireEvent(getInput(), 'focus');
       fireEvent.changeText(getInput(), 'ant');
 
-      // singleSelect replaces its value, so the cap is ignored and the option shows.
       expect(screen.getByLabelText('Antwerp')).toBeTruthy();
     });
   });
 
   describe('searchText fallback', () => {
     it('matches on label when option has no searchText property', () => {
-      // The option is built without searchText (production path for org options).
       const optionsWithFallback: SheetSearchMultiSelectOption[] = [
         ...OPTIONS,
         { value: 'opt-xa', label: 'Xanadu' },
@@ -295,9 +289,7 @@ describe('SheetSearchMultiSelect', () => {
       fireEvent(getInput(), 'focus');
       fireEvent.changeText(getInput(), 'xan');
 
-      // Xanadu has no searchText so the match falls back to label.toLowerCase()
       expect(screen.getByLabelText('Xanadu')).toBeTruthy();
-      // Other options should not appear
       expect(screen.queryByLabelText('Brussels')).toBeNull();
       expect(screen.queryByLabelText('Bruges')).toBeNull();
       expect(screen.queryByLabelText('Antwerp')).toBeNull();
@@ -306,7 +298,6 @@ describe('SheetSearchMultiSelect', () => {
 
   describe('filterOptions', () => {
     it('replaces the default match and keeps its order, still capped and without selected values', () => {
-      // A matcher the default could never be: by postcode, last first.
       const filterOptions = jest.fn((options: SheetSearchMultiSelectOption[], query: string) =>
         options.filter((option) => option.searchText?.endsWith(query)).reverse()
       );
@@ -351,8 +342,6 @@ describe('SheetSearchMultiSelect', () => {
         { value: 'opt-e', label: 'Epsilon' },
         { value: 'opt-f', label: 'Zeta' },
       ];
-      // All options will match an empty query (minSearchLength=0).
-      // With maxVisibleOptions=2 only the first 2 should render.
       render(
         <SheetSearchMultiSelect
           {...defaultProps}
@@ -364,10 +353,8 @@ describe('SheetSearchMultiSelect', () => {
 
       fireEvent(getInput(), 'focus');
 
-      // Only the first 2 options (Alpha, Beta) should appear.
       expect(screen.getByLabelText('Alpha')).toBeTruthy();
       expect(screen.getByLabelText('Beta')).toBeTruthy();
-      // Options beyond the cap must not render.
       expect(screen.queryByLabelText('Gamma')).toBeNull();
       expect(screen.queryByLabelText('Delta')).toBeNull();
       expect(screen.queryByLabelText('Epsilon')).toBeNull();
@@ -380,12 +367,10 @@ describe('SheetSearchMultiSelect', () => {
       render(<SheetSearchMultiSelect {...defaultProps} minSearchLength={0} />);
 
       fireEvent(getInput(), 'focus');
-      // Dropdown is open
       expect(screen.getByLabelText('Brussels')).toBeTruthy();
 
       fireEvent(getInput(), 'blur');
 
-      // Before the 120 ms window elapses, the dropdown should still be visible
       jest.advanceTimersByTime(119);
       expect(screen.getByLabelText('Brussels')).toBeTruthy();
     });
@@ -398,8 +383,6 @@ describe('SheetSearchMultiSelect', () => {
 
       fireEvent(getInput(), 'blur');
 
-      // After >=120 ms the timeout fires and focused -> false collapses the dropdown.
-      // Wrap in act so the resulting state update (setFocused) is flushed synchronously.
       act(() => {
         jest.advanceTimersByTime(120);
       });
@@ -412,14 +395,11 @@ describe('SheetSearchMultiSelect', () => {
       fireEvent(getInput(), 'focus');
       expect(screen.getByLabelText('Brussels')).toBeTruthy();
 
-      // Blur starts the 120 ms countdown
       fireEvent(getInput(), 'blur');
       jest.advanceTimersByTime(50);
 
-      // Re-focusing before the timeout fires should cancel the close
       fireEvent(getInput(), 'focus');
 
-      // Advance well past 120 ms — the cancelled timeout must not fire
       jest.advanceTimersByTime(200);
       expect(screen.getByLabelText('Brussels')).toBeTruthy();
     });
@@ -437,8 +417,6 @@ describe('SheetSearchMultiSelect', () => {
 
       fireEvent(getInput(), 'focus');
 
-      // Empty query on focus is below the min length → the hint stands in for
-      // the empty option list so the field doesn't look dead.
       expect(screen.getByText('Type at least 2 characters')).toBeTruthy();
       expect(screen.queryByLabelText('Brussels')).toBeNull();
     });
@@ -480,7 +458,6 @@ describe('SheetSearchMultiSelect', () => {
       fireEvent(getInput(), 'focus');
       fireEvent.changeText(getInput(), 'zzz');
 
-      // Opt-in: without the copy props the panel stays closed on no match.
       expect(screen.queryByText('No matches found')).toBeNull();
       expect(screen.queryByLabelText('Brussels')).toBeNull();
     });
@@ -558,9 +535,7 @@ describe('SheetSearchMultiSelect', () => {
     it('renders the selected value but makes the input non-editable', () => {
       render(<SheetSearchMultiSelect {...defaultProps} disabled selected={['opt-brussels']} />);
 
-      // The locked value is still shown...
       expect(screen.getByText('Brussels')).toBeTruthy();
-      // ...but the search input cannot be typed into.
       expect(getInput().props.editable).toBe(false);
     });
 
@@ -569,7 +544,6 @@ describe('SheetSearchMultiSelect', () => {
 
       fireEvent(getInput(), 'focus');
 
-      // No options offered while locked.
       expect(screen.queryByLabelText('Brussels')).toBeNull();
       expect(screen.queryByLabelText('Bruges')).toBeNull();
       expect(screen.queryByLabelText('Antwerp')).toBeNull();
@@ -591,8 +565,6 @@ describe('SheetSearchMultiSelect', () => {
     });
   });
 
-  // Blur timing matters: the host re-scrolls off these callbacks, so a blur
-  // reported before the panel tears down would pull the tapped row away.
   describe('onFocusChange', () => {
     it('reports focus immediately', () => {
       const onFocusChange = jest.fn();
@@ -611,7 +583,6 @@ describe('SheetSearchMultiSelect', () => {
       onFocusChange.mockClear();
       fireEvent(getInput(), 'blur');
 
-      // Still focused as far as the host knows — the row-tap window is open.
       expect(onFocusChange).not.toHaveBeenCalled();
 
       act(() => {
@@ -628,7 +599,6 @@ describe('SheetSearchMultiSelect', () => {
       fireEvent(getInput(), 'focus');
       fireEvent(getInput(), 'blur');
       onFocusChange.mockClear();
-      // Selecting a row refocuses the input, which cancels the pending blur.
       fireEvent(getInput(), 'focus');
 
       act(() => {
@@ -639,8 +609,6 @@ describe('SheetSearchMultiSelect', () => {
     });
   });
 
-  // Moving focus between sheet inputs keeps the keyboard up, so the sheet hears
-  // about the newly focused input only through this request.
   describe('inside a filter sheet', () => {
     it('asks the sheet to reveal the input on focus', () => {
       render(<SheetSearchMultiSelect {...defaultProps} inBottomSheet />);

@@ -1,4 +1,3 @@
-// Mock dependencies BEFORE imports
 jest.mock('@/hooks/useColorScheme', () => ({
   useColorScheme: jest.fn().mockReturnValue('light'),
 }));
@@ -60,8 +59,6 @@ jest.mock('@/components/ui/loaders/BrandLoader', () => ({
   BrandLoader: () => null,
 }));
 
-// The presentational component is EventDetailed's own tests; what the screen decides
-// is the badge it hands over, which this stand-in puts on screen.
 jest.mock('@/components/EventDetailed', () => {
   const React = require('react');
   const { Text, View } = require('react-native');
@@ -323,7 +320,6 @@ describe('EventDetails recurring events', () => {
         )
       );
       expect(refetchEvents).toHaveBeenCalled();
-      // The badge's label counts the dates, so the series is read again.
       await waitFor(() => expect(getSeries).toHaveBeenCalledTimes(2));
       expect(utils.queryByTestId('cancel-event-dialog-confirm')).toBeNull();
     });

@@ -10,13 +10,11 @@ import { t } from '@/utils/i18n';
 import { getThemeColors } from '@/utils/themeColors';
 
 const MENU_WIDTH = 178;
-/** 3 rows ≈ 44pt each + container padding; used only for edge flipping. */
 const MENU_HEIGHT_ESTIMATE = 140;
 const MENU_MARGIN = 8;
 
 export interface TemplateActionsMenuProps {
   visible: boolean;
-  /** Window frame of the tile's ··· button; null hides the menu. */
   anchor: TemplateMenuAnchor | null;
   onClose: () => void;
   onEdit: () => void;
@@ -53,11 +51,6 @@ function MenuRow({ icon, label, color, separatorColor, onPress }: MenuRowProps) 
   );
 }
 
-/**
- * Per-tile ··· popover (Edit / Duplicate / Delete) anchored to the pressed
- * button, with a dimmed backdrop. Management lives here so the tile itself
- * stays a one-tap event launcher.
- */
 export default function TemplateActionsMenu({
   visible,
   anchor,
@@ -135,7 +128,6 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    // Modal scrim — theme-independent overlay per the handoff's dimmed state.
     backgroundColor: 'rgba(0, 0, 0, 0.45)',
   },
   menu: {

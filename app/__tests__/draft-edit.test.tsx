@@ -1,4 +1,3 @@
-// Mock dependencies BEFORE imports
 jest.mock('@/hooks/useColorScheme', () => ({
   useColorScheme: jest.fn().mockReturnValue('light'),
 }));
@@ -27,8 +26,6 @@ jest.mock('@/services/event.service', () => ({
       this.name = 'EventNotDraftError';
     }
   },
-  // The screen branches on `instanceof DuplicateEventError`; without it in this
-  // factory the import is undefined and `instanceof` throws a TypeError.
   DuplicateEventError: class DuplicateEventError extends Error {
     code = 'DUPLICATE_EVENT';
     duplicates: unknown[];
@@ -41,8 +38,6 @@ jest.mock('@/services/event.service', () => ({
     }
   },
 }));
-
-// Use the REAL readiness util so the publish-gating logic is genuinely exercised.
 
 jest.mock('@/utils/themeColors', () => ({
   getThemeColors: jest.fn(() => ({
@@ -431,10 +426,8 @@ describe('DraftEdit', () => {
       providerOverrides: { globalContext: loggedInGlobal, ...orgOverrides },
     });
 
-    // Open the delete confirmation dialog.
     fireEvent.press(await findByTestId('btn-draft-delete'));
 
-    // Invoke the destructive "delete" button from the confirmation alert.
     const confirmCall = alertSpy.mock.calls.find((c) => c[0] === 'drafts.deleteConfirmTitle');
     const buttons = (confirmCall?.[2] ?? []) as {
       style?: string;
@@ -541,7 +534,6 @@ describe('DraftEdit', () => {
         'eventEdit.discardMessage',
         expect.any(Array)
       );
-      // Still on the editor until the user confirms the discard.
       expect(router.back).not.toHaveBeenCalled();
 
       const discardCall = alertSpy.mock.calls.find((c) => c[0] === 'eventEdit.discardTitle');
@@ -574,10 +566,6 @@ describe('DraftEdit', () => {
       alertSpy.mockRestore();
     });
 
-    // Drafts are incomplete by definition, and EventForm's address/postal-code
-    // effects derive fields on mount. If any of them wrote to the form after the
-    // baseline snapshot, every user closing an untouched incomplete draft would
-    // get a spurious discard prompt — which is worse than no guard at all.
     it('does not prompt on an untouched INCOMPLETE draft', async () => {
       const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
       const { router } = require('expo-router');
@@ -628,9 +616,6 @@ describe('DraftEdit', () => {
 
     expect(getDraftEventPreview).toHaveBeenCalledWith('draft-42');
   });
-  // The backend's duplicate guard in block mode. This screen SAVES then
-  // PUBLISHES, so the retry must re-send only the publish — the patch already
-  // committed, and re-running it would be a redundant write.
   describe('duplicate-event guard', () => {
     const duplicate = {
       id: 'dup-1',
@@ -662,8 +647,6 @@ describe('DraftEdit', () => {
         providerOverrides: { globalContext: loggedInGlobal, ...orgOverrides },
       });
 
-      // Await the load OUTSIDE act (the screen shows the loader until the
-      // preview resolves), then press inside it.
       const publishButton = await utils.findByTestId('btn-draft-publish');
       await act(async () => {
         fireEvent.press(publishButton);
@@ -682,7 +665,6 @@ describe('DraftEdit', () => {
 
       expect(await findByText('duplicates.publishTitle')).toBeTruthy();
       expect(await findByText('Existing March')).toBeTruthy();
-      // The old "any 409 means already published" mapping would have fired this.
       expect(alertSpy).not.toHaveBeenCalledWith('common.success', expect.anything());
 
       alertSpy.mockRestore();
@@ -702,7 +684,6 @@ describe('DraftEdit', () => {
 
       expect(publishDraft).toHaveBeenCalledTimes(2);
       expect(publishDraft.mock.calls[1][1]).toMatchObject({ duplicateOverride: true });
-      // The edits were already committed by the first attempt.
       expect(patchEvent).toHaveBeenCalledTimes(1);
       expect(alertSpy).toHaveBeenCalledWith('common.success', 'drafts.published');
 

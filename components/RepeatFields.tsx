@@ -36,13 +36,10 @@ import { getThemeColors } from '@/utils/themeColors';
 export interface RepeatFieldsProps {
   repeat: RepeatFormState | undefined;
   onChange: (repeat: RepeatFormState) => void;
-  /** The single-event pickers' values, which seed the rule when Repeat is turned on. */
   startTime: string;
   endTime: string;
   userLanguage: string;
-  /** What a refused submit found wrong with the rule, by field. */
   formErrors?: EventFormErrors;
-  /** Leave out the label where the screen is already titled Repeat. */
   hideLabel?: boolean;
 }
 
@@ -63,14 +60,8 @@ const WEEK_OF_MONTH_LABELS: Record<string, string> = {
   '-1': 'series.ordinals.last',
 };
 
-/** A date picked at noon Brussels stays on its day whatever the device's zone does to it. */
 const NOON = '12:00';
 
-/**
- * The Repeat control of the create form: Once, or a rule built from Brussels
- * wall-clock parts, with its dates under it. Everything the rule means is decided by
- * the backend, through the preview, so what is listed here is what will be created.
- */
 export default function RepeatFields({
   repeat,
   onChange,

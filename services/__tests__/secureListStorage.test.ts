@@ -1,17 +1,6 @@
-/**
- * secureListStorage unit tests.
- *
- * The global jest.setup mock for expo-secure-store returns null. These tests
- * install a stateful in-memory mock so we can verify round-trips, chunking,
- * and migration end-to-end.
- */
 import * as SecureStore from 'expo-secure-store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { readList, writeList, clearList } from '../secureListStorage';
-
-// ============================================================================
-// In-memory SecureStore mock
-// ============================================================================
 
 let secureStoreMem: Map<string, string>;
 
@@ -34,10 +23,6 @@ beforeEach(() => {
   (AsyncStorage.removeItem as jest.Mock).mockResolvedValue(undefined);
 });
 
-// ============================================================================
-// Tests
-// ============================================================================
-
 describe('secureListStorage', () => {
   describe('readList', () => {
     it('returns empty array when SecureStore is empty and no legacy key', async () => {
@@ -59,7 +44,6 @@ describe('secureListStorage', () => {
     it('returns concatenated array from a chunked SecureStore payload', async () => {
       const items = Array.from({ length: 200 }, (_, i) => ({ id: `evt-${i}`, endsAt: 1000 + i }));
       await writeList('securelist.big', items);
-      // Sanity: this produced a manifest, not a single payload
       const top = secureStoreMem.get('securelist.big');
       expect(top).toBeDefined();
       const parsed = JSON.parse(top!);
@@ -93,11 +77,9 @@ describe('secureListStorage', () => {
       const result = await readList<string>('securelist.savedEventIds', 'savedEventIds');
 
       expect(result).toEqual(['evt-1', 'evt-2']);
-      // Wrote to SecureStore as-is (string[])
       expect(secureStoreMem.get('securelist.savedEventIds')).toBe(
         JSON.stringify(['evt-1', 'evt-2'])
       );
-      // Removed legacy key
       expect(AsyncStorage.removeItem).toHaveBeenCalledWith('savedEventIds');
     });
 
@@ -120,7 +102,6 @@ describe('secureListStorage', () => {
       });
       (SecureStore.setItemAsync as jest.Mock).mockRejectedValueOnce(new Error('write failed'));
 
-      // The wrapper rethrows from writeList; readList catches and returns [].
       const result = await readList('securelist.test', 'legacyKey');
       expect(result).toEqual([]);
       expect(AsyncStorage.removeItem).not.toHaveBeenCalledWith('legacyKey');
@@ -139,7 +120,6 @@ describe('secureListStorage', () => {
       (AsyncStorage.getItem as jest.Mock).mockResolvedValue(JSON.stringify({ notAnArray: true }));
       const result = await readList('securelist.test', 'legacyKey');
       expect(result).toEqual([]);
-      // Legacy key is left alone (not removed) since we didn't successfully migrate
       expect(AsyncStorage.removeItem).not.toHaveBeenCalled();
     });
   });
@@ -158,17 +138,14 @@ describe('secureListStorage', () => {
       }));
       await writeList('securelist.big', items);
 
-      // Top-level should be a manifest
       const manifest = JSON.parse(secureStoreMem.get('securelist.big')!);
       expect(manifest).toHaveProperty('__chunks');
       expect(manifest.__chunks).toBeGreaterThan(1);
 
-      // Each chunk key exists
       for (let i = 0; i < manifest.__chunks; i += 1) {
         expect(secureStoreMem.has(`securelist.big.${i}`)).toBe(true);
       }
 
-      // Round-trip restores the data
       const result = await readList('securelist.big');
       expect(result).toEqual(items);
     });
@@ -179,14 +156,11 @@ describe('secureListStorage', () => {
       const initialChunkCount = JSON.parse(secureStoreMem.get('securelist.k')!).__chunks;
       expect(initialChunkCount).toBeGreaterThan(0);
 
-      // Shrink to 1 entry
       await writeList('securelist.k', [{ id: 'only', endsAt: 0 }]);
 
-      // Top key now holds the small payload directly (not a manifest)
       const top = secureStoreMem.get('securelist.k');
       expect(JSON.parse(top!)).toEqual([{ id: 'only', endsAt: 0 }]);
 
-      // Old chunks were deleted
       for (let i = 0; i < initialChunkCount; i += 1) {
         expect(secureStoreMem.has(`securelist.k.${i}`)).toBe(false);
       }

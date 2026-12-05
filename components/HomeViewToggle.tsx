@@ -19,7 +19,6 @@ interface ToggleOption {
   icon: IconSymbolName;
 }
 
-/** Segmented month/agenda switch for the calendar tab header. */
 export default function HomeViewToggle({ value, onChange }: HomeViewToggleProps) {
   const colorScheme = useColorScheme();
   const themeColors = getThemeColors(colorScheme);
@@ -84,15 +83,12 @@ export default function HomeViewToggle({ value, onChange }: HomeViewToggleProps)
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    // flexBasis stays 'auto' (not flex: 1) so the control is never allocated
-    // less than its content width by siblings competing for free space.
     flexGrow: 1,
     flexShrink: 1,
     maxWidth: 220,
     borderRadius: 30,
     borderWidth: 1,
     padding: 3,
-    // Whatever happens at extreme font scales, nothing may paint outside the pill.
     overflow: 'hidden',
   },
   segment: {

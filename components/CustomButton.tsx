@@ -13,9 +13,7 @@ interface CustomButtonProps {
   textStyles?: object;
   isLoading: boolean;
   disabled?: boolean;
-  /** The slimmer pill of the event forms. */
   pill?: boolean;
-  /** Test ID for E2E testing (Maestro, etc.) */
   testID?: string;
   accessibilityHint?: string;
 }
@@ -34,7 +32,6 @@ export default function CustomButton({
   const colorScheme = useColorScheme();
   const backgroundColor = getThemeColors(colorScheme).cta;
 
-  // A loading button is also non-interactive; both states dim it.
   const isDimmed = isLoading || disabled;
 
   return (

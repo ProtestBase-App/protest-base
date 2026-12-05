@@ -46,7 +46,6 @@ export default function MyEventsScreen() {
   const pastSectionY = useRef<number>(0);
   const hasMountedRef = useRef(false);
 
-  // Upcoming events change frequently — fetch fresh instead of caching.
   const [upcomingEventsSummary, setUpcomingEventsSummary] = useState<FormattedEventListItem[]>([]);
   const [totalUpcomingCount, setTotalUpcomingCount] = useState<number>(0);
   const [upcomingLoading, setUpcomingLoading] = useState<boolean>(true);
@@ -62,14 +61,12 @@ export default function MyEventsScreen() {
     }));
   }, [cachedPastEvents]);
 
-  // Memoized to avoid recreating the array each render — see other providers.
   const organizationIds = useMemo(
     () => userOrganizations.map((org) => org.$id),
     [userOrganizations]
   );
 
   const hasFetchedRef = useRef(false);
-  // Guard against concurrent fetches on rapid focus changes.
   const isFetchingRef = useRef(false);
 
   const fetchUpcomingEvents = useCallback(async () => {
@@ -93,7 +90,6 @@ export default function MyEventsScreen() {
         formatEventForList(event, userLanguage)
       );
 
-      // Soonest first.
       const sortedUpcoming = formattedEvents.sort((a, b) => {
         return new Date(a.startDateNoFormat).getTime() - new Date(b.startDateNoFormat).getTime();
       });
@@ -109,7 +105,6 @@ export default function MyEventsScreen() {
     }
   }, [user?.$id, userLanguage, organizationIds]);
 
-  // Initial fetch — past events come from the provider.
   useEffect(() => {
     if (
       isLogged &&
@@ -123,8 +118,6 @@ export default function MyEventsScreen() {
     }
   }, [fetchUpcomingEvents, isLogged, user?.$id, orgsLoading, organizationIds.length]);
 
-  // Refetch on focus (e.g. after deleting an event). Skip the initial mount
-  // to avoid a double-fetch race with the useEffect above.
   useFocusEffect(
     useCallback(() => {
       if (hasMountedRef.current) {
@@ -147,10 +140,8 @@ export default function MyEventsScreen() {
   const loading = (upcomingLoading || orgsLoading) && pastEventsLoading;
   const error = upcomingError || pastEventsError;
 
-  // Scroll to the past section if requested via query param.
   useEffect(() => {
     if (section === 'past' && pastEventsSummary.length > 0 && !loading) {
-      // Small delay to ensure the layout has settled.
       setTimeout(() => {
         scrollViewRef.current?.scrollTo({ y: pastSectionY.current, animated: true });
       }, 100);

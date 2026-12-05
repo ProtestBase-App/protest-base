@@ -33,7 +33,6 @@ const MyEventsList: React.FC<EventListProps> = ({
   const themeColors = getThemeColors(colorScheme);
   const { getSubMunicipalityName, loadPostalCodesForCountry, cacheVersion } = usePostalCodes();
 
-  // Load postal codes for all unique countries in the events list
   useEffect(() => {
     const uniqueCountries = [...new Set(events.map((event) => event.country).filter(Boolean))];
     uniqueCountries.forEach((country) => {
@@ -44,8 +43,6 @@ const MyEventsList: React.FC<EventListProps> = ({
   }, [events, loadPostalCodesForCountry]);
 
   const renderItem = ({ item }: { item: FormattedEventListItem }) => {
-    // Get city name from postal code using context
-    // cacheVersion triggers re-renders when postal codes load
     const cityLabel =
       item.postal_code && item.country
         ? getSubMunicipalityName(String(item.postal_code), item.country, item.city)
@@ -104,7 +101,7 @@ const MyEventsList: React.FC<EventListProps> = ({
       onRefresh={onRefresh}
       ListEmptyComponent={!loading ? EmptyEventMyEvents : undefined}
       ListHeaderComponent={headerTitle ? renderListHeader : undefined}
-      extraData={cacheVersion} // Force re-render when postal codes load
+      extraData={cacheVersion}
     />
   );
 };

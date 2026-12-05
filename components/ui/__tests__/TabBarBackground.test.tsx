@@ -1,4 +1,3 @@
-// Mock dependencies BEFORE imports
 jest.mock('expo-router/js-tabs', () => ({
   useBottomTabBarHeight: jest.fn(() => 80),
 }));
@@ -14,15 +13,9 @@ jest.mock('expo-blur', () => {
   };
 });
 
-// Import the iOS variant directly from the .ios.tsx file so TypeScript resolves
-// the correct types (BlurTabBarBackground as default, useBottomTabOverflow as named export).
-// The jest-expo iOS environment maps this to the same file at runtime.
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const { default: TabBarBackgroundIos, useBottomTabOverflow: useBottomTabOverflowIos } =
   require('../TabBarBackground.ios') as typeof import('../TabBarBackground.ios');
 
-// Import the Android/web fallback directly with explicit .tsx extension to
-// bypass jest-expo's defaultPlatform='ios' haste resolution.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const TabBarBackgroundAndroid = require('../TabBarBackground.tsx');
 
@@ -49,7 +42,7 @@ describe('TabBarBackground', () => {
         right: 0,
       });
       const result = useBottomTabOverflowIos();
-      expect(result).toBe(46); // 80 - 34
+      expect(result).toBe(46);
     });
 
     it('useBottomTabOverflow (iOS) returns 0 when tabHeight equals bottom inset', () => {

@@ -1,4 +1,3 @@
-// Mock dependencies BEFORE imports
 jest.mock('@/hooks/useColorScheme', () => ({
   useColorScheme: jest.fn(() => 'light'),
 }));
@@ -82,9 +81,6 @@ describe('FormLongText', () => {
 
     it('does not show expand/collapse button when isLongText is false', () => {
       const { queryAllByRole } = render(<FormLongText {...defaultProps} />);
-      // No button/touchable for expand should exist when isLongText is false
-      // The icon is only rendered when isLongText is true, so we verify the
-      // component renders successfully without an expand button
       expect(screen.getByPlaceholderText('Enter description')).toBeTruthy();
     });
 
@@ -104,13 +100,10 @@ describe('FormLongText', () => {
       expect(touchables.length).toBeGreaterThan(0);
 
       const input = screen.getByPlaceholderText('Enter description');
-      // Initially collapsed: 4 lines
       expect(input.props.numberOfLines).toBe(4);
 
-      // Press the expand/collapse button
       fireEvent.press(touchables[0]);
 
-      // After pressing: should be expanded (10 lines)
       const updatedInput = screen.getByPlaceholderText('Enter description');
       expect(updatedInput.props.numberOfLines).toBe(10);
     });
@@ -123,13 +116,10 @@ describe('FormLongText', () => {
       const touchables = UNSAFE_getAllByType(TouchableOpacity);
 
       const input = screen.getByPlaceholderText('Enter description');
-      // Initially expanded: 10 lines
       expect(input.props.numberOfLines).toBe(10);
 
-      // Press the expand/collapse button to collapse
       fireEvent.press(touchables[0]);
 
-      // After pressing: should be collapsed (4 lines)
       const updatedInput = screen.getByPlaceholderText('Enter description');
       expect(updatedInput.props.numberOfLines).toBe(4);
     });

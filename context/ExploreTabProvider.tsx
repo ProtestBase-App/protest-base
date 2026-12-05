@@ -10,20 +10,11 @@ import React, {
 
 import type { EventCountry } from '@/types/event.types';
 
-/**
- * Applied filters for the Explore tab. The filter bottom sheet keeps its own
- * draft state, so the provider only stores what has been applied.
- */
 export interface ExploreAppliedFilters {
-  /** Backend category value (e.g. 'Protest') or null for all. */
   category: string | null;
-  /** Date preset: 'today' | 'tomorrow' | 'thisWeek' | 'thisWeekend', or null for all dates. */
   dateFilter: string | null;
-  /** Canonical country value (e.g. 'belgium') or null for all countries. */
   country: EventCountry | null;
-  /** Administrative-hierarchy location tokens (expanded to postal codes by consumers). */
   locations: string[];
-  /** Organization IDs. */
   organizations: string[];
 }
 
@@ -35,19 +26,13 @@ export const DEFAULT_EXPLORE_FILTERS: ExploreAppliedFilters = Object.freeze({
   organizations: [],
 });
 
-/**
- * Filtering state shared by the Explore tab.
- */
 export interface ExploreTabContextValue {
-  // Search
   searchQuery: string;
   setSearchQuery: Dispatch<SetStateAction<string>>;
 
-  // Applied filters (null / empty arrays mean "all")
   appliedFilters: ExploreAppliedFilters;
   setAppliedFilters: Dispatch<SetStateAction<ExploreAppliedFilters>>;
 
-  // Scroll reset trigger (used when filters are applied from the sheet)
   shouldScrollToTop: boolean;
   setShouldScrollToTop: Dispatch<SetStateAction<boolean>>;
 }
@@ -72,7 +57,6 @@ export const ExploreTabProvider: React.FC<ExploreTabProviderProps> = ({ children
   const [appliedFilters, setAppliedFilters] =
     useState<ExploreAppliedFilters>(DEFAULT_EXPLORE_FILTERS);
 
-  // Toggled when filters are applied from the sheet, so the list scrolls to top.
   const [shouldScrollToTop, setShouldScrollToTop] = useState<boolean>(false);
 
   const contextValue = useMemo(

@@ -114,11 +114,6 @@ function DateRow({ occurrence, userLanguage, onPress }: DateRowProps) {
   );
 }
 
-/**
- * Every date of a recurring series with its status and, for members of the series'
- * organization, the actions on every upcoming date. Anyone can read it; what they see
- * is the backend's call, members also get the drafts.
- */
 export default function SeriesScreen() {
   const { id } = useLocalSearchParams<{ id: string | string[] }>();
   const seriesId = Array.isArray(id) ? id[0] : id;
@@ -142,7 +137,6 @@ export default function SeriesScreen() {
   const [duplicateMode, setDuplicateMode] = useState<DuplicateEventMode>('publish');
   const duplicatePrompt = useDuplicatePrompt<() => void>({ isOffline });
 
-  // Dates can have changed in an editor opened from here.
   const hasFocusedRef = useRef(false);
   useFocusEffect(
     useCallback(() => {
@@ -162,7 +156,6 @@ export default function SeriesScreen() {
   const upcomingDrafts = upcoming.filter((occurrence) => occurrence.status === 'draft');
   const upcomingActive = upcoming.filter((occurrence) => occurrence.status === 'active');
 
-  // The series GET has no title or organization, so one date stands in for it.
   const representative = useMemo(
     () => (series ? representativeOccurrence(series, now) : null),
     [series, now]
@@ -174,7 +167,6 @@ export default function SeriesScreen() {
   useEffect(() => {
     if (!representative || eventsCache[representative.$id]) return;
     let cancelled = false;
-    // The public GET 404s on a draft, and a draft is only listed to a member.
     const load =
       representative.status === 'draft'
         ? getDraftEventPreview(representative.$id)
@@ -195,7 +187,6 @@ export default function SeriesScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [representative?.$id, representative?.status]);
 
-  // The backend checks this again on every action; this only decides what to offer.
   const isMember =
     isLogged &&
     !!representativeEvent?.organization_id &&
@@ -210,7 +201,6 @@ export default function SeriesScreen() {
     }
   };
 
-  /** Everything a series action changes outside this screen. */
   const refreshAfterChange = () => {
     refetchEvents().catch((refreshErr) => {
       logger.warn('Global events cache refresh failed', { error: refreshErr });
@@ -220,7 +210,6 @@ export default function SeriesScreen() {
     });
   };
 
-  /** Alert for a failed action. A 409 DUPLICATE_EVENT goes to the prompt instead. */
   const handleActionError = (err: unknown, retry: () => void, mode: DuplicateEventMode) => {
     setDialog(null);
     if (duplicatePrompt.capture(err, retry)) {
@@ -351,7 +340,6 @@ export default function SeriesScreen() {
     else router.push(Routes.HOME);
   };
 
-  // No route to this screen is offered while the feature is off; a stale one ends here.
   if (!recurringEnabled) {
     return <Redirect href={Routes.HOME} />;
   }
@@ -489,8 +477,6 @@ export default function SeriesScreen() {
                       onPress={() => setDialog('cancel')}
                     />
                   )}
-                  {/* A delete takes every date in scope, published or not, and the
-                      app only deletes drafts. */}
                   {isDraftsOnlyScope(series, undefined, now) && (
                     <PillButton
                       testID="series-delete-all"

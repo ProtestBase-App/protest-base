@@ -10,14 +10,11 @@ export interface StatTileProps {
   label: string;
   count: number;
   icon: IconSymbolName;
-  /** Icon tint, also used as the visual accent of the tile. */
   accentColor: string;
-  /** Soft (low-alpha) background behind the icon, derived from the accent. */
   chipBackground: string;
   onPress: () => void;
   style?: StyleProp<ViewStyle>;
   testID?: string;
-  /** What pressing it does, when the label alone does not say. */
   accessibilityHint?: string;
 }
 
@@ -87,7 +84,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  // 22 is a deliberate non-token size from the handoff (stat count hero number).
   count: {
     fontSize: 22,
     lineHeight: 26,

@@ -2,28 +2,23 @@ import type { MfaCodeMethod, MfaSecondStep } from '@/types/mfa.types';
 import { t } from '@/utils/i18n';
 import { isNetworkError } from '@/utils/networkError';
 
-// The backend's defaults, used only if an answer leaves them out.
 const DEFAULT_CHALLENGE_SECONDS = 300;
 const DEFAULT_ENROLLMENT_SECONDS = 900;
 
 const TOTP_CODE = /^\d{6}$/;
-// 10 characters from the backend's alphabet (no I, O, 0 or 1), shown as XXXXX-XXXXX.
 const RECOVERY_CODE = /^[A-HJ-NP-Z2-9]{10}$/;
 
-/** What the backend compares: no spaces in an authenticator code, no dashes or case in a recovery code. */
 export function normalizeMfaCode(method: MfaCodeMethod, input: string): string {
   return method === 'totp'
     ? input.replace(/\s+/g, '')
     : input.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
 }
 
-/** Checked before sending, so a typo doesn't cost one of the account's limited attempts. */
 export function isWellFormedMfaCode(method: MfaCodeMethod, input: string): boolean {
   const code = normalizeMfaCode(method, input);
   return method === 'totp' ? TOTP_CODE.test(code) : RECOVERY_CODE.test(code);
 }
 
-/** Whether the authenticator code can answer: a passkey-only account has only its recovery codes here. */
 export function acceptsAuthenticatorCode(methods: string[]): boolean {
   return methods.includes('totp');
 }
@@ -37,7 +32,6 @@ export function isPasskeyGone(error: unknown): boolean {
   return code === 'MFA_METHOD_NOT_FOUND' || code === 'WEBAUTHN_NOT_CONFIGURED';
 }
 
-/** The second sign-in step a login error asks for, or null when it isn't one. */
 export function secondStepFromError(error: unknown): MfaSecondStep | null {
   const { code, details } = (error ?? {}) as { code?: unknown; details?: { mfa?: unknown } };
   const mfa = details?.mfa;
@@ -77,12 +71,9 @@ export function secondStepFromError(error: unknown): MfaSecondStep | null {
   return null;
 }
 
-/** Why a code wasn't accepted, in the terms the screen shows it. */
 export type MfaFailure =
   | { kind: 'wrongCode'; attemptsRemaining: number | null }
-  /** `until` is a timestamp in ms, or null when the backend didn't say how long. */
   | { kind: 'locked'; until: number | null }
-  /** The step can't go on: start again from the password. */
   | { kind: 'restart'; reason: 'expired' | 'alreadyEnrolled' | 'disabled' }
   | { kind: 'rateLimited' }
   | { kind: 'network' }
@@ -117,7 +108,6 @@ export function describeMfaFailure(error: unknown, now: number = Date.now()): Mf
       return { kind: 'restart', reason: 'expired' };
     case 'MFA_ALREADY_ENROLLED':
       return { kind: 'restart', reason: 'alreadyEnrolled' };
-    // The second step carries no session, so the global sign-out never sees this one.
     case 'ACCOUNT_DISABLED':
       return { kind: 'restart', reason: 'disabled' };
   }
@@ -129,7 +119,6 @@ export function describeMfaFailure(error: unknown, now: number = Date.now()): Mf
   return { kind: 'other', message: typeof failure.message === 'string' ? failure.message : null };
 }
 
-/** True while no code can be accepted: locked, or out of attempts (the lock has started). */
 export function isMfaBlocked(failure: MfaFailure | null, now: number = Date.now()): boolean {
   if (!failure) return false;
   if (failure.kind === 'wrongCode') return failure.attemptsRemaining === 0;

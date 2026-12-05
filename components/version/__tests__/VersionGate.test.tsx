@@ -50,7 +50,6 @@ describe('VersionGate', () => {
       </VersionGate>
     );
 
-    // Children should not be rendered during loading
     expect(screen.queryByText('App Content')).toBeNull();
   });
 
@@ -137,7 +136,6 @@ describe('VersionGate', () => {
       </VersionGate>
     );
 
-    // Children should still render alongside the prompt
     expect(screen.getByText('App Content')).toBeTruthy();
     expect(screen.getByText('version.updatePrompt.title')).toBeTruthy();
   });

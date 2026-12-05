@@ -29,7 +29,6 @@ export interface CalendarFiltersSheetProps {
   initialFilters: CalendarFilters;
   onApply: (filters: CalendarFilters) => void;
   onClose: () => void;
-  /** Live result count for the apply button label, computed by the parent. */
   countMatches: (draft: CalendarFilters) => number;
 }
 
@@ -43,11 +42,6 @@ function isDraftDefault(draft: CalendarFilters): boolean {
   );
 }
 
-/**
- * Bottom-sheet filter editor for the calendar tab. Edits a local draft of the
- * filters; changes only propagate on Apply — closing the sheet (scrim tap,
- * close button, back gesture) discards the draft.
- */
 export function CalendarFiltersSheet({
   visible,
   initialFilters,
@@ -68,8 +62,6 @@ export function CalendarFiltersSheet({
     if (visible) setDraft(initialFilters);
   }, [visible, initialFilters]);
 
-  // The listing is not fetched at app start — opening the sheet is what makes
-  // it needed.
   useEffect(() => {
     if (visible) void ensureOrganizations();
   }, [visible, ensureOrganizations]);
@@ -264,7 +256,6 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderBottomWidth: 0.5,
   },
-  // The design has no trailing separator after the last toggle row.
   toggleRowLast: {
     borderBottomWidth: 0,
   },

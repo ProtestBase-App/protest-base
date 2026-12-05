@@ -1,8 +1,6 @@
 import { LU_CANTONS, LU_COMMUNES, LU_LOCALITIES } from '@/constants/PostalCodes_LU';
 import { AREA_TOKEN_PATTERN, MAX_AREA_TOKEN_LENGTH } from '@/utils/locationFilterOptions';
 
-// The generator cross-checks this module against the backend's area data; these
-// pin its shape in CI, where that data is not available.
 describe('PostalCodes_LU', () => {
   const codesOf = (slug: string) => LU_COMMUNES.find((commune) => commune.slug === slug)?.codes;
 

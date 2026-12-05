@@ -36,8 +36,6 @@ const renderDialog = (overrides: Partial<SeriesScopeDialogProps> = {}) => {
 const stateOf = (node: { props: { accessibilityState?: Record<string, unknown> } }) =>
   node.props.accessibilityState;
 
-// A press on a disabled control finds no handler of its own and lands on the card
-// behind it, which swallows it with stopPropagation.
 const pressDisabled = (node: Parameters<typeof fireEvent.press>[0]) =>
   fireEvent.press(node, { stopPropagation: jest.fn() });
 

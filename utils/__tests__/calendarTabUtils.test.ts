@@ -16,10 +16,6 @@ import {
 import { FR_AREAS } from '@/constants/PostalCodes_FR';
 import { buildLocationFilterOptions, buildLocationMatch } from '@/utils/locationFilterOptions';
 
-// ============================================================================
-// Helpers
-// ============================================================================
-
 function filtersWith(overrides: Partial<CalendarFilters> = {}): CalendarFilters {
   return { ...DEFAULT_CALENDAR_FILTERS, ...overrides };
 }
@@ -28,7 +24,6 @@ function contextWith(overrides: Partial<CalendarFilterContext> = {}): CalendarFi
   return { isSaved: () => false, locationMatch: null, ...overrides };
 }
 
-// Brussels 1060 (Saint-Gilles) is also an Amsterdam postcode.
 const TOKEN_TO_CODES = new Map([
   ['r:be:brussels', ['1000', '1050', '1060']],
   ['p:nl:noord-holland', ['1011', '1060']],
@@ -39,10 +34,6 @@ function locationsWith(values: string[]) {
 }
 
 describe('calendarTabUtils', () => {
-  // ==========================================================================
-  // countActiveCalendarFilters / hasActiveCalendarFilters
-  // ==========================================================================
-
   describe('countActiveCalendarFilters', () => {
     it('returns 0 for the default filters', () => {
       expect(countActiveCalendarFilters(DEFAULT_CALENDAR_FILTERS)).toBe(0);
@@ -79,11 +70,11 @@ describe('calendarTabUtils', () => {
 
     it('sums all groups: categories(1) + locations(n) + organizations(n) + toggles', () => {
       const filters = filtersWith({
-        categories: ['Protest', 'Strike'], // 1 (group)
-        locations: ['be-bru', 'be-vlg'], // 2
-        organizations: ['org-1'], // 1
-        savedOnly: true, // 1
-        helpNeeded: true, // 1
+        categories: ['Protest', 'Strike'],
+        locations: ['be-bru', 'be-vlg'],
+        organizations: ['org-1'],
+        savedOnly: true,
+        helpNeeded: true,
       });
       expect(countActiveCalendarFilters(filters)).toBe(6);
     });
@@ -102,10 +93,6 @@ describe('calendarTabUtils', () => {
       expect(hasActiveCalendarFilters(filtersWith({ helpNeeded: true }))).toBe(true);
     });
   });
-
-  // ==========================================================================
-  // matchesCalendarFilters
-  // ==========================================================================
 
   describe('matchesCalendarFilters', () => {
     it('matches every event when no filters are active', () => {
@@ -342,7 +329,6 @@ describe('calendarTabUtils', () => {
       });
       expect(matchesCalendarFilters(event, filters, matchingContext)).toBe(true);
 
-      // Flip just one group (saved state) and the event no longer matches.
       const notSavedContext = contextWith({
         isSaved: () => false,
         locationMatch: buildLocationMatch(['r:be:brussels'], TOKEN_TO_CODES),
@@ -351,17 +337,12 @@ describe('calendarTabUtils', () => {
     });
   });
 
-  // ==========================================================================
-  // expandEventsByDay
-  // ==========================================================================
-
   describe('expandEventsByDay', () => {
     it('returns an empty object for an empty events array', () => {
       expect(expandEventsByDay([])).toEqual({});
     });
 
     it('places a single-day event under its Belgium-TZ start key with dayIndex 1/1', () => {
-      // June 10 at 16:00 UTC = 18:00 in Brussels (CEST, UTC+2) — same Belgium day.
       const event = createMockEvent({ start_time: '2026-06-10T16:00:00Z' });
       const byDay = expandEventsByDay([event]);
 
@@ -371,7 +352,6 @@ describe('calendarTabUtils', () => {
     });
 
     it('shifts a late-UTC event to the next Belgium day (DST midnight crossing)', () => {
-      // June 10 at 22:30 UTC = June 11, 00:30 in Brussels (CEST, UTC+2).
       const event = createMockEvent({ start_time: '2026-06-10T22:30:00Z' });
       const byDay = expandEventsByDay([event]);
 
@@ -391,7 +371,6 @@ describe('calendarTabUtils', () => {
     });
 
     it('expands a multi-day event into one entry per day with dayIndex/totalDays', () => {
-      // June 19 → June 22 in Brussels = 4 calendar days.
       const event = createMockEvent({
         start_time: '2026-06-19T10:00:00Z',
         end_time: '2026-06-22T15:00:00Z',
@@ -442,7 +421,6 @@ describe('calendarTabUtils', () => {
     });
 
     it('clamps malformed extreme spans to the 60-day safety cap', () => {
-      // June 1 → September 1 spans 93 calendar days — clamped to 60.
       const event = createMockEvent({
         start_time: '2026-06-01T10:00:00Z',
         end_time: '2026-09-01T10:00:00Z',
@@ -451,7 +429,6 @@ describe('calendarTabUtils', () => {
 
       const keys = Object.keys(byDay);
       expect(keys).toHaveLength(60);
-      // Day 60 of the clamped span is July 30 (June 1 + 59 days).
       expect(byDay['2026-07-30'][0]).toMatchObject({ dayIndex: 60, totalDays: 60 });
       expect(byDay['2026-07-31']).toBeUndefined();
     });
@@ -466,10 +443,6 @@ describe('calendarTabUtils', () => {
       expect(allEntries[0].event.$id).toBe(valid.$id);
     });
   });
-
-  // ==========================================================================
-  // isEventInProgress
-  // ==========================================================================
 
   describe('isEventInProgress', () => {
     const todayKey = '2026-06-10';
@@ -536,8 +509,6 @@ describe('calendarTabUtils', () => {
     });
 
     it('uses Belgium-TZ day boundaries (late-UTC start counts as the next Brussels day)', () => {
-      // 23:00 UTC on June 9 = 01:00 CEST June 10 in Brussels — the event
-      // starts TODAY in Belgium, so it is not "in progress".
       const event = createMockEvent({
         start_time: '2026-06-09T23:00:00Z',
         end_time: '2026-06-12T16:00:00Z',
@@ -545,11 +516,8 @@ describe('calendarTabUtils', () => {
       expect(isEventInProgress(event, todayKey)).toBe(false);
     });
 
-    // An all-day event has no clock time, so it cannot be "not started yet" on
-    // its own day — unlike a timed one, which the cases above keep unbadged.
     it('returns true for a single-day all-day event today', () => {
       const event = createMockEvent({
-        // Brussels 00:00 → 23:59:59.999 on 10 June 2026 (CEST, UTC+2).
         start_time: '2026-06-09T22:00:00.000Z',
         end_time: '2026-06-10T21:59:59.999Z',
         all_day: true,
@@ -581,10 +549,6 @@ describe('calendarTabUtils', () => {
       expect(isEventInProgress(past, todayKey)).toBe(false);
     });
   });
-
-  // ==========================================================================
-  // findNextEventDayKey
-  // ==========================================================================
 
   describe('findNextEventDayKey', () => {
     const entry = { event: createMockEvent(), dayIndex: 1, totalDays: 1 };
@@ -620,10 +584,6 @@ describe('calendarTabUtils', () => {
       expect(findNextEventDayKey({}, '2026-06-10', true)).toBeNull();
     });
   });
-
-  // ==========================================================================
-  // countUpcomingCalendarMatches
-  // ==========================================================================
 
   describe('countUpcomingCalendarMatches', () => {
     const TODAY_KEY = '2026-05-12';
@@ -669,7 +629,6 @@ describe('calendarTabUtils', () => {
     });
 
     it('uses the Belgium-TZ end key (late-UTC end on May 11 lands on May 12 in Brussels)', () => {
-      // May 11 at 22:30 UTC = May 12, 00:30 CEST — ends "today", so counted.
       const event = createMockEvent({
         start_time: '2026-05-11T10:00:00Z',
         end_time: '2026-05-11T22:30:00Z',
@@ -707,22 +666,18 @@ describe('calendarTabUtils', () => {
     });
   });
 
-  // ==========================================================================
-  // dateKeyToDate
-  // ==========================================================================
-
   describe('dateKeyToDate', () => {
     it('parses a YYYY-MM-DD key into a local Date at that calendar day', () => {
       const date = dateKeyToDate('2026-06-10');
       expect(date.getFullYear()).toBe(2026);
-      expect(date.getMonth()).toBe(5); // June (0-based)
+      expect(date.getMonth()).toBe(5);
       expect(date.getDate()).toBe(10);
     });
 
     it('parses zero-padded months and days', () => {
       const date = dateKeyToDate('2026-01-05');
       expect(date.getFullYear()).toBe(2026);
-      expect(date.getMonth()).toBe(0); // January
+      expect(date.getMonth()).toBe(0);
       expect(date.getDate()).toBe(5);
     });
 
@@ -733,10 +688,6 @@ describe('calendarTabUtils', () => {
       expect(date.getSeconds()).toBe(0);
     });
   });
-
-  // ==========================================================================
-  // formatCompactCount
-  // ==========================================================================
 
   describe('formatCompactCount', () => {
     it('returns the plain number below 1000', () => {

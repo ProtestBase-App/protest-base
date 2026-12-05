@@ -22,14 +22,12 @@ import { clearPendingEnrollment, loadPendingEnrollment } from '@/services/mfa.se
 describe('Index redirect gate (#1)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    // No pending cold-start deep link.
     (Linking.getInitialURL as any) = jest.fn().mockResolvedValue(null);
   });
 
   it('redirects to Explore without waiting for the events cache (eventsLoading ignored)', async () => {
     renderWithProviders(<Index />, {
       providerOverrides: {
-        // Cache is still filling, but session/saved/postal are ready.
         globalContext: { loading: false, eventsLoading: true },
         savedEventsContext: { loading: false },
         postalCodeContext: { loading: false },

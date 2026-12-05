@@ -68,7 +68,6 @@ const renderPreview = (initial: RecurrenceInput | null) =>
     initialProps: { rule: initial },
   });
 
-/** Lets the debounce fire and the request it starts settle. */
 const settle = (ms = DEBOUNCE_MS) =>
   act(async () => {
     jest.advanceTimersByTime(ms);
@@ -146,7 +145,6 @@ describe('useRecurrencePreview', () => {
 
       rerender({ rule: monthly });
 
-      // What is on screen belongs to the previous rule, so it is not shown for this one.
       expect(result.current).toEqual({ status: 'loading' });
       expect(previewRecurrence).not.toHaveBeenCalled();
 

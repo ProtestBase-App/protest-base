@@ -2,8 +2,6 @@ jest.mock('@/hooks/useColorScheme', () => ({
   useColorScheme: jest.fn(() => 'light'),
 }));
 
-// react-native-reanimated is mocked globally in jest.setup.js
-
 import React from 'react';
 import { render, screen } from '@testing-library/react-native';
 import { HelloWave } from '@/components/HelloWave';

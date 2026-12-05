@@ -5,11 +5,6 @@ import CreatorActionSheet from '@/components/CreatorActionSheet';
 import MonthYearPicker from '@/components/MonthYearPicker';
 import { renderWithProviders } from '@/test-utils/render';
 
-/**
- * These two modals have no close control: the scrim is the way out. It is hidden from
- * screen readers so that its children stay reachable on iOS, which leaves the escape
- * gesture as the only way out with VoiceOver.
- */
 describe('modals whose scrim is the only way out', () => {
   const scrimFor = (onClose: () => void) =>
     screen.UNSAFE_getAllByProps({ onAccessibilityEscape: onClose })[0];

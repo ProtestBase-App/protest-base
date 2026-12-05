@@ -17,7 +17,6 @@ import {
 } from '@/utils/permissionHelpers';
 import { t } from '@/utils/i18n';
 
-// Extracted semantic colors for consistency
 const SemanticColors = {
   success: Colors.semantic.success,
   error: Colors.semantic.error,
@@ -29,7 +28,6 @@ interface PermissionStatuses {
   notifications: PermissionStatus;
 }
 
-// Tab bar height constant for bottom padding
 const TAB_BAR_HEIGHT = 80;
 
 export default function PrivacyCenterScreen() {
@@ -43,18 +41,15 @@ export default function PrivacyCenterScreen() {
     notifications: 'undetermined',
   });
 
-  // Load permission statuses
   const loadPermissionStatuses = useCallback(async () => {
     const statuses = await getAllPermissionStatuses();
     setPermissionStatuses(statuses);
   }, []);
 
-  // Initial load
   useEffect(() => {
     void loadPermissionStatuses();
   }, [loadPermissionStatuses]);
 
-  // Reload when screen comes into focus (e.g., returning from Settings)
   useFocusEffect(
     useCallback(() => {
       void loadPermissionStatuses();
@@ -73,7 +68,6 @@ export default function PrivacyCenterScreen() {
       <SafeAreaView style={styles.container} edges={['bottom']}>
         <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
           <ThemedView style={[styles.content, { paddingBottom: TAB_BAR_HEIGHT + insets.bottom }]}>
-            {/* Header */}
             <ThemedView style={styles.headerSection}>
               <IconSymbol name="lock.shield.fill" size={48} color={SemanticColors.success} />
               <ThemedText style={styles.title}>{t('privacyCenter.title')}</ThemedText>
@@ -82,7 +76,6 @@ export default function PrivacyCenterScreen() {
 
             <ThemedView style={styles.divider} />
 
-            {/* What We Don't Collect */}
             <View
               style={[
                 styles.section,
@@ -121,7 +114,6 @@ export default function PrivacyCenterScreen() {
               </View>
             </View>
 
-            {/* What Stays on Your Device */}
             <View
               style={[
                 styles.section,
@@ -142,7 +134,6 @@ export default function PrivacyCenterScreen() {
               </ThemedText>
             </View>
 
-            {/* Transparency */}
             <View
               style={[
                 styles.section,
@@ -160,7 +151,6 @@ export default function PrivacyCenterScreen() {
               </ThemedText>
             </View>
 
-            {/* For Organizations */}
             <View
               style={[
                 styles.section,
@@ -180,7 +170,6 @@ export default function PrivacyCenterScreen() {
 
             <ThemedView style={styles.divider} />
 
-            {/* App Permissions */}
             <ThemedView style={styles.permissionsSection}>
               <ThemedText style={styles.permissionsTitle}>
                 {t('privacyCenter.permissionsTitle')}
@@ -220,7 +209,6 @@ export default function PrivacyCenterScreen() {
                 openSettingsLabel={t('privacyCenter.openSettings')}
               />
 
-              {/* Manage all permissions button */}
               <Pressable
                 style={({ pressed }) => [
                   styles.manageButton,
@@ -258,7 +246,6 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: Spacing.lg,
-    // paddingBottom is set dynamically based on tab bar height + safe area insets
   },
   headerSection: {
     alignItems: 'center',

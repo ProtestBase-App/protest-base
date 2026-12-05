@@ -1,4 +1,3 @@
-// Mock dependencies BEFORE imports
 jest.mock('@/hooks/useColorScheme', () => ({
   useColorScheme: jest.fn().mockReturnValue('light'),
 }));
@@ -114,7 +113,6 @@ const seriesOf = (
   ...overrides,
 });
 
-/** An upcoming published date, an upcoming draft and a cancelled one, and two past ones. */
 const mixedSeries = (overrides: Partial<EventSeries> = {}) =>
   seriesOf(
     [
@@ -171,7 +169,6 @@ describe('SeriesScreen', () => {
     alertSpy.mockRestore();
   });
 
-  // Not async: awaiting the render would let the series load outside of act.
   const renderSeries = ({
     flag = FLAG_ON,
     isLogged = true,
@@ -196,7 +193,6 @@ describe('SeriesScreen', () => {
       },
     });
 
-  /** Renders and waits for the dates to be on screen. */
   const renderLoaded = async (options: RenderOptions = {}) => {
     const utils = renderSeries(options);
     await utils.findByTestId('series-rule');
@@ -428,7 +424,6 @@ describe('SeriesScreen', () => {
       const { findByText } = await renderLoaded({ cache: {} });
 
       expect(await findByText('Draft vigil')).toBeTruthy();
-      // The public GET 404s on a draft.
       expect(getDraftEventPreview).toHaveBeenCalledWith('up-1');
       expect(getEventByIdBackend).not.toHaveBeenCalled();
     });
@@ -540,7 +535,6 @@ describe('SeriesScreen', () => {
 
     it.each(scenarios)('with %s', async (_label, occurrences, canAddDates, expected) => {
       getSeries.mockResolvedValue(seriesOf(occurrences, { can_add_dates: canAddDates }));
-      // The cache gives whichever date stands in for the series its organization.
       const cache = Object.fromEntries(
         occurrences.map((date) => [date.$id, representative(date.$id)])
       );
@@ -987,7 +981,6 @@ describe('SeriesScreen', () => {
       fireEvent.changeText(utils.getByTestId('series-add-count'), '4');
       await press(utils, 'series-add-dates-dialog-confirm');
 
-      // Adding dates is a create, so the prompt speaks of creating.
       expect(await utils.findByText('duplicates.createTitle')).toBeTruthy();
       await act(async () => {
         fireEvent.press(await utils.findByText('duplicates.createAnyway'));
@@ -1011,7 +1004,6 @@ describe('SeriesScreen', () => {
       await press(utils, 'series-cancel-all');
 
       expect(utils.getByText('series.dialogs.cancelAllTitle')).toBeTruthy();
-      // The published date and the draft; the cancelled one is past saving.
       expect(utils.getByText('series.dialogs.cancelAllBody:{"count":2}')).toBeTruthy();
       expect(cancelSeries).not.toHaveBeenCalled();
     });
@@ -1059,7 +1051,6 @@ describe('SeriesScreen', () => {
       await press(utils, 'series-cancel-dialog-confirm');
 
       await waitFor(() => expect(router.back).toHaveBeenCalledTimes(1));
-      // Nothing to read again: the series is gone.
       expect(getSeries).toHaveBeenCalledTimes(1);
     });
 

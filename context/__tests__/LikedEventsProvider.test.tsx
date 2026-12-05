@@ -1,6 +1,3 @@
-/**
- * LikedEventsProvider: the liked list after the device's user data is wiped.
- */
 import React from 'react';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
@@ -78,8 +75,6 @@ describe('LikedEventsProvider', () => {
     expect(result.current.isLiked('event-1')).toBe(true);
   });
 
-  // The provider never remounts: without the reload, a sign-out's wipe left the previous
-  // person's likes on screen, and the next like wrote them back to storage.
   it('reloads the liked events from storage after the device user data is wiped', async () => {
     mockFetchLikedEntries.mockResolvedValue([{ id: 'event-1', endsAt: inAWeek() }]);
     const view = renderHook(() => useLikedEvents(), { wrapper });

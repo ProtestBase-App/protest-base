@@ -1,20 +1,13 @@
-/**
- * Design Tokens - Central source of truth for design values
- *
- * This file centralizes all design constants used throughout the app
- * to ensure consistency and make global design changes easier.
- */
-
 export const Typography = {
   sizes: {
-    xxs: 10, // Very small metadata, category badges in lists
-    xs: 12, // Small metadata, helper text
-    sm: 14, // Labels, secondary text
-    base: 16, // Body text
-    lg: 18, // Buttons, card titles
-    xl: 20, // Section headings
-    '2xl': 24, // Page titles
-    '3xl': 32, // Main titles
+    xxs: 10,
+    xs: 12,
+    sm: 14,
+    base: 16,
+    lg: 18,
+    xl: 20,
+    '2xl': 24,
+    '3xl': 32,
   },
   lineHeights: {
     tight: 16,
@@ -41,16 +34,16 @@ export const Spacing = {
   xl: 24,
   '2xl': 32,
   '3xl': 48,
-  touchTargetPadding: 11, // Ensures 44x44pt minimum touch target (44 - 22 icon = 11 padding each side)
-  bottomTabOffset: 50, // Account for tab bar height
+  touchTargetPadding: 11,
+  bottomTabOffset: 50,
 } as const;
 
 export const BorderRadius = {
-  sm: 6, // Badges, small elements
-  md: 8, // Buttons, inputs
-  lg: 12, // Cards
-  xl: 16, // Modals, large containers
-  full: 9999, // Circular elements
+  sm: 6,
+  md: 8,
+  lg: 12,
+  xl: 16,
+  full: 9999,
 } as const;
 
 export const Shadows = {

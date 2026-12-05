@@ -1,5 +1,3 @@
-// Mock dependencies BEFORE imports
-
 jest.mock('@/hooks/useColorScheme', () => ({
   useColorScheme: jest.fn().mockReturnValue('light'),
 }));
@@ -28,8 +26,6 @@ jest.mock('@/services/event.service', () => ({
       this.name = 'EventNotDraftError';
     }
   },
-  // The screen branches on `instanceof DuplicateEventError`; without it in this
-  // factory the import is undefined and `instanceof` throws a TypeError.
   DuplicateEventError: class DuplicateEventError extends Error {
     code = 'DUPLICATE_EVENT';
     duplicates: unknown[];
@@ -105,7 +101,6 @@ const providerOverrides = {
 
 const PAST = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
 
-/** A past-dated draft: in the queue, and the reschedule variant of the card. */
 function staleDraft(id: string, overrides: Record<string, unknown> = {}) {
   return createMockEvent({
     $id: id,
@@ -140,8 +135,6 @@ describe('DraftTriageScreen', () => {
     expect(getByText('0 / 2')).toBeTruthy();
   });
 
-  // Ready drafts need no decision and are one tap from the list, so padding the
-  // deck with them would defeat the point of the queue.
   it('excludes ready drafts from the queue', async () => {
     const ready = createMockEvent({
       $id: 'ready',
@@ -191,8 +184,6 @@ describe('DraftTriageScreen', () => {
       await waitFor(() => expect(getByTestId('triage-card-b')).toBeTruthy());
     });
 
-    // The date has to be persisted BEFORE publishing, or the backend publishes
-    // the stale past date straight into `past`.
     it('saves a rescheduled date before publishing', async () => {
       queueOf([staleDraft('a')]);
 
@@ -202,7 +193,6 @@ describe('DraftTriageScreen', () => {
       );
 
       await findByTestId('triage-card-a');
-      // Tap the first weekday shortcut.
       const shortcut = UNSAFE_getAllByProps({ accessibilityRole: 'button' }).find(
         (node: { props: { testID?: string } }) =>
           node.props.testID?.startsWith('triage-reschedule-')
@@ -223,7 +213,6 @@ describe('DraftTriageScreen', () => {
         'a',
         expect.objectContaining({ duplicateOverride: false })
       );
-      // Publish must come after the patch resolves.
       expect(patchEvent.mock.invocationCallOrder[0]).toBeLessThan(
         publishDraft.mock.invocationCallOrder[0]
       );
@@ -242,13 +231,9 @@ describe('DraftTriageScreen', () => {
         fireEvent.press(getByTestId('triage-publish'));
       });
 
-      // No alert, no error on the card — just the next decision.
       await waitFor(() => expect(getByTestId('triage-card-b')).toBeTruthy());
     });
 
-    // A DUPLICATE_EVENT 409 means nothing was published. Advancing the card on
-    // it (as a plain 409 once would have) would silently lose the draft from the
-    // deck while it was still a draft.
     it('keeps the card and shows the matches when the backend calls it a duplicate', async () => {
       queueOf([staleDraft('a'), staleDraft('b')]);
       publishDraft.mockRejectedValue(
@@ -282,7 +267,6 @@ describe('DraftTriageScreen', () => {
       });
 
       expect(await findByText('Existing March')).toBeTruthy();
-      // Still on card A — the deck did not advance.
       expect(getByTestId('triage-card-a')).toBeTruthy();
       expect(queryByTestId('triage-card-b')).toBeNull();
 
@@ -298,8 +282,6 @@ describe('DraftTriageScreen', () => {
       await waitFor(() => expect(getByTestId('triage-card-b')).toBeTruthy());
     });
 
-    // The reschedule patch commits on the first attempt; re-running it on the
-    // override retry would be a redundant write of a date already saved.
     it('does not re-send the reschedule patch on the override retry', async () => {
       queueOf([staleDraft('a')]);
       publishDraft.mockRejectedValueOnce(
@@ -354,8 +336,6 @@ describe('DraftTriageScreen', () => {
       expect(patchEvent).toHaveBeenCalledTimes(1);
     });
 
-    // Warn mode: the publish succeeds and the deck advances, but the note is
-    // surfaced in a toast rather than swallowed.
     it('shows a toast for warnings.possibleDuplicates on a successful publish', async () => {
       queueOf([staleDraft('a'), staleDraft('b')]);
       publishDraft.mockImplementation(async (_id: string, options?: any) => {
@@ -387,7 +367,6 @@ describe('DraftTriageScreen', () => {
       });
 
       expect(await findByTestId('triage-publish-note-toast')).toBeTruthy();
-      // Non-blocking: the deck still advanced.
       await waitFor(() => expect(getByTestId('triage-card-b')).toBeTruthy());
     });
 
@@ -409,23 +388,6 @@ describe('DraftTriageScreen', () => {
     });
   });
 
-  // Fake timers are confined to this block. Installing them inline per test let
-  // them leak into React Native Testing Library's auto-cleanup, which then hung
-  // the following test in its afterEach hook rather than failing honestly.
-  /**
-   * Deliberately NO fake timers anywhere in this file. Installing them made
-   * React Native Testing Library's auto-cleanup hang in its afterEach hook, and
-   * a hook timeout poisons every subsequent test — one red test became a suite
-   * that stalls. Both risky behaviours are reachable on real timers:
-   *
-   *  - nothing is sent while the window is open (assert the negative), and
-   *  - unmount flushes the pending delete (no waiting required — the flush is
-   *    synchronous on unmount).
-   *
-   * The one part that genuinely needs to travel through 5s of time — the timer
-   * firing on its own — runs the same `flushPendingDelete` these cover, and the
-   * queue semantics behind it are unit-tested in utils/__tests__/triageQueue.
-   */
   describe('deferred delete', () => {
     it('removes the card but sends nothing while the undo window is open', async () => {
       queueOf([staleDraft('a'), staleDraft('b')]);
@@ -439,14 +401,11 @@ describe('DraftTriageScreen', () => {
         fireEvent.press(getByTestId('triage-delete'));
       });
 
-      // The toast appearing means the decision was committed locally...
       await waitFor(() => expect(getByTestId('triage-undo-toast')).toBeTruthy());
-      // ...while the DELETE has deliberately not been sent.
       expect(deleteEvent).not.toHaveBeenCalled();
       expect(getByTestId('triage-card-b')).toBeTruthy();
     });
 
-    // A pending delete must never die with the screen.
     it('flushes a pending delete when the screen unmounts', async () => {
       queueOf([staleDraft('a'), staleDraft('b')]);
 
@@ -467,9 +426,6 @@ describe('DraftTriageScreen', () => {
     });
   });
 
-  // Real timers on purpose: the assertion is that undo lands INSIDE the window,
-  // so there is no need to travel through it. (The reducer's own tests cover
-  // reinsertion at the original index and the counter stepping back.)
   it('undo cancels the pending DELETE and puts the card back', async () => {
     queueOf([staleDraft('a'), staleDraft('b')]);
 
@@ -491,7 +447,6 @@ describe('DraftTriageScreen', () => {
 
     expect(getByTestId('triage-card-a')).toBeTruthy();
     expect(queryByTestId('triage-undo-toast')).toBeNull();
-    // Nothing was ever sent — undo cancelled the timer, it did not restore.
     expect(deleteEvent).not.toHaveBeenCalled();
   });
 

@@ -63,7 +63,7 @@ describe('isAllowedStoreUrl', () => {
   it('rejects phishing and look-alike hosts', () => {
     expect(isAllowedStoreUrl('https://evil.example/update')).toBe(false);
     expect(isAllowedStoreUrl('https://play.google.com.evil.example/x')).toBe(false);
-    expect(isAllowedStoreUrl('http://apps.apple.com/app/id123')).toBe(false); // not https
+    expect(isAllowedStoreUrl('http://apps.apple.com/app/id123')).toBe(false);
     expect(isAllowedStoreUrl('javascript:alert(1)')).toBe(false);
     expect(isAllowedStoreUrl('')).toBe(false);
     expect(isAllowedStoreUrl(null)).toBe(false);

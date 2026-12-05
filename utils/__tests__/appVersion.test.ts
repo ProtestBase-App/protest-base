@@ -1,8 +1,3 @@
-// Mock expo-application and expo-constants via getters so test-body mutations
-// to `__appVersionTestApplication__` / `__appVersionTestConstants__` propagate.
-// Plain `return globalObj` style mocks don't work here because Babel's
-// `_interopRequireWildcard` wrapper copies enumerable values into a fresh
-// namespace at module-load time when `__esModule` is absent.
 jest.mock('expo-application', () => {
   const store: { nativeApplicationVersion: string | null } = {
     nativeApplicationVersion: '1.2.3',
@@ -63,7 +58,6 @@ describe('utils/appVersion', () => {
   it('memoizes the result across calls', () => {
     expect(getInstalledAppVersion()).toBe('1.2.3');
     (global as any).__appVersionTestApplication__.nativeApplicationVersion = '9.9.9';
-    // Without the reset helper, the cached value should win.
     expect(getInstalledAppVersion()).toBe('1.2.3');
   });
 

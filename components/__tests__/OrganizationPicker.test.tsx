@@ -35,7 +35,6 @@ describe('OrganizationPicker', () => {
 
   it('renders dropdown for multi-org users', () => {
     render(<OrganizationPicker onValueChange={jest.fn()} />);
-    // t('createEvent.organization') translates to "Organization"
     expect(screen.getByText(/Organization/)).toBeTruthy();
   });
 

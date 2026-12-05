@@ -35,15 +35,12 @@ import { Spacing } from '@/constants/DesignTokens';
 import { getDropdownHeadroom, getFooterLift } from '@/utils/keyboardReveal';
 
 const DEFAULT_EDGES: Edge[] = ['top', 'left', 'right'];
-// Space left above a field the form jumps to, so its label isn't against the edge.
 const FIELD_JUMP_HEADROOM = Spacing.xl;
 
 interface FormKeyboardContextValue {
-  /** Reserve (or release) room for a dropdown below the focused input. */
   setDropdownFocused: (focused: boolean) => void;
 }
 
-// No-op default so a picker rendered outside a scaffold doesn't throw.
 const FormKeyboardContext = createContext<FormKeyboardContextValue>({
   setDropdownFocused: () => {},
 });
@@ -54,11 +51,9 @@ export function useFormKeyboard(): FormKeyboardContextValue {
 
 interface FormFieldJumpContextValue {
   registerField: (field: string, view: ViewInstance | null) => void;
-  /** Scroll the form to a field wrapped in a `FormFieldAnchor`. */
   scrollToField: (field: string) => void;
 }
 
-// No-op default so a form rendered outside a scaffold doesn't throw.
 const FormFieldJumpContext = createContext<FormFieldJumpContextValue>({
   registerField: () => {},
   scrollToField: () => {},
@@ -69,12 +64,10 @@ export function useFormFieldJump(): FormFieldJumpContextValue {
 }
 
 export interface FormFieldAnchorProps {
-  /** Several, when one row on the form stands for fields kept in a surface. */
   field: string | readonly string[];
   children: ReactNode;
 }
 
-/** Marks where a field sits, so a refused submit can jump to it. */
 export function FormFieldAnchor({ field, children }: FormFieldAnchorProps) {
   const { registerField } = useFormFieldJump();
   const anchorRef = useCallback(
@@ -95,24 +88,19 @@ export function FormFieldAnchor({ field, children }: FormFieldAnchorProps) {
 
 export interface FormScreenScaffoldProps {
   children: ReactNode;
-  /** Optional sticky footer (e.g. Cancel/Save); rides above the keyboard. */
   footer?: ReactNode;
   scrollViewRef?: RefObject<KeyboardAwareScrollViewRef | null>;
   contentContainerStyle?: StyleProp<ViewStyle>;
-  /** Safe-area edges to pad; drop 'top' on screens under a navigation header. */
   edges?: Edge[];
   onScroll?: ScrollViewProps['onScroll'];
-  /** The route's `presentation` is 'modal': on iOS, a sheet where `SafeAreaView` reads no inset. */
   inSheet?: boolean;
 }
 
-/** The tab bar's height when it stays under the form, clearing the inset. An iOS sheet covers it. */
 export function useTabBarBelowForm(inSheet: boolean): number {
   const tabBarHeight = useContext(BottomTabBarHeightContext) ?? 0;
   return inSheet && Platform.OS === 'ios' ? 0 : tabBarHeight;
 }
 
-/** Rests at the bottom of the screen, and rides the keyboard once it gets there. */
 function KeyboardFooter({ gapBelow, children }: { gapBelow: number; children: ReactNode }) {
   const { height } = useReanimatedKeyboardAnimation();
   const liftStyle = useAnimatedStyle(
@@ -127,11 +115,6 @@ function KeyboardFooter({ gapBelow, children }: { gapBelow: number; children: Re
   );
 }
 
-/**
- * Keyboard-aware shell for the form screens: auto-scrolls the focused input
- * clear of the keyboard and keeps the footer above it. Owns keyboard, scroll and
- * the footer slot only — guards, loaders and footer contents stay per-screen.
- */
 export function FormScreenScaffold({
   children,
   footer,
@@ -155,9 +138,6 @@ export function FormScreenScaffold({
 
   const [footerHeight, setFooterHeight] = useState(0);
   const [dropdownFocused, setDropdownFocused] = useState(false);
-  // Room reserved below a focused dropdown, cut down on short screens so the
-  // input itself stays in view. Sizing it needs the keyboard's height, so it is
-  // only reserved once the keyboard is up.
   const [dropdownHeadroom, setDropdownHeadroom] = useState(0);
 
   const bottomOffset = footerHeight + dropdownHeadroom + Spacing.md;
@@ -174,7 +154,6 @@ export function FormScreenScaffold({
 
       viewport.measureInWindow((_x, viewportTop) => {
         input.measureInWindow((_inputX, _inputY, _width, inputHeight) => {
-          // The field may have blurred while the measurements were in flight.
           if (!active) return;
           setDropdownHeadroom(
             getDropdownHeadroom({
@@ -188,8 +167,6 @@ export function FormScreenScaffold({
       });
     };
 
-    // Moving between fields keeps the keyboard up, so fit straight away;
-    // otherwise wait until it has shown and its height is known.
     if (Keyboard.isVisible()) fitHeadroom();
     const subscription = Keyboard.addListener('keyboardDidShow', fitHeadroom);
     return () => {
@@ -198,11 +175,8 @@ export function FormScreenScaffold({
     };
   }, [dropdownFocused, footerHeight]);
 
-  // Re-assert visibility once the reserved room commits, so the dropdown clears
-  // the keyboard even when it opens after focus (postal: 2nd keystroke).
   useEffect(() => {
     if (dropdownHeadroom > 0) {
-      // Optional-called: the Jest mock's ref is a plain ScrollView without it.
       scrollRef.current?.assureFocusedInputVisible?.();
     }
   }, [dropdownHeadroom, scrollRef]);
@@ -244,7 +218,6 @@ export function FormScreenScaffold({
         target.measureLayout(
           content,
           (_x, y, _width, height) => {
-            // A field that fits from the top stays there, with the form's summary in view.
             const visibleHeight = viewportHeightRef.current - footerHeightRef.current;
             const fitsFromTop = y + height + Spacing.md <= visibleHeight;
             scrollRef.current?.scrollTo({
@@ -252,7 +225,6 @@ export function FormScreenScaffold({
               animated: true,
             });
           },
-          // The field left the form while the jump was on its way: nowhere to go.
           () => {}
         );
       };
@@ -262,8 +234,6 @@ export function FormScreenScaffold({
         return;
       }
 
-      // As it hides, the keyboard takes back the scrolling it asked for, which would
-      // undo a jump made now.
       const subscription = Keyboard.addListener('keyboardDidHide', () => {
         subscription.remove();
         jump();
@@ -280,14 +250,8 @@ export function FormScreenScaffold({
 
   return (
     <FormKeyboardContext.Provider value={keyboardContext}>
-      {/* The scaffold must paint its own background: the scroll container's
-          bottom padding (clearing the sticky footer) and the gap behind the
-          keyboard-lifted footer belong to no screen view, so without this they
-          show react-navigation's near-black theme background as a stray band
-          above the footer. */}
       <ThemedView style={styles.wrapper}>
         <SafeAreaView style={styles.safeArea} edges={edges}>
-          {/* Measured to size the dropdown room: same frame as the scroll view. */}
           <View
             ref={viewportRef}
             collapsable={false}
@@ -299,14 +263,12 @@ export function FormScreenScaffold({
               bottomOffset={bottomOffset}
               contentContainerStyle={[
                 contentContainerStyle,
-                // Clear the overlaying sticky footer.
                 { paddingBottom: footerHeight + Spacing.xl },
               ]}
               keyboardShouldPersistTaps="handled"
               keyboardDismissMode="on-drag"
               onScroll={onScroll}
             >
-              {/* The frame field jumps measure against: it scrolls with the fields. */}
               <View ref={contentRef} collapsable={false} style={styles.content}>
                 <FormFieldJumpContext.Provider value={fieldJumpContext}>
                   {children}

@@ -1,10 +1,6 @@
 import { Event, CoOrganizerAvatar, EventStatus, OwnerOrganizerRole } from '@/types/event.types';
 import { t } from '@/utils/i18n';
 
-/**
- * Event timezone — all events are displayed in Belgium time to match the
- * website behavior for consistency.
- */
 export const EVENT_TIMEZONE = 'Europe/Brussels';
 
 export function getOwnerOrganizerRole(
@@ -13,14 +9,6 @@ export function getOwnerOrganizerRole(
   return event.owner_organizer_role === undefined ? 'primary' : event.owner_organizer_role;
 }
 
-/**
- * Parse an ISO date string ensuring it's interpreted as UTC.
- * Fixes timezone issues where dates without the 'Z' suffix would otherwise be
- * interpreted as local time by JavaScript.
- *
- * @param isoString - ISO date string (with or without timezone indicator)
- * @returns Date object correctly representing the UTC time
- */
 export function parseAsUTC(isoString: string): Date {
   if (isoString.endsWith('Z') || /[+-]\d{2}:\d{2}$/.test(isoString)) {
     return new Date(isoString);
@@ -28,17 +16,8 @@ export function parseAsUTC(isoString: string): Date {
   return new Date(isoString + 'Z');
 }
 
-/**
- * Format a date in the Belgium timezone, regardless of the user's local timezone.
- */
 const formatterCache = new Map<string, Intl.DateTimeFormat>();
 
-/**
- * Cached `Intl.DateTimeFormat`. Construction resolves locale data and is orders of
- * magnitude more expensive than formatting, while the instances themselves are
- * stateless — and list screens build them per row per render, where that cost
- * dominated the frame budget. Cache key is locale + options.
- */
 export function getDateFormatter(
   locale: string,
   options: Intl.DateTimeFormatOptions
@@ -92,40 +71,17 @@ export function getDatePartsInBelgium(date: Date): {
   };
 }
 
-/** Minimum an event needs to expose for the all-day helpers below. */
 type TimedEvent = Pick<Event, 'start_time' | 'all_day'>;
 
-/**
- * True when the instant is Brussels local midnight — the storage convention an
- * all-day event's `start_time` follows.
- *
- * This is NOT a way to detect an all-day event (a genuine midnight vigil looks
- * identical): only `all_day` says that. It exists for the edit form, where an
- * event already known to be all-day stops being one once the organizer moves it
- * off midnight.
- */
 export function isBelgiumMidnight(isoString: string): boolean {
   const parts = getDatePartsInBelgium(parseAsUTC(isoString));
   return parts.hour === 0 && parts.minute === 0;
 }
 
-/** Localised "All day", shown wherever a timed event would show a clock time. */
 export function getAllDayLabel(locale: string = 'en'): string {
   return t('events.allDay', { locale });
 }
 
-/**
- * The `all_day` field an edit screen should submit, as a spreadable fragment.
- *
- * Only an event that ARRIVED all-day says anything about the flag — nothing else
- * in the app authors it. For one that did, the server would otherwise keep it
- * all-day and discard whatever time was sent, so the organizer's only way to
- * give a scraped date-only event a real time is for us to send `false` once they
- * move the start off midnight.
- *
- * `{}` for an event that was never all-day, so the field stays absent from the
- * payload rather than being sent as a redundant `false`.
- */
 export function allDaySubmitField(
   wasAllDay: boolean,
   startTime: string | undefined
@@ -134,10 +90,6 @@ export function allDaySubmitField(
   return { all_day: !!startTime && isBelgiumMidnight(startTime) };
 }
 
-/**
- * Backend Event mapped for display in the EventDetailed component, with
- * pre-formatted date/time strings.
- */
 export interface FormattedEvent {
   $id: string;
   id: string;
@@ -158,25 +110,13 @@ export interface FormattedEvent {
   endDateNoFormat: string | null;
   endDateFull: string | null;
 
-  // Date-only event: `start_time` above is the "All day" label, and `end_time` is
-  // empty because an all-day event has no meaningful end clock time.
   all_day: boolean;
 
-  /** The recurring series this event is one date of, or null. */
   series_id: string | null;
 
-  /**
-   * Whether the event spans more than one Brussels calendar day.
-   *
-   * Do NOT derive this by comparing `startDateNoFormat` / `endDateNoFormat`:
-   * those are UTC dates, and Brussels midnight is on the far side of the offset,
-   * so a single-day all-day event reads as 21 July → 22 July and every one of
-   * them would look multi-day.
-   */
   isMultiDay: boolean;
 
   organization_id: string;
-  /** The organization's name, from the backend. Shown instead of `organizer_name`. */
   organization_name?: string | null;
   owner_organizer_role: OwnerOrganizerRole | null;
   organizer_id: string;
@@ -191,11 +131,9 @@ export interface FormattedEvent {
   co_organizers: string[];
   help_needed: boolean;
   help_description: string;
-  // Only populated when includeAvatars=true
   organizer_avatar?: string | null;
   co_organizer_avatars?: CoOrganizerAvatar[];
 
-  // Default 0 when the server omits these on older responses.
   view_count: number;
   participant_count: number;
   save_count: number;
@@ -206,11 +144,6 @@ export interface FormattedEvent {
   cancellation_reason: string | null;
 }
 
-/**
- * French and Dutch put the day before the month and keep the month lowercase:
- * "Dimanche 8 novembre", "Zondag 8 november". Unsupported languages render in
- * English, so they keep its order.
- */
 function isDayFirstLocale(locale: string): boolean {
   return locale === 'fr' || locale === 'nl';
 }
@@ -234,7 +167,6 @@ export function formatEventForDisplay(event: Event, locale: string = 'en'): Form
   const startMonth = formatInBelgiumTimezone(startDateObj, resolvedLocale, { month: 'long' });
   const dayFirst = isDayFirstLocale(locale);
 
-  // 12-hour with AM/PM for English; 24-hour for French/Dutch.
   const timeOptions: Intl.DateTimeFormatOptions =
     locale === 'en'
       ? { hour: 'numeric', minute: '2-digit', hour12: true }
@@ -242,8 +174,6 @@ export function formatEventForDisplay(event: Event, locale: string = 'en'): Form
 
   const isAllDay = event.all_day === true;
 
-  // All day replaces the clock time; the DATE range of a multi-day all-day event
-  // is still meaningful, so only the times go away.
   const formattedStartTime = isAllDay
     ? getAllDayLabel(locale)
     : formatInBelgiumTimezone(startDateObj, resolvedLocale, timeOptions);
@@ -271,7 +201,6 @@ export function formatEventForDisplay(event: Event, locale: string = 'en'): Form
       : formatInBelgiumTimezone(endDateObj, resolvedLocale, timeOptions);
     endDateNoFormat = event.end_time.split('T')[0];
 
-    // Compared in Brussels, not UTC — see the isMultiDay doc comment.
     isMultiDay =
       startParts.year !== endParts.year ||
       startParts.month !== endParts.month ||
@@ -284,7 +213,6 @@ export function formatEventForDisplay(event: Event, locale: string = 'en'): Form
     title: event.title,
     description: event.description,
     image: event.image || '',
-    // Heal pre-multi-image responses: surface the legacy single image as slot 0.
     images: event.images?.length ? event.images : event.image ? [event.image] : [],
     street_address: event.street_address || null,
     city: event.city || null,
@@ -319,7 +247,6 @@ export function formatEventForDisplay(event: Event, locale: string = 'en'): Form
     organizer_avatar: event.organizer_avatar,
     co_organizer_avatars: event.co_organizer_avatars,
 
-    // Default 0 / 'active' for back-compat with older responses.
     view_count: event.view_count ?? 0,
     participant_count: event.participant_count ?? 0,
     save_count: event.save_count ?? 0,
@@ -331,9 +258,6 @@ export function formatEventForDisplay(event: Event, locale: string = 'en'): Form
   };
 }
 
-/**
- * Simplified Event format for list display, with a pre-formatted time string.
- */
 export interface FormattedEventListItem {
   $id: string;
   id: string;
@@ -341,12 +265,12 @@ export interface FormattedEventListItem {
   description: string;
   city: string;
   image: string;
-  start_time: string; // Formatted: "Monday 15/03, 14:30", or ", All day" when all_day
-  startDateNoFormat: string; // ISO date format: "2025-10-26"
-  startDateFull: string; // Full ISO DateTime: "2025-10-26T14:30:00Z" (for ongoing checks)
-  endDateFull: string | null; // Full ISO DateTime or null (for ongoing checks)
-  all_day: boolean; // Carried so consumers rebuilding an Event keep the flag
-  series_id?: string | null; // Same: the card's badge reads it off the rebuilt Event
+  start_time: string;
+  startDateNoFormat: string;
+  startDateFull: string;
+  endDateFull: string | null;
+  all_day: boolean;
+  series_id?: string | null;
   categories: string[];
   country?: string;
   organization_id?: string;
@@ -358,7 +282,6 @@ export interface FormattedEventListItem {
 }
 
 export function formatEventForList(event: Event, locale: string = 'en'): FormattedEventListItem {
-  // capitalize is needed for French/Dutch (lowercase weekday/month names).
   const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
 
   const localeMap: Record<string, string> = {
@@ -408,10 +331,6 @@ export function formatEventForList(event: Event, locale: string = 'en'): Formatt
   };
 }
 
-/**
- * Format today's date for display headers.
- * English: "December 7, 2025". French/Dutch: "7 décembre 2025" / "7 december 2025".
- */
 export function formatTodayDate(locale: string = 'en'): string {
   const date = new Date();
 
@@ -425,7 +344,6 @@ export function formatTodayDate(locale: string = 'en'): string {
 
   const resolvedLocale = localeMap[locale] || 'en-US';
 
-  // capitalize is needed for French/Dutch (lowercase month names).
   const month = capitalize(date.toLocaleDateString(resolvedLocale, { month: 'long' }));
   const dayOfMonth = date.getDate();
   const year = date.getFullYear();
@@ -436,10 +354,6 @@ export function formatTodayDate(locale: string = 'en'): string {
   return `${dayOfMonth} ${month} ${year}`;
 }
 
-/**
- * Format just the clock time of an event for compact display, e.g. "6:00 PM"
- * (en) or "18:00" (fr/nl), in the Belgium timezone.
- */
 export function formatEventTime(isoDateString: string, locale: string = 'en'): string {
   const date = parseAsUTC(isoDateString);
 
@@ -451,7 +365,6 @@ export function formatEventTime(isoDateString: string, locale: string = 'en'): s
 
   const resolvedLocale = localeMap[locale] || 'en-US';
 
-  // 12-hour with AM/PM for English; 24-hour for French/Dutch.
   const timeOptions: Intl.DateTimeFormatOptions =
     locale === 'en'
       ? { hour: 'numeric', minute: '2-digit', hour12: true }
@@ -460,11 +373,6 @@ export function formatEventTime(isoDateString: string, locale: string = 'en'): s
   return formatInBelgiumTimezone(date, resolvedLocale, timeOptions);
 }
 
-/**
- * Format the clock time as 24-hour HH:mm in the Belgium timezone for every
- * language. Notification copy uses the 24h format regardless of locale
- * (unlike `formatEventTime`, which is 12-hour for English).
- */
 export function formatEventTime24h(isoDateString: string): string {
   const date = parseAsUTC(isoDateString);
   return formatInBelgiumTimezone(date, 'en-GB', {
@@ -474,7 +382,6 @@ export function formatEventTime24h(isoDateString: string): string {
   });
 }
 
-/** Weekday and date of an event card: "Sunday July 14", "Dimanche 14 juillet". */
 function formatCardDate(date: Date, locale: string): string {
   const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
 
@@ -494,10 +401,6 @@ function formatCardDate(date: Date, locale: string): string {
     : `${dayOfWeek} ${capitalize(month)} ${dayOfMonth}`;
 }
 
-/**
- * Format event date and time for card display, e.g. "Sunday July 14 at 10:00 AM"
- * or "Dimanche 14 juillet à 10:00".
- */
 export function formatEventDateTime(isoDateString: string, locale: string = 'en'): string {
   const date = parseAsUTC(isoDateString);
 
@@ -521,31 +424,16 @@ export function formatEventDateTime(isoDateString: string, locale: string = 'en'
   return `${formatCardDate(date, locale)} ${connector} ${time}`;
 }
 
-/*
- * All-day-aware wrappers.
- *
- * The three functions above take a bare ISO string and cannot know whether the
- * event has a clock time at all, so every screen that renders one goes through
- * the matching wrapper here instead. Branching lives in exactly this one place.
- */
-
-/** `formatEventTime` for an event: "6:00 PM" / "18:00", or "All day". */
 export function formatEventStartLabel(event: TimedEvent, locale: string = 'en'): string {
   if (event.all_day === true) return getAllDayLabel(locale);
   return formatEventTime(event.start_time, locale);
 }
 
-/**
- * `formatEventTime24h` for an event: "18:00" in every language, or "All day".
- * Unlike the function it wraps this needs a locale — the label is translated
- * even though the clock format is not.
- */
 export function formatEventStartLabel24h(event: TimedEvent, locale: string = 'en'): string {
   if (event.all_day === true) return getAllDayLabel(locale);
   return formatEventTime24h(event.start_time);
 }
 
-/** `formatEventDateTime` for an event: "Sunday July 14 at 10:00 AM", or "Sunday July 14 · All day". */
 export function formatEventDateTimeLabel(event: TimedEvent, locale: string = 'en'): string {
   if (event.all_day !== true) return formatEventDateTime(event.start_time, locale);
   return `${formatCardDate(parseAsUTC(event.start_time), locale)} · ${getAllDayLabel(locale)}`;

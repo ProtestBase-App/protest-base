@@ -39,7 +39,6 @@ const UpcomingEventsList: React.FC<UpcomingEventsListProps> = ({
   const colorScheme = useColorScheme();
   const themeColors = getThemeColors(colorScheme);
 
-  // Load postal codes for all unique countries in the events list
   useEffect(() => {
     const uniqueCountries = [...new Set(events.map((event) => event.country).filter(Boolean))];
     uniqueCountries.forEach((country) => {
@@ -50,7 +49,6 @@ const UpcomingEventsList: React.FC<UpcomingEventsListProps> = ({
   }, [events, loadPostalCodesForCountry]);
 
   const renderItem = ({ item }: { item: FormattedEventListItem }) => {
-    // Get city name from postal code using context
     const cityLabel =
       item.postal_code && item.country
         ? getSubMunicipalityName(String(item.postal_code), item.country, item.city)
@@ -66,7 +64,6 @@ const UpcomingEventsList: React.FC<UpcomingEventsListProps> = ({
         activeOpacity={0.7}
       >
         <ThemedView style={[styles.cardContainer, { borderColor: themeColors.cardBorder }]}>
-          {/* Left: Image Container with proper overflow handling */}
           <View style={styles.imageWrapper}>
             <Image
               source={item.image || require('../assets/images/event-image-default.png')}
@@ -78,19 +75,15 @@ const UpcomingEventsList: React.FC<UpcomingEventsListProps> = ({
             />
           </View>
 
-          {/* Right: Content */}
           <View style={styles.contentContainer}>
-            {/* Title */}
             <ThemedText style={styles.eventTitle} numberOfLines={2} ellipsizeMode="tail">
               {item.title}
             </ThemedText>
 
-            {/* Date - Accent Color */}
             <ThemedText style={[styles.eventDate, { color: themeColors.tint }]}>
               {item.start_time}
             </ThemedText>
 
-            {/* Location */}
             {!!cityLabel && (
               <View style={styles.locationRow}>
                 <IconSymbol name="location.fill" size={12} color={themeColors.subtleText} />
@@ -103,9 +96,7 @@ const UpcomingEventsList: React.FC<UpcomingEventsListProps> = ({
               </View>
             )}
 
-            {/* Badges Row - Organizer Dashboard Info */}
             <View style={styles.badgesRow}>
-              {/* View Count Badge */}
               <View style={[styles.badge, { backgroundColor: themeColors.badgeBg }]}>
                 <IconSymbol name="eye" size={12} color={themeColors.subtleText} />
                 <ThemedText style={[styles.badgeText, { color: themeColors.subtleText }]}>
@@ -113,7 +104,6 @@ const UpcomingEventsList: React.FC<UpcomingEventsListProps> = ({
                 </ThemedText>
               </View>
 
-              {/* Help Needed Badge - CRITICAL for organizers */}
               {item.help_needed && (
                 <View style={[styles.helpBadge, { backgroundColor: themeColors.warningBg }]}>
                   <IconSymbol name="hand.raised.fill" size={12} color={themeColors.warning} />
@@ -123,7 +113,6 @@ const UpcomingEventsList: React.FC<UpcomingEventsListProps> = ({
                 </View>
               )}
 
-              {/* Primary Category Badge */}
               {item.categories && item.categories.length > 0 && (
                 <View
                   style={[styles.categoryBadge, { backgroundColor: themeColors.categoryBadgeBg }]}

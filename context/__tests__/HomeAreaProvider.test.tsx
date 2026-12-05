@@ -1,8 +1,3 @@
-/**
- * HomeAreaProvider — the France gate on a stored home area: a French token is
- * kept in storage but exposed only while France is offered, and counts as
- * loading until the backend has answered, so the Maps recenter waits for it.
- */
 import React from 'react';
 import { renderHook, waitFor, act } from '@testing-library/react-native';
 

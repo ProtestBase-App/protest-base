@@ -19,16 +19,11 @@ export default function Index() {
   const { loading: savedEventsLoading } = useSavedEvents();
   const { loading: postalCodesLoading } = usePostalCodes();
   const notificationHandledRef = useRef(false);
-  // Read when the redirect runs, so a later sign-in doesn't run the launch redirect again.
   const isLoggedRef = useRef(isLogged);
   useEffect(() => {
     isLoggedRef.current = isLogged;
   });
 
-  // When the warm listener routes a tap by PUSHING over this splash, this
-  // route stays mounted underneath with its redirect already consumed —
-  // backing into it would strand the user on a dead loader. Redirect on
-  // refocus instead.
   useFocusEffect(
     useCallback(() => {
       if (notificationHandledRef.current) {
@@ -39,10 +34,6 @@ export default function Index() {
 
   useEffect(() => {
     const redirect = async () => {
-      // Launch-by-notification-tap takes precedence over deep links: the
-      // warm-app listener misses it on launch-by-tap (both platforms), so
-      // the cold-start path reads it here; the handler's dedupe avoids
-      // double-routing if both ran.
       const notificationResponse = Notifications.getLastNotificationResponse();
       if (notificationResponse && handleNotificationResponse(notificationResponse, 'replace')) {
         Notifications.clearLastNotificationResponse();
@@ -67,9 +58,6 @@ export default function Index() {
         });
       }
 
-      // An authenticator setup the system interrupted resumes on the sign-in screen, opened over
-      // Explore so its back arrow has somewhere to go. This runs on every launch, so a failure
-      // here must still land on Explore.
       try {
         const pendingEnrollment = await loadPendingEnrollment();
         if (pendingEnrollment && !isLoggedRef.current) {
@@ -87,10 +75,6 @@ export default function Index() {
       router.replace(Routes.EXPLORE);
     };
 
-    // The events cache is intentionally NOT gated here: the landing tab
-    // (Explore) fetches its own list, and Home/Maps self-guard against an empty
-    // cache with their own splash. Waiting on eventsLoading would block
-    // time-to-interactive on a cache the landing screen never reads.
     const allDataLoaded = !loading && !savedEventsLoading && !postalCodesLoading;
     if (allDataLoaded) {
       redirect().catch((error: unknown) => {

@@ -1,4 +1,3 @@
-// Mock dependencies BEFORE imports
 jest.mock('@maplibre/maplibre-react-native', () => {
   const React = require('react');
   return {
@@ -8,7 +7,6 @@ jest.mock('@maplibre/maplibre-react-native', () => {
   };
 });
 
-// Mock the asset so require('../assets/images/icon-protest-base.png') resolves
 jest.mock('../assets/images/icon-protest-base.png', () => 1, { virtual: true });
 
 import React from 'react';

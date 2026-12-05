@@ -1,18 +1,6 @@
-/**
- * GlobalProvider — launch events fetch
- *
- * Covers how the provider adopts the fetch that eventsBootstrap starts ahead of
- * the version gate. eventsBootstrap is mocked here (unlike in
- * GlobalProvider.test.tsx, which drives the real one through the API boundary)
- * so the speculative-failure paths can be produced deterministically.
- */
 import React from 'react';
 import { renderHook, act } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
-// ============================================
-// Mocks BEFORE imports
-// ============================================
 
 jest.mock('expo-secure-store', () => ({
   getItemAsync: jest.fn(() => Promise.resolve(null)),
@@ -62,10 +50,6 @@ jest.mock('expo-router', () => ({
   router: { replace: jest.fn() },
 }));
 
-// ============================================
-// Imports after mocks
-// ============================================
-
 import GlobalProvider, { useGlobalContext } from '@/context/GlobalProvider';
 
 function wrapper({ children }: { children: React.ReactNode }) {
@@ -100,7 +84,6 @@ function fetchResult(events: ReturnType<typeof makeEvent>[]) {
   };
 }
 
-/** The shape eventsBootstrap.claimEventsFetch() hands back. */
 function bootstrap(options: {
   result: Promise<any>;
   speculative: boolean;
@@ -138,13 +121,10 @@ describe('GlobalProvider launch events fetch', () => {
 
     expect(result.current.eventsCache['e1']).toBeDefined();
     expect(mockClaimEventsFetch).toHaveBeenCalledTimes(1);
-    // The claimed request is the only one — no second fetch alongside it.
     expect(mockFetchAllCacheableEvents).not.toHaveBeenCalled();
   });
 
   it('retries once when the speculative request fails for a non-network reason', async () => {
-    // What a stale API prefix (404) looks like: the request was simply issued
-    // too early.
     mockClaimEventsFetch.mockReturnValue(
       bootstrap({
         result: Promise.reject(new Error('Request failed with status code 404')),
@@ -158,7 +138,6 @@ describe('GlobalProvider launch events fetch', () => {
 
     expect(mockFetchAllCacheableEvents).toHaveBeenCalledTimes(1);
     expect(result.current.eventsCache['e1']).toBeDefined();
-    // The speculative failure must never reach the user.
     expect(result.current.connectionError).toBe(false);
   });
 
@@ -170,7 +149,6 @@ describe('GlobalProvider launch events fetch', () => {
     const { result } = renderHook(() => useGlobalContext(), { wrapper });
     await flushPromises();
 
-    // Retrying would only fail again, and would double a 30s timeout offline.
     expect(mockFetchAllCacheableEvents).not.toHaveBeenCalled();
     expect(result.current.connectionError).toBe(true);
   });
@@ -205,7 +183,6 @@ describe('GlobalProvider launch events fetch', () => {
     const { result } = renderHook(() => useGlobalContext(), { wrapper });
     await flushPromises();
 
-    // Painted from disk while the network request is still in flight.
     expect(result.current.eventsCache['p1']).toBeDefined();
 
     await act(async () => {
@@ -236,7 +213,6 @@ describe('GlobalProvider launch events fetch', () => {
     const { result } = renderHook(() => useGlobalContext(), { wrapper });
     await flushPromises();
 
-    // A deep link resolves while the disk read is still in flight.
     act(() => {
       result.current.upsertEventInCache(makeEvent('deep-link') as any);
     });
@@ -246,8 +222,6 @@ describe('GlobalProvider launch events fetch', () => {
     });
     await flushPromises();
 
-    // The cache is now a superset of the snapshot, so the 304 must not treat it
-    // as an exact mirror and skip the write — that event would never reach disk.
     expect(mockPersistEvents).toHaveBeenCalledWith(
       expect.arrayContaining([expect.objectContaining({ $id: 'deep-link' })]),
       { etag: 'W/"abc"', coversWindow: true }
@@ -273,7 +247,6 @@ describe('GlobalProvider launch events fetch', () => {
     const { result } = renderHook(() => useGlobalContext(), { wrapper });
     await flushPromises();
 
-    // The retry carries the snapshot's ETag, and its 304 leaves the cache alone.
     expect(mockFetchAllCacheableEvents).toHaveBeenCalledWith('W/"abc"');
     expect(result.current.eventsCache['p1']).toBeDefined();
   });

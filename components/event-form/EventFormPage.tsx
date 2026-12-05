@@ -52,32 +52,25 @@ export interface EventFormPageProps {
   images: EventImages;
   isDark: boolean;
   inSheet: boolean;
-  /** Says what is being edited. A new event needs none: the page is the event. */
   heading?: string;
-  /** What shows under the title: "by" and the organization, or its picker. */
   byline?: ReactNode;
-  /** Above the title: a template's name, a note about the series. */
   intro?: ReactNode;
   closeLabel: string;
   closeTestID?: string;
-  /** Beside the close button, such as a delete. */
   coverActions?: ReactNode;
   when: FormRowSummary | null;
-  /** Point the date row out, when it is all that is left. */
   whenPrompt?: FormRowSummary;
   highlightWhen?: boolean;
   onClose: () => void;
   onOpenWhen: () => void;
   onOpenWhere: () => void;
   onOpenPhotos: () => void;
-  /** What opens each surface, for a screen reader to return to. */
   whenRowRef?: React.Ref<ViewInstance>;
   whereRowRef?: React.Ref<ViewInstance>;
   photosRef?: React.Ref<ViewInstance>;
   scrollViewRef?: EventFormProps['scrollViewRef'];
 }
 
-/** The form laid out like the event it becomes. */
 export function EventFormPage({
   kind,
   form,
@@ -237,7 +230,6 @@ export function EventFormPage({
               title={t('createEvent.title')}
               value={form.title}
               placeholder={t('createEvent.namePlaceholder')}
-              // It wraps like a multiline field, but a title stays one line when pasted.
               handleChangeText={(value) =>
                 setForm((prev) => ({
                   ...prev,

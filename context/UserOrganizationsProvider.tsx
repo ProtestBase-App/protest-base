@@ -15,25 +15,15 @@ import { logger } from '@/utils/logger';
 import { t } from '@/utils/i18n';
 
 interface UserOrganizationsContextType {
-  /** List of organizations the user belongs to */
   userOrganizations: UserOrganization[];
-  /** Dropdown-formatted items for organization pickers */
   dropdownItems: OrganizationDropdownItem[];
-  /** Currently selected organization ID */
   selectedOrganizationId: string | null;
-  /** Set the selected organization ID */
   setSelectedOrganizationId: (id: string | null) => void;
-  /** Whether user has any organizations */
   hasOrganizations: boolean;
-  /** Whether user has exactly one organization (auto-select behavior) */
   hasSingleOrganization: boolean;
-  /** Whether user has multiple organizations (show picker) */
   hasMultipleOrganizations: boolean;
-  /** Loading state for initial fetch */
   loading: boolean;
-  /** Error message if fetch failed */
   error: string | null;
-  /** Refresh organizations from API */
   refreshOrganizations: () => Promise<void>;
 }
 
@@ -51,11 +41,6 @@ export const useUserOrganizations = (): UserOrganizationsContextType => {
   return context;
 };
 
-/**
- * Whether the signed-in user belongs to this organization. False for a guest (the
- * provider empties its list on logout) and, unlike useUserOrganizations, outside the
- * provider, so anything that renders a card can ask without one around it.
- */
 export const useIsOrganizationMember = (organizationId: string | null | undefined): boolean => {
   const context = useContext(UserOrganizationsContext);
   return !!organizationId && !!context?.userOrganizations.some((org) => org.$id === organizationId);
@@ -151,15 +136,12 @@ export const UserOrganizationsProvider: React.FC<UserOrganizationsProviderProps>
         count: result.organizations.length,
       });
 
-      // Refresh event counts inline (not in a separate effect) to avoid a race
-      // where counts refresh with empty orgs before the fetch completes.
       const orgIds = result.organizations.map((org) => org.$id);
       await refreshUserEventCounts(orgIds);
     } catch (err: any) {
       const errorMessage = err.message || t('errors.organizationsLoadFailed');
       setError(errorMessage);
       logger.error('[UserOrganizationsProvider] Failed to fetch organizations:', { error: err });
-      // Set counts to zero on error so the More screen doesn't stay in its loading state.
       await refreshUserEventCounts([]);
     } finally {
       setLoading(false);
