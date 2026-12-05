@@ -469,6 +469,13 @@ jest.mock('@/modules/device-integrity', () => ({
   ),
 }));
 
+jest.mock('@/modules/session-key', () => ({
+  createSessionKeyAsync: jest.fn(() => Promise.resolve()),
+  sessionKeyStateAsync: jest.fn(() => Promise.resolve('absent')),
+  createSessionKeyProofAsync: jest.fn(() => Promise.resolve(null)),
+  deleteSessionKeyAsync: jest.fn(() => Promise.resolve()),
+}));
+
 jest.mock('react-native-passkey', () => ({
   Passkey: {
     get: jest.fn(),

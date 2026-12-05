@@ -1,0 +1,15 @@
+{
+  "name": "session-key",
+  "version": "1.0.0",
+  "description": "A signing key kept on the phone that ties a session's tokens to it",
+  "main": "index.ts",
+  "types": "index.ts",
+  "private": true,
+  "keywords": [
+    "expo",
+    "android",
+    "ios"
+  ],
+  "author": "ProtestBase",
+  "license": "UNLICENSED"
+}

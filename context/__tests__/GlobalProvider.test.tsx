@@ -91,6 +91,7 @@ jest.mock('expo-router', () => ({
 
 import { Alert } from 'react-native';
 import GlobalProvider, { useGlobalContext } from '@/context/GlobalProvider';
+import { deleteSessionKeyAsync } from '@/modules/session-key';
 
 // ============================================
 // Helpers
@@ -434,6 +435,49 @@ describe('GlobalProvider', () => {
       expect(mockSecureStore['refresh_token']).toBeUndefined();
       expect(alertSpy).toHaveBeenCalledWith('Signed Out', expect.any(String), expect.any(Array));
       alertSpy.mockRestore();
+    });
+
+    it('signs out without wiping the device data when the phone lost its session key', async () => {
+      const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+      mockSecureStore['access_token'] = 'valid-token';
+      mockSecureStore['refresh_token'] = 'refresh-token';
+      renderHook(() => useGlobalContext(), { wrapper });
+      await flushPromises();
+
+      await act(async () => {
+        await sessionEndCallback()('key_lost');
+      });
+
+      expect(AsyncStorage.multiRemove).not.toHaveBeenCalled();
+      expect(mockSecureStore['access_token']).toBeUndefined();
+      expect(alertSpy).toHaveBeenCalledWith(
+        'Session Expired',
+        expect.any(String),
+        expect.any(Array)
+      );
+      alertSpy.mockRestore();
+    });
+
+    it('deletes the session key when the session ends for good', async () => {
+      const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+      renderHook(() => useGlobalContext(), { wrapper });
+      await flushPromises();
+      (deleteSessionKeyAsync as jest.Mock).mockClear();
+
+      await act(async () => {
+        await sessionEndCallback()(undefined);
+      });
+
+      expect(deleteSessionKeyAsync).toHaveBeenCalledTimes(1);
+      alertSpy.mockRestore();
+    });
+
+    it('keeps the key of a sign in still in progress when a guest launch resets', async () => {
+      (deleteSessionKeyAsync as jest.Mock).mockClear();
+      renderHook(() => useGlobalContext(), { wrapper });
+      await flushPromises();
+
+      expect(deleteSessionKeyAsync).not.toHaveBeenCalled();
     });
 
     it('still wipes the device data when the session simply ended', async () => {

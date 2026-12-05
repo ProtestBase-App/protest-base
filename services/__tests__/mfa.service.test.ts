@@ -38,6 +38,7 @@ import {
   verifyMfaPasskey,
 } from '@/services/mfa.service';
 import type { User } from '@/types/auth.types';
+import { createSessionKeyAsync } from '@/modules/session-key';
 import type { PasskeyAssertion, PasskeyRegistration } from '@/types/passkey.types';
 import { AuthError } from '@/utils/authError';
 import { logger } from '@/utils/logger';
@@ -91,11 +92,15 @@ describe('mfa.service', () => {
 
       const result = await verifyMfaCode(CHALLENGE_ID, 'recovery', 'ABCDE23456');
 
-      expect(mockPost).toHaveBeenCalledWith('/auth/mfa/verify', {
-        challengeId: CHALLENGE_ID,
-        method: 'recovery',
-        code: 'ABCDE23456',
-      });
+      expect(mockPost).toHaveBeenCalledWith(
+        '/auth/mfa/verify',
+        {
+          challengeId: CHALLENGE_ID,
+          method: 'recovery',
+          code: 'ABCDE23456',
+        },
+        { sessionKeyProof: true }
+      );
       expect(mockStoreSession).toHaveBeenCalledWith(
         expect.objectContaining({ accessToken: 'access', session: { $id: 'session-1' } })
       );
@@ -195,11 +200,15 @@ describe('mfa.service', () => {
 
       const result = await verifyMfaPasskey(CHALLENGE_ID, assertion);
 
-      expect(mockPost).toHaveBeenCalledWith('/auth/mfa/verify', {
-        challengeId: CHALLENGE_ID,
-        method: 'webauthn',
-        response: assertion,
-      });
+      expect(mockPost).toHaveBeenCalledWith(
+        '/auth/mfa/verify',
+        {
+          challengeId: CHALLENGE_ID,
+          method: 'webauthn',
+          response: assertion,
+        },
+        { sessionKeyProof: true }
+      );
       expect(mockStoreSession).toHaveBeenCalledWith(
         expect.objectContaining({ accessToken: 'access', secondFactor: 'webauthn' })
       );
@@ -263,10 +272,14 @@ describe('mfa.service', () => {
       });
 
       await expect(signInWithPasskey(SIGN_IN_ID, assertion)).resolves.toEqual(user);
-      expect(mockPost).toHaveBeenCalledWith('/auth/mfa/passkey-sign-in/verify', {
-        challengeId: SIGN_IN_ID,
-        response: assertion,
-      });
+      expect(mockPost).toHaveBeenCalledWith(
+        '/auth/mfa/passkey-sign-in/verify',
+        {
+          challengeId: SIGN_IN_ID,
+          response: assertion,
+        },
+        { sessionKeyProof: true }
+      );
       expect(mockStoreSession).toHaveBeenCalledWith(
         expect.objectContaining({ accessToken: 'access', secondFactor: 'webauthn' })
       );
@@ -372,10 +385,14 @@ describe('mfa.service', () => {
       mockPost.mockResolvedValueOnce({ data: { success: true, data } });
 
       await expect(confirmPasskeyEnrollment(ENROLLMENT_TOKEN, registration)).resolves.toEqual(data);
-      expect(mockPost).toHaveBeenCalledWith('/auth/mfa/enroll/webauthn/register/verify', {
-        enrollmentToken: ENROLLMENT_TOKEN,
-        response: registration,
-      });
+      expect(mockPost).toHaveBeenCalledWith(
+        '/auth/mfa/enroll/webauthn/register/verify',
+        {
+          enrollmentToken: ENROLLMENT_TOKEN,
+          response: registration,
+        },
+        { sessionKeyProof: true }
+      );
       expect(mockStoreSession).not.toHaveBeenCalled();
     });
   });
@@ -421,11 +438,15 @@ describe('mfa.service', () => {
       await expect(confirmTotpEnrollment(ENROLLMENT_TOKEN, 'method-1', '123456')).resolves.toEqual(
         data
       );
-      expect(mockPost).toHaveBeenCalledWith('/auth/mfa/enroll/totp/confirm', {
-        enrollmentToken: ENROLLMENT_TOKEN,
-        methodId: 'method-1',
-        code: '123456',
-      });
+      expect(mockPost).toHaveBeenCalledWith(
+        '/auth/mfa/enroll/totp/confirm',
+        {
+          enrollmentToken: ENROLLMENT_TOKEN,
+          methodId: 'method-1',
+          code: '123456',
+        },
+        { sessionKeyProof: true }
+      );
       expect(mockStoreSession).not.toHaveBeenCalled();
     });
 
@@ -729,6 +750,45 @@ describe('mfa.service', () => {
 
       expect(JSON.stringify(warn.mock.calls)).not.toContain(ENROLLMENT_TOKEN);
       warn.mockRestore();
+    });
+  });
+
+  describe('session key at sign in', () => {
+    const mockCreateKey = createSessionKeyAsync as jest.Mock;
+    const signInAnswer = {
+      data: {
+        success: true,
+        data: {
+          accessToken: 'access',
+          refreshToken: 'refresh',
+          session: { $id: 'session-1' },
+          user,
+        },
+      },
+    };
+
+    beforeEach(() => {
+      mockCreateKey.mockClear();
+      mockStoreSession.mockResolvedValue(user);
+    });
+
+    it('makes a fresh key before a passkey sign in', async () => {
+      mockPost.mockResolvedValueOnce(signInAnswer);
+
+      await signInWithPasskey(CHALLENGE_ID, {} as PasskeyAssertion);
+
+      expect(mockCreateKey).toHaveBeenCalledTimes(1);
+      expect(mockCreateKey.mock.invocationCallOrder[0]).toBeLessThan(
+        mockPost.mock.invocationCallOrder[0]
+      );
+    });
+
+    it('keeps the key the password step made for the second step', async () => {
+      mockPost.mockResolvedValueOnce(signInAnswer);
+
+      await verifyMfaCode(CHALLENGE_ID, 'totp', '123456');
+
+      expect(mockCreateKey).not.toHaveBeenCalled();
     });
   });
 });

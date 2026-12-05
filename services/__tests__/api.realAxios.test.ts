@@ -15,6 +15,11 @@ import api, {
   type SessionEndReason,
 } from '@/services/api';
 import { SECURE_STORE_KEYS } from '@/constants/StorageConfig';
+import {
+  createSessionKeyAsync,
+  createSessionKeyProofAsync,
+  deleteSessionKeyAsync,
+} from '@/modules/session-key';
 
 jest.mock('expo-secure-store', () => {
   const store = new Map<string, string>();
@@ -217,5 +222,116 @@ describe('services/api.ts with real axios', () => {
     await expect(api.get('/organizer/events')).resolves.toMatchObject({ status: 200 });
     expect(sent).toEqual(['Bearer access-1', 'Bearer access-2']);
     expect(refresh).not.toHaveBeenCalled();
+  });
+
+  describe('session key proofs', () => {
+    const mockProof = createSessionKeyProofAsync as jest.Mock;
+
+    afterEach(() => {
+      mockProof.mockReset();
+      mockProof.mockResolvedValue(null);
+    });
+
+    it('sends a new proof on the retry after a refused one, with the same token', async () => {
+      await seedSession('access-1', 'refresh-1');
+      let signed = 0;
+      mockProof.mockImplementation(async () => `proof-${++signed}`);
+      const sent: { authorization: string; proof: string }[] = [];
+      api.defaults.adapter = (config) => {
+        sent.push({
+          authorization: sentAuthorization(config),
+          proof: String(config.headers.get('DPoP')),
+        });
+        return sent.length === 1
+          ? reply(config, 401, { success: false, code: 'DPOP_PROOF_STALE' })
+          : reply(config, 200, { success: true });
+      };
+
+      await expect(api.get('/organizations/my')).resolves.toMatchObject({
+        data: { success: true },
+      });
+
+      expect(sent).toEqual([
+        { authorization: 'Bearer access-1', proof: 'proof-1' },
+        { authorization: 'Bearer access-1', proof: 'proof-2' },
+      ]);
+    });
+
+    it('sends a new proof on every refresh attempt and on the replayed request', async () => {
+      await seedSession('access-1', 'refresh-1');
+      let signed = 0;
+      mockProof.mockImplementation(async () => `proof-${++signed}`);
+      const refreshProofs: string[] = [];
+      axios.defaults.adapter = (config) => {
+        refreshProofs.push(String(config.headers.get('DPoP')));
+        return refreshProofs.length === 1
+          ? reply(config, 401, { success: false, code: 'DPOP_PROOF_REPLAYED' })
+          : reply(config, 200, {
+              success: true,
+              data: { accessToken: 'access-2', refreshToken: 'refresh-2' },
+            });
+      };
+      const requestProofs: string[] = [];
+      api.defaults.adapter = (config) => {
+        requestProofs.push(String(config.headers.get('DPoP')));
+        return requestProofs.length === 1
+          ? reply(config, 401, { success: false, code: 'TOKEN_EXPIRED' })
+          : reply(config, 200, { success: true });
+      };
+
+      await expect(api.get('/organizations/my')).resolves.toMatchObject({
+        data: { success: true },
+      });
+
+      expect(refreshProofs).toHaveLength(2);
+      expect(new Set([...refreshProofs, ...requestProofs]).size).toBe(4);
+      expect(secureStore.__store.get(SECURE_STORE_KEYS.REFRESH_TOKEN)).toBe('refresh-2');
+    });
+
+    it('stops after one retry when a signed in request keeps getting a stale proof', async () => {
+      await seedSession('access-1', 'refresh-1');
+      let signed = 0;
+      mockProof.mockImplementation(async () => `proof-${++signed}`);
+      const onSessionEnd = jest.fn();
+      setTokenExpirationCallback(onSessionEnd);
+      const sent: string[] = [];
+      api.defaults.adapter = (config) => {
+        sent.push(String(config.headers.get('DPoP')));
+        return reply(config, 401, { success: false, code: 'DPOP_PROOF_STALE' });
+      };
+
+      await expect(api.get('/organizations/my')).rejects.toMatchObject({
+        response: { status: 401, data: { code: 'DPOP_PROOF_STALE' } },
+      });
+
+      expect(sent).toEqual(['proof-1', 'proof-2']);
+      expect(onSessionEnd).not.toHaveBeenCalled();
+      expect(secureStore.__store.get(SECURE_STORE_KEYS.ACCESS_TOKEN)).toBe('access-1');
+    });
+
+    it('gives a refused sign in a new key, then sends it without a proof, then stops', async () => {
+      let signed = 0;
+      mockProof.mockImplementation(async () => `proof-${++signed}`);
+      (createSessionKeyAsync as jest.Mock).mockClear();
+      (deleteSessionKeyAsync as jest.Mock).mockClear();
+      const onSessionEnd = jest.fn();
+      setTokenExpirationCallback(onSessionEnd);
+      const sent: (string | null)[] = [];
+      api.defaults.adapter = (config) => {
+        const proof = config.headers.get('DPoP');
+        sent.push(proof ? String(proof) : null);
+        return reply(config, 401, { success: false, code: 'DPOP_PROOF_INVALID' });
+      };
+
+      await expect(
+        api.post('/auth/login', { email: 'a@b.c', password: 'x' }, { sessionKeyProof: true })
+      ).rejects.toMatchObject({ response: { status: 401, data: { code: 'DPOP_PROOF_INVALID' } } });
+
+      expect(sent).toEqual(['proof-1', 'proof-2', null]);
+      expect(createSessionKeyAsync).toHaveBeenCalledTimes(1);
+      expect(deleteSessionKeyAsync).toHaveBeenCalledTimes(1);
+      expect(mockProof).toHaveBeenCalledTimes(2);
+      expect(onSessionEnd).not.toHaveBeenCalled();
+    });
   });
 });

@@ -106,6 +106,13 @@ jest.mock('axios', () => {
 import * as SecureStore from 'expo-secure-store';
 import axios from 'axios';
 import { FORCE_LOGOUT_CODES, markSessionActive, setTokenExpirationCallback } from '@/services/api';
+import {
+  createSessionKeyAsync,
+  createSessionKeyProofAsync,
+  deleteSessionKeyAsync,
+  sessionKeyStateAsync,
+} from '@/modules/session-key';
+import { resetSessionKeyClock } from '@/services/sessionKey';
 
 const mockSecureStore = SecureStore as jest.Mocked<typeof SecureStore>;
 const mockAxios = axios as jest.Mocked<typeof axios>;
@@ -1083,6 +1090,374 @@ describe('services/api.ts', () => {
       };
 
       await expect(getStore().responseRejected(error)).rejects.toEqual(error);
+    });
+  });
+
+  describe('Session key proofs', () => {
+    const mockProof = createSessionKeyProofAsync as jest.Mock;
+    const mockCreateKey = createSessionKeyAsync as jest.Mock;
+    const mockDeleteKey = deleteSessionKeyAsync as jest.Mock;
+    const mockKeyState = sessionKeyStateAsync as jest.Mock;
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
+    const tokenWithClaims = (claims: Record<string, unknown>) =>
+      `header.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.signature`;
+
+    const keyError = (code: string, config: Record<string, unknown>, headers = {}) => ({
+      config,
+      response: { status: 401, data: { code }, headers },
+      message: 'Unauthorized',
+    });
+    const signedInConfig = (extra: Record<string, unknown> = {}) => ({
+      headers: { Authorization: 'Bearer access-token' },
+      method: 'get',
+      url: '/organizations/my',
+      ...extra,
+    });
+    const signInConfig = (extra: Record<string, unknown> = {}) => ({
+      headers: {},
+      method: 'post',
+      url: '/auth/login',
+      sessionKeyProof: true,
+      ...extra,
+    });
+
+    afterEach(() => {
+      mockProof.mockReset();
+      mockProof.mockResolvedValue(null);
+      mockCreateKey.mockClear();
+      mockDeleteKey.mockClear();
+      mockKeyState.mockReset();
+      mockKeyState.mockResolvedValue('absent');
+      resetSessionKeyClock();
+      setTokenExpirationCallback(() => {});
+    });
+
+    describe('request interceptor', () => {
+      it('signs a proof for a signed in request with its method, URL and token', async () => {
+        mockSecureStore.getItemAsync.mockResolvedValueOnce('access-token');
+        mockProof.mockResolvedValueOnce('proof-1');
+
+        const result = await getStore().requestFulfilled({
+          headers: {},
+          method: 'get',
+          url: '/events?limit=5',
+        });
+
+        expect(mockProof).toHaveBeenCalledWith({
+          htm: 'GET',
+          htu: 'https://api.example.com/events',
+          iat: expect.any(Number),
+          accessToken: 'access-token',
+        });
+        expect(result.headers.DPoP).toBe('proof-1');
+      });
+
+      it('sends no proof for a guest request', async () => {
+        const result = await getStore().requestFulfilled({
+          headers: {},
+          method: 'get',
+          url: '/events',
+        });
+
+        expect(mockProof).not.toHaveBeenCalled();
+        expect(result.headers.DPoP).toBeUndefined();
+      });
+
+      it('signs a proof without a token for a call that issues tokens', async () => {
+        mockProof.mockResolvedValueOnce('proof-1');
+
+        const result = await getStore().requestFulfilled(signInConfig());
+
+        expect(mockProof).toHaveBeenCalledWith(
+          expect.objectContaining({
+            htm: 'POST',
+            htu: 'https://api.example.com/auth/login',
+            accessToken: null,
+          })
+        );
+        expect(result.headers.DPoP).toBe('proof-1');
+      });
+
+      it('sends neither the token nor a proof to /app/config', async () => {
+        mockSecureStore.getItemAsync.mockResolvedValue('access-token');
+
+        const result = await getStore().requestFulfilled({
+          headers: {},
+          method: 'get',
+          url: '/app/config',
+        });
+
+        expect(result.headers.Authorization).toBeUndefined();
+        expect(result.headers.DPoP).toBeUndefined();
+        expect(mockProof).not.toHaveBeenCalled();
+      });
+
+      it('drops a proof left from an earlier attempt when no new one can be made', async () => {
+        mockSecureStore.getItemAsync.mockResolvedValueOnce('access-token');
+
+        const result = await getStore().requestFulfilled({
+          headers: { DPoP: 'used-proof' },
+          method: 'get',
+          url: '/organizations/my',
+        });
+
+        expect(result.headers.DPoP).toBeUndefined();
+      });
+
+      it('still sends the request when the phone cannot sign', async () => {
+        mockSecureStore.getItemAsync.mockResolvedValueOnce('access-token');
+        mockProof.mockRejectedValueOnce(new Error('Keystore unavailable'));
+
+        const result = await getStore().requestFulfilled({
+          headers: {},
+          method: 'get',
+          url: '/organizations/my',
+        });
+
+        expect(result.headers.Authorization).toBe('Bearer access-token');
+        expect(result.headers.DPoP).toBeUndefined();
+      });
+
+      it('dates the proof by the server clock once a response carried one', async () => {
+        const serverNow = Date.now() + 10 * 60 * 1000;
+        getStore().responseFulfilled({
+          data: {},
+          headers: { date: new Date(serverNow).toUTCString() },
+        });
+        mockSecureStore.getItemAsync.mockResolvedValueOnce('access-token');
+
+        await getStore().requestFulfilled({ headers: {}, method: 'get', url: '/organizations/my' });
+
+        const { iat } = mockProof.mock.calls[0][0];
+        expect(Math.abs(iat - Math.floor(serverNow / 1000))).toBeLessThanOrEqual(2);
+      });
+    });
+
+    describe('answers to a refused proof', () => {
+      it('never treats a proof error as a forced sign out code', () => {
+        expect(FORCE_LOGOUT_CODES.some((code) => code.startsWith('DPOP_'))).toBe(false);
+      });
+
+      it.each(['DPOP_PROOF_STALE', 'DPOP_PROOF_REPLAYED', 'DPOP_PROOF_INVALID'])(
+        'retries a signed in request once with a fresh proof after %s',
+        async (code) => {
+          const callback = jest.fn();
+          setTokenExpirationCallback(callback);
+          getStore().retryFn.mockResolvedValueOnce({ data: { ok: true } });
+          const config = signedInConfig();
+
+          await expect(getStore().responseRejected(keyError(code, config))).resolves.toEqual({
+            data: { ok: true },
+          });
+
+          expect(getStore().retryFn).toHaveBeenCalledWith(
+            expect.objectContaining({ _sessionKeyRetry: true })
+          );
+          expect(mockCreateKey).not.toHaveBeenCalled();
+          expect(callback).not.toHaveBeenCalled();
+        }
+      );
+
+      it('keeps the session when a clock or replay error comes back twice', async () => {
+        const callback = jest.fn();
+        setTokenExpirationCallback(callback);
+        const error = keyError('DPOP_PROOF_STALE', signedInConfig({ _sessionKeyRetry: true }));
+
+        await expect(getStore().responseRejected(error)).rejects.toBe(error);
+
+        expect(getStore().retryFn).not.toHaveBeenCalled();
+        expect(mockSecureStore.deleteItemAsync).not.toHaveBeenCalled();
+        expect(callback).not.toHaveBeenCalled();
+      });
+
+      it('signs out without wiping data when the key no longer matches', async () => {
+        const callback = jest.fn();
+        setTokenExpirationCallback(callback);
+
+        getStore().responseRejected(keyError('DPOP_KEY_MISMATCH', signedInConfig()));
+        await settle();
+
+        expect(getStore().retryFn).not.toHaveBeenCalled();
+        expect(mockSecureStore.deleteItemAsync).toHaveBeenCalledWith('access_token');
+        expect(mockDeleteKey).toHaveBeenCalled();
+        expect(callback).toHaveBeenCalledWith('key_lost');
+      });
+
+      it.each(['DPOP_PROOF_REQUIRED', 'DPOP_PROOF_INVALID'])(
+        'signs out without wiping data when %s comes back after the retry',
+        async (code) => {
+          const callback = jest.fn();
+          setTokenExpirationCallback(callback);
+
+          getStore().responseRejected(keyError(code, signedInConfig({ _sessionKeyRetry: true })));
+          await settle();
+
+          expect(getStore().retryFn).not.toHaveBeenCalled();
+          expect(callback).toHaveBeenCalledWith('key_lost');
+        }
+      );
+
+      it('gives a sign in a fresh key, then falls back to an unbound sign in', async () => {
+        const callback = jest.fn();
+        setTokenExpirationCallback(callback);
+        getStore().retryFn.mockResolvedValue({ data: { ok: true } });
+        const config: Record<string, unknown> = signInConfig();
+
+        await getStore().responseRejected(keyError('DPOP_PROOF_INVALID', config));
+        expect(mockCreateKey).toHaveBeenCalledTimes(1);
+        expect(config._sessionKeyRetry).toBe(true);
+
+        await getStore().responseRejected(keyError('DPOP_PROOF_INVALID', config));
+        expect(mockDeleteKey).toHaveBeenCalledTimes(1);
+        expect(config.sessionKeyProof).toBe(false);
+        expect(getStore().retryFn).toHaveBeenCalledTimes(2);
+
+        const last = keyError('DPOP_PROOF_INVALID', config);
+        await expect(getStore().responseRejected(last)).rejects.toBe(last);
+        expect(callback).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('refresh', () => {
+      const expiredError = () => ({
+        config: { _retry: false, headers: {}, method: 'get', url: '/protected' },
+        response: { status: 401, data: { code: 'TOKEN_EXPIRED' } },
+        message: 'Unauthorized',
+      });
+      const newTokens = {
+        data: { data: { accessToken: 'new-access-token', refreshToken: 'new-refresh-token' } },
+      };
+      const refusal = (code: string, headers = {}) => ({
+        response: { status: 401, data: { code }, headers },
+      });
+      const useRefreshToken = (token: string) =>
+        mockSecureStore.getItemAsync.mockImplementation(async (key: string) =>
+          key === 'refresh_token' ? token : null
+        );
+
+      beforeEach(() => {
+        useRefreshToken('old-refresh-token');
+      });
+
+      it('signs a new proof for every refresh attempt', async () => {
+        jest.useFakeTimers();
+        mockProof.mockResolvedValueOnce('proof-1').mockResolvedValueOnce('proof-2');
+        (mockAxios.post as jest.Mock)
+          .mockRejectedValueOnce(new Error('Network Error'))
+          .mockResolvedValueOnce(newTokens);
+        getStore().retryFn.mockResolvedValueOnce({ data: { ok: true } });
+
+        const result = getStore().responseRejected(expiredError());
+        await jest.advanceTimersByTimeAsync(1000);
+        await expect(result).resolves.toEqual({ data: { ok: true } });
+
+        const calls = (mockAxios.post as jest.Mock).mock.calls;
+        expect(calls[0][2].headers.DPoP).toBe('proof-1');
+        expect(calls[1][2].headers.DPoP).toBe('proof-2');
+        expect(mockProof).toHaveBeenCalledWith(
+          expect.objectContaining({
+            htm: 'POST',
+            htu: 'https://api.example.com/auth/token/refresh',
+            accessToken: null,
+          })
+        );
+      });
+
+      it('retries a refused proof at once, dated by the refusal', async () => {
+        const serverNow = Date.now() + 10 * 60 * 1000;
+        (mockAxios.post as jest.Mock)
+          .mockRejectedValueOnce(
+            refusal('DPOP_PROOF_STALE', { date: new Date(serverNow).toUTCString() })
+          )
+          .mockResolvedValueOnce(newTokens);
+        getStore().retryFn.mockResolvedValueOnce({ data: { ok: true } });
+
+        await expect(getStore().responseRejected(expiredError())).resolves.toEqual({
+          data: { ok: true },
+        });
+
+        expect(mockAxios.post).toHaveBeenCalledTimes(2);
+        const { iat } = mockProof.mock.calls[1][0];
+        expect(Math.abs(iat - Math.floor(serverNow / 1000))).toBeLessThanOrEqual(2);
+      });
+
+      it('keeps the session when a clock or replay refusal comes back twice', async () => {
+        const callback = jest.fn();
+        setTokenExpirationCallback(callback);
+        (mockAxios.post as jest.Mock).mockRejectedValue(refusal('DPOP_PROOF_REPLAYED'));
+
+        await expect(getStore().responseRejected(expiredError())).rejects.toMatchObject({
+          response: { data: { code: 'DPOP_PROOF_REPLAYED' } },
+        });
+
+        expect(mockAxios.post).toHaveBeenCalledTimes(2);
+        expect(mockSecureStore.deleteItemAsync).not.toHaveBeenCalled();
+        expect(callback).not.toHaveBeenCalled();
+      });
+
+      it('signs out without wiping data on a key mismatch, without retrying', async () => {
+        const callback = jest.fn();
+        setTokenExpirationCallback(callback);
+        (mockAxios.post as jest.Mock).mockRejectedValue(refusal('DPOP_KEY_MISMATCH'));
+
+        getStore().responseRejected(expiredError());
+        await settle();
+
+        expect(mockAxios.post).toHaveBeenCalledTimes(1);
+        expect(callback).toHaveBeenCalledWith('key_lost');
+      });
+
+      it('signs out without wiping data when the proof is still refused after a retry', async () => {
+        const callback = jest.fn();
+        setTokenExpirationCallback(callback);
+        (mockAxios.post as jest.Mock).mockRejectedValue(refusal('DPOP_PROOF_INVALID'));
+
+        getStore().responseRejected(expiredError());
+        await settle();
+
+        expect(mockAxios.post).toHaveBeenCalledTimes(2);
+        expect(callback).toHaveBeenCalledWith('key_lost');
+      });
+
+      it('makes a key for an unbound session that has none, so the refresh binds it', async () => {
+        (mockAxios.post as jest.Mock).mockResolvedValueOnce(newTokens);
+        getStore().retryFn.mockResolvedValueOnce({ data: { ok: true } });
+
+        await getStore().responseRejected(expiredError());
+
+        expect(mockCreateKey).toHaveBeenCalledTimes(1);
+      });
+
+      it('never replaces the key of a bound session', async () => {
+        useRefreshToken(tokenWithClaims({ sessionId: 's', cnf: { jkt: 'thumbprint' } }));
+        (mockAxios.post as jest.Mock).mockResolvedValueOnce(newTokens);
+        getStore().retryFn.mockResolvedValueOnce({ data: { ok: true } });
+
+        await getStore().responseRejected(expiredError());
+
+        expect(mockKeyState).not.toHaveBeenCalled();
+        expect(mockCreateKey).not.toHaveBeenCalled();
+      });
+
+      it('keeps the key an unbound session already has', async () => {
+        mockKeyState.mockResolvedValue('present');
+        (mockAxios.post as jest.Mock).mockResolvedValueOnce(newTokens);
+        getStore().retryFn.mockResolvedValueOnce({ data: { ok: true } });
+
+        await getStore().responseRejected(expiredError());
+
+        expect(mockCreateKey).not.toHaveBeenCalled();
+      });
+
+      it('makes no key when the key state cannot be read', async () => {
+        mockKeyState.mockRejectedValue(new Error('Interaction not allowed'));
+        (mockAxios.post as jest.Mock).mockResolvedValueOnce(newTokens);
+        getStore().retryFn.mockResolvedValueOnce({ data: { ok: true } });
+
+        await getStore().responseRejected(expiredError());
+
+        expect(mockCreateKey).not.toHaveBeenCalled();
+      });
     });
   });
 });

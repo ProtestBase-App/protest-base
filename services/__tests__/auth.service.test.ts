@@ -35,6 +35,7 @@ import {
   storeSession,
 } from '@/services/auth.service';
 import type { User } from '@/types/auth.types';
+import { createSessionKeyAsync, deleteSessionKeyAsync } from '@/modules/session-key';
 
 const mockApi = api as jest.Mocked<typeof api>;
 const mockSecureStore = SecureStore as jest.Mocked<typeof SecureStore>;
@@ -73,10 +74,14 @@ describe('auth.service', () => {
       const result = await login('user@example.com', 'password123');
 
       expect(result).toEqual(mockUser);
-      expect(mockApi.post).toHaveBeenCalledWith('/auth/login', {
-        email: 'user@example.com',
-        password: 'password123',
-      });
+      expect(mockApi.post).toHaveBeenCalledWith(
+        '/auth/login',
+        {
+          email: 'user@example.com',
+          password: 'password123',
+        },
+        { sessionKeyProof: true }
+      );
       expect(mockSecureStore.setItemAsync).toHaveBeenCalledWith(
         'access_token',
         'access-tok',
@@ -641,6 +646,54 @@ describe('auth.service', () => {
       await expect(storeSession(undefined)).rejects.toThrow('Invalid login response from server');
       expect(mockSecureStore.setItemAsync).not.toHaveBeenCalled();
       expect(markSessionActive).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('session key', () => {
+    const mockCreateKey = createSessionKeyAsync as jest.Mock;
+    const mockDeleteKey = deleteSessionKeyAsync as jest.Mock;
+    const signedIn = {
+      data: {
+        success: true,
+        data: {
+          accessToken: 'access-tok',
+          refreshToken: 'refresh-tok',
+          session: { $id: 'sess-1' },
+          user: mockUser,
+        },
+      },
+    };
+
+    it('makes a fresh key before the password goes out', async () => {
+      mockApi.post.mockResolvedValueOnce(signedIn);
+
+      await login('user@example.com', 'password123');
+
+      expect(mockCreateKey).toHaveBeenCalledTimes(1);
+      expect(mockCreateKey.mock.invocationCallOrder[0]).toBeLessThan(
+        mockApi.post.mock.invocationCallOrder[0]
+      );
+    });
+
+    it('still signs in, unbound, when no key can be made', async () => {
+      mockCreateKey.mockRejectedValueOnce(new Error('Keystore unavailable'));
+      mockApi.post.mockResolvedValueOnce(signedIn);
+
+      await expect(login('user@example.com', 'password123')).resolves.toEqual(mockUser);
+    });
+
+    it.each([
+      ['logout', () => logout()],
+      ['logoutAll', () => logoutAll()],
+      ['deleteAccount', () => deleteAccount('password123')],
+    ])('deletes the key with the tokens on %s', async (_name, action) => {
+      mockApi.post.mockResolvedValue({ data: { success: true } });
+      mockApi.delete.mockResolvedValue({ data: { success: true } });
+
+      await action();
+
+      expect(mockSecureStore.deleteItemAsync).toHaveBeenCalledWith('refresh_token');
+      expect(mockDeleteKey).toHaveBeenCalledTimes(1);
     });
   });
 });

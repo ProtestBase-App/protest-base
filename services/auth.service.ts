@@ -11,6 +11,7 @@ import { SECURE_STORE_KEYS } from '@/constants/StorageConfig';
 import { isNetworkError } from '@/utils/networkError';
 import { SECURE_STORE_OPTIONS } from '@/utils/secureStoreOptions';
 import { toAuthError } from '@/utils/authError';
+import { deleteSessionKey, startSessionKey } from '@/services/sessionKey';
 
 /** The parts of a sign-in answer (login, second step, enrolment) that make a session. */
 interface SessionPayload {
@@ -46,12 +47,21 @@ export const storeSession = async (data: SessionPayload | undefined): Promise<Us
   return data.user;
 };
 
+export const clearStoredSession = async (): Promise<void> => {
+  await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.ACCESS_TOKEN);
+  await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.REFRESH_TOKEN);
+  await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.SESSION_ID);
+  await deleteSessionKey();
+};
+
 export const login = async (email: string, password: string): Promise<User> => {
   try {
-    const response = await api.post<LoginResponse>('/auth/login', {
-      email,
-      password,
-    });
+    await startSessionKey();
+    const response = await api.post<LoginResponse>(
+      '/auth/login',
+      { email, password },
+      { sessionKeyProof: true }
+    );
 
     return await storeSession(response.data?.data);
   } catch (error: any) {
@@ -114,9 +124,7 @@ export const logout = async (): Promise<void> => {
   } catch (error) {
     // Always clear local tokens, even if the server call fails.
   } finally {
-    await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.ACCESS_TOKEN);
-    await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.REFRESH_TOKEN);
-    await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.SESSION_ID);
+    await clearStoredSession();
   }
 };
 
@@ -127,9 +135,7 @@ export const logoutAll = async (): Promise<void> => {
   } catch (error) {
     // Always clear local tokens, even if the server call fails.
   } finally {
-    await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.ACCESS_TOKEN);
-    await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.REFRESH_TOKEN);
-    await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.SESSION_ID);
+    await clearStoredSession();
   }
 };
 
@@ -167,9 +173,7 @@ export const deleteAccount = async (password: string, reauthToken?: string): Pro
     await api.delete('/auth/account', {
       data: reauthToken ? { password, reauthToken } : { password },
     });
-    await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.ACCESS_TOKEN);
-    await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.REFRESH_TOKEN);
-    await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.SESSION_ID);
+    await clearStoredSession();
   } catch (error: any) {
     // Forward interceptor-shaped rate-limit / lockout errors intact (see login()).
     // The interceptor rewrites these globally with no `.response`, so without this

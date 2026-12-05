@@ -2,6 +2,7 @@ import * as SecureStore from 'expo-secure-store';
 import { SECURE_STORE_KEYS } from '@/constants/StorageConfig';
 import api from '@/services/api';
 import { storeSession } from '@/services/auth.service';
+import { startSessionKey } from '@/services/sessionKey';
 import type {
   AddFactorProof,
   EnrollPasskeyOptionsResponse,
@@ -84,11 +85,11 @@ export async function verifyMfaCode(
   code: string
 ): Promise<MfaSignInResult> {
   try {
-    const response = await api.post<MfaSignInResponse>('/auth/mfa/verify', {
-      challengeId,
-      method,
-      code,
-    });
+    const response = await api.post<MfaSignInResponse>(
+      '/auth/mfa/verify',
+      { challengeId, method, code },
+      { sessionKeyProof: true }
+    );
     const data = response.data?.data;
     const user = await storeSession(data);
     return signInResult(user, data);
@@ -117,11 +118,11 @@ export async function verifyMfaPasskey(
   response: PasskeyAssertion
 ): Promise<MfaSignInResult> {
   try {
-    const answer = await api.post<MfaSignInResponse>('/auth/mfa/verify', {
-      challengeId,
-      method: 'webauthn',
-      response,
-    });
+    const answer = await api.post<MfaSignInResponse>(
+      '/auth/mfa/verify',
+      { challengeId, method: 'webauthn', response },
+      { sessionKeyProof: true }
+    );
     const data = answer.data?.data;
     const user = await storeSession(data);
     return signInResult(user, data);
@@ -154,10 +155,12 @@ export async function signInWithPasskey(
   response: PasskeyAssertion
 ): Promise<User> {
   try {
-    const answer = await api.post<MfaSignInResponse>('/auth/mfa/passkey-sign-in/verify', {
-      challengeId,
-      response,
-    });
+    await startSessionKey();
+    const answer = await api.post<MfaSignInResponse>(
+      '/auth/mfa/passkey-sign-in/verify',
+      { challengeId, response },
+      { sessionKeyProof: true }
+    );
     return await storeSession(answer.data?.data);
   } catch (error) {
     throw toMfaError(error, 'Signing in with a passkey failed');
@@ -190,11 +193,11 @@ export async function confirmTotpEnrollment(
   code: string
 ): Promise<MfaSignInData> {
   try {
-    const response = await api.post<MfaSignInResponse>('/auth/mfa/enroll/totp/confirm', {
-      enrollmentToken,
-      methodId,
-      code,
-    });
+    const response = await api.post<MfaSignInResponse>(
+      '/auth/mfa/enroll/totp/confirm',
+      { enrollmentToken, methodId, code },
+      { sessionKeyProof: true }
+    );
     const data = response.data?.data;
     if (!isSignInData(data)) {
       throw new Error('Invalid login response from server');
@@ -470,10 +473,11 @@ export async function confirmPasskeyEnrollment(
   response: PasskeyRegistration
 ): Promise<MfaSignInData> {
   try {
-    const answer = await api.post<MfaSignInResponse>('/auth/mfa/enroll/webauthn/register/verify', {
-      enrollmentToken,
-      response,
-    });
+    const answer = await api.post<MfaSignInResponse>(
+      '/auth/mfa/enroll/webauthn/register/verify',
+      { enrollmentToken, response },
+      { sessionKeyProof: true }
+    );
     const data = answer.data?.data;
     if (!isSignInData(data)) {
       throw new Error('Invalid login response from server');

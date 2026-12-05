@@ -20,6 +20,7 @@ import {
 } from '@/services/eventsBootstrap';
 import * as SecureStore from 'expo-secure-store';
 import { setTokenExpirationCallback, type SessionEndReason } from '@/services/api';
+import { deleteSessionKey } from '@/services/sessionKey';
 import { Routes } from '@/constants/Routes';
 import { Alert } from 'react-native';
 import { router } from 'expo-router';
@@ -207,6 +208,7 @@ const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
       logger.error('Failed to clear user data from storage:', { error });
     }
     setLocalDataGeneration((generation) => generation + 1);
+    await deleteSessionKey();
     await resetAuthState();
   }, [resetAuthState]);
 
@@ -418,9 +420,10 @@ const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
     void validateUserSession();
 
     const handleTokenExpiration = async (reason?: SessionEndReason): Promise<void> => {
-      if (reason === 'unreachable') {
-        // The network failed, not the account: sign out, but keep what the user made on the
-        // phone (drafts, saved events, reminders). claimLocalData guards the next sign-in.
+      if (reason === 'unreachable' || reason === 'key_lost') {
+        // The network failed or the phone lost its session key, not the account: sign out, but
+        // keep what the user made on the phone (drafts, saved events, reminders). claimLocalData
+        // guards the next sign-in.
         await resetAuthState();
       } else {
         await clearAuthState();
