@@ -1,15 +1,5 @@
-/**
- * VersionCheckProvider Tests
- *
- * Tests version check on mount, dismiss prompt, openStore,
- * retryCheck, and error handling (fail-open behavior).
- */
 import React from 'react';
 import { renderHook, act, waitFor } from '@testing-library/react-native';
-
-// ============================================
-// Mocks BEFORE imports
-// ============================================
 
 const mockCheckAppVersion = jest.fn();
 const mockOpenUpdateUrl = jest.fn();
@@ -19,7 +9,6 @@ jest.mock('@/services/version.service', () => ({
   openUpdateUrl: (...args: any[]) => mockOpenUpdateUrl(...args),
 }));
 
-// Expo modules needed by version.service (imported transitively)
 jest.mock('expo-application', () => ({
   nativeApplicationVersion: '1.0.0',
   nativeBuildVersion: '1',
@@ -30,10 +19,6 @@ jest.mock('expo-constants', () => ({
   expoConfig: { version: '1.0.0', extra: {} },
 }));
 
-// ============================================
-// Import after mocks
-// ============================================
-
 import {
   VersionCheckProvider,
   useRecurringEventsEnabled,
@@ -42,10 +27,6 @@ import {
   useVersionCheck,
 } from '@/context/VersionCheckProvider';
 import type { VersionCheckResult } from '@/types/appConfig.types';
-
-// ============================================
-// Helpers
-// ============================================
 
 function wrapper({ children }: { children: React.ReactNode }) {
   return <VersionCheckProvider>{children}</VersionCheckProvider>;
@@ -68,14 +49,11 @@ function makeResult(overrides: Partial<VersionCheckResult> = {}): VersionCheckRe
       mfa: false,
       passkeys: false,
       passkeysStandalone: false,
+      deviceChecksOff: false,
     },
     ...overrides,
   };
 }
-
-// ============================================
-// Tests
-// ============================================
 
 describe('VersionCheckProvider', () => {
   afterEach(() => jest.clearAllMocks());
@@ -174,7 +152,6 @@ describe('VersionCheckProvider', () => {
     });
 
     expect(result.current.showDismissibleUpdatePrompt).toBe(false);
-    // Other fields remain unchanged
     expect(result.current.canProceed).toBe(true);
   });
 
@@ -224,19 +201,44 @@ describe('VersionCheckProvider', () => {
     const { result } = renderHook(() => useVersionCheck(), { wrapper });
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
-    // Start retry — don't await yet
     act(() => {
       result.current.retryCheck();
     });
 
     expect(result.current.isLoading).toBe(true);
 
-    // Resolve the pending check
     await act(async () => {
       resolveCheck!(makeResult());
     });
 
     expect(result.current.isLoading).toBe(false);
+  });
+
+  it('refreshes the config without showing the loader', async () => {
+    let resolveRefresh: (v: VersionCheckResult) => void;
+    mockCheckAppVersion.mockResolvedValueOnce(makeResult()).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveRefresh = resolve;
+        })
+    );
+
+    const { result } = renderHook(() => useVersionCheck(), { wrapper });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    act(() => {
+      void result.current.refreshConfig();
+    });
+    expect(result.current.isLoading).toBe(false);
+
+    await act(async () => {
+      resolveRefresh!(
+        makeResult({ features: { ...makeResult().features, deviceChecksOff: true } })
+      );
+    });
+
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.features.deviceChecksOff).toBe(true);
   });
 
   it('should call checkAppVersion exactly once on mount', async () => {
@@ -272,7 +274,6 @@ describe('VersionCheckProvider', () => {
     expect(result.current.maintenanceMessage).toBe('Down for maintenance');
     expect(result.current.updateMessage).toBeNull();
     expect(result.current.updateUrl).toBe('https://example.com');
-    // Actions are functions
     expect(typeof result.current.dismissUpdatePrompt).toBe('function');
     expect(typeof result.current.openStore).toBe('function');
     expect(typeof result.current.retryCheck).toBe('function');
@@ -297,6 +298,7 @@ describe('VersionCheckProvider', () => {
             mfa: false,
             passkeys: false,
             passkeysStandalone: false,
+            deviceChecksOff: false,
           },
         })
       );
@@ -316,6 +318,7 @@ describe('VersionCheckProvider', () => {
             mfa: false,
             passkeys: false,
             passkeysStandalone: false,
+            deviceChecksOff: false,
           },
         })
       );
@@ -335,6 +338,7 @@ describe('VersionCheckProvider', () => {
             mfa: false,
             passkeys: false,
             passkeysStandalone: false,
+            deviceChecksOff: false,
           },
         })
       );
@@ -360,6 +364,7 @@ describe('VersionCheckProvider', () => {
             mfa: false,
             passkeys: false,
             passkeysStandalone: false,
+            deviceChecksOff: false,
           },
         })
       );
@@ -379,6 +384,7 @@ describe('VersionCheckProvider', () => {
             mfa: false,
             passkeys: false,
             passkeysStandalone: false,
+            deviceChecksOff: false,
           },
         })
       );

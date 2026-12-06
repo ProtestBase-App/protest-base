@@ -22,7 +22,6 @@ import { logout } from '@/services/auth.service';
 import { useAuth } from '@/hooks/useAuth';
 import { Routes, SIGN_IN_RETURN_TO_MORE } from '@/constants/Routes';
 
-/** Presses the destructive button of the logout confirmation alert. */
 function confirmLogoutAlert() {
   const confirmCall = (Alert.alert as jest.Mock).mock.calls.find(
     (call) => call[0] === 'more.logoutConfirmTitle'
@@ -51,7 +50,6 @@ describe('More Screen', () => {
 
       const { getByLabelText } = renderWithProviders(<MoreScreen />);
 
-      // LoadingState renders with accessibilityLabel="Loading content"
       expect(getByLabelText('Loading content')).toBeTruthy();
     });
 
@@ -65,12 +63,11 @@ describe('More Screen', () => {
         providerOverrides: {
           globalContext: {
             isLogged: true,
-            userEventCounts: null, // Not loaded yet
+            userEventCounts: null,
           },
         },
       });
 
-      // LoadingState renders with accessibilityLabel="Loading content"
       expect(getByLabelText('Loading content')).toBeTruthy();
     });
   });
@@ -467,11 +464,6 @@ describe('More Screen', () => {
       return { mockRefreshCounts, mockRefreshTemplates };
     }
 
-    /**
-     * The mocked useFocusEffect runs its callback once at render time, which
-     * the screen treats as the skipped first focus. Re-invoking the captured
-     * callback simulates the user returning to the screen.
-     */
     function simulateRefocus() {
       const focusCallback = (useFocusEffect as jest.Mock).mock.calls.at(-1)?.[0];
       act(() => {

@@ -15,9 +15,7 @@ import { DraftSortKey } from '@/utils/draftStatusUtils';
 import { t } from '@/utils/i18n';
 
 export interface DraftFilters {
-  /** Canonical backend category value, or null for any. */
   category: string | null;
-  /** Draft origin, or null for any. */
   source: EventCreatedVia | null;
   sort: DraftSortKey;
 }
@@ -31,7 +29,6 @@ export const DEFAULT_DRAFT_FILTERS: DraftFilters = {
 export interface DraftFiltersSheetProps {
   visible: boolean;
   onClose: () => void;
-  /** Currently applied filters; seeds the draft state each time it opens. */
   filters: DraftFilters;
   onApply: (filters: DraftFilters) => void;
 }
@@ -47,16 +44,6 @@ const SORTS: { value: DraftSortKey; labelKey: string }[] = [
   { value: 'confidence', labelKey: 'drafts.sortConfidence' },
 ];
 
-/**
- * Drafts filter sheet: category, origin and sort order.
- *
- * Category and source are applied by the backend (`/events/drafts` takes both);
- * sort is applied client-side because the endpoint has a fixed
- * `ORDER BY start_time` and no sort parameter.
- *
- * Edits are staged locally and committed on Apply, matching the calendar and
- * explore sheets — a tap here must not fire a network refetch per chip.
- */
 export default function DraftFiltersSheet({
   visible,
   onClose,
@@ -65,7 +52,6 @@ export default function DraftFiltersSheet({
 }: DraftFiltersSheetProps) {
   const [draft, setDraft] = useState<DraftFilters>(filters);
 
-  // Re-seed on open so a dismissed sheet doesn't reopen holding abandoned edits.
   useEffect(() => {
     if (visible) setDraft(filters);
   }, [visible, filters]);

@@ -25,7 +25,6 @@ import { t } from '@/utils/i18n';
 import { BrandLoader } from '@/components/ui/loaders/BrandLoader';
 
 const mockMemberCount = getOrganizationMemberCount as jest.Mock;
-// What axios rejects with when the request never reaches the server.
 const networkError = () =>
   Object.assign(new Error('Network Error'), { isAxiosError: true, code: 'ERR_NETWORK' });
 
@@ -78,7 +77,6 @@ describe('Delete Account Screen', () => {
         },
       });
 
-      // Its own element, so wrapped lines align under the text, not the glyph.
       const text = getByText('account.deleteWarningItems.loginInfo');
       expect(isHiddenFromAccessibility(text)).toBe(false);
       const glyphs = getAllByText('•', { includeHiddenElements: true });
@@ -248,7 +246,6 @@ describe('Delete Account Screen', () => {
         expect(loader).toBeTruthy();
       });
 
-      // Cleanup
       resolveDelete!();
     });
   });
@@ -278,7 +275,6 @@ describe('Delete Account Screen', () => {
     });
 
     it('accepts the email in another case and with surrounding spaces', async () => {
-      // Sign-in ignores case, so "Test@…" must confirm an account stored as "test@…".
       const mockUser = createMockUser({ email: 'test@example.com' });
       (deleteAccount as jest.Mock).mockResolvedValue(undefined);
 
@@ -542,7 +538,6 @@ describe('Delete Account Screen', () => {
       await waitFor(() => expect(utils.clearAuthState).toHaveBeenCalled());
     });
 
-    // The backend takes a code from any app on the account; a recovery code is the other way.
     it('deletes with a recovery code instead of an app code', async () => {
       (deleteAccount as jest.Mock)
         .mockRejectedValueOnce(reauthRequired())
@@ -614,7 +609,6 @@ describe('Delete Account Screen', () => {
       expect(reauthenticate).not.toHaveBeenCalled();
     });
 
-    // The delete didn't use the proof up, and the same code typed again counts as a wrong one.
     it('retries with the same proof after a network failure, without a new code', async () => {
       (deleteAccount as jest.Mock)
         .mockRejectedValueOnce(reauthRequired())
@@ -670,7 +664,6 @@ describe('Delete Account Screen', () => {
       expect(deleteAccount).toHaveBeenLastCalledWith('mypassword123', 'proof-2');
     });
 
-    // Cancel can't stop a deletion already sent, so it would end in "Account deleted".
     it('keeps Cancel closed while the code is being checked', async () => {
       let answer: (token: string) => void = () => {};
       (deleteAccount as jest.Mock)
@@ -728,7 +721,7 @@ describe('Delete Account Screen', () => {
       });
 
       const touchables = UNSAFE_getAllByType(require('react-native').TouchableOpacity);
-      const closeButton = touchables[0]; // First TouchableOpacity is the close button
+      const closeButton = touchables[0];
 
       fireEvent.press(closeButton);
 
@@ -736,8 +729,6 @@ describe('Delete Account Screen', () => {
     });
   });
 
-  // The backend keeps an organization that has other members, with all its content, and
-  // deletes one whose last member leaves. The list must say which, never more.
   describe('What happens to the organization', () => {
     const organization = (role: string) => ({ $id: 'org-1', Name: 'Astro', role });
 

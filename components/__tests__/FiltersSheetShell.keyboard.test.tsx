@@ -6,14 +6,10 @@ jest.mock('@expo/vector-icons/MaterialIcons', () => {
   return (props: any) => React.createElement('MaterialIcons', props);
 });
 
-// Unlike the shared stateful mock, this one records the modal's props and the
-// imperative calls, so the shell's keyboard config and its dismiss bridge can
-// be asserted directly.
 const mockModalRender = jest.fn();
 const mockPresent = jest.fn();
 const mockDismiss = jest.fn();
 const mockScrollTo = jest.fn();
-// Window top of the sheet's scroll viewport, as the native scroll view reports it.
 const mockViewportTop = 100;
 
 jest.mock('@gorhom/bottom-sheet', () => {
@@ -67,7 +63,6 @@ type FocusedInput = ReturnType<typeof TextInput.State.currentlyFocusedInput>;
 
 const latestModalProps = () => mockModalRender.mock.lastCall?.[0];
 
-// Focuses an input at content offset `y` while the sheet is scrolled to `scrollY`.
 function focusInputAt(y: number, height: number, scrollY = 0) {
   jest.spyOn(TextInput.State, 'currentlyFocusedInput').mockReturnValue({
     measureLayout: (
@@ -96,8 +91,6 @@ describe('FiltersSheetShell keyboard handling', () => {
       </FiltersSheetShell>
     );
 
-    // "adjustResize" would zero the keyboard height: edge-to-edge Android never
-    // resizes the window, so the inputs ended up under the keyboard.
     expect(latestModalProps()).toMatchObject({
       keyboardBehavior: 'interactive',
       keyboardBlurBehavior: 'restore',
@@ -113,8 +106,6 @@ describe('FiltersSheetShell keyboard handling', () => {
       </FiltersSheetShell>
     );
 
-    // gorhom's default (true) makes the sheet one element, hiding every chip
-    // and button in it from VoiceOver.
     expect(latestModalProps().accessible).toBe(false);
     expect(latestModalProps().footerComponent).toBeUndefined();
   });
@@ -149,8 +140,6 @@ describe('FiltersSheetShell keyboard handling', () => {
     });
     expect(onClose).toHaveBeenCalledTimes(1);
 
-    // A second dismiss() on the already-dismissed modal wedges gorhom, and the
-    // next present() never shows the sheet.
     rerender(renderShell(false));
     expect(mockDismiss).not.toHaveBeenCalled();
 
@@ -218,7 +207,6 @@ describe('FiltersSheetShell keyboard handling', () => {
 
       fireEvent.press(getByTestId('reveal-probe'));
 
-      // The footer covers the bottom 80 of the 400-high viewport.
       expect(mockScrollTo).toHaveBeenCalledWith({
         y: 600 + 20 + Spacing.md + DROPDOWN_HEADROOM - (400 - 80),
         animated: true,
@@ -244,8 +232,6 @@ describe('FiltersSheetShell keyboard handling', () => {
     });
 
     it('scrolls back up to an input above the visible area', () => {
-      // Only the on-screen measurement knows the sheet sits at 500: gorhom can
-      // reset the scroll without reporting it in scroll events.
       focusInputAt(200, 20, 500);
       const { getByTestId } = renderSheet(400);
 

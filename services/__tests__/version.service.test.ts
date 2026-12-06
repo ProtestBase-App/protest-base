@@ -1,4 +1,3 @@
-// Mock dependencies before imports
 jest.mock('@/services/api', () => ({
   __esModule: true,
   default: {
@@ -16,7 +15,6 @@ jest.mock('@/services/api', () => ({
 }));
 
 jest.mock('expo-application', () => {
-  // Initialize global store inside factory so it's available when module loads
   (global as any).__versionTestApplication__ = { nativeApplicationVersion: '1.2.0' };
   return (global as any).__versionTestApplication__;
 });
@@ -81,9 +79,6 @@ describe('version.service', () => {
     jest.clearAllMocks();
   });
 
-  // ============================================================
-  // checkAppVersion
-  // ============================================================
   describe('checkAppVersion', () => {
     describe('happy path - user can proceed', () => {
       it('returns canProceed true when version is up to date', async () => {
@@ -99,7 +94,6 @@ describe('version.service', () => {
       });
 
       it('returns showUpdateBadge true when installed < current but >= minimum', async () => {
-        // installed = 1.2.0, minimum = 1.0.0, current = 2.0.0
         mockApi.get.mockResolvedValueOnce(
           makeConfigResponse({
             minimumVersion: { ios: '1.0.0', android: '1.0.0' },
@@ -115,7 +109,6 @@ describe('version.service', () => {
       });
 
       it('returns showUpdateBadge false when installed equals current', async () => {
-        // installed = 1.2.0, current = 1.2.0
         mockApi.get.mockResolvedValueOnce(makeConfigResponse());
 
         const result = await checkAppVersion();
@@ -145,7 +138,6 @@ describe('version.service', () => {
 
     describe('force update', () => {
       it('returns showBlockingUpdateScreen true when installed < minimum and forceUpdate is true', async () => {
-        // installed = 1.2.0, minimum = 2.0.0, forceUpdate = true
         mockApi.get.mockResolvedValueOnce(
           makeConfigResponse({
             minimumVersion: { ios: '2.0.0', android: '2.0.0' },
@@ -164,7 +156,6 @@ describe('version.service', () => {
       });
 
       it('returns showDismissibleUpdatePrompt true when installed < minimum and forceUpdate is false', async () => {
-        // installed = 1.2.0, minimum = 2.0.0, forceUpdate = false
         mockApi.get.mockResolvedValueOnce(
           makeConfigResponse({
             minimumVersion: { ios: '2.0.0', android: '2.0.0' },
@@ -252,18 +243,11 @@ describe('version.service', () => {
 
         expect(result.canProceed).toBe(true);
 
-        // reset
         (Platform as any).OS = 'ios';
       });
     });
   });
 
-  // ============================================================
-  // openUpdateUrl
-  // ============================================================
-  // ============================================================
-  // features: every path fails closed
-  // ============================================================
   describe('features', () => {
     it('turns recurring events on only when the backend says true', async () => {
       mockApi.get.mockResolvedValueOnce(
@@ -277,6 +261,7 @@ describe('version.service', () => {
         mfa: false,
         passkeys: false,
         passkeysStandalone: false,
+        deviceChecksOff: false,
       });
     });
 
@@ -292,6 +277,7 @@ describe('version.service', () => {
         mfa: false,
         passkeys: false,
         passkeysStandalone: false,
+        deviceChecksOff: false,
       });
     });
 
@@ -329,6 +315,46 @@ describe('version.service', () => {
       }
     );
 
+    describe('deviceChecksOff', () => {
+      afterEach(() => {
+        (Platform as any).OS = 'ios';
+      });
+
+      it('reads only the switch of the running platform', async () => {
+        (Platform as any).OS = 'ios';
+        mockApi.get.mockResolvedValueOnce(
+          makeConfigResponse({ features: { deviceChecksOff: { ios: true, android: false } } })
+        );
+        expect((await checkAppVersion()).features.deviceChecksOff).toBe(true);
+
+        (Platform as any).OS = 'android';
+        mockApi.get.mockResolvedValueOnce(
+          makeConfigResponse({ features: { deviceChecksOff: { ios: true, android: false } } })
+        );
+        expect((await checkAppVersion()).features.deviceChecksOff).toBe(false);
+
+        mockApi.get.mockResolvedValueOnce(
+          makeConfigResponse({ features: { deviceChecksOff: { ios: false, android: true } } })
+        );
+        expect((await checkAppVersion()).features.deviceChecksOff).toBe(true);
+      });
+
+      it.each([[true], ['true'], [{ ios: 'true' }], [{ ios: 1 }], [null], [{}]])(
+        'keeps the gate on for %j',
+        async (value) => {
+          mockApi.get.mockResolvedValueOnce(
+            makeConfigResponse({ features: { deviceChecksOff: value } })
+          );
+          expect((await checkAppVersion()).features.deviceChecksOff).toBe(false);
+        }
+      );
+
+      it('keeps the gate on when the config call fails', async () => {
+        mockApi.get.mockRejectedValueOnce(new Error('429'));
+        expect((await checkAppVersion()).features.deviceChecksOff).toBe(false);
+      });
+    });
+
     it('stays off on a backend without features', async () => {
       mockApi.get.mockResolvedValueOnce(makeConfigResponse());
 
@@ -339,6 +365,7 @@ describe('version.service', () => {
         mfa: false,
         passkeys: false,
         passkeysStandalone: false,
+        deviceChecksOff: false,
       });
     });
 
@@ -354,6 +381,7 @@ describe('version.service', () => {
         mfa: false,
         passkeys: false,
         passkeysStandalone: false,
+        deviceChecksOff: false,
       });
     });
 
@@ -369,6 +397,7 @@ describe('version.service', () => {
         mfa: false,
         passkeys: false,
         passkeysStandalone: false,
+        deviceChecksOff: false,
       });
     });
 
@@ -385,6 +414,7 @@ describe('version.service', () => {
         mfa: false,
         passkeys: false,
         passkeysStandalone: false,
+        deviceChecksOff: false,
       });
     });
 
@@ -398,6 +428,7 @@ describe('version.service', () => {
         mfa: false,
         passkeys: false,
         passkeysStandalone: false,
+        deviceChecksOff: false,
       });
     });
 
@@ -416,6 +447,7 @@ describe('version.service', () => {
         mfa: false,
         passkeys: false,
         passkeysStandalone: false,
+        deviceChecksOff: false,
       });
     });
 
@@ -438,6 +470,7 @@ describe('version.service', () => {
         mfa: false,
         passkeys: false,
         passkeysStandalone: false,
+        deviceChecksOff: false,
       });
     });
   });
@@ -458,22 +491,16 @@ describe('version.service', () => {
     it('handles Linking.openURL rejection gracefully', async () => {
       (Linking.openURL as jest.Mock).mockRejectedValueOnce(new Error('Cannot open URL'));
 
-      // Should not throw
       expect(() => openUpdateUrl('https://apps.apple.com/app/id123')).not.toThrow();
     });
   });
 
-  // ============================================================
-  // Additional branch coverage for getInstalledVersion()
-  // ============================================================
   describe('getInstalledVersion() branch coverage', () => {
     afterEach(() => {
-      // Restore default mock values using the global store
       (global as any).__versionTestApplication__.nativeApplicationVersion = '1.2.0';
     });
 
     it('returns FAIL_OPEN_RESULT when installed version is invalid semver (not parseable)', async () => {
-      // Set native version to something that fails semverValid
       (global as any).__versionTestApplication__.nativeApplicationVersion = 'not-a-semver-version';
 
       mockApi.get.mockResolvedValueOnce(makeConfigResponse());
@@ -485,16 +512,12 @@ describe('version.service', () => {
     });
 
     it('uses expoConfig version when nativeApplicationVersion indicates Expo Go (major > 50)', async () => {
-      // Expo Go has a major version > 50 (e.g., 54.x.x)
       (global as any).__versionTestApplication__.nativeApplicationVersion = '54.0.0';
 
       mockApi.get.mockResolvedValueOnce(makeConfigResponse());
 
-      // The service should use the expoConfig version (1.2.0) not the Expo Go version
       const result = await checkAppVersion();
 
-      // With installed = 1.2.0 (from expoConfig), minimum = 1.0.0, current = 1.2.0
-      // User can proceed, no update needed
       expect(result.canProceed).toBe(true);
       expect(result.showBlockingUpdateScreen).toBe(false);
     });
@@ -508,7 +531,6 @@ describe('version.service', () => {
 
       const result = await checkAppVersion();
 
-      // Invalid currentVersion → hasAvailableUpdate = false
       expect(result.showUpdateBadge).toBe(false);
       expect(result.canProceed).toBe(true);
     });

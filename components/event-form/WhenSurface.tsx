@@ -43,7 +43,6 @@ export interface WhenSurfaceProps {
   isDark: boolean;
   isAllDay: boolean;
   inSheet: boolean;
-  /** An update leaves out an empty end, so only a new event can drop one. */
   canClearEnd: boolean;
   onOpenRepeat?: () => void;
   onClose: () => void;
@@ -64,7 +63,6 @@ export function WhenSurface({
   const themeColors = getThemeColors(useColorScheme());
   const today = getTodayDateKeyInBelgium();
   const startDay = form.start_time ? brusselsDateOf(form.start_time) : null;
-  // A day picked before a time: nothing valid to write to the form yet.
   const [pendingDay, setPendingDay] = useState<string | null>(null);
   const [needsTime, setNeedsTime] = useState(false);
   const [multiDay, setMultiDay] = useState(endsOnAnotherDay(form));
@@ -296,7 +294,6 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     justifyContent: 'space-between',
   },
-  // Widths, not flex: Yoga keeps a flex basis it has already computed.
   time: {
     width: '48.5%',
   },

@@ -1,4 +1,3 @@
-// The way back: `createEvent: false` puts this route on the old form, until that form is removed.
 jest.mock('@/constants/EventFormFlags', () => ({
   EVENT_FORM_SHELL: {
     editTemplate: true,

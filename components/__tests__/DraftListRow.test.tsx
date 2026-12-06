@@ -1,13 +1,3 @@
-/**
- * Tests for components/DraftListRow.tsx
- *
- * The row has no visible buttons, so the accessibility actions ARE the publish
- * and delete affordances for screen-reader users — losing them is a silent
- * regression that no snapshot would catch, and the a11y lint rules don't check
- * for them. Same for the swipe-right underlay, which must not exist on a draft
- * that cannot be published.
- */
-
 jest.mock('@/hooks/useColorScheme', () => ({
   useColorScheme: jest.fn().mockReturnValue('light'),
 }));
@@ -34,9 +24,6 @@ jest.mock('@/utils/themeColors', () => ({
   })),
 }));
 
-// Captures what the swipe wrapper is asked to render so the tests can assert on
-// the underlays without a real gesture. ReanimatedSwipeable also cannot render
-// under react-test-renderer.
 let lastSwipeProps: Record<string, unknown> = {};
 jest.mock('react-native-gesture-handler/ReanimatedSwipeable', () => {
   const ReactModule = require('react');
@@ -161,8 +148,6 @@ describe('DraftListRow', () => {
       expect(lastSwipeProps.renderRightActions).toBeInstanceOf(Function);
     });
 
-    // Returning undefined (rather than an empty view) means the gesture simply
-    // has nothing to reveal on a draft that cannot be published.
     it('has NO publish underlay for a draft that is not ready', () => {
       renderRow(MISSING);
       expect(lastSwipeProps.renderLeftActions).toBeUndefined();
@@ -183,7 +168,6 @@ describe('DraftListRow', () => {
       );
 
       expect(queryByText('drafts.sourceAutomation')).toBeTruthy();
-      // A pipeline drop would otherwise light up every row at once.
       expect(queryByText('drafts.badgeNew')).toBeNull();
     });
 

@@ -7,9 +7,6 @@ import { BorderRadius, Spacing, Typography } from '@/constants/DesignTokens';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { getThemeColors } from '@/utils/themeColors';
 
-// Text on the green publish pill — constant by design (dark text on the live
-// green regardless of theme, same exception class as white-on-tint).
-/** Near-black used for text/icons on a `live`-green fill (contrast). */
 export const PUBLISH_PILL_TEXT = '#0E1117';
 
 export type ActionPillVariant = 'primary' | 'ghost' | 'publish' | 'disabled';
@@ -17,23 +14,13 @@ export type ActionPillVariant = 'primary' | 'ghost' | 'publish' | 'disabled';
 export interface ActionPillProps {
   label: string;
   icon?: IconSymbolName;
-  /**
-   * 'primary' = filled accent, 'ghost' = subtle bordered, 'publish' = filled
-   * live-green with dark text, 'disabled' = faint non-actionable.
-   */
   variant?: ActionPillVariant;
-  /** Omit for a purely informational (non-pressable) pill. */
   onPress?: () => void;
   disabled?: boolean;
   testID?: string;
-  /** What pressing it does, when the label alone does not say. */
   accessibilityHint?: string;
 }
 
-/**
- * Compact quick-action pill from the C2 design system (upcoming/drafts card
- * action rows). For full-size CTAs use `PillButton` instead.
- */
 export function ActionPill({
   label,
   icon,
@@ -75,8 +62,6 @@ export function ActionPill({
   );
 
   if (!onPress || variant === 'disabled') {
-    // A disabled action must still announce itself ("Publish, dimmed") to
-    // screen readers; purely informational pills stay plain text.
     const disabledA11y =
       variant === 'disabled'
         ? ({

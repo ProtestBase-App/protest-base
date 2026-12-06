@@ -4,8 +4,6 @@ import en from '@/constants/locales/en';
 import fr from '@/constants/locales/fr';
 import nl from '@/constants/locales/nl';
 
-// The component tests mock t(), so a key that doesn't exist only shows on a device, as the raw
-// key. These are the screens of the sign-in second step, its setup and account deletion.
 const ROOT = path.resolve(__dirname, '../..');
 const SOURCES = [
   'components/auth',
@@ -57,8 +55,6 @@ describe('two-step verification text', () => {
     expect(keysUsed().filter((key) => !hasText(data, key))).toEqual([]);
   });
 
-  // The lock is per account: on a shared account, someone else's wrong codes lock everyone out,
-  // so the text has to name the account rather than suggest this person typed them.
   it.each([
     ['en', en, /this account/i],
     ['fr', fr, /ce compte/i],

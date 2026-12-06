@@ -8,7 +8,6 @@ import {
 } from '@/types/organization.types';
 import { logger } from '@/utils/logger';
 
-// Organization is an alias for UserOrganization, kept for backwards compatibility.
 export type Organization = UserOrganization;
 
 export interface PaginationInfo {
@@ -34,12 +33,6 @@ interface OrganizationsApiResponse {
   };
 }
 
-/**
- * Get organizations from backend API with pagination support
- *
- * @param query - Optional query parameters for pagination and search
- * @returns Object containing organizations, dropdownItems, and pagination info
- */
 export async function getOrganizersBackend(query?: GetOrganizationsQuery): Promise<{
   organizations: Organization[];
   dropdownItems: OrganizationDropdownItem[];
@@ -66,12 +59,6 @@ export async function getOrganizersBackend(query?: GetOrganizationsQuery): Promi
   }
 }
 
-/**
- * Get every organization by walking all pages.
- * Used by dropdowns that need the complete list.
- *
- * @returns Object containing all organizations and dropdownItems
- */
 export async function getAllOrganizers(): Promise<{
   organizations: Organization[];
   dropdownItems: OrganizationDropdownItem[];
@@ -81,7 +68,7 @@ export async function getAllOrganizers(): Promise<{
   let offset = 0;
   const limit = 100;
   let hasMore = true;
-  const MAX_PAGES = 100; // Safeguard against an unbounded loop on a buggy response.
+  const MAX_PAGES = 100;
   let pageCount = 0;
 
   try {
@@ -110,17 +97,6 @@ export async function getAllOrganizers(): Promise<{
   }
 }
 
-/**
- * Thrown when the backend confirms an organization is gone — a 404 carrying the
- * ORGANIZATION_NOT_FOUND code. Lets callers evict dangling references via an
- * instanceof check rather than brittle message parsing.
- *
- * Deliberately stricter than `EventNotFoundError`, which keys on the status
- * alone: a 404 here triggers destructive local cleanup (dropping a follow the
- * user created), and a routing or proxy 404 carries no `code` at all — so
- * matching on the status by itself would discard follows for organizations that
- * still exist. Keep the code check.
- */
 export class OrganizationNotFoundError extends Error {
   code = 'ORGANIZATION_NOT_FOUND' as const;
   constructor(organizationId: string) {
@@ -129,15 +105,6 @@ export class OrganizationNotFoundError extends Error {
   }
 }
 
-/**
- * Get a single organization by ID — returns the full detail payload including
- * bio, website_url, location, is_verified, follower_count, member_count,
- * and event_count (detail-only — not present on list endpoints).
- *
- * @param organizationId - The organization ID to fetch
- * @returns OrganizationDetail
- * @throws OrganizationNotFoundError on a 404 carrying ORGANIZATION_NOT_FOUND
- */
 export async function getOrganizationById(organizationId: string): Promise<OrganizationDetail> {
   try {
     const response = await api.get<{
@@ -152,9 +119,6 @@ export async function getOrganizationById(organizationId: string): Promise<Organ
     logger.debug('[organizer.service] getOrganizationById', { organizationId });
     return response.data.data;
   } catch (error: any) {
-    // The response interceptor rejects rate-limit / lockout errors as a plain
-    // Error carrying `code`/`isRateLimited` but no `.response`. Forward those
-    // intact — the generic extraction below would collapse them.
     if (
       error?.isRateLimited ||
       error?.code === 'RATE_LIMIT_EXCEEDED' ||
@@ -169,11 +133,6 @@ export async function getOrganizationById(organizationId: string): Promise<Organ
   }
 }
 
-/**
- * Get organizations the current user belongs to (GET /organizations/my).
- *
- * @returns Object containing user's organizations and dropdown-formatted items
- */
 export async function getMyOrganizations(): Promise<{
   organizations: UserOrganization[];
   dropdownItems: OrganizationDropdownItem[];
@@ -203,10 +162,6 @@ export async function getMyOrganizations(): Promise<{
   }
 }
 
-/**
- * How many members an organization has (GET /organizations/:id/members, members only).
- * Account deletion keeps an organization that has other members, with all its content.
- */
 export async function getOrganizationMemberCount(organizationId: string): Promise<number> {
   try {
     const response = await api.get<GetOrganizationMembersResponse>(

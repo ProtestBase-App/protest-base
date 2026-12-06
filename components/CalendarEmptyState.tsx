@@ -10,18 +10,12 @@ import { t } from '@/utils/i18n';
 import { getThemeColors } from '@/utils/themeColors';
 
 export interface CalendarEmptyStateProps {
-  /** Whether any calendar filters are active (changes the title copy). */
   filtered: boolean;
-  /** Next day key (YYYY-MM-DD) with events, or null when none upcoming. */
   nextDateKey: string | null;
   onJumpToDate: (dateKey: string) => void;
   userLanguage: string;
 }
 
-/**
- * Format a YYYY-MM-DD day key for the "Next: ..." pill, e.g. "Thu, June 11"
- * (en) / "Jeu. 11 juin" (fr).
- */
 function formatNextDate(dateKey: string, locale: string): string {
   const localeMap: Record<string, string> = {
     en: 'en-US',
@@ -36,7 +30,6 @@ function formatNextDate(dateKey: string, locale: string): string {
     month: 'long',
   });
 
-  // capitalize is needed for French/Dutch (lowercase weekday names).
   return formatted.charAt(0).toUpperCase() + formatted.slice(1);
 }
 

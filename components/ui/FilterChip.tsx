@@ -10,30 +10,19 @@ import { getThemeColors } from '@/utils/themeColors';
 export interface FilterChipProps {
   label: string;
   onPress: () => void;
-  /** Highlighted (selected/applied) state. */
   active?: boolean;
-  /** Compact variant used in summary rows and selected-value chips. */
   small?: boolean;
-  /** Accent color when active. Defaults to the theme tint. */
   activeColor?: string;
-  /** Background when active. Defaults to the tinted category badge background. */
   activeBackground?: string;
-  /** Optional leading element (icon or color dot). */
   leading?: React.ReactNode;
-  /** Show a trailing xmark, signalling the chip removes a filter when tapped. */
   removable?: boolean;
   disabled?: boolean;
   accessibilityLabel?: string;
   testID?: string;
   containerStyle?: StyleProp<ViewStyle>;
-  /** What pressing it does, when the label alone does not say. */
   accessibilityHint?: string;
 }
 
-/**
- * Pill-shaped filter chip used by the calendar tab (filter sheet category
- * chips, active-filter summary row, selected location/organization chips).
- */
 export function FilterChip({
   label,
   onPress,

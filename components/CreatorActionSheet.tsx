@@ -13,13 +13,7 @@ interface CreatorActionSheetProps {
   onClose: () => void;
   onEditDetails: () => void;
   onSaveAsTemplate: () => void;
-  /**
-   * Invoked when the user taps "Cancel event". The parent is responsible for
-   * showing the confirmation + reason prompt and calling the cancelEvent API.
-   * Kept as a thin callback so the action sheet stays presentational.
-   */
   onCancelEvent: () => void;
-  /** When true, disables the "Cancel event" row (already-cancelled events). */
   cancelDisabled?: boolean;
 }
 
@@ -41,7 +35,6 @@ export default function CreatorActionSheet({
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable
-        // No close control here: VoiceOver leaves with the escape gesture.
         accessible={false}
         accessibilityRole="none"
         onAccessibilityEscape={onClose}

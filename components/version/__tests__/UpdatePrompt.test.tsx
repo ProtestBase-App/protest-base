@@ -67,7 +67,6 @@ describe('UpdatePrompt', () => {
 
   it('is not visible when visible is false', () => {
     render(<UpdatePrompt {...defaultProps} visible={false} />);
-    // Modal is hidden — content should not be in the tree
     expect(screen.queryByText('version.updatePrompt.title')).toBeNull();
   });
 

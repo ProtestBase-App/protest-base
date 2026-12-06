@@ -1,18 +1,3 @@
-// utils/__tests__/validation.test.ts
-
-/**
- * Tests for the validation utility functions
- *
- * This test suite verifies:
- * 1. isValidEmail validates emails according to RFC 5322 and RFC 5321 standards
- * 2. Email length constraints (5-254 characters)
- * 3. Domain extension requirements (at least 2 characters)
- * 4. getEmailValidationError returns appropriate error messages
- * 5. Edge cases: null, undefined, empty strings, whitespace, boundary values
- * 6. Type coercion scenarios (non-string inputs)
- * 7. Various valid and invalid email formats
- */
-
 import { isValidEmail, getEmailValidationError } from '../validation';
 
 describe('Validation Rules', () => {
@@ -28,13 +13,11 @@ describe('Validation Rules', () => {
       expect(isValidEmail('@example.com')).toBe(false);
       expect(isValidEmail('user@.com')).toBe(false);
       expect(isValidEmail('')).toBe(false);
-      // isValidEmail expects a string, so null/undefined will fail correctly
-      expect(isValidEmail(null as any)).toBe(false); // Cast to any to bypass type checking for test
-      expect(isValidEmail(undefined as any)).toBe(false); // Cast to any to bypass type checking for test
+      expect(isValidEmail(null as any)).toBe(false);
+      expect(isValidEmail(undefined as any)).toBe(false);
     });
 
     it('should handle type checking for non-string inputs', () => {
-      // Test that the function properly checks typeof string
       expect(isValidEmail(123 as any)).toBe(false);
       expect(isValidEmail(true as any)).toBe(false);
       expect(isValidEmail(false as any)).toBe(false);
@@ -62,11 +45,8 @@ describe('Validation Rules', () => {
     });
 
     it('should handle edge case string inputs correctly', () => {
-      // Test empty string
       expect(getEmailValidationError('')).toBeNull();
-      // Test whitespace-only string
       expect(getEmailValidationError('   ')).toBeNull();
-      // Test string with special characters but invalid email format
       expect(getEmailValidationError('test@@example.com')).toBe(
         'Please enter a valid email address'
       );
@@ -138,9 +118,8 @@ describe('Validation Rules', () => {
     });
 
     it('should reject emails with invalid special characters', () => {
-      // Note: # is allowed in quoted strings per RFC, our regex may accept it
-      expect(isValidEmail('user#name@example.com')).toBe(true); // Actually valid per regex
-      expect(isValidEmail('user@exam ple.com')).toBe(false); // Spaces not allowed
+      expect(isValidEmail('user#name@example.com')).toBe(true);
+      expect(isValidEmail('user@exam ple.com')).toBe(false);
       expect(isValidEmail('user<>@example.com')).toBe(false);
       expect(isValidEmail('user[]@example.com')).toBe(false);
     });
@@ -161,34 +140,33 @@ describe('Validation Rules', () => {
     });
 
     it('should enforce minimum length (5 characters)', () => {
-      expect(isValidEmail('a@b.co')).toBe(true); // exactly 6 chars
-      expect(isValidEmail('a@b.c')).toBe(false); // 5 chars but invalid domain extension
-      expect(isValidEmail('ab@cd')).toBe(false); // no domain extension
+      expect(isValidEmail('a@b.co')).toBe(true);
+      expect(isValidEmail('a@b.c')).toBe(false);
+      expect(isValidEmail('ab@cd')).toBe(false);
     });
 
     it('should enforce maximum length (254 characters)', () => {
       const longLocal = 'a'.repeat(240);
-      const validLongEmail = `${longLocal}@example.com`; // 252 chars
-      const tooLongEmail = `${longLocal}@example.museum`; // 256 chars
+      const validLongEmail = `${longLocal}@example.com`;
+      const tooLongEmail = `${longLocal}@example.museum`;
 
       expect(isValidEmail(validLongEmail)).toBe(true);
       expect(isValidEmail(tooLongEmail)).toBe(false);
     });
 
     it('should handle IP address domains correctly', () => {
-      expect(isValidEmail('user@[192.168.1.1]')).toBe(false); // IP addresses not common but valid in RFC
+      expect(isValidEmail('user@[192.168.1.1]')).toBe(false);
     });
 
     it('should handle quoted local parts', () => {
-      // RFC allows quoted strings in local part, but our regex may not
       expect(isValidEmail('"user name"@example.com')).toBe(true);
     });
 
     it('should reject common typos', () => {
-      expect(isValidEmail('user@examplecom')).toBe(false); // missing dot
-      expect(isValidEmail('user@.com')).toBe(false); // missing domain
-      expect(isValidEmail('@example.com')).toBe(false); // missing local part
-      expect(isValidEmail('user@')).toBe(false); // missing domain
+      expect(isValidEmail('user@examplecom')).toBe(false);
+      expect(isValidEmail('user@.com')).toBe(false);
+      expect(isValidEmail('@example.com')).toBe(false);
+      expect(isValidEmail('user@')).toBe(false);
     });
 
     it('should handle uppercase letters', () => {
@@ -198,24 +176,21 @@ describe('Validation Rules', () => {
     });
 
     it('should handle international characters', () => {
-      // Our RFC 5322 regex accepts some unicode characters in local part
-      // but the domain TLD check rejects accented characters in domain extension
-      expect(isValidEmail('user@exämple.com')).toBe(false); // Fails TLD check
-      expect(isValidEmail('üser@example.com')).toBe(true); // Accepted in local part
+      expect(isValidEmail('user@exämple.com')).toBe(false);
+      expect(isValidEmail('üser@example.com')).toBe(true);
     });
 
     it('should reject email with underscore at start', () => {
-      expect(isValidEmail('_user@example.com')).toBe(true); // Underscores are valid
+      expect(isValidEmail('_user@example.com')).toBe(true);
     });
 
     it('should handle very short but valid emails', () => {
-      expect(isValidEmail('a@bc.de')).toBe(true); // 7 chars
+      expect(isValidEmail('a@bc.de')).toBe(true);
     });
 
     it('should handle emails with hyphens at domain boundaries', () => {
-      // Current regex allows these patterns (documenting actual behavior)
-      expect(isValidEmail('user@example-.com')).toBe(true); // Allowed by regex
-      expect(isValidEmail('user@-example.com')).toBe(true); // Also allowed by regex
+      expect(isValidEmail('user@example-.com')).toBe(true);
+      expect(isValidEmail('user@-example.com')).toBe(true);
     });
   });
 
@@ -278,52 +253,44 @@ describe('Validation Rules', () => {
     });
 
     it('should handle emails with very long TLD', () => {
-      expect(getEmailValidationError('user@example.museum')).toBeNull(); // Valid
-      expect(getEmailValidationError('user@example.international')).toBeNull(); // Valid
+      expect(getEmailValidationError('user@example.museum')).toBeNull();
+      expect(getEmailValidationError('user@example.international')).toBeNull();
     });
 
     it('should handle null and undefined inputs gracefully', () => {
-      // These should return null (no error shown) because they're treated as empty
       expect(getEmailValidationError(null as any)).toBeNull();
       expect(getEmailValidationError(undefined as any)).toBeNull();
     });
 
     it('should handle non-string type inputs gracefully', () => {
-      // Type coercion scenarios
-      // Falsy values (0, false, null, undefined, '') will pass the !email check and return null
       expect(getEmailValidationError(0 as any)).toBeNull();
       expect(getEmailValidationError(false as any)).toBeNull();
       expect(getEmailValidationError(null as any)).toBeNull();
       expect(getEmailValidationError(undefined as any)).toBeNull();
       expect(getEmailValidationError('' as any)).toBeNull();
-
-      // Note: Truthy non-string values (like true, 123, {}, []) would throw TypeError
-      // on .trim() call, but TypeScript prevents passing these at compile time.
-      // This is by design - the function expects a string parameter.
     });
   });
 
   describe('RFC 5321 Length Constraints', () => {
     describe('Minimum length validation (5 characters)', () => {
       it('should accept email at exactly minimum length boundary', () => {
-        expect(isValidEmail('a@b.co')).toBe(true); // 6 chars total
+        expect(isValidEmail('a@b.co')).toBe(true);
       });
 
       it('should reject email below minimum length', () => {
-        expect(isValidEmail('a@bc')).toBe(false); // 4 chars, no valid TLD
+        expect(isValidEmail('a@bc')).toBe(false);
       });
 
       it('should reject 5 character emails without valid domain extension', () => {
-        expect(isValidEmail('a@b.c')).toBe(false); // 5 chars but TLD only 1 char
+        expect(isValidEmail('a@b.c')).toBe(false);
       });
     });
 
     describe('Maximum length validation (254 characters)', () => {
       it('should accept email at exactly maximum length boundary', () => {
-        // Create exactly 254 character email
         const local = 'a'.repeat(64);
         const domain = 'b'.repeat(185);
-        const email = `${local}@${domain}.com`; // 64 + 1 + 185 + 4 = 254
+        const email = `${local}@${domain}.com`;
         expect(email.length).toBe(254);
         expect(isValidEmail(email)).toBe(true);
       });
@@ -331,7 +298,7 @@ describe('Validation Rules', () => {
       it('should accept email just under maximum length (253 chars)', () => {
         const local = 'a'.repeat(64);
         const domain = 'b'.repeat(184);
-        const email = `${local}@${domain}.com`; // 64 + 1 + 184 + 4 = 253
+        const email = `${local}@${domain}.com`;
         expect(email.length).toBe(253);
         expect(isValidEmail(email)).toBe(true);
       });
@@ -339,7 +306,7 @@ describe('Validation Rules', () => {
       it('should reject email exceeding maximum length (255+ chars)', () => {
         const local = 'a'.repeat(64);
         const domain = 'b'.repeat(186);
-        const email = `${local}@${domain}.com`; // 64 + 1 + 186 + 4 = 255
+        const email = `${local}@${domain}.com`;
         expect(email.length).toBe(255);
         expect(isValidEmail(email)).toBe(false);
       });
@@ -354,8 +321,8 @@ describe('Validation Rules', () => {
 
   describe('Domain Extension Requirements (hasDomainExtension)', () => {
     it('should require at least 2 characters for domain extension', () => {
-      expect(isValidEmail('user@example.ab')).toBe(true); // 2 char TLD
-      expect(isValidEmail('user@example.a')).toBe(false); // 1 char TLD
+      expect(isValidEmail('user@example.ab')).toBe(true);
+      expect(isValidEmail('user@example.a')).toBe(false);
     });
 
     it('should accept 2-character country code TLDs', () => {
@@ -390,7 +357,6 @@ describe('Validation Rules', () => {
     });
 
     it('should accept TLDs ending with numbers', () => {
-      // Based on the regex pattern /\.[a-zA-Z]{2,}$/, TLDs must be only letters
       expect(isValidEmail('user@example.com2')).toBe(false);
     });
 
@@ -415,9 +381,9 @@ describe('Validation Rules', () => {
     });
 
     it('should handle special character edge cases', () => {
-      expect(isValidEmail('user@domain..com')).toBe(false); // consecutive dots in domain
-      expect(isValidEmail('user@domain-.com')).toBe(true); // hyphen before dot (allowed by regex)
-      expect(isValidEmail('user@-domain.com')).toBe(true); // hyphen at start (allowed by regex)
+      expect(isValidEmail('user@domain..com')).toBe(false);
+      expect(isValidEmail('user@domain-.com')).toBe(true);
+      expect(isValidEmail('user@-domain.com')).toBe(true);
     });
 
     it('should handle email with only special characters', () => {
@@ -427,20 +393,15 @@ describe('Validation Rules', () => {
     });
 
     it('should handle unicode and emoji', () => {
-      // The current RFC 5322 regex actually accepts unicode characters in local part
-      // These tests document the actual behavior of the regex
-      expect(isValidEmail('user😀@example.com')).toBe(true); // Emoji passes regex
-      expect(isValidEmail('user@example😀.com')).toBe(false); // Emoji in domain fails TLD check
-      expect(isValidEmail('üser@example.com')).toBe(true); // Unicode char passes regex
-      expect(isValidEmail('josé@example.com')).toBe(true); // Accented char passes regex
-
-      // Note: While the regex accepts these, they are technically not valid according to
-      // strict RFC 5322 ASCII-only email rules. This documents current implementation behavior.
+      expect(isValidEmail('user😀@example.com')).toBe(true);
+      expect(isValidEmail('user@example😀.com')).toBe(false);
+      expect(isValidEmail('üser@example.com')).toBe(true);
+      expect(isValidEmail('josé@example.com')).toBe(true);
     });
 
     it('should handle emails with IP addresses', () => {
-      expect(isValidEmail('user@[192.168.1.1]')).toBe(false); // Brackets don't match TLD requirement
-      expect(isValidEmail('user@192.168.1.1')).toBe(false); // No valid TLD
+      expect(isValidEmail('user@[192.168.1.1]')).toBe(false);
+      expect(isValidEmail('user@192.168.1.1')).toBe(false);
     });
 
     it('should handle partial email constructions', () => {
@@ -488,16 +449,12 @@ describe('Validation Rules', () => {
     });
 
     it('should handle typical form validation flow', () => {
-      // Empty field - no error shown
       expect(getEmailValidationError('')).toBeNull();
 
-      // User starts typing - invalid
       expect(getEmailValidationError('u')).toBe('Please enter a valid email address');
 
-      // Still typing - still invalid
       expect(getEmailValidationError('user@')).toBe('Please enter a valid email address');
 
-      // Completes email - now valid
       expect(getEmailValidationError('user@example.com')).toBeNull();
       expect(isValidEmail('user@example.com')).toBe(true);
     });
@@ -518,7 +475,6 @@ describe('Validation Rules', () => {
         expect(isValid).toBe(shouldBeValid);
 
         if (email.trim().length === 0) {
-          // Empty emails should not show error in getEmailValidationError
           expect(error).toBeNull();
         } else if (shouldBeValid) {
           expect(error).toBeNull();
@@ -531,26 +487,21 @@ describe('Validation Rules', () => {
 
   describe('Specific Regex Pattern Coverage', () => {
     it('should test the RFC 5322 compliant regex pattern comprehensively', () => {
-      // Test first part: ([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)
       expect(isValidEmail('simple@example.com')).toBe(true);
       expect(isValidEmail('dot.separated@example.com')).toBe(true);
       expect(isValidEmail('multiple.dots.here@example.com')).toBe(true);
 
-      // Test second part: (".+")
       expect(isValidEmail('"quoted.string"@example.com')).toBe(true);
       expect(isValidEmail('"with spaces"@example.com')).toBe(true);
 
-      // Test domain part with IP: (\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])
-      expect(isValidEmail('user@[192.168.1.1]')).toBe(false); // Fails TLD check
+      expect(isValidEmail('user@[192.168.1.1]')).toBe(false);
 
-      // Test domain part with hostname: (([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,})
       expect(isValidEmail('user@domain.com')).toBe(true);
       expect(isValidEmail('user@sub.domain.com')).toBe(true);
       expect(isValidEmail('user@deep.sub.domain.com')).toBe(true);
     });
 
     it('should test characters explicitly forbidden by regex', () => {
-      // Characters that should be rejected in unquoted local part: <>()[]\.,;:@"
       expect(isValidEmail('user<test>@example.com')).toBe(false);
       expect(isValidEmail('user(test)@example.com')).toBe(false);
       expect(isValidEmail('user[test]@example.com')).toBe(false);
@@ -561,7 +512,6 @@ describe('Validation Rules', () => {
     });
 
     it('should test characters allowed by regex', () => {
-      // Characters that should be accepted: alphanumeric, dots (not consecutive), hyphen, underscore, plus
       expect(isValidEmail('user_name@example.com')).toBe(true);
       expect(isValidEmail('user-name@example.com')).toBe(true);
       expect(isValidEmail('user+tag@example.com')).toBe(true);
@@ -580,7 +530,6 @@ describe('Validation Rules', () => {
       expect(getEmailValidationError('@missing.com')).toBe(expectedMessage);
       expect(getEmailValidationError('no-at.com')).toBe(expectedMessage);
 
-      // Verify it's a string, not undefined
       expect(typeof getEmailValidationError('invalid')).toBe('string');
     });
 
@@ -593,7 +542,6 @@ describe('Validation Rules', () => {
     });
 
     it('should handle rapid successive calls consistently', () => {
-      // Call multiple times in succession
       expect(getEmailValidationError('test@example.com')).toBeNull();
       expect(getEmailValidationError('test@example.com')).toBeNull();
       expect(getEmailValidationError('test@example.com')).toBeNull();

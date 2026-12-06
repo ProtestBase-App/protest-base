@@ -28,8 +28,6 @@ describe('MaintenanceScreen', () => {
 
   it('renders the maintenance title prefix and highlight', () => {
     render(<MaintenanceScreen message={null} />);
-    // titlePrefix and titleHighlight are rendered as nested Text components
-    // Use substring matching since prefix is part of the composite parent text
     expect(screen.getByText(/version\.maintenance\.titlePrefix/)).toBeTruthy();
     expect(screen.getByText('version.maintenance.titleHighlight')).toBeTruthy();
   });
@@ -50,7 +48,6 @@ describe('MaintenanceScreen', () => {
   });
 
   it('renders with an empty string message (falls back to default)', () => {
-    // Empty string is falsy so the || operator picks the default t() key
     render(<MaintenanceScreen message={'' as any} />);
     expect(screen.getByText('version.maintenance.message')).toBeTruthy();
   });

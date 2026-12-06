@@ -6,7 +6,6 @@ jest.mock('@/utils/i18n', () => ({
   t: jest.fn((key: string) => key),
 }));
 
-// The dates themselves are RepeatFields' own tests; here the preview stays quiet.
 jest.mock('@/hooks/useRecurrencePreview', () => ({
   useRecurrencePreview: jest.fn(() => ({ status: 'idle' })),
 }));
@@ -72,7 +71,6 @@ const weeklyRepeat = (overrides: Partial<RepeatFormState> = {}): RepeatFormState
   ...overrides,
 });
 
-// Far enough ahead to stay clear of the clock: a Tuesday, 19:00 to 21:00 in Brussels.
 const TUESDAY_EVENING = {
   start_time: '2099-01-06T18:00:00.000Z',
   end_time: '2099-01-06T20:00:00.000Z',
@@ -81,7 +79,6 @@ const TUESDAY_EVENING = {
 const onFormRender = jest.fn<void, [FormState]>();
 const latestForm = (): FormState => onFormRender.mock.lastCall![0];
 
-/** The repeat changes go through a functional setForm, so the form needs real state. */
 function Harness({
   initial,
   ...props
@@ -138,7 +135,6 @@ describe('EventForm Repeat control', () => {
       }
     );
 
-    // A resumed autosave can hold a rule from when the feature was on.
     it.each([
       ['create-event', undefined],
       ['edit-event', 'edit-event' as const],
@@ -340,7 +336,6 @@ describe('EventForm Repeat control', () => {
         { ...TUESDAY_EVENING, repeat: weeklyRepeat({ startLocal: '' }) },
         { showRepeat: true }
       );
-      // The single date is still in the form but is no longer the one that is asked for.
       expect(percentage(withoutTime)).toBe(75);
 
       const withTime = renderForm(

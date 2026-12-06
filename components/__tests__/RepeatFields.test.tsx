@@ -12,8 +12,6 @@ jest.mock('@/hooks/useRecurrencePreview', () => ({
   useRecurrencePreview: jest.fn(),
 }));
 
-// The picker itself is FormDateField's own business (and its own tests). What matters
-// here is what RepeatFields hands it and what it does with the instant that comes back.
 const mockDateFieldProps: Record<string, any> = {};
 jest.mock('@/components/FormDateField', () => {
   const React = require('react');
@@ -40,7 +38,6 @@ import type { RecurrencePreview, RepeatFormState } from '@/types/eventSeries.typ
 
 const { useRecurrencePreview } = require('@/hooks/useRecurrencePreview');
 
-// Monday 2 November 2026, 11:00 in Brussels.
 const NOW = new Date('2026-11-02T10:00:00.000Z');
 
 const repeatForm = (overrides: Partial<RepeatFormState> = {}): RepeatFormState => ({
@@ -128,7 +125,6 @@ describe('RepeatFields', () => {
 
     it('seeds the rule from the single-event pickers when Repeat is turned on', () => {
       const { getByTestId, onChange } = renderFields(undefined, {
-        // Tuesday 10 November 2026, 19:00 to 21:00 in Brussels.
         startTime: '2026-11-10T18:00:00.000Z',
         endTime: '2026-11-10T20:00:00.000Z',
       });
@@ -310,7 +306,6 @@ describe('RepeatFields', () => {
       renderFields(repeatForm({ endMode: 'until', until: '2026-11-17', count: '' }));
 
       expect(mockDateFieldProps['repeat-starts-on'].minDate.getTime()).toBe(NOW.getTime());
-      // Noon in Brussels: the same calendar day wherever the device is.
       expect(mockDateFieldProps['repeat-until'].minDate.toISOString()).toBe(
         '2026-11-03T11:00:00.000Z'
       );
@@ -320,7 +315,6 @@ describe('RepeatFields', () => {
       const repeat = repeatForm({ startLocal: '' });
       const { getByTestId, onChange } = renderFields(repeat);
 
-      // 17:00 UTC is 18:00 in Brussels in November.
       fireEvent.changeText(getByTestId('repeat-start-time'), '2026-11-02T17:00:00.000Z');
 
       expect(onChange).toHaveBeenCalledWith({ ...repeat, startLocal: '18:00' });
@@ -330,7 +324,6 @@ describe('RepeatFields', () => {
       const repeat = repeatForm();
       const { getByTestId, onChange } = renderFields(repeat);
 
-      // 17:00 UTC is 19:00 in Brussels in July.
       fireEvent.changeText(getByTestId('repeat-end-time'), '2026-07-14T17:00:00.000Z');
 
       expect(onChange).toHaveBeenCalledWith({ ...repeat, endLocal: '19:00' });
@@ -340,7 +333,6 @@ describe('RepeatFields', () => {
       const repeat = repeatForm();
       const { getByTestId, onChange } = renderFields(repeat);
 
-      // 23:30 UTC on the 9th is already the 10th in Brussels.
       fireEvent.changeText(getByTestId('repeat-starts-on'), '2026-11-09T23:30:00.000Z');
 
       expect(onChange).toHaveBeenCalledWith({ ...repeat, startsOn: '2026-11-10' });
@@ -478,7 +470,6 @@ describe('RepeatFields', () => {
       });
 
       it('trusts the count the backend sends over the one typed in', () => {
-        // The server drops a date, say one on a day it will not schedule.
         useRecurrencePreview.mockReturnValue({
           status: 'ready',
           preview: previewOf({ occurrences: previewOf().occurrences.slice(0, 2), count: 2 }),

@@ -1,4 +1,3 @@
-// Mock dependencies before imports
 jest.mock('@/services/api', () => ({
   __esModule: true,
   default: {
@@ -41,9 +40,6 @@ describe('template.service', () => {
     jest.clearAllMocks();
   });
 
-  // ============================================================
-  // getTemplates
-  // ============================================================
   describe('getTemplates', () => {
     it('returns parsed templates when data is an array', async () => {
       const raw = makeTemplate();
@@ -162,9 +158,6 @@ describe('template.service', () => {
     });
   });
 
-  // ============================================================
-  // getTemplate
-  // ============================================================
   describe('getTemplate', () => {
     it('returns the parsed template on success', async () => {
       const raw = makeTemplate();
@@ -221,9 +214,6 @@ describe('template.service', () => {
     });
   });
 
-  // ============================================================
-  // createTemplate
-  // ============================================================
   describe('createTemplate', () => {
     const createRequest = {
       organization_id: 'org-1',
@@ -311,9 +301,6 @@ describe('template.service', () => {
     });
   });
 
-  // ============================================================
-  // updateTemplate
-  // ============================================================
   describe('updateTemplate', () => {
     const updates = { name: 'Updated Name' };
 
@@ -413,9 +400,6 @@ describe('template.service', () => {
     });
   });
 
-  // ============================================================
-  // deleteTemplate
-  // ============================================================
   describe('deleteTemplate', () => {
     it('resolves without error on successful deletion', async () => {
       mockApi.delete.mockResolvedValueOnce({ data: {} });

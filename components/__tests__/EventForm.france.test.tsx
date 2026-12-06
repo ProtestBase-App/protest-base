@@ -43,7 +43,6 @@ jest.mock('@/services/address.service', () => ({
   },
 }));
 
-// The France gate, as PostalCodeProvider reports it.
 let mockFranceEnabled = false;
 jest.mock('@/context/PostalCodeProvider', () => ({
   usePostalCodes: () => ({ franceEnabled: mockFranceEnabled }),
@@ -84,7 +83,6 @@ const franceForm: FormState = { ...baseForm, country: 'france' };
 
 const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-// Apply the latest functional setForm updater to read the resulting state.
 const latestNext = (setForm: jest.Mock, base: FormState) => {
   const updater = setForm.mock.calls
     .map((call) => call[0])
@@ -127,7 +125,6 @@ describe('EventForm — France', () => {
       await renderForm({ ...franceForm, postal_code: '75011', city: 'Paris' });
 
       expect(screen.queryByTestId('country-chip-france')).toBeNull();
-      // No French address search (it would answer 400): the street stays locked.
       expect(screen.getByTestId('input-event-street-address').props.editable).toBe(false);
       expect(screen.queryByText(/Town or village/)).toBeNull();
     });

@@ -1,10 +1,3 @@
-/**
- * ExternalLinks Tests
- *
- * Validates all external URL constants are correctly defined and
- * point to well-formed URLs.
- */
-
 import { ExternalLinks } from '@/constants/ExternalLinks';
 
 describe('ExternalLinks', () => {
@@ -82,8 +75,6 @@ describe('ExternalLinks', () => {
   });
 
   describe('PRIVACY_POLICY', () => {
-    // French is the website's default language, so its page has no prefix; the trailing
-    // slash is part of each page's address.
     it.each([
       ['fr', 'https://protestbase.be/privacy/'],
       ['en', 'https://protestbase.be/en/privacy/'],
@@ -98,7 +89,6 @@ describe('ExternalLinks', () => {
   });
 
   describe('data integrity', () => {
-    // Every URL, with the per-language pages flattened out.
     const allUrls = (): string[] =>
       Object.values(ExternalLinks).flatMap((value) =>
         typeof value === 'string' ? [value] : Object.values(value)

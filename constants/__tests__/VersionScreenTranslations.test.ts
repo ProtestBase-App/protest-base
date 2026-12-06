@@ -1,11 +1,3 @@
-/**
- * VersionScreenTranslations Tests
- *
- * Validates getDeviceLanguage() and getVersionScreenStrings() return
- * correct translations for each supported locale, including fallback
- * to English for unsupported languages.
- */
-
 import { getDeviceLanguage, getVersionScreenStrings } from '@/constants/VersionScreenTranslations';
 
 jest.mock('expo-localization', () => ({

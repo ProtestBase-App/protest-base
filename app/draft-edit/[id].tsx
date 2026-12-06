@@ -77,8 +77,6 @@ export default function DraftEdit() {
   const [draftSeriesId, setDraftSeriesId] = useState<string | null>(null);
   const [saveScopeOpen, setSaveScopeOpen] = useState(false);
   const [deleteScopeOpen, setDeleteScopeOpen] = useState(false);
-  // 409 DUPLICATE_EVENT. The edits are already saved by the time publish runs,
-  // so the retry re-sends only the publish — never the patch again.
   const duplicatePrompt = useDuplicatePrompt({ isOffline });
   const [form, setForm] = useState<FormState>(() =>
     createBlankForm({ organizer_name: user?.name || '' })
@@ -90,18 +88,9 @@ export default function DraftEdit() {
   );
 
   const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
-  // Baseline snapshot of the freshly loaded draft; drives the unsaved-changes
-  // guard so leaving prompts only when something actually changed.
   const initialFormRef = useRef<FormState | null>(null);
-  // Whether the draft ARRIVED date-only — the scraper's date-only sources land
-  // here. A ref, not form state: it never changes after load, and the dirty
-  // check stringifies the whole form.
   const wasAllDayRef = useRef(false);
 
-  // Load the draft via the preview endpoint (the public GET 404s on drafts) and
-  // map the raw Event directly into form state. We deliberately avoid
-  // formatEventForDisplay, which assumes a non-empty start_time and would crash
-  // on an incomplete draft.
   useEffect(() => {
     const loadDraft = async () => {
       if (!eventId) return;
@@ -123,8 +112,6 @@ export default function DraftEdit() {
             organization_id: event.organization_id || '',
             title: event.title || '',
             description: event.description || '',
-            // Raw Event (not formatEventForDisplay) — heal pre-multi-image
-            // responses by surfacing the legacy single image as slot 0.
             images: event.images?.length ? event.images : event.image ? [event.image] : [],
             street_address: event.street_address || '',
             city: event.city || '',
@@ -135,15 +122,12 @@ export default function DraftEdit() {
             website_url: event.website_url || '',
             categories: event.categories?.[0] ?? '',
             disclaimer: event.disclaimer || '',
-            // The API sends postcodes as strings; dropping them here would turn every
-            // save into a clear now that emptied fields are sent as ''.
             postal_code: toPostalCodeString(event.postal_code),
             co_organizers: event.co_organizers || [],
             help_needed: event.help_needed || false,
             help_description: event.help_description || '',
             owner_is_co_organizer: getOwnerOrganizerRole(event) !== null,
           };
-          // Snapshot the loaded state as the dirty-check baseline.
           initialFormRef.current = next;
           return next;
         });
@@ -162,8 +146,6 @@ export default function DraftEdit() {
     void loadDraft();
   }, [eventId]);
 
-  // One date of a series, while the feature is on. "Edit all upcoming" opens the form
-  // on the first date in scope, and then there is no choice left to offer.
   const seriesId = recurringEnabled ? draftSeriesId : null;
   const editsAllUpcoming = !!seriesId && allUpcoming === 'true';
   const { series } = useEventSeries(seriesId);
@@ -175,7 +157,6 @@ export default function DraftEdit() {
     [form]
   );
 
-  /** Close the editor, confirming first when there are unsaved edits. */
   const handleClosePress = useCallback(() => {
     if (isDirty()) {
       Alert.alert(t('eventEdit.discardTitle'), t('eventEdit.discardMessage'), [
@@ -191,9 +172,6 @@ export default function DraftEdit() {
     router.back();
   }, [isDirty]);
 
-  // Intercept the Android hardware back so it honours the unsaved-changes guard
-  // instead of silently discarding edits (the iOS swipe-back is disabled via
-  // gestureEnabled: false in app/_layout.tsx).
   useEffect(() => {
     if (EVENT_FORM_SHELL.draftEdit) return;
 
@@ -209,7 +187,6 @@ export default function DraftEdit() {
     return () => sub?.remove?.();
   }, [actionBusy, isDirty, handleClosePress]);
 
-  // Build the partial update payload from the current form (empty optionals omitted).
   const buildDraftPatch = useCallback((): UpdateEventRequest => {
     const finalCoOrganizers = form.co_organizers?.length ? form.co_organizers : undefined;
     const locationUpdate = buildLocationUpdate(form, initialFormRef.current);
@@ -218,15 +195,10 @@ export default function DraftEdit() {
       description: form.description || undefined,
       start_time: form.start_time || undefined,
       end_time: form.end_time || undefined,
-      // Emptied fields go as '' (clear); untouched blank ones are omitted.
       ...locationUpdate,
-      // Re-picking the street this session adopts the confirmed pin (e.g. setting
-      // it on an automation draft that had none); omitted when not re-picked or cleared.
       ...(locationUpdate.street_address
         ? { geocod_lat: form.geocod_lat ?? undefined, geocod_lng: form.geocod_lng ?? undefined }
         : {}),
-      // Authoritative full ordered list (kept URLs + new files); an emptied
-      // list is an explicit removal of every image.
       images: form.images.length ? form.images : null,
       website_url: form.website_url || undefined,
       categories: form.categories,
@@ -264,13 +236,11 @@ export default function DraftEdit() {
     }
   };
 
-  // Null when the form asks for a schedule change, which a series cannot take.
   const seriesTimes =
     seriesId && initialFormRef.current
       ? seriesTimesFromForm(form, initialFormRef.current.start_time)
       : null;
 
-  /** Save this draft and every later date, or with `allUpcoming` every upcoming date. */
   const saveSeries = async () => {
     if (!seriesId) return;
     if (!seriesTimes) {
@@ -279,7 +249,6 @@ export default function DraftEdit() {
     }
     setBusyAction('save');
     try {
-      // The schedule fields of the patch cannot be sent to a series.
       const {
         start_time: _start,
         end_time: _end,
@@ -311,8 +280,6 @@ export default function DraftEdit() {
 
   const handlePublish = async () => {
     if (!assertOnlineOrAlert(isOffline)) return;
-    // Reports every problem at once, and blocks the past-date publish that the backend
-    // would otherwise allow.
     if (!validation.check('publish')) return;
 
     if (EVENT_FORM_SHELL.draftEdit) {
@@ -326,10 +293,8 @@ export default function DraftEdit() {
     setPublishCheckOpen(false);
     setBusyAction('publish');
     try {
-      // Persist the latest edits first so the server publishes what the user sees.
       await patchEvent(eventId, buildDraftPatch());
     } catch (error) {
-      // The patch failed — nothing was published; keep the editor.
       alertPublishFailure(error);
       setBusyAction(null);
       return;
@@ -338,7 +303,6 @@ export default function DraftEdit() {
     await runPublish(false);
   };
 
-  /** Alert for a failed save-then-publish; the editor stays open either way. */
   const alertPublishFailure = (error: unknown) => {
     if (error instanceof EventIncompleteError) {
       const messages = error.fields.length
@@ -352,28 +316,16 @@ export default function DraftEdit() {
     }
   };
 
-  /**
-   * Publish the draft. The edits are already persisted by the time this runs, so
-   * the duplicate-override retry re-sends only this call — never the patch.
-   */
   const runPublish = async (duplicateOverride: boolean) => {
     setBusyAction('publish');
-    // Set when publish reports the event was already published elsewhere; the
-    // success path below runs either way, only the confirmation copy differs.
     let publishedElsewhere = false;
     const report: DuplicateWarningReport = {};
     try {
       await publishDraft(eventId, { duplicateOverride, report });
     } catch (error) {
-      // Already published elsewhere (commonly the web dashboard). The patch
-      // succeeded, so the edits are saved and the event is public — fall through
-      // to the success path instead of stranding the user in a draft editor for
-      // an event that is no longer a draft.
       if (error instanceof EventNotDraftError) {
         publishedElsewhere = true;
       } else if (duplicatePrompt.capture(error)) {
-        // The opposite of the case above: nothing was published. The prompt now
-        // holds the matches and waits for an explicit "publish anyway".
         setBusyAction(null);
         return;
       } else {
@@ -383,9 +335,6 @@ export default function DraftEdit() {
       }
     }
 
-    // Published successfully. The cache/count refresh is best-effort — a failure
-    // here must NOT strand the user on an already-published draft, so it runs
-    // fire-and-forget rather than inside the publish try/catch (mirrors event/[id]).
     const orgIds = userOrganizations.map((org) => org.$id);
     refetchEvents().catch((refreshErr) =>
       logger.warn('Global events refresh failed after publish', {
@@ -398,8 +347,6 @@ export default function DraftEdit() {
       })
     );
 
-    // The event is now public — route to its detail page (works for both
-    // 'active' and 'past' results).
     router.replace(DynamicRoutes.event(eventId, { isCreated: true }));
     alertWithDuplicateWarning(
       t('common.success'),
@@ -436,14 +383,12 @@ export default function DraftEdit() {
       } else {
         await deleteEvent(eventId);
       }
-      // Keep the draft badge count in sync after removing a draft.
       const orgIds = userOrganizations.map((org) => org.$id);
       refreshUserEventCounts(orgIds).catch((refreshErr) =>
         logger.warn('Event counts refresh failed after draft delete', {
           error: refreshErr instanceof Error ? refreshErr.message : String(refreshErr),
         })
       );
-      // This screen sits outside the tabs: without the anchor, More loses its hub.
       router.replace(Routes.DRAFT_EVENTS, { withAnchor: true });
       Alert.alert(t('common.success'), message);
     } catch (error) {
@@ -636,7 +581,6 @@ export default function DraftEdit() {
               isLoading={actionBusy}
             />
 
-            {/* Publish acts on this one draft; "Publish all" is on the series screen. */}
             {!editsAllUpcoming && (
               <CustomButton
                 testID="btn-draft-publish"
@@ -649,7 +593,6 @@ export default function DraftEdit() {
           </ThemedView>
         }
       >
-        {/* Stays on screen while sending, so a refused send comes back as it left. */}
         <ThemedView style={styles.container} pointerEvents={actionBusy ? 'none' : 'auto'}>
           <ThemedView style={styles.headerRow}>
             <ThemedText type="title" style={styles.titleText}>
@@ -740,8 +683,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  // Slim action bar: equal-width buttons override CustomButton's tall default
-  // (containerStyles win over the base minHeight).
   buttonSecondary: {
     flex: 1,
     minHeight: 48,

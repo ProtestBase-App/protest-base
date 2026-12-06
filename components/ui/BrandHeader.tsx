@@ -12,18 +12,10 @@ import { getThemeColors } from '@/utils/themeColors';
 export interface BrandHeaderProps {
   title: string;
   subtitle?: string;
-  /** Renders the floating accent "+" button when provided. */
   onCreatePress?: () => void;
-  /** Defaults to router.back(). */
   onBackPress?: () => void;
 }
 
-/**
- * In-screen brand header from the C2 design system (upcoming/drafts
- * redesigns): circular back button, left-aligned bold title with an optional
- * subtitle, and an optional floating create button. Screens using it set
- * `headerShown: false` and include 'top' in their SafeAreaView edges.
- */
 export function BrandHeader({ title, subtitle, onCreatePress, onBackPress }: BrandHeaderProps) {
   const colorScheme = useColorScheme();
   const themeColors = getThemeColors(colorScheme);

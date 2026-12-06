@@ -36,11 +36,8 @@ import { openTotpSetupUri } from '@/utils/urlSafety';
 export interface MfaEnrollmentStepProps {
   enrollment: MfaEnrollment;
   onSignedIn: (user: User, backup?: AddFactorProof) => void;
-  /** Back to the password: the user chose to, or the enrolment can't go on. */
   onRestart: () => void;
-  /** True while the new recovery codes are on screen, when nothing may leave the step. */
   onCodesShownChange: (shown: boolean) => void;
-  /** True while the first code is being confirmed: leaving then would lose the recovery codes. */
   onBusyChange?: (busy: boolean) => void;
 }
 
@@ -48,11 +45,6 @@ type RestartReason = Extract<MfaFailure, { kind: 'restart' }>['reason'];
 
 export type Stage = 'loading' | 'setupFailed' | 'setup' | 'codes';
 
-/**
- * Enrolment the backend demands at sign-in: add the account to an authenticator app, confirm
- * with its first code, then save the recovery codes. The session is stored only once the codes
- * are saved, so leaving before that leaves no half-signed-in state behind.
- */
 export default function MfaEnrollmentStep({
   enrollment,
   onSignedIn,
@@ -78,7 +70,6 @@ export default function MfaEnrollmentStep({
   const [passkeyMessage, setPasskeyMessage] = useState<string | null>(null);
   const [backup, setBackup] = useState<AddFactorProof | undefined>(undefined);
 
-  // Read through a ref so a new callback from the parent doesn't fetch the setup again.
   const onRestartRef = useRef(onRestart);
   useEffect(() => {
     onRestartRef.current = onRestart;
@@ -95,7 +86,6 @@ export default function MfaEnrollmentStep({
     onRestartRef.current();
   }, []);
 
-  // Bumped by "Try again" to fetch the setup once more.
   const [setupAttempt, setSetupAttempt] = useState(0);
 
   useEffect(() => {
@@ -155,7 +145,6 @@ export default function MfaEnrollmentStep({
     setFailure(null);
     try {
       const data = await confirmTotpEnrollment(enrollment.enrollmentToken, setup.methodId, code);
-      // The token is used up now: a restart from here on must not try to resume it.
       void clearPendingEnrollment();
       if (data.recoveryCodes?.length) {
         setSignIn(data);
@@ -362,7 +351,6 @@ export interface SetupViewProps {
   backHint?: string;
 }
 
-// Its own component so the heading takes the screen reader's focus when the step opens.
 export function SetupView({
   stage,
   setup,
@@ -431,8 +419,6 @@ export function SetupView({
               { backgroundColor: themeColors.surfaceBackground, borderColor: themeColors.border },
             ]}
           >
-            {/* One unbroken word: Android's press and hold selects a single word, so a key in
-                groups of four would copy only one group. */}
             <ThemedText selectable style={styles.key} testID="mfa-manual-key">
               {setup.manualKey}
             </ThemedText>

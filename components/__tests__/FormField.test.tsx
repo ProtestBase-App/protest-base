@@ -58,7 +58,6 @@ describe('FormField', () => {
       render(<FormField {...defaultProps} />);
       const input = screen.getByPlaceholderText('Enter your email');
       fireEvent(input, 'focus');
-      // Component should not crash on focus
       expect(input).toBeTruthy();
     });
 
@@ -150,14 +149,11 @@ describe('FormField', () => {
       const input = screen.getByPlaceholderText('Enter password');
       expect(input.props.secureTextEntry).toBe(true);
 
-      // Press the show/hide button
       const toggleButton = screen.getByLabelText('Show password');
       fireEvent.press(toggleButton);
 
-      // Now should show text
       expect(input.props.secureTextEntry).toBe(false);
 
-      // Press again to hide
       const hideButton = screen.getByLabelText('Hide password');
       fireEvent.press(hideButton);
       expect(input.props.secureTextEntry).toBe(true);

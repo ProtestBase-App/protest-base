@@ -48,24 +48,16 @@ type PassedToPage = Pick<
 
 export interface EventFormShellProps extends PassedToPage {
   userLanguage: string;
-  /** Back and the close button, unless a surface is open. True keeps the screen. */
   onBack: () => boolean;
-  /** The action buttons of the footer. */
   footer: ReactNode;
   inSheet?: boolean;
-  /** Ignores touches while the form is being sent. */
   busy?: boolean;
   isAllDay?: boolean;
-  /** Offer Repeat. Only a new event can have a rule. */
   showRepeat?: boolean;
   savedPin?: SavedPin | null;
   publishCheck?: { open: boolean; onConfirm: () => void; onClose: () => void };
 }
 
-/**
- * The event and template forms. Owns the only back listener, because Android runs the
- * newest one first and the screens would otherwise win over an open surface.
- */
 export function EventFormShell({
   kind,
   form,
@@ -97,7 +89,6 @@ export function EventFormShell({
   const images = useEventImages({ form, setForm });
   const [surface, setSurface] = useState<EventFormSurface | null>(null);
   const { top } = useSafeAreaInsets();
-  // An iOS sheet starts below the status bar.
   const statusBarHeight = inSheet && Platform.OS === 'ios' ? 0 : top;
   const [pastCover, setPastCover] = useState(false);
 
@@ -145,8 +136,6 @@ export function EventFormShell({
 
   return (
     <ThemedView style={styles.wrapper}>
-      {/* Fabric flattens this view whenever it is neither hidden nor busy, which moves the
-          whole form to another parent; doing that while a save navigates away blanks the screen. */}
       <View
         style={styles.wrapper}
         collapsable={false}

@@ -20,12 +20,6 @@ import { render, screen, fireEvent } from '@testing-library/react-native';
 import { HapticTab } from '@/components/HapticTab';
 import * as Haptics from 'expo-haptics';
 
-// NOTE: babel-preset-expo inlines process.env.EXPO_OS at compile time using
-// the Jest preset platform ('ios'). This means runtime assignment to
-// process.env.EXPO_OS does NOT affect the compiled code — the branch
-// `if (process.env.EXPO_OS === 'ios')` is compiled to always-true in tests.
-// We therefore test the observable behavior: haptic fires on pressIn in all cases.
-
 describe('HapticTab', () => {
   afterEach(() => jest.clearAllMocks());
 

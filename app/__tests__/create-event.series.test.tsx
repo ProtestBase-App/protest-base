@@ -1,4 +1,3 @@
-// Mock dependencies BEFORE imports
 jest.mock('@/hooks/useColorScheme', () => ({
   useColorScheme: jest.fn().mockReturnValue('light'),
 }));
@@ -55,7 +54,6 @@ jest.mock('@/services/localStorageService', () => ({
   clearEventDraft: jest.fn(),
 }));
 
-// The dates a rule makes are the backend's to give, and RepeatFields' own tests.
 jest.mock('@/hooks/useRecurrencePreview', () => ({
   useRecurrencePreview: jest.fn(() => ({ status: 'idle' })),
 }));
@@ -83,7 +81,6 @@ const {
   saveEventDraft,
 } = require('@/services/localStorageService');
 
-// Far enough ahead to stay clear of the clock, and a day the rule never reads as past.
 const START_TIME = '2099-01-06T18:00:00.000Z';
 const END_TIME = '2099-01-06T20:00:00.000Z';
 const STARTS_ON = '2099-01-06';
@@ -162,11 +159,6 @@ describe('CreateEventModal recurring events', () => {
     alertSpy?.mockRestore();
   });
 
-  /**
-   * Renders the screen with a complete form by resuming the local autosave: the same
-   * FormState the submit handlers read, with no field-by-field driving. This is also
-   * the only way a rule can sit in the form while the feature is off.
-   */
   const renderWithForm = async (
     formData: Record<string, unknown>,
     flag: { features: { recurringEvents: boolean; titleOnlyDrafts?: boolean } } = FLAG_ON
@@ -208,7 +200,6 @@ describe('CreateEventModal recurring events', () => {
     });
     if (testID !== 'btn-create-event-submit') return;
 
-    // A valid form stops at the publish check first.
     let confirm;
     try {
       confirm = getByTestId('btn-publish-confirm');
@@ -324,7 +315,6 @@ describe('CreateEventModal recurring events', () => {
       createEventBackend.mockResolvedValue({ $id: 'evt-1', title: 'Weekly vigil' });
       const { getByTestId, queryByTestId } = await renderWithForm(withRule, FLAG_OFF);
 
-      // The form shows the single-event fields, so that is what the organizer sees...
       await press(getByTestId, 'row-event-when');
       expect(getByTestId('input-event-start-time')).toBeTruthy();
       expect(queryByTestId('repeat-start-time')).toBeNull();
@@ -332,7 +322,6 @@ describe('CreateEventModal recurring events', () => {
 
       await press(getByTestId, 'btn-create-event-submit');
 
-      // ...and what is sent.
       expect(createEventBackend).toHaveBeenCalledTimes(1);
       const [payload] = createEventBackend.mock.calls[0];
       expect(payload).toMatchObject({ start_time: START_TIME, end_time: END_TIME });
@@ -784,7 +773,6 @@ describe('CreateEventModal recurring events', () => {
       );
       expect(router.replace).toHaveBeenCalledWith(Routes.DRAFT_EVENTS);
       expect(refreshUserEventCounts).toHaveBeenCalledWith(['org-1']);
-      // Drafts are not in the events cache.
       expect(refetchEvents).not.toHaveBeenCalled();
     });
 

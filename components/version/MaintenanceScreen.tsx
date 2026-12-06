@@ -1,13 +1,3 @@
-/**
- * Maintenance Screen
- *
- * BLOCKING screen displayed when the app is in maintenance mode.
- * User cannot dismiss or proceed - no navigation allowed.
- *
- * Matches the website maintenance page layout with wrench icon,
- * branded messaging, pill badge, and social media links.
- */
-
 import React, { useEffect, useRef } from 'react';
 import { View, StyleSheet, Image, Animated, Easing, TouchableOpacity, Linking } from 'react-native';
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -21,7 +11,6 @@ import { t } from '@/utils/i18n';
 import { logger } from '@/utils/logger';
 
 interface MaintenanceScreenProps {
-  /** Message from backend, or null for default message */
   message: string | null;
 }
 
@@ -38,9 +27,6 @@ const SOCIAL_LINKS = [
   },
 ];
 
-/**
- * Full-screen blocking maintenance display
- */
 export function MaintenanceScreen({ message }: MaintenanceScreenProps): React.ReactElement {
   const colorScheme = useColorScheme();
   const themeColors = getThemeColors(colorScheme);
@@ -81,7 +67,6 @@ export function MaintenanceScreen({ message }: MaintenanceScreenProps): React.Re
     <ThemedView style={styles.wrapper}>
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.container}>
-          {/* Logo */}
           <Image
             accessibilityIgnoresInvertColors
             source={logoSource}
@@ -90,12 +75,10 @@ export function MaintenanceScreen({ message }: MaintenanceScreenProps): React.Re
             aria-label="ProtestBase"
           />
 
-          {/* Wrench icon with wobble animation */}
           <Animated.View style={{ transform: [{ rotate: rotation }] }}>
             <Ionicons name="build-outline" size={56} color={themeColors.tint} />
           </Animated.View>
 
-          {/* Title */}
           <ThemedText style={styles.title}>
             {t('version.maintenance.titlePrefix')}
             <ThemedText style={[styles.title, { color: themeColors.tint }]}>
@@ -103,17 +86,14 @@ export function MaintenanceScreen({ message }: MaintenanceScreenProps): React.Re
             </ThemedText>
           </ThemedText>
 
-          {/* Subtitle */}
           <ThemedText style={[styles.subtitle, { color: themeColors.secondaryText }]}>
             {message || t('version.maintenance.message')}
           </ThemedText>
 
-          {/* Pill badge */}
           <View style={[styles.pill, { backgroundColor: themeColors.cta }]}>
             <ThemedText style={styles.pillText}>{t('version.maintenance.badge')}</ThemedText>
           </View>
 
-          {/* Social media links */}
           <View style={styles.socialRow}>
             {SOCIAL_LINKS.map((link) => (
               <TouchableOpacity

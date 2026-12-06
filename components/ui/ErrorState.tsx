@@ -6,26 +6,11 @@ import { useColorScheme } from '@/hooks/useColorScheme';
 import { Colors } from '@/constants/Colors';
 import { Spacing, Typography } from '@/constants/DesignTokens';
 
-/**
- * Centered error message display.
- *
- * @example
- * <ErrorState message="Failed to load events" />
- *
- * @example
- * <ErrorState message="Network error" containerStyles={{ paddingHorizontal: 32 }} />
- */
-
 interface ErrorStateProps extends ViewProps {
-  /** The error message to display */
   message: string;
-  /** Color of the error text. Defaults to the theme tint color. */
   color?: string;
-  /** Style overrides for the container */
   containerStyles?: object;
-  /** Style overrides for the text */
   textStyles?: object;
-  /** Accessibility label for screen readers. Defaults to the message. */
   accessibilityLabel?: string;
 }
 

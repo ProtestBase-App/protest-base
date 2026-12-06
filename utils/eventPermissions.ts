@@ -1,9 +1,3 @@
-/**
- * Whether the user can edit an event.
- *
- * The user must belong to the event's organization and the event must not
- * have ended yet. Missing end_time falls back to `start_time + 2h`.
- */
 export const canUserEditEvent = (
   eventOrganizationId: string | undefined,
   userOrganizationIds: string[],
@@ -41,12 +35,6 @@ export const canUserEditEvent = (
   }
 };
 
-/**
- * Whether the user can delete an event.
- *
- * The user must belong to the event's organization and the event must start
- * more than one hour from now.
- */
 export const canUserDeleteEvent = (
   eventOrganizationId: string | undefined,
   userOrganizationIds: string[],

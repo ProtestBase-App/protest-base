@@ -1,4 +1,3 @@
-// Mock dependencies before imports
 jest.mock('@/services/api', () => ({
   __esModule: true,
   default: {
@@ -58,9 +57,6 @@ describe('organizer.service', () => {
     jest.clearAllMocks();
   });
 
-  // ============================================================
-  // getOrganizersBackend
-  // ============================================================
   describe('getOrganizersBackend', () => {
     it('returns organizations, dropdownItems and pagination on success with no query', async () => {
       const org = makeOrg('org-1');
@@ -216,9 +212,6 @@ describe('organizer.service', () => {
     });
   });
 
-  // ============================================================
-  // getAllOrganizers
-  // ============================================================
   describe('getAllOrganizers', () => {
     it('returns all organizations from a single page', async () => {
       const orgs = [makeOrg('org-1'), makeOrg('org-2')];
@@ -302,9 +295,6 @@ describe('organizer.service', () => {
     });
   });
 
-  // ============================================================
-  // getMyOrganizations
-  // ============================================================
   describe('getMyOrganizations', () => {
     it('returns organizations and formatted dropdown items on success', async () => {
       const orgs = [makeOrg('org-1'), makeOrg('org-2')];
@@ -458,8 +448,6 @@ describe('organizer.service', () => {
       });
     });
 
-    // Guards the destructive path: a bare 404 (bad route, proxy) must NOT be
-    // mistaken for a deleted org, because callers drop local follows on it.
     it('does NOT throw OrganizationNotFoundError on a 404 without the code', async () => {
       mockApi.get.mockRejectedValueOnce({
         response: { status: 404, data: { error: 'Not Found', message: 'Route not found' } },
@@ -483,7 +471,6 @@ describe('organizer.service', () => {
       expect(error.message).toBe('Internal server error');
     });
 
-    // The response interceptor rewrites these with no `.response` at all.
     it('forwards rate-limit errors intact instead of collapsing them', async () => {
       const rateLimited = Object.assign(new Error('Too many requests.'), {
         code: 'RATE_LIMIT_EXCEEDED',

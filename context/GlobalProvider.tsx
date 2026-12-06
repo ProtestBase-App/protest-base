@@ -20,6 +20,7 @@ import {
 } from '@/services/eventsBootstrap';
 import * as SecureStore from 'expo-secure-store';
 import { setTokenExpirationCallback, type SessionEndReason } from '@/services/api';
+import { deleteSessionKey } from '@/services/sessionKey';
 import { Routes } from '@/constants/Routes';
 import { Alert } from 'react-native';
 import { router } from 'expo-router';
@@ -32,10 +33,8 @@ import { isNetworkError } from '@/utils/networkError';
 import { claimLocalData, clearAllUserData } from '@/services/localStorageService';
 import { parseAsUTC } from '@/utils/eventFormatters';
 
-/** Where the current eventsCache contents came from — see cacheSourceRef. */
 type EventsCacheSource = 'empty' | 'hydrated' | 'fresh';
 
-/** Key an events array by $id for O(1) cache lookups. */
 function toEventsMap(events: Event[]): Record<string, Event> {
   const map: Record<string, Event> = {};
   events.forEach((event) => {
@@ -44,13 +43,6 @@ function toEventsMap(events: Event[]): Record<string, Event> {
   return map;
 }
 
-/**
- * Wholesale-apply a fresh fetch while preserving screen-upserted entries the
- * fetch window cannot see: events older than the lookback (deep links to past
- * events) and — when the fetch hit its ceiling — events starting beyond the last
- * fetched one. Entries inside the window are replaced authoritatively, so
- * backend-deleted events still drop out.
- */
 function applyFreshEvents(
   prev: Record<string, Event>,
   fetched: Event[],
@@ -87,13 +79,7 @@ export interface GlobalContextValue {
   eventsCache: Record<string, Event>;
   eventsLoading: boolean;
   refetchEvents: () => Promise<void>;
-  /**
-   * Insert or replace an event in the cache. Used by screens that already have
-   * a full Event object (event detail, post-create, hydration of saved-event
-   * misses) so the home calendar can display it without a full refetch.
-   */
   upsertEventInCache: (event: Event) => void;
-  /** Remove an event from the cache by id. Used to clean up dangling references. */
   removeEventFromCache: (eventId: string) => void;
 
   userEventCounts: EventCounts | null;
@@ -101,10 +87,6 @@ export interface GlobalContextValue {
   refreshUserEventCounts: (organizationIds?: string[]) => Promise<void>;
 
   clearAuthState: () => Promise<void>;
-  /**
-   * Goes up each time the device's user data is wiped (sign-out, or another account's data
-   * cleared at sign-in). The saved, liked and followed lists never remount, so they reload on it.
-   */
   localDataGeneration: number;
 
   connectionError: boolean;
@@ -133,37 +115,19 @@ const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
   const [localDataGeneration, setLocalDataGeneration] = useState(0);
   const [loading, setLoading] = useState<boolean>(true);
 
-  // Connection error: backend unreachable at startup
   const [connectionError, setConnectionError] = useState<boolean>(false);
 
   const [eventsCache, setEventsCache] = useState<Record<string, Event>>({});
   const [eventsLoading, setEventsLoading] = useState<boolean>(false);
 
-  // Provenance of the current eventsCache contents. Hydrated-from-disk data must
-  // never be re-persisted (restamping would reset the snapshot's age and let
-  // stale data outlive the hydration window) and must never overwrite data from
-  // a fresh fetch (retryConnection re-entry).
   const cacheSourceRef = useRef<EventsCacheSource>('empty');
 
-  // True while eventsCache holds exactly what the stored snapshot holds — it was
-  // hydrated from disk and nothing fresher has landed on top. A 304 marks the
-  // cache authoritative without changing its contents, so without this the
-  // mirror effect below would write those same events back and restamp the
-  // snapshot, letting a disk copy outlive the hydration window that bounds it.
   const cacheMirrorsSnapshotRef = useRef(false);
 
-  // Whether the fetch behind the current cache saw the entire server window, or
-  // stopped at the fetch ceiling. Gates whether the snapshot may carry an ETag:
-  // a 304 against a partial snapshot would pin the app to that subset.
   const windowTruncatedRef = useRef(true);
 
-  // ETag of the window the current cache came from. Seeded from the snapshot at
-  // hydration (NOT only from a 304 response) so a later screen upsert re-persists
-  // the snapshot with its ETag intact — dropping it here would silently disable
-  // revalidation on the next launch.
   const etagRef = useRef<string | undefined>(undefined);
 
-  // null means counts have never been loaded (show splash for logged-in users)
   const [userEventCounts, setUserEventCounts] = useState<EventCounts | null>(null);
   const [userEventCountsLoading, setUserEventCountsLoading] = useState<boolean>(false);
 
@@ -171,21 +135,12 @@ const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
   const localeCode = getLocales()[0]?.languageCode;
   const userLanguage = localeCode && supportedLanguages.includes(localeCode) ? localeCode : 'en';
 
-  /** Sign out in memory only — no storage is touched. */
   const resetAuthMemoryState = useCallback((): void => {
     setIsLogged(false);
     setUser(null);
     setUserEventCounts(null);
   }, []);
 
-  /**
-   * Sign out WITHOUT wiping device-local user data. For launches where no
-   * authenticated session ever existed — guests, the overwhelming majority of
-   * users — saved/liked/followed lists and their scheduled reminders must
-   * survive. Only the auth token keys are removed (hygiene for a half-written
-   * login). Real invalidation (logout, account deletion, expired/replaced
-   * session) goes through clearAuthState instead.
-   */
   const resetAuthState = useCallback(async (): Promise<void> => {
     try {
       await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.ACCESS_TOKEN);
@@ -198,20 +153,16 @@ const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
   }, [resetAuthMemoryState]);
 
   const clearAuthState = useCallback(async (): Promise<void> => {
-    // Wipe storage BEFORE flipping auth state so consumers reacting to
-    // isLogged (e.g. SavedEventsProvider's logout reload) observe the
-    // post-wipe contents, never the pre-logout data.
     try {
       await clearAllUserData();
     } catch (error) {
       logger.error('Failed to clear user data from storage:', { error });
     }
     setLocalDataGeneration((generation) => generation + 1);
+    await deleteSessionKey();
     await resetAuthState();
   }, [resetAuthState]);
 
-  // The device's user data becomes this account's. Another account's, kept by a sign-out the
-  // network forced, is wiped first, so this person never sees it.
   const userId = user?.$id;
   useEffect(() => {
     if (!userId) return;
@@ -228,7 +179,6 @@ const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
 
   const refreshUserEventCounts = useCallback(async (organizationIds?: string[]): Promise<void> => {
     try {
-      // If no organizations, set counts to zero (not null) to exit loading state
       if (!organizationIds || organizationIds.length === 0) {
         const zeroCounts: EventCounts = { upcoming: 0, past: 0, draft: 0 };
         setUserEventCounts(zeroCounts);
@@ -243,20 +193,14 @@ const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
       await AsyncStorage.setItem(USER_EVENT_COUNTS_KEY, JSON.stringify(counts));
     } catch (error) {
       logger.error('Failed to refresh user event counts:', { error });
-      // Don't clear existing counts on error - keep stale data
     } finally {
       setUserEventCountsLoading(false);
     }
   }, []);
 
-  // Extracted as useCallback so retryConnection can re-invoke it
   const validateUserSession = useCallback(async (): Promise<void> => {
     logger.debug('[GlobalProvider] Validating user session...');
     try {
-      // No token / no session id = the user was never authenticated this
-      // install (guest) or a login write was interrupted. NEVER clearAuthState
-      // here: it would wipe the guest's saved/liked/followed lists and cancel
-      // their scheduled reminders on every launch.
       const accessToken = await SecureStore.getItemAsync(SECURE_STORE_KEYS.ACCESS_TOKEN);
       if (!accessToken) {
         logger.debug('[GlobalProvider] No access token — guest session');
@@ -299,9 +243,6 @@ const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
         } catch (error) {
           logger.error('Failed to load cached event counts:', { error });
         }
-
-        // Event counts are refreshed by UserOrganizationsProvider once the user's
-        // organizations are loaded.
       } else {
         await clearAuthState();
       }
@@ -310,10 +251,6 @@ const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
       if (isNetworkError(error)) {
         setConnectionError(true);
       } else {
-        // Unexpected failure (e.g. backend 5xx): possibly transient, so keep
-        // local data AND the stored tokens — the next launch revalidates. A
-        // genuinely dead session is invalidated by the 401→refresh-failure
-        // callback instead, with a user-visible alert.
         resetAuthMemoryState();
       }
     } finally {
@@ -321,39 +258,17 @@ const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
     }
   }, [clearAuthState, resetAuthState, resetAuthMemoryState]);
 
-  // Extracted as useCallback so retryConnection can re-invoke it
   const fetchInitialEvents = useCallback(async (): Promise<void> => {
     try {
       setEventsLoading(true);
 
-      // Adopt the fetch started before the startup gates resolved, so the
-      // window is already in flight (or in hand) by the time we get here. Falls
-      // back to starting one when nothing was prefetched — first-ever launch,
-      // or a retryConnection re-entry.
       const bootstrap = claimEventsFetch();
 
-      // Stale-while-revalidate: paint the persisted snapshot instantly, merged
-      // UNDER anything screens already upserted (those entries are fresher).
-      // The Home/Maps tabs stop showing their splash as soon as the cache is
-      // non-empty, so a cold start renders cached events without a network
-      // wait. Skipped once a fresh fetch has landed this session
-      // (retryConnection re-entry) so stale entries can't resurface.
-      //
-      // The snapshot is read BEFORE the request goes out (see eventsBootstrap)
-      // because it carries the ETag we revalidate with: paying one disk read up
-      // front turns an unchanged window into a bodyless 304 instead of the full
-      // payload.
       const persisted = cacheSourceRef.current !== 'fresh' ? await bootstrap.snapshot : null;
-      // Re-check after the await — a concurrent invocation (retryConnection)
-      // may have landed a fresh fetch while the disk read was in flight.
       if (persisted && cacheSourceRef.current !== 'fresh') {
         cacheSourceRef.current = 'hydrated';
         etagRef.current = persisted.etag;
         setEventsCache((prev) => {
-          // Only a cache that was empty ends up equal to the snapshot: the merge
-          // deliberately keeps `prev`, so anything a screen upserted while the
-          // disk read was in flight makes this a superset that still deserves
-          // to be written back.
           cacheMirrorsSnapshotRef.current = Object.keys(prev).length === 0;
           return { ...toEventsMap(persisted.events), ...prev };
         });
@@ -363,10 +278,6 @@ const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
       try {
         fetched = await bootstrap.result;
       } catch (error) {
-        // A speculative fetch runs before /app/config has confirmed the API
-        // prefix, so a non-network rejection (stale prefix → 404) can just mean
-        // "too early". Retry once now that it has resolved. A network failure
-        // would only fail again, so that one is adopted as final.
         if (!bootstrap.speculative || isNetworkError(error)) throw error;
         logger.warn('[GlobalProvider] Speculative events fetch failed; retrying', {
           error: error instanceof Error ? error.message : String(error),
@@ -377,14 +288,8 @@ const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
       const { events, lookbackDate, truncated, notModified, etag } = fetched;
 
       if (notModified) {
-        // The window is unchanged, so the snapshot just painted IS current.
-        // Keep it, skip the merge, and deliberately skip the re-persist: the
-        // stored snapshot is already this data, and restamping it would reset
-        // the hydration age-out that bounds how long it can be reused.
         cacheSourceRef.current = 'fresh';
         if (etag) etagRef.current = etag;
-        // We only ever revalidate a snapshot that covered the window, and the
-        // backend just confirmed that window is unchanged.
         windowTruncatedRef.current = false;
         logger.info('[GlobalProvider] Events cache revalidated — window unchanged (304)');
         return;
@@ -418,23 +323,16 @@ const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
     void validateUserSession();
 
     const handleTokenExpiration = async (reason?: SessionEndReason): Promise<void> => {
-      if (reason === 'unreachable') {
-        // The network failed, not the account: sign out, but keep what the user made on the
-        // phone (drafts, saved events, reminders). claimLocalData guards the next sign-in.
+      if (reason === 'unreachable' || reason === 'key_lost') {
         await resetAuthState();
       } else {
         await clearAuthState();
       }
-      // The session can end while the launch check awaits a request that will never settle,
-      // and app/index.tsx waits on `loading` before it routes anywhere.
       setLoading(false);
 
       const navigateToSignIn = () => router.replace('/(auth)/sign-in');
 
       if (reason === 'account_disabled') {
-        // Signing in again can't work, so carry on as a guest. A screen open over the tabs, such
-        // as Delete Account, waits on a request that never settles: close it first, since
-        // switching tabs leaves an iOS modal on top.
         Alert.alert(t('session.accountDisabled'), t('session.accountDisabledMessage'), [
           {
             text: t('common.ok'),
@@ -473,7 +371,6 @@ const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
   }, [fetchInitialEvents]);
 
   const upsertEventInCache = useCallback((event: Event): void => {
-    // The cache now holds something the snapshot doesn't — it's worth writing.
     cacheMirrorsSnapshotRef.current = false;
     setEventsCache((prev) => ({ ...prev, [event.$id]: event }));
   }, []);
@@ -492,9 +389,6 @@ const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
     try {
       setEventsLoading(true);
 
-      // Deliberately no If-None-Match: the ETag ignores the view/save/like
-      // counters, so an explicit pull-to-refresh answered with 304 would leave
-      // those counts frozen and read as a broken refresh.
       const { events, lookbackDate, truncated, etag } = await fetchAllCacheableEvents();
 
       cacheSourceRef.current = 'fresh';
@@ -507,11 +401,6 @@ const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
     }
   }, []);
 
-  // Mirror every fresh-data cache change (bulk fetches, screen upserts/removes)
-  // into the cold-start snapshot, so events created or hydrated mid-session
-  // survive a restart. Contents that came from disk are deliberately not written
-  // back — see cacheSourceRef and cacheMirrorsSnapshotRef. An empty cache never
-  // clobbers an existing snapshot.
   useEffect(() => {
     if (cacheSourceRef.current !== 'fresh') return;
     if (cacheMirrorsSnapshotRef.current) return;

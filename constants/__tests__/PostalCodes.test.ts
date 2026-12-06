@@ -1,11 +1,3 @@
-/**
- * PostalCodes Tests
- *
- * Validates the postal code data arrays for Belgium (EN, FR, NL variants)
- * and the Netherlands are correctly structured with the right fields and
- * valid data types.
- */
-
 import { POSTAL_CODES_EN, type PostalCodeDataBE_EN } from '@/constants/PostalCodes_BE_EN';
 import { POSTAL_CODES_FR, type PostalCodeDataBE_FR } from '@/constants/PostalCodes_BE_FR';
 import {
@@ -57,7 +49,6 @@ describe('PostalCodes', () => {
 
     it('should have the vast majority of post_code values in the Belgian range (1000-9999)', () => {
       const inRange = POSTAL_CODES_EN.filter((e) => e.post_code >= 1000 && e.post_code <= 9999);
-      // At least 99% of entries should be in the valid Belgian range
       expect(inRange.length / POSTAL_CODES_EN.length).toBeGreaterThanOrEqual(0.99);
     });
 
@@ -74,7 +65,6 @@ describe('PostalCodes', () => {
       for (const entry of POSTAL_CODES_EN) {
         const lang = entry.official_language_or_language_combination;
         if (lang !== null) {
-          // Language codes contain uppercase letters and possibly hyphens
           expect(lang).toMatch(/^[A-Za-z-]+$/);
           expect(lang.length).toBeGreaterThan(0);
         }
@@ -268,7 +258,6 @@ describe('PostalCodes', () => {
 
   describe('cross-file consistency', () => {
     it('should have Belgium files with more entries than Netherlands file', () => {
-      // Belgium has more postal codes than Netherlands in this dataset
       expect(POSTAL_CODES_EN.length).toBeGreaterThan(0);
       expect(POSTAL_CODES_NL_NL.length).toBeGreaterThan(0);
     });

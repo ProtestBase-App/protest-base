@@ -7,14 +7,12 @@ import { logger } from '@/utils/logger';
 
 export interface UseFormAutosaveOptions<T> {
   value: T;
-  /** False until there is something worth keeping. */
   enabled: boolean;
   save: (value: T) => Promise<{ success: boolean; error?: unknown }>;
 }
 
 const MAX_ATTEMPTS = 3;
 
-/** Saves `value` a moment after it stops changing, and warns once saving keeps failing. */
 export function useFormAutosave<T>({ value, enabled, save }: UseFormAutosaveOptions<T>) {
   const failuresRef = useRef(0);
 

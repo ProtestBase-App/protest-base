@@ -1,30 +1,3 @@
-/**
- * SecureStore-backed list storage with transparent chunking and one-shot
- * AsyncStorage→SecureStore migration.
- *
- * Why this exists:
- * - Android SecureStore caps each value at ~2KB. Lists of IDs that exceed this
- *   ceiling must be chunked across multiple keys.
- * - We want to encrypt-at-rest some lists (interest signals: saved events,
- *   liked events, followed orgs) that previously lived unencrypted in
- *   AsyncStorage. Existing user data must be migrated transparently on first
- *   read after upgrade — without forcing the user to log out/in.
- *
- * Storage layout per logical list (`secureKey`):
- * - Small payload (≤ CHUNK_SIZE_BYTES): the JSON-stringified array is stored
- *   directly at `secureKey`.
- * - Large payload: data is split into chunks at `${secureKey}.0`, `${secureKey}.1`,
- *   etc. The base key holds a manifest `{ __chunks: N }`. The manifest is
- *   written LAST so a crash mid-write leaves the previous state readable.
- *
- * SecureStore restricts key characters to alphanumeric, `.`, `-`, `_`. Callers
- * must obey this; chunk keys produced here use `.` for the chunk index suffix.
- *
- * This module is shape-agnostic: callers are responsible for any per-list
- * shape evolution (e.g. `string[]` → `{ id, endsAt }[]`). See
- * `services/localStorageService.ts` for the per-type helpers that handle that.
- */
-
 import * as SecureStore from 'expo-secure-store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { logger } from '@/utils/logger';
@@ -50,13 +23,9 @@ function chunkKey(base: string, index: number): string {
 }
 
 function utf8ByteLength(value: string): number {
-  // RN 0.71+ ships TextEncoder. For our JSON payloads (ASCII-dominated) this
-  // is exact; we use it instead of `value.length` so we don't underestimate
-  // when a user's list happens to contain non-ASCII content.
   if (typeof TextEncoder !== 'undefined') {
     return new TextEncoder().encode(value).length;
   }
-  // Conservative fallback: assume worst-case 4 bytes per UTF-16 code unit.
   return value.length * 4;
 }
 
@@ -92,14 +61,6 @@ async function deleteChunkRange(secureKey: string, start: number, count: number)
   }
 }
 
-/**
- * Read a list from SecureStore. If the key is empty and a `legacyAsyncKey` is
- * provided, attempts a one-shot migration: parse the legacy AsyncStorage value,
- * write it AS-IS to SecureStore, then remove the AsyncStorage key.
- *
- * Shape transformation (e.g. `string[]` → `{id, endsAt}[]`) is the caller's
- * responsibility — `readList` only round-trips JSON.
- */
 export async function readList<T>(secureKey: string, legacyAsyncKey?: string): Promise<T[]> {
   try {
     const value = await readSecureKeyParsed(secureKey);
@@ -126,7 +87,6 @@ export async function readList<T>(secureKey: string, legacyAsyncKey?: string): P
       key: secureKey,
       error: error instanceof Error ? error.message : String(error),
     });
-    // fall through to legacy migration
   }
 
   if (legacyAsyncKey) {
@@ -149,8 +109,6 @@ export async function readList<T>(secureKey: string, legacyAsyncKey?: string): P
           });
           return [];
         }
-        // Write to SecureStore first. Only remove AsyncStorage after success so
-        // a failed encrypt leaves the legacy data readable for retry.
         await writeList(secureKey, parsedLegacy);
         try {
           await AsyncStorage.removeItem(legacyAsyncKey);
@@ -173,23 +131,18 @@ export async function readList<T>(secureKey: string, legacyAsyncKey?: string): P
   return [];
 }
 
-/**
- * Write a list to SecureStore. Chunks transparently when the JSON payload
- * exceeds CHUNK_SIZE_BYTES. Manifest-last write order: a crash before the
- * manifest write leaves the previous readable state intact.
- *
- * Throws on failure so callers can rollback optimistic UI state.
- */
 export async function writeList<T>(secureKey: string, items: T[]): Promise<void> {
   const payload = JSON.stringify(items);
 
-  // Determine previous chunk count so we can clean up after a shrink.
   let previousChunks = 0;
   try {
     const previous = await readSecureKeyParsed(secureKey);
     if (isManifest(previous)) previousChunks = previous.__chunks;
-  } catch {
-    // best-effort
+  } catch (error) {
+    logger.warn('[secureListStorage] Failed to read the previous chunk count', {
+      key: secureKey,
+      error: error instanceof Error ? error.message : String(error),
+    });
   }
 
   if (utf8ByteLength(payload) <= CHUNK_SIZE_BYTES) {
@@ -200,10 +153,6 @@ export async function writeList<T>(secureKey: string, items: T[]): Promise<void>
     return;
   }
 
-  // Chunk by character index. JSON output is ASCII for the shapes this module
-  // handles (string IDs, numbers, simple object keys), so character == byte.
-  // For mixed content the threshold check above is exact, but slicing by
-  // character is a slight over-approximation — acceptable.
   const chunks: string[] = [];
   for (let i = 0; i < payload.length; i += CHUNK_SIZE_BYTES) {
     chunks.push(payload.slice(i, i + CHUNK_SIZE_BYTES));
@@ -221,10 +170,6 @@ export async function writeList<T>(secureKey: string, items: T[]): Promise<void>
   }
 }
 
-/**
- * Delete a list and any chunk keys associated with it. Errors are logged and
- * swallowed (consistent with `clearAllUserData`).
- */
 export async function clearList(secureKey: string): Promise<void> {
   try {
     const value = await readSecureKeyParsed(secureKey);

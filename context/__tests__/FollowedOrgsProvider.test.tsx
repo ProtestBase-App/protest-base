@@ -1,16 +1,5 @@
-/**
- * FollowedOrgsProvider Tests
- *
- * Covers follow/unfollow optimistic updates with rollback, and the
- * deleted-organization cleanup path (REQ-FE-002): a confirmed 404 must drop the
- * follow locally and stop the ID from being fetched again.
- */
 import React from 'react';
 import { renderHook, act, waitFor } from '@testing-library/react-native';
-
-// ============================================
-// Mocks BEFORE imports
-// ============================================
 
 const mockFetchFollowedOrgIds = jest.fn();
 const mockWriteFollowedOrgIds = jest.fn();
@@ -36,10 +25,6 @@ let mockLocalDataGeneration = 0;
 jest.mock('@/context/GlobalProvider', () => ({
   useGlobalContext: () => ({ localDataGeneration: mockLocalDataGeneration }),
 }));
-
-// ============================================
-// Imports after mocks
-// ============================================
 
 import { FollowedOrgsProvider, useFollowedOrgs } from '@/context/FollowedOrgsProvider';
 
@@ -72,8 +57,6 @@ describe('FollowedOrgsProvider', () => {
     expect(result.current.isFollowing('org-3')).toBe(false);
   });
 
-  // The provider never remounts: without the reload, a sign-out's wipe left the previous
-  // person's follows on screen, and the next follow wrote them back to storage.
   it('reloads the follows from storage after the device user data is wiped', async () => {
     const view = await renderProvider(['org-1', 'org-2']);
 
@@ -139,7 +122,6 @@ describe('FollowedOrgsProvider', () => {
       });
 
       expect(result.current.isKnownDeletedOrg('dead-org')).toBe(true);
-      // Nothing to remove, so storage must not be rewritten.
       expect(mockWriteFollowedOrgIds).not.toHaveBeenCalled();
     });
 

@@ -1,8 +1,3 @@
-/**
- * App color palette for light and dark mode. Use `getThemeColors()` from
- * `utils/themeColors.ts` rather than reading from this file directly.
- */
-
 const tintColorLight = '#F94460';
 const tintColorDark = '#F94460';
 const ctaColor = '#DC2A48';
@@ -39,8 +34,6 @@ export const Colors = {
     highlightIconBackground: '#E0F2F7',
     calendarAccent: tintColorLight,
     calendarDotDefault: tintColorLight,
-    // Recessed backdrop for full-screen modal decks (triage mode), so the card
-    // on top reads as elevated above it.
     modalBackdrop: '#F1F1F4',
   },
   dark: {

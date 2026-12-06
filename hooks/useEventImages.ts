@@ -9,7 +9,6 @@ import { t } from '@/utils/i18n';
 import { ImageProcessingError, optimizeImageForUpload } from '@/utils/imageOptimization';
 import { logger } from '@/utils/logger';
 
-// LayoutAnimation is opt-in on Android.
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
@@ -19,7 +18,6 @@ export interface UseEventImagesOptions {
   setForm: React.Dispatch<React.SetStateAction<FormState>>;
 }
 
-/** Picking, removing and reordering the images on an event form. */
 export function useEventImages({ form, setForm }: UseEventImagesOptions) {
   const [isPickingImage, setIsPickingImage] = useState(false);
 
@@ -38,7 +36,6 @@ export function useEventImages({ form, setForm }: UseEventImagesOptions) {
         return;
       }
 
-      // The system picker needs no media permission, so READ_MEDIA_* is never requested.
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ['images'],
         allowsMultipleSelection: true,
@@ -48,10 +45,8 @@ export function useEventImages({ form, setForm }: UseEventImagesOptions) {
       });
 
       if (!result.canceled && result.assets?.length) {
-        // selectionLimit is best-effort on some Android pickers — enforce the cap.
         const selectedAssets = result.assets.slice(0, remaining);
 
-        // The backend refuses over 15 MB. One at a time: decoding 5 photos at once spikes memory.
         const optimized: PickedImage[] = [];
         let dropped = 0;
         for (const asset of selectedAssets) {
@@ -68,7 +63,6 @@ export function useEventImages({ form, setForm }: UseEventImagesOptions) {
             );
           } catch (error) {
             if (!(error instanceof ImageProcessingError)) throw error;
-            // Never add the original instead: it would be uploaded with its EXIF/GPS metadata.
             dropped += 1;
           }
         }

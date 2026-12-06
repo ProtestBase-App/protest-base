@@ -41,7 +41,6 @@ describe('Collapsible', () => {
       </Collapsible>
     );
 
-    // Press to expand
     fireEvent.press(screen.getByText('Details'));
     expect(screen.getByText('Revealed content')).toBeTruthy();
   });
@@ -53,11 +52,9 @@ describe('Collapsible', () => {
       </Collapsible>
     );
 
-    // Expand
     fireEvent.press(screen.getByText('Details'));
     expect(screen.getByText('Toggle content')).toBeTruthy();
 
-    // Collapse
     fireEvent.press(screen.getByText('Details'));
     expect(screen.queryByText('Toggle content')).toBeNull();
   });
@@ -69,15 +66,12 @@ describe('Collapsible', () => {
       </Collapsible>
     );
 
-    // Open
     fireEvent.press(screen.getByText('Info'));
     expect(screen.getByText('Cycled content')).toBeTruthy();
 
-    // Close
     fireEvent.press(screen.getByText('Info'));
     expect(screen.queryByText('Cycled content')).toBeNull();
 
-    // Open again
     fireEvent.press(screen.getByText('Info'));
     expect(screen.getByText('Cycled content')).toBeTruthy();
   });

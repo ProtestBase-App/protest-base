@@ -1,21 +1,3 @@
-/**
- * Shared test render utility for component and screen tests.
- *
- * Provides `renderWithProviders()` which mocks all context hooks with sensible
- * defaults. Each test can override individual hook return values via options.
- *
- * Usage:
- * ```tsx
- * import { renderWithProviders, createMockEvent } from '@/test-utils/render';
- *
- * it('renders event card', () => {
- *   const { getByText } = renderWithProviders(<MyComponent />, {
- *     globalContext: { isLogged: true, user: createMockUser() },
- *   });
- *   expect(getByText('My Event')).toBeTruthy();
- * });
- * ```
- */
 import React from 'react';
 import { render, RenderOptions } from '@testing-library/react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -23,10 +5,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import type { LocationFilterOption } from '@/utils/locationFilterOptions';
 import type { ExploreAppliedFilters } from '@/context/ExploreTabProvider';
 
-// Re-export everything from testing library
 export * from '@testing-library/react-native';
 
-// Re-export mock factories from integration test utils
 export {
   createMockEvent,
   createMockUser,
@@ -34,10 +14,6 @@ export {
   flushPromises,
   resetTestState,
 } from '../__integration_tests__/test-utils';
-
-// ============================================================================
-// Context mock types — each matches the real hook return type
-// ============================================================================
 
 export interface MockGlobalContext {
   isLogged?: boolean;
@@ -183,11 +159,13 @@ export interface MockVersionCheckContext {
     mfa?: boolean;
     passkeys?: boolean;
     passkeysStandalone?: boolean;
+    deviceChecksOff?: boolean;
   };
   isLoading?: boolean;
   dismissUpdatePrompt?: jest.Mock;
   openStore?: jest.Mock;
   retryCheck?: jest.Mock;
+  refreshConfig?: jest.Mock;
 }
 
 export interface ProviderOverrides {
@@ -205,10 +183,6 @@ export interface ProviderOverrides {
   pastEventsContext?: MockPastEventsContext;
   versionCheckContext?: MockVersionCheckContext;
 }
-
-// ============================================================================
-// Default context values
-// ============================================================================
 
 const defaultGlobalContext: Required<MockGlobalContext> = {
   isLogged: false,
@@ -271,7 +245,6 @@ const defaultPostalCodeContext: Required<MockPostalCodeContext> = {
     wholeCountries: new Set(),
     rawCodes: new Set(),
   }),
-  // France stays hidden unless a test opens the gate.
   franceEnabled: false,
   franceLoading: false,
 };
@@ -365,22 +338,15 @@ const defaultVersionCheckContext: Required<MockVersionCheckContext> = {
     mfa: false,
     passkeys: false,
     passkeysStandalone: false,
+    deviceChecksOff: false,
   },
   isLoading: false,
   dismissUpdatePrompt: jest.fn(),
   openStore: jest.fn(),
   retryCheck: jest.fn().mockResolvedValue(undefined),
+  refreshConfig: jest.fn().mockResolvedValue(undefined),
 };
 
-// ============================================================================
-// Setup and teardown helpers
-// ============================================================================
-
-/**
- * Apply context mocks before rendering. Call this in beforeEach or at the top
- * of individual tests. This uses jest.mock at the module level for each
- * context module so the hooks return the mocked values.
- */
 function applyContextMocks(overrides: ProviderOverrides = {}) {
   const global = { ...defaultGlobalContext, ...overrides.globalContext };
   const saved = { ...defaultSavedEventsContext, ...overrides.savedEventsContext };
@@ -396,7 +362,6 @@ function applyContextMocks(overrides: ProviderOverrides = {}) {
   const pastEvents = { ...defaultPastEventsContext, ...overrides.pastEventsContext };
   const version = { ...defaultVersionCheckContext, ...overrides.versionCheckContext };
 
-  // Mock each context module's hook
   jest
     .spyOn(require('@/context/GlobalProvider'), 'useGlobalContext')
     .mockReturnValue(global as any);
@@ -467,14 +432,11 @@ function applyContextMocks(overrides: ProviderOverrides = {}) {
   jest
     .spyOn(require('@/context/VersionCheckProvider'), 'usePasskeysStandalone')
     .mockReturnValue(version.features.passkeysStandalone === true);
+  jest
+    .spyOn(require('@/context/VersionCheckProvider'), 'useDeviceChecksOff')
+    .mockReturnValue(version.features.deviceChecksOff === true);
 }
 
-// ============================================================================
-// Wrapper component
-// ============================================================================
-
-// Mirrors the app root: gesture-handler 3 throws when a GestureDetector has no
-// GestureHandlerRootView ancestor.
 function TestWrapper({ children }: { children: React.ReactNode }) {
   return (
     <GestureHandlerRootView>
@@ -490,34 +452,16 @@ function TestWrapper({ children }: { children: React.ReactNode }) {
   );
 }
 
-// ============================================================================
-// Main render function
-// ============================================================================
-
 export interface RenderWithProvidersOptions extends Omit<RenderOptions, 'wrapper'> {
   providerOverrides?: ProviderOverrides;
 }
 
-/**
- * Render a component with all context hooks mocked and SafeAreaProvider wrapper.
- *
- * @example
- * ```tsx
- * const { getByText } = renderWithProviders(<MyScreen />, {
- *   providerOverrides: {
- *     globalContext: { isLogged: true, user: createMockUser() },
- *     savedEventsContext: { savedEventIds: ['event-1'] },
- *   },
- * });
- * ```
- */
 export function renderWithProviders(
   ui: React.ReactElement,
   options: RenderWithProvidersOptions = {}
 ) {
   const { providerOverrides = {}, ...renderOptions } = options;
 
-  // Apply context mocks before rendering
   applyContextMocks(providerOverrides);
 
   return render(ui, {

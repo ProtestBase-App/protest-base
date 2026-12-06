@@ -12,7 +12,6 @@ interface SectionHeaderProps {
   variant?: 'primary' | 'secondary';
   actionLabel?: string;
   onActionPress?: () => void;
-  /** Container style override (e.g. margins/padding when the screen owns the inset). */
   style?: StyleProp<ViewStyle>;
 }
 
@@ -27,8 +26,6 @@ export function SectionHeader({
   const colorScheme = useColorScheme();
   const themeColors = getThemeColors(colorScheme);
 
-  // Primary variant: Prominent section titles (e.g., "UPCOMING EVENTS", "PAST EVENTS")
-  // Secondary variant: Subtle section labels (e.g., "MY ORGANIZATION", "SETTINGS")
   const isPrimary = variant === 'primary';
 
   const titleColor = isPrimary ? themeColors.text : themeColors.chevron;

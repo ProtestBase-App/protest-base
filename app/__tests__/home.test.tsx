@@ -1,9 +1,6 @@
 jest.mock('@/hooks/useColorScheme', () => ({ useColorScheme: jest.fn().mockReturnValue('light') }));
 jest.mock('@/utils/i18n', () => ({ t: jest.fn((key) => key) }));
 
-// useHomeViewPreference is a module-level mock, so per-test re-mocking is not
-// possible. Instead the factory reads a mutable variable at hook-call time —
-// tests flip `mockViewMode` before rendering to switch month/agenda views.
 let mockViewMode: 'month' | 'agenda' = 'month';
 const mockSetViewMode = jest.fn();
 jest.mock('@/hooks/useHomeViewPreference', () => ({
@@ -27,19 +24,14 @@ import { renderWithProviders, createMockEvent, fireEvent, act } from '@/test-uti
 import HomeTab from '@/app/(tabs)/home';
 import { BrandLoader } from '@/components/ui/loaders/BrandLoader';
 
-/** ISO timestamp N hours from the pinned "now". */
 const hoursFromNow = (hours: number) => new Date(Date.now() + hours * 3600000).toISOString();
 
-/** Day-cell accessibility labels start with `Date.toDateString()` output. */
 const DAY_CELL_LABEL = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) /;
 
 describe('Home Screen (calendar tab)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockViewMode = 'month';
-    // Pin Date.now() to mid-morning UTC so events at `now + 1h` always land on
-    // the same Belgium-TZ (Europe/Brussels) calendar day as "today". Pinned
-    // date: Tuesday 2026-05-12, 12:00 in Brussels (CEST).
     jest.useFakeTimers({ doNotFake: ['setImmediate'] });
     jest.setSystemTime(new Date('2026-05-12T10:00:00Z'));
   });
@@ -117,7 +109,6 @@ describe('Home Screen (calendar tab)', () => {
       const { getAllByRole, getAllByLabelText } = renderWithProviders(<HomeTab />);
 
       expect(getAllByRole('button').length).toBeGreaterThan(0);
-      // 6-week grid → at least 28 day cells regardless of month layout.
       expect(getAllByLabelText(DAY_CELL_LABEL).length).toBeGreaterThanOrEqual(28);
     });
 
@@ -139,7 +130,6 @@ describe('Home Screen (calendar tab)', () => {
       const { getByText } = renderWithProviders(<HomeTab />, {
         providerOverrides: {
           globalContext: { eventsCache: { 'event-today': todayEvent } },
-          // Explicitly no saved events — the redesigned tab browses ALL events.
           savedEventsContext: { savedEventIds: [] },
         },
       });
@@ -149,13 +139,12 @@ describe('Home Screen (calendar tab)', () => {
   });
 
   describe('Ended Events (time-granular cutoff)', () => {
-    // Pinned "now" is 2026-05-12T10:00:00Z = 12:00 in Belgium (CEST).
     it('hides a today event whose end time has already passed', () => {
       const endedToday = createMockEvent({
         $id: 'event-ended',
         title: 'Ended Morning Event',
-        start_time: '2026-05-12T06:00:00Z', // 08:00 Belgium
-        end_time: '2026-05-12T07:00:00Z', // 09:00 Belgium — over by noon
+        start_time: '2026-05-12T06:00:00Z',
+        end_time: '2026-05-12T07:00:00Z',
       });
 
       const { queryByText } = renderWithProviders(<HomeTab />, {
@@ -171,8 +160,8 @@ describe('Home Screen (calendar tab)', () => {
       const runningEvent = createMockEvent({
         $id: 'event-running',
         title: 'Running Event',
-        start_time: '2026-05-12T08:00:00Z', // 10:00 Belgium
-        end_time: '2026-05-12T11:00:00Z', // 13:00 Belgium — spans noon
+        start_time: '2026-05-12T08:00:00Z',
+        end_time: '2026-05-12T11:00:00Z',
       });
 
       const { getByText } = renderWithProviders(<HomeTab />, {
@@ -217,10 +206,8 @@ describe('Home Screen (calendar tab)', () => {
         },
       });
 
-      // Today (default selection) has no events.
       expect(queryByText('Future Day Event')).toBeNull();
       expect(queryByText('home.emptyDayTitle')).toBeTruthy();
-      // t() is mocked to return keys, so the pill renders its raw key.
       expect(getByText(/home.nextEventPill/)).toBeTruthy();
     });
   });
@@ -230,8 +217,8 @@ describe('Home Screen (calendar tab)', () => {
       const multiDayEvent = createMockEvent({
         $id: 'event-multi',
         title: 'Multi Day Event',
-        start_time: '2026-05-11T10:00:00Z', // yesterday (Belgium TZ)
-        end_time: '2026-05-13T18:00:00Z', // tomorrow (Belgium TZ)
+        start_time: '2026-05-11T10:00:00Z',
+        end_time: '2026-05-13T18:00:00Z',
       });
 
       const { getByText } = renderWithProviders(<HomeTab />, {
@@ -240,7 +227,6 @@ describe('Home Screen (calendar tab)', () => {
         },
       });
 
-      // Today is day 2/3 of the span — the row must appear on today's list.
       expect(getByText('Multi Day Event')).toBeTruthy();
     });
   });
@@ -279,11 +265,9 @@ describe('Home Screen (calendar tab)', () => {
         },
       });
 
-      // Both future days of the displayed month render chronologically.
       expect(getByText('Agenda Event A')).toBeTruthy();
       expect(getByText('Agenda Event B')).toBeTruthy();
       expect(queryByText('home.emptyDayTitle')).toBeNull();
-      // Uppercased day-group labels like "THU, MAY 14".
       expect(getAllByText(/MAY \d+/).length).toBeGreaterThanOrEqual(2);
     });
   });

@@ -13,32 +13,12 @@ import { t } from '@/utils/i18n';
 import { Typography } from '@/constants/DesignTokens';
 
 interface OrganizationPickerProps {
-  /** Currently selected organization ID */
   value?: string;
-  /** Callback when selection changes */
   onValueChange: (organizationId: string) => void;
-  /** Show error state for validation */
   error?: boolean;
-  /** Custom error message */
   errorMessage?: string;
 }
 
-/**
- * OrganizationPicker Component
- *
- * Renders an organization picker for multi-org users using the filter-style
- * searchable field. For single-org users, renders nothing (auto-selected in context).
- *
- * Usage:
- * ```tsx
- * <OrganizationPicker
- *   value={form.organization_id}
- *   onValueChange={(id) => setForm({ ...form, organization_id: id })}
- *   error={!form.organization_id}
- *   errorMessage={t('createEvent.organizationRequired')}
- * />
- * ```
- */
 export const OrganizationPicker: React.FC<OrganizationPickerProps> = ({
   value,
   onValueChange,
@@ -58,12 +38,10 @@ export const OrganizationPicker: React.FC<OrganizationPickerProps> = ({
     [dropdownItems]
   );
 
-  // Single organization users: render nothing (auto-selected)
   if (hasSingleOrganization) {
     return null;
   }
 
-  // No organizations or still loading: don't render the picker
   if (!hasMultipleOrganizations) {
     return null;
   }

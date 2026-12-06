@@ -31,7 +31,6 @@ const SECTION_LABEL_KEYS = [
   'filters.organization',
 ];
 
-/** Flush the 400ms count debounce and settle the count request promise. */
 async function settleCount() {
   act(() => {
     jest.advanceTimersByTime(400);
@@ -522,11 +521,9 @@ describe('ExploreFiltersSheet', () => {
         <ExploreFiltersSheet {...defaultProps} onApply={onApply} />
       );
 
-      // Edit the draft, then close without applying.
       fireEvent.press(getByText('categories.protest'));
       rerender(<ExploreFiltersSheet {...defaultProps} visible={false} onApply={onApply} />);
 
-      // Reopen and apply immediately — the draft must be back to the initial filters.
       rerender(<ExploreFiltersSheet {...defaultProps} visible={true} onApply={onApply} />);
       fireEvent.press(getByText('filters.confirmFilters'));
 
@@ -562,16 +559,11 @@ describe('ExploreFiltersSheet', () => {
         }
       );
 
-      // Warning banner must be visible.
       expect(getByText('filters.selectionTooBroad')).toBeTruthy();
 
-      // Advance past the debounce — the effect must have early-returned without
-      // calling the backend.
       await settleCount();
       expect(mockGetEventsForLocations).not.toHaveBeenCalled();
 
-      // Apply Pressable is disabled when tooBroad — pressing it is a silent
-      // no-op so onApply is never called.
       fireEvent.press(getByText('filters.confirmFilters'));
       expect(onApply).not.toHaveBeenCalled();
     });
@@ -611,7 +603,6 @@ describe('ExploreFiltersSheet', () => {
 
       await settleCount();
 
-      // The selection itself goes to the service, which sends it as `areas`.
       expect(mockGetEventsForLocations).toHaveBeenCalledWith(
         expect.not.objectContaining({ postalCodes: expect.anything() }),
         ['be-1000'],
@@ -633,7 +624,6 @@ describe('ExploreFiltersSheet', () => {
         }
       );
 
-      // minSearchLength=0 — shows all options immediately on focus.
       const orgInput = getByPlaceholderText('filters.searchOrganizations');
       fireEvent(orgInput, 'focus');
       fireEvent.press(getByLabelText('Org One'));
@@ -656,13 +646,10 @@ describe('ExploreFiltersSheet', () => {
         <ExploreFiltersSheet {...defaultProps} />
       );
 
-      // Trigger a draft change so the count effect fires with the rejection mock.
       fireEvent.press(getByText('categories.protest'));
 
-      // Must not throw; matchCount stays null after the failed fetch.
       await settleCount();
 
-      // Apply label stays on the fallback (matchCount=null → 'filters.confirmFilters').
       expect(getByText('filters.confirmFilters')).toBeTruthy();
       expect(queryByText('home.filterApplyCount')).toBeNull();
     });

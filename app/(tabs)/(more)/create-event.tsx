@@ -68,18 +68,10 @@ const areArraysEqual = (arr1: string[] | undefined, arr2: string[] | undefined):
   return sortedA.every((val, idx) => val === sortedB[idx]);
 };
 
-// Order-sensitive (reorder counts as a change); entries compare by reference.
 const areImageListsEqual = (a: FormState['images'], b: FormState['images']): boolean =>
   a.length === b.length && a.every((img, idx) => img === b[idx]);
 
-/**
- * Local drafts saved before multi-image support stored a single `image`
- * (PickedImage | string | null) instead of the `images` list; fold it in so
- * resuming an old draft doesn't crash on the missing array.
- */
 const migrateDraftFormState = (saved: FormState & { image?: unknown }): FormState => {
-  // Drafts saved before the address-coordinate fields existed lack them; default
-  // to null so a resumed draft has a well-formed FormState (no live-pick coords).
   const withCoords: FormState = {
     ...saved,
     geocod_lat: saved.geocod_lat ?? null,
@@ -95,10 +87,6 @@ const migrateDraftFormState = (saved: FormState & { image?: unknown }): FormStat
 
 type TemplateStart = Pick<ParsedEventTemplate, 'event_data' | 'image_urls'> & { name?: string };
 
-/**
- * The form with a template's saved details laid over it. Empty strings saved in the
- * template are kept; only fields the template never had fall back to `prevForm`.
- */
 const applyTemplate = (prevForm: FormState, template: TemplateStart): FormState => {
   const eventData = template.event_data;
   return {
@@ -107,8 +95,6 @@ const applyTemplate = (prevForm: FormState, template: TemplateStart): FormState 
       eventData.organization_id !== undefined
         ? eventData.organization_id
         : prevForm.organization_id,
-    // Template images are hosted URLs attached verbatim on create — the event gets
-    // its own list entries; the template's images are never consumed or moved.
     images: template.image_urls?.length ? template.image_urls : prevForm.images,
     title: eventData.title !== undefined ? eventData.title : prevForm.title,
     description: eventData.description !== undefined ? eventData.description : prevForm.description,
@@ -195,11 +181,6 @@ export default function CreateEventModal() {
   const [publishCheckOpen, setPublishCheckOpen] = useState(false);
   const [startingTemplate, setStartingTemplate] = useState<TemplateStart | null>(null);
 
-  // 409 DUPLICATE_EVENT. The context records WHICH button was pressed, so
-  // "Create anyway" re-sends that same submission — routing a refused draft save
-  // through the event create would publish something the organizer only meant to
-  // save. The form state is untouched, so the retry re-attaches the images the
-  // refused request never uploaded.
   const duplicatePrompt = useDuplicatePrompt<'event' | 'draft'>({ isOffline });
 
   const [form, setForm] = useState<FormState>(() =>
@@ -209,8 +190,6 @@ export default function CreateEventModal() {
     form.organization_id || selectedOrganizationId
   );
 
-  // What the form holds before the organizer touches it: the auto-filled organization
-  // and a launched template are its starting point, not edits to autosave or warn about.
   const initialFormState = useMemo<FormState>(() => {
     const blankForm = createBlankForm({
       organization_id: selectedOrganizationId || '',
@@ -219,7 +198,6 @@ export default function CreateEventModal() {
     return startingTemplate ? applyTemplate(blankForm, startingTemplate) : blankForm;
   }, [user?.name, selectedOrganizationId, startingTemplate]);
 
-  // Apply organization_id from context for single-org users
   useEffect(() => {
     if (selectedOrganizationId && !form.organization_id) {
       setForm((prev) => ({ ...prev, organization_id: selectedOrganizationId }));
@@ -266,8 +244,6 @@ export default function CreateEventModal() {
     ]);
   }, [form, formHasChanges, isSending]);
 
-  // Resuming is a choice made on the start screen, which also guards every other way
-  // in, so a new form never autosaves over the local draft unasked.
   useEffect(() => {
     if (params.resume !== '1' || draftCheckedRef.current || loading) return;
     draftCheckedRef.current = true;
@@ -311,7 +287,6 @@ export default function CreateEventModal() {
     return () => backHandler.remove();
   }, [handleCloseAttempt]);
 
-  // Pre-fill from a template or a past event, whichever the start screen chose.
   useEffect(() => {
     const { templateId, fromEventId } = params;
     if (!templateId && !fromEventId) return;
@@ -346,18 +321,12 @@ export default function CreateEventModal() {
     handleCloseAttempt();
   };
 
-  /**
-   * The rule this form is asking for, or null for a single event. Read at every
-   * submit: a resumed autosave can hold a rule from when the feature was on, and the
-   * form then shows the single-event fields, so that is what gets sent.
-   */
   const activeRepeat = (): RepeatFormState | null =>
     recurringEnabled && isRepeating(form.repeat) ? form.repeat : null;
 
   const validation = useEventFormValidation((intent) =>
     validateEventForm(form, {
       intent,
-      // Form value takes precedence, fall back to context (single-org users)
       organizationId: form.organization_id || selectedOrganizationId || '',
       repeat: activeRepeat(),
       requireDraftContent: !titleOnlyDrafts,
@@ -375,11 +344,6 @@ export default function CreateEventModal() {
     }
   };
 
-  /**
-   * Send the create request. Validation has already run; `duplicateOverride`
-   * acknowledges a 409 DUPLICATE_EVENT and is only ever true on a retry the user
-   * explicitly confirmed.
-   */
   const runCreateEvent = async (duplicateOverride: boolean) => {
     const repeat = activeRepeat();
     const rule = repeat ? buildRecurrenceRule(repeat).rule : null;
@@ -387,8 +351,6 @@ export default function CreateEventModal() {
 
     setSubmitting(true);
     try {
-      // Non-blocking duplicate verdicts, when the backend has something to say
-      // about an event it accepted anyway (warn mode, or a weak match).
       const report: CreateEventReport = {};
 
       const resultCreateEvent = await createEventBackend(
@@ -406,10 +368,7 @@ export default function CreateEventModal() {
       const orgIds = userOrganizations.map((org) => org.$id);
       void refreshUserEventCounts(orgIds);
 
-      // Seed the global events cache so Home (calendar/list) and other screens
-      // see the new event immediately, without waiting for the next refetch.
       upsertEventInCache(resultCreateEvent);
-      // A series is N new rows and this seeded one: the rest come with a refresh.
       if (report.series) {
         refetchEvents().catch((refreshErr) => {
           logger.warn('Global events cache refresh failed', { error: refreshErr });
@@ -429,8 +388,6 @@ export default function CreateEventModal() {
         userLanguage
       );
     } catch (error) {
-      // Block mode refused it: the prompt shows the matches and waits. Never
-      // retried automatically — the override is the organizer's call.
       if (duplicatePrompt.capture(error, 'event')) return;
       const errorMessage = rule
         ? seriesErrorMessage(error, userLanguage)
@@ -443,17 +400,12 @@ export default function CreateEventModal() {
     }
   };
 
-  // Save the in-progress form as a backend draft (status: 'draft'). The backend wants
-  // a description and a start on every create, drafts included, until it announces
-  // `titleOnlyDrafts`; publishing enforces the rest. This is unrelated to the LOCAL
-  // form autosave (clearEventDraft below only clears that local snapshot).
   const submitDraft = async () => {
     if (!assertOnlineOrAlert(isOffline)) return;
     if (!validation.check('saveDraft')) return;
     await runCreateDraft(false);
   };
 
-  /** Send the draft-create request; see runCreateEvent for `duplicateOverride`. */
   const runCreateDraft = async (duplicateOverride: boolean) => {
     const repeat = activeRepeat();
     const rule = repeat ? buildRecurrenceRule(repeat).rule : null;
@@ -473,11 +425,8 @@ export default function CreateEventModal() {
         { duplicateOverride, report }
       );
 
-      // Clear the LOCAL autosave snapshot now that it's persisted server-side.
       await clearEventDraft();
 
-      // Refresh the draft badge count (drafts ARE counted). The global events
-      // cache is NOT touched — drafts are excluded from it.
       const orgIds = userOrganizations.map((org) => org.$id);
       void refreshUserEventCounts(orgIds);
 
@@ -493,7 +442,6 @@ export default function CreateEventModal() {
         userLanguage
       );
     } catch (error) {
-      // The duplicate guard runs on drafts too — same prompt, same override.
       if (duplicatePrompt.capture(error, 'draft')) return;
       const errorMessage = rule
         ? seriesErrorMessage(error, userLanguage)
@@ -673,7 +621,6 @@ export default function CreateEventModal() {
           </ThemedView>
         }
       >
-        {/* Stays on screen while sending, so a refused send comes back as it left. */}
         <ThemedView style={styles.container} pointerEvents={isSending ? 'none' : 'auto'}>
           <ThemedView style={styles.headerRow}>
             <ThemedText type="title" style={styles.titleText}>
@@ -757,8 +704,6 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.md,
     borderTopWidth: 1,
   },
-  // Slimmer than CustomButton's tall default (containerStyles win over the
-  // base minHeight), matching the edit screens' 48px action buttons.
   button: {
     flex: 1,
     minHeight: 48,

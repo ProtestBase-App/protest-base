@@ -6,27 +6,15 @@ import { logger } from '@/utils/logger';
 export interface OrganizationDeletionImpact {
   id: string;
   name: string;
-  /** Other members keep the organization and everything in it. */
   shared: boolean;
-  /** The user owns it, so its longest-standing other member becomes the owner. */
   owner: boolean;
 }
 
 export type AccountDeletionImpact =
   | { status: 'loading' }
-  /** The organizations or their members couldn't be read: say what happens in both cases. */
   | { status: 'unknown' }
   | { status: 'ready'; organizations: OrganizationDeletionImpact[] };
 
-/**
- * What deleting the account does to the user's organizations, as the backend decides it at
- * deletion time (accountDeletionRepository):
- *   - an organization with other members stays, with all its events, photos and templates;
- *     the user's events move to its owner and show the organization's name instead of theirs;
- *   - an organization whose last member is leaving is deleted, with all of them.
- * A failed lookup is never read as "no organization": that would promise to delete events
- * that other members keep.
- */
 export function useAccountDeletionImpact(): AccountDeletionImpact {
   const { userOrganizations, loading, error } = useUserOrganizations();
   const [impact, setImpact] = useState<AccountDeletionImpact>({ status: 'loading' });

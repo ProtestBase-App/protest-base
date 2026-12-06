@@ -34,11 +34,6 @@ import { useLogoScheme } from '@/hooks/useLogoScheme';
 
 const UPCOMING_PREVIEW_COUNT = 3;
 
-/**
- * Tolerant 404 detection, mirroring SavedEventsProvider's: duck-types the error
- * code so it still matches when a test mock substitutes a stand-in class that
- * isn't reference-equal to the real `OrganizationNotFoundError`.
- */
 function isOrganizationNotFoundError(err: unknown): boolean {
   if (typeof OrganizationNotFoundError === 'function' && err instanceof OrganizationNotFoundError) {
     return true;
@@ -50,9 +45,6 @@ function isOrganizationNotFoundError(err: unknown): boolean {
   );
 }
 
-// Rotating palette for the event card icon — cycled by index so consecutive
-// events look distinct. Values are intentionally bright enough to read on dark
-// and light backgrounds.
 const EVENT_CARD_PALETTE = [
   { bg: 'rgba(76, 175, 80, 0.18)', border: 'rgba(76, 175, 80, 0.45)', dot: '#4CAF50' },
   { bg: 'rgba(33, 150, 243, 0.18)', border: 'rgba(33, 150, 243, 0.45)', dot: '#2196F3' },
@@ -81,13 +73,10 @@ export default function OrganizerProfile() {
   const { getSubMunicipalityName } = usePostalCodes();
   const { setAppliedFilters, setSearchQuery, setShouldScrollToTop } = useExploreTabContext();
 
-  // Listing cache supplies Name/$createdAt without waiting for the detail fetch.
   const cachedOrg = organizations.find((o) => o.$id === orgId);
 
   const [detail, setDetail] = useState<OrganizationDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(true);
-  // Seeded from the dead-org set: a revisit paints the gone state on the first
-  // frame instead of flashing the profile skeleton until the effect runs.
   const [notFound, setNotFound] = useState(() => (orgId ? isKnownDeletedOrg(orgId) : false));
   const [followerCount, setFollowerCount] = useState<number>(0);
 
@@ -98,22 +87,14 @@ export default function OrganizerProfile() {
 
   const isFollowing = orgId ? isFollowingOrg(orgId) : false;
 
-  // Latest-ref: markOrganizationDeleted's identity changes whenever the follow
-  // list does, and neither belongs in the fetch effects' deps — a change there
-  // would refire the very request this is meant to stop.
   const orgStateRef = useRef({ markOrganizationDeleted, isKnownDeletedOrg });
   useEffect(() => {
     orgStateRef.current = { markOrganizationDeleted, isKnownDeletedOrg };
   }, [markOrganizationDeleted, isKnownDeletedOrg]);
 
-  // Load rich organization detail. Silently falls back to the cached listing
-  // entry if the detail endpoint fails (keeps Name rendering even without bio).
   useEffect(() => {
     if (!orgId) return;
-    // Keep this per-id: if the screen instance is ever reused for a different
-    // org, a previous 404 must not label the new one as deleted.
     setNotFound(false);
-    // Confirmed gone earlier this run — don't ask the backend again.
     if (orgStateRef.current.isKnownDeletedOrg(orgId)) {
       setNotFound(true);
       setDetailLoading(false);
@@ -128,9 +109,6 @@ export default function OrganizerProfile() {
         if (data.avatar) setOrganizerAvatar(data.avatar);
       })
       .catch((err) => {
-        // Only a 404 carrying ORGANIZATION_NOT_FOUND proves the org is gone.
-        // Anything else (offline, 5xx) keeps the cached-listing fallback so a
-        // transient failure can't present a live org as deleted.
         if (isOrganizationNotFoundError(err)) {
           setNotFound(true);
           orgStateRef.current.markOrganizationDeleted(orgId);
@@ -157,9 +135,6 @@ export default function OrganizerProfile() {
         const formatted = res.events.map((e) => formatEventForDisplay(e, userLanguage));
         setUpcomingEvents(formatted);
         setEventCount(res.total);
-        // The organization endpoint doesn't carry an avatar — fall back to the
-        // first event's organizer_avatar (same org because we filtered by orgId).
-        // Only set from events if the detail fetch didn't already provide one.
         setOrganizerAvatar((existing) => {
           if (existing) return existing;
           const firstWithAvatar = res.events.find((e) => !!e.organizer_avatar)?.organizer_avatar;
@@ -176,7 +151,6 @@ export default function OrganizerProfile() {
 
   const handleFollow = async () => {
     if (!orgId) return;
-    // Optimistic counter update; provider also optimistically flips isFollowing.
     const prevCount = followerCount;
     const wasFollowing = isFollowing;
     setFollowerCount(wasFollowing ? Math.max(0, prevCount - 1) : prevCount + 1);
@@ -188,7 +162,6 @@ export default function OrganizerProfile() {
     if (newCount !== null) {
       setFollowerCount(newCount);
     } else {
-      // Server call failed; provider already rolled back isFollowing.
       setFollowerCount(prevCount);
     }
   };
@@ -205,9 +178,6 @@ export default function OrganizerProfile() {
     }
   };
 
-  // Navigate to the Explore tab scoped to this organizer's events. Other filters
-  // are reset to avoid an empty list if the user had narrowed before. `push`
-  // (not `replace`) so the user can swipe back to the organizer page.
   const handleSeeAllEvents = () => {
     if (!orgId) return;
     const orgArr = [orgId];
@@ -217,8 +187,6 @@ export default function OrganizerProfile() {
     router.push(Routes.EXPLORE);
   };
 
-  // Prefer detail fields (richer); fall back to the cached listing entry when
-  // detail hasn't loaded or 404'd. createdAt is the same on both by design.
   const name = detail?.Name ?? cachedOrg?.Name ?? '';
   const memberSinceSource = detail?.$createdAt ?? cachedOrg?.$createdAt;
   const memberSince = memberSinceSource
@@ -231,8 +199,6 @@ export default function OrganizerProfile() {
   const location = detail?.location ?? null;
   const websiteUrl = detail?.website_url ?? null;
   const isVerified = detail?.is_verified === true;
-  // Detail endpoint returns event_count for the whole org; fall back to the
-  // "upcoming" total we already fetched when it's missing.
   const totalEventCount = detail?.event_count ?? eventCount;
 
   const formatEventLocation = (ev: FormattedEvent): string => {
@@ -276,14 +242,8 @@ export default function OrganizerProfile() {
           </View>
 
           {notFound ? (
-            // The whole body is withheld, not just the About card: the Follow
-            // button and "See all events" would otherwise keep firing requests
-            // for an ID the backend has already told us is gone.
             <ThemedView
               style={styles.notFoundContainer}
-              // `accessible` is what makes the combined label below the single
-              // announcement; without it the label is ignored and the icon,
-              // title and body are read as three separate elements.
               accessible
               accessibilityRole="alert"
               accessibilityLiveRegion="polite"
@@ -355,8 +315,6 @@ export default function OrganizerProfile() {
                 )}
               </View>
 
-              {/* Follow button. Backend handles auth-gated behaviour (guest: direct
-                ±1; signed-in: 24h dedup per user). */}
               <TouchableOpacity
                 style={[
                   styles.followButton,
@@ -524,9 +482,6 @@ export default function OrganizerProfile() {
                           style={styles.aboutRow}
                           onPress={() => {
                             if (!websiteUrl) return;
-                            // website_url is organizer-supplied (untrusted); only
-                            // open plain http(s) links so a crafted value cannot
-                            // trigger arbitrary scheme handling on the device.
                             void openExternalUrlSafely(websiteUrl, 'organizer-website');
                           }}
                           accessibilityRole="link"

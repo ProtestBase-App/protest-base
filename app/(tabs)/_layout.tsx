@@ -43,8 +43,6 @@ export default function TabLayout() {
             options={{
               title,
               tabBarIcon: ({ color }) => <IconSymbol size={28} name={icon} color={color} />,
-              // Without a label Android reads the icon's glyph. iOS has no tab role, so the label
-              // carries it, as React Navigation's English default does.
               tabBarAccessibilityLabel:
                 Platform.OS === 'ios'
                   ? t('a11y.tabPosition', { title, position: index + 1, count: TABS.length })

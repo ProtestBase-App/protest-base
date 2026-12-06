@@ -1,11 +1,3 @@
-/**
- * Update Required Screen
- *
- * BLOCKING screen displayed when the user's app version is below
- * the minimum required version AND forceUpdate is true.
- * User cannot dismiss or skip - must update to continue.
- */
-
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -19,15 +11,10 @@ import { Spacing, IconSizes } from '@/constants/DesignTokens';
 import { t } from '@/utils/i18n';
 
 interface UpdateRequiredScreenProps {
-  /** Message from backend, or null for default message */
   message: string | null;
-  /** Callback to open the store URL */
   onUpdate: () => void;
 }
 
-/**
- * Full-screen blocking update required display
- */
 export function UpdateRequiredScreen({
   message,
   onUpdate,

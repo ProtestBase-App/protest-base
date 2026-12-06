@@ -1,11 +1,3 @@
-/**
- * Tests for hooks/useThemeColor.ts
- *
- * useThemeColor resolves a color by checking:
- * 1. If a color is provided in props for the current theme → use that
- * 2. Otherwise → fall back to Colors[theme][colorName]
- */
-
 let mockColorScheme: 'light' | 'dark' = 'light';
 
 jest.mock('@/hooks/useColorScheme', () => ({
@@ -54,7 +46,6 @@ describe('useThemeColor', () => {
     it('falls back to Colors when dark prop is omitted and scheme is dark', () => {
       mockColorScheme = 'dark';
 
-      // Only light prop provided, scheme is dark → no prop for dark → use Colors
       const { result } = renderHook(() => useThemeColor({ light: '#ABCDEF' }, 'text'));
 
       expect(result.current).toBe(Colors.dark.text);

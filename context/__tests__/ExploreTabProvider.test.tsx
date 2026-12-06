@@ -1,9 +1,3 @@
-/**
- * ExploreTabProvider Tests
- *
- * Tests all state values and setters exposed by the ExploreTabProvider.
- * This provider is pure state (no async, no API), so tests are straightforward.
- */
 import React from 'react';
 import { renderHook, act } from '@testing-library/react-native';
 import {
@@ -12,23 +6,14 @@ import {
   DEFAULT_EXPLORE_FILTERS,
 } from '@/context/ExploreTabProvider';
 
-// ============================================
-// Wrapper
-// ============================================
-
 function wrapper({ children }: { children: React.ReactNode }) {
   return <ExploreTabProvider>{children}</ExploreTabProvider>;
 }
-
-// ============================================
-// Tests
-// ============================================
 
 describe('ExploreTabProvider', () => {
   afterEach(() => jest.clearAllMocks());
 
   it('should throw when useExploreTabContext is used outside the provider', () => {
-    // Silence the expected React error output
     const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
     expect(() => {
       renderHook(() => useExploreTabContext());
@@ -118,7 +103,6 @@ describe('ExploreTabProvider', () => {
 
     expect(result.current.searchQuery).toBe('protest');
     expect(result.current.appliedFilters.category).toBe('Environment');
-    // Other fields remain at defaults
     expect(result.current.appliedFilters.country).toBeNull();
     expect(result.current.appliedFilters.locations).toEqual([]);
     expect(result.current.appliedFilters.organizations).toEqual([]);

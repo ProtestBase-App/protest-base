@@ -26,8 +26,6 @@ import { POSTAL_CODES_NL_NL } from '@/constants/PostalCodes_NL';
 import { LU_CANTONS, LU_COMMUNES } from '@/constants/PostalCodes_LU';
 import { FR_AREAS } from '@/constants/PostalCodes_FR';
 
-// The dataset interfaces have no index signature; the builder takes a generic
-// record, so widen once here.
 type Row = Record<string, unknown>;
 const BE_EN = POSTAL_CODES_EN as unknown as Row[];
 const BE_FR = POSTAL_CODES_FR as unknown as Row[];
@@ -50,7 +48,6 @@ describe('buildLocationFilterOptions — invariants on the bundled datasets', ()
     expect(countByTier(options, 'region')).toBe(3);
     expect(countByTier(options, 'province')).toBe(10);
     expect(countByTier(options, 'municipality')).toBe(578);
-    // No unmapped region/province strings -> no warnings.
     expect(mockWarn).not.toHaveBeenCalled();
   });
 
@@ -77,8 +74,6 @@ describe('buildLocationFilterOptions — invariants on the bundled datasets', ()
   });
 
   it('folds the German exonym "Lüttich" into the Liège province (BE_NL file)', () => {
-    // Province membership must be identical regardless of which language file is
-    // loaded: in BE_NL the Liège province is split across "Lüttich" and "Liège".
     const en = buildLocationFilterOptions({ belgiumRows: BE_EN, lang: 'en' });
     const nl = buildLocationFilterOptions({ belgiumRows: BE_NL, lang: 'nl' });
     const enLiege = codesOf(en, 'p:be:liege');
@@ -92,7 +87,6 @@ describe('buildLocationFilterOptions — invariants on the bundled datasets', ()
       belgiumRows: BE_EN,
       lang: 'en',
     });
-    // Tournai spans many codes; its token is the min (7500).
     const tournai = tokenToCodes.get('m:be:7500');
     expect(tournai).toBeDefined();
     expect(Math.min(...tournai!.map(Number))).toBe(7500);
@@ -129,14 +123,12 @@ describe('expandLocationTokens', () => {
     const { codes, truncated } = expandLocationTokens(['r:be:brussels'], data.tokenToCodes);
     expect(new Set(codes.map(Number))).toEqual(expected);
     expect(truncated).toBe(false);
-    // Brussels-Capital is far more than just 1000.
-    expect(codes).toContain('1040'); // Etterbeek
+    expect(codes).toContain('1040');
     expect(codes.length).toBeGreaterThan(20);
   });
 
   it('dedupes overlap between a region and a member municipality', () => {
     const regionOnly = expandLocationTokens(['r:be:brussels'], data.tokenToCodes).codes;
-    // Etterbeek (1040) is inside Brussels-Capital.
     const withMember = expandLocationTokens(
       ['r:be:brussels', 'm:be:1040'],
       data.tokenToCodes
@@ -168,8 +160,6 @@ describe('expandLocationTokens', () => {
 });
 
 describe('area tokens on the wire', () => {
-  // Every value the app can send must pass the backend's `areas` grammar,
-  // or every request that uses it fails with a 400.
   it('the bundled BE + NL options all match the backend token grammar', () => {
     const { options } = buildLocationFilterOptions({
       belgiumRows: BE_EN,

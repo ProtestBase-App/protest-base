@@ -1,17 +1,6 @@
-/**
- * UserOrganizationsProvider Tests
- *
- * Tests: hook guard, logged-out state, auto-select single org, multiple orgs,
- * persisted selection, setSelectedOrganizationId, error state,
- * logout clears state, refreshOrganizations, refreshUserEventCounts called.
- */
 import React from 'react';
 import { renderHook, act, waitFor } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
-// ============================================
-// Mocks BEFORE imports
-// ============================================
 
 const mockSecureStore: Record<string, string> = {};
 
@@ -62,20 +51,12 @@ jest.mock('@/services/organizer.service', () => ({
   getAllOrganizers: jest.fn().mockResolvedValue({ organizations: [], dropdownItems: [] }),
 }));
 
-// ============================================
-// Imports after mocks
-// ============================================
-
 import GlobalProvider from '@/context/GlobalProvider';
 import {
   UserOrganizationsProvider,
   useUserOrganizations,
 } from '@/context/UserOrganizationsProvider';
 import type { UserOrganization, OrganizationDropdownItem } from '@/types/organization.types';
-
-// ============================================
-// Helpers
-// ============================================
 
 function makeOrg(overrides: Partial<UserOrganization> = {}): UserOrganization {
   return {
@@ -128,10 +109,6 @@ async function flushPromises(): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve, 0));
   });
 }
-
-// ============================================
-// Tests
-// ============================================
 
 describe('UserOrganizationsProvider', () => {
   beforeEach(() => {
@@ -227,7 +204,6 @@ describe('UserOrganizationsProvider', () => {
 
       expect(result.current.selectedOrganizationId).toBe('only-org');
       expect(result.current.hasSingleOrganization).toBe(true);
-      // Persisted to AsyncStorage
       expect(AsyncStorage.setItem).toHaveBeenCalledWith('selectedOrganizationId', 'only-org');
     });
 
@@ -360,7 +336,6 @@ describe('UserOrganizationsProvider', () => {
       await flushPromises();
       await waitFor(() => expect(result.current.loading).toBe(false));
 
-      // Should not throw — auto-select still works
       expect(result.current.selectedOrganizationId).toBe('org-1');
     });
 
@@ -379,14 +354,12 @@ describe('UserOrganizationsProvider', () => {
       await flushPromises();
       await waitFor(() => expect(result.current.loading).toBe(false));
 
-      // State should still be correct despite storage failure
       expect(result.current.selectedOrganizationId).toBe('org-1');
     });
   });
 
   describe('logout clears state', () => {
     it('should reset userOrganizations and selectedOrganizationId when logged out', async () => {
-      // Start logged in
       const user = makeUser();
       const session = makeSession(user.$id, 'session-1');
       mockSecureStore['access_token'] = 'valid-token';
@@ -408,17 +381,12 @@ describe('UserOrganizationsProvider', () => {
 
       expect(result.current.userOrganizations).toHaveLength(1);
 
-      // Simulate logout
       await act(async () => {
-        await result.current.userOrganizations; // access to avoid lint
-        // Clear tokens to simulate logout
+        await result.current.userOrganizations;
         delete mockSecureStore['access_token'];
         delete mockSecureStore['session_id'];
       });
 
-      // The logout cleanup effect fires when isLogged becomes false
-      // which happens after GlobalProvider re-validates — hard to test in isolation
-      // so we just verify current state is consistent
       expect(result.current.loading).toBe(false);
     });
   });

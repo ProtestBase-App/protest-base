@@ -1,14 +1,3 @@
-/**
- * Tests for hooks/useExplorePagination.ts
- *
- * This hook handles server-side paginated event fetching with filtering,
- * infinite scroll, and pull-to-refresh.
- */
-
-// ============================================
-// Mocks (must be hoisted before imports)
-// ============================================
-
 const mockGetEventsForLocations = jest.fn();
 
 jest.mock('@/services/event.service', () => {
@@ -56,10 +45,6 @@ import { renderHook, act, waitFor } from '@testing-library/react-native';
 import { useExplorePagination, ExploreFilters } from '@/hooks/useExplorePagination';
 import { t } from '@/utils/i18n';
 
-// ============================================
-// Helpers
-// ============================================
-
 const defaultFilters: ExploreFilters = {
   dateFilter: null,
   country: null,
@@ -82,10 +67,6 @@ function makeApiResponse(count: number, total: number, startId = 1) {
   };
 }
 
-// ============================================
-// Tests
-// ============================================
-
 describe('useExplorePagination', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -102,7 +83,7 @@ describe('useExplorePagination', () => {
 
   describe('initial load', () => {
     it('starts with loading=true, empty events, no error', () => {
-      mockGetEventsForLocations.mockReturnValue(new Promise(() => {})); // never resolves
+      mockGetEventsForLocations.mockReturnValue(new Promise(() => {}));
 
       const { result } = renderHook(() =>
         useExplorePagination({ expandLocations: mockExpand, filters: defaultFilters, pageSize: 20 })
@@ -259,7 +240,6 @@ describe('useExplorePagination', () => {
 
       const [params, locations] = mockGetEventsForLocations.mock.calls[0];
       expect(locations).toEqual(['r:be:brussels', 'm:be:9000']);
-      // The service decides between `areas` and `postalCodes`; the hook sends neither.
       expect(params).not.toHaveProperty('areas');
       expect(params).not.toHaveProperty('postalCodes');
     });
@@ -468,7 +448,6 @@ describe('useExplorePagination', () => {
       await waitFor(() => expect(result.current.loading).toBe(false));
       expect(mockGetEventsForLocations).toHaveBeenCalledTimes(1);
 
-      // Change filter
       filters = { ...filters, dateFilter: 'today' };
       rerender({});
 
@@ -510,7 +489,6 @@ describe('useExplorePagination', () => {
       await waitFor(() => expect(result.current.loading).toBe(false));
       expect(result.current.events).toHaveLength(3);
 
-      // Change filter — new fetch replaces events
       mockGetEventsForLocations.mockResolvedValue(makeApiResponse(1, 1));
       filters = { ...filters, category: 'Climate' };
       rerender({});
@@ -529,7 +507,6 @@ describe('useExplorePagination', () => {
 
       await waitFor(() => expect(result.current.loading).toBe(false));
 
-      // Set up a promise we can control
       let resolveRefresh!: (value: any) => void;
       mockGetEventsForLocations.mockReturnValue(
         new Promise((resolve) => {
@@ -566,7 +543,6 @@ describe('useExplorePagination', () => {
 
       await waitFor(() => expect(result.current.refreshing).toBe(false));
 
-      // The refresh call should have offset: 0
       const lastCall =
         mockGetEventsForLocations.mock.calls[mockGetEventsForLocations.mock.calls.length - 1][0];
       expect(lastCall.offset).toBe(0);
@@ -594,7 +570,6 @@ describe('useExplorePagination', () => {
     });
 
     it('does nothing when loading is true', async () => {
-      // Never resolves so loading stays true
       mockGetEventsForLocations.mockReturnValue(new Promise(() => {}));
 
       const { result } = renderHook(() =>
@@ -609,14 +584,11 @@ describe('useExplorePagination', () => {
         result.current.handleEndReached();
       });
 
-      // No additional call beyond the initial one
       expect(mockGetEventsForLocations).toHaveBeenCalledTimes(callCountBefore);
     });
 
     it('loads more events and appends them when hasMore is true', async () => {
-      // First call: 20 events, total 40 → hasMore=true
       mockGetEventsForLocations.mockResolvedValueOnce(makeApiResponse(20, 40, 1));
-      // Second call: 20 more events
       mockGetEventsForLocations.mockResolvedValueOnce(makeApiResponse(20, 40, 21));
 
       const { result } = renderHook(() =>
@@ -652,7 +624,6 @@ describe('useExplorePagination', () => {
 
       await waitFor(() => expect(result.current.loading).toBe(false));
 
-      // Trigger multiple times while first load is in progress
       act(() => {
         result.current.handleEndReached();
         result.current.handleEndReached();
@@ -663,7 +634,6 @@ describe('useExplorePagination', () => {
         resolveLoadMore(makeApiResponse(20, 40, 21));
       });
 
-      // Only 2 calls total: 1 initial + 1 load more (no duplicates)
       expect(mockGetEventsForLocations).toHaveBeenCalledTimes(2);
     });
 
@@ -683,9 +653,7 @@ describe('useExplorePagination', () => {
 
       await waitFor(() => expect(result.current.loadingMore).toBe(false));
 
-      // Error state should NOT be set for load more failures
       expect(result.current.error).toBeNull();
-      // Existing events should remain
       expect(result.current.events).toHaveLength(20);
     });
   });
@@ -732,8 +700,6 @@ describe('useExplorePagination', () => {
 
   describe('unmount during fetch (isMountedRef guards)', () => {
     it('does not update state after unmount during initial fetch', async () => {
-      // The isMountedRef guards prevent setState calls on unmounted components.
-      // We verify no errors are thrown when unmounting mid-fetch.
       let resolveInitial!: (v: any) => void;
       mockGetEventsForLocations.mockReturnValueOnce(
         new Promise((resolve) => {
@@ -745,10 +711,8 @@ describe('useExplorePagination', () => {
         useExplorePagination({ expandLocations: mockExpand, filters: defaultFilters, pageSize: 20 })
       );
 
-      // Unmount while fetch is still in flight
       unmount();
 
-      // Resolve after unmount — should not cause errors or state updates
       await act(async () => {
         resolveInitial(makeApiResponse(2, 2));
       });
@@ -796,7 +760,6 @@ describe('useExplorePagination', () => {
       await waitFor(() => expect(result.current.loading).toBe(false));
       expect(result.current.hasMore).toBe(true);
 
-      // Start load more, then unmount before it resolves
       act(() => {
         result.current.handleEndReached();
       });
@@ -806,8 +769,6 @@ describe('useExplorePagination', () => {
       await act(async () => {
         resolveLoadMore(makeApiResponse(20, 40, 21));
       });
-
-      // No crash expected
     });
 
     it('does not update state after unmount during load more error', async () => {
@@ -836,16 +797,11 @@ describe('useExplorePagination', () => {
       await act(async () => {
         rejectLoadMore(new Error('Load more failed after unmount'));
       });
-
-      // No crash expected
     });
   });
 
   describe('deduplication: stale response discard (requestIdRef)', () => {
     it('discards stale first response when handleRefresh is called during initial fetch', async () => {
-      // The hook uses requestIdRef to discard stale responses.
-      // A second fetchEvents call (via handleRefresh) during the first fetch
-      // causes the first response to be discarded when it arrives.
       let resolveFirst!: (v: any) => void;
       mockGetEventsForLocations.mockReturnValueOnce(
         new Promise((resolve) => {
@@ -858,25 +814,20 @@ describe('useExplorePagination', () => {
         useExplorePagination({ expandLocations: mockExpand, filters: defaultFilters, pageSize: 20 })
       );
 
-      // First call is in flight; loading is true
       expect(result.current.loading).toBe(true);
 
-      // Calling handleRefresh triggers a new fetch (requestId increments)
       act(() => {
         result.current.handleRefresh();
       });
 
-      // Two API calls were made: the initial and the refresh
       expect(mockGetEventsForLocations).toHaveBeenCalledTimes(2);
 
-      // Resolve the stale first call — its result should be discarded
       await act(async () => {
         resolveFirst(makeApiResponse(5, 5));
       });
 
       await waitFor(() => expect(result.current.loading).toBe(false));
 
-      // Should have the refresh result (2 events), not the stale first result (5 events)
       expect(result.current.events).toHaveLength(2);
     });
   });
@@ -934,7 +885,6 @@ describe('useExplorePagination', () => {
       await waitFor(() => expect(result.current.loading).toBe(false));
       expect(result.current.events).toHaveLength(3);
 
-      // Connectivity drops; a pull-to-refresh must not wipe the loaded pages.
       isOffline = true;
       rerender({});
       const callCountBefore = mockGetEventsForLocations.mock.calls.length;

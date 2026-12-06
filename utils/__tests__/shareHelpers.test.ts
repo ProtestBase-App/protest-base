@@ -1,4 +1,3 @@
-// Mock dependencies before imports
 jest.mock('react-native', () => ({
   Platform: { OS: 'ios' },
   Share: { share: jest.fn() },
@@ -50,7 +49,6 @@ describe('shareHelpers', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    // Default to iOS
     (Platform as any).OS = 'ios';
   });
 
@@ -109,7 +107,6 @@ describe('shareHelpers', () => {
 
         const shareCall = (Share.share as jest.Mock).mock.calls[0][0];
         expect(shareCall.message).toContain('🔗 https://protestbase.be/event/event123');
-        // URL should also be in the url property (share sheet preview, Copy, AirDrop)
         expect(shareCall.url).toBe('https://protestbase.be/event/event123');
       });
 
@@ -299,7 +296,7 @@ describe('shareHelpers', () => {
 
         const result = await shareEvent({ event: mockEvent, userLanguage: 'en' });
 
-        expect(result.success).toBe(true); // User cancellation is not an error
+        expect(result.success).toBe(true);
         expect(result.error).toBeUndefined();
       });
 

@@ -7,38 +7,20 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-/**
- * Teardrop map pin rendered inside a MapLibre `Marker`.
- *
- * Geometry mirrors the design handoff: a 30×30 rounded square (one sharp
- * corner) rotated −45° so the point faces down, with a white core dot.
- * Selection scales the pin 1.3× around its tip with a springy ease and adds
- * a tinted halo ring behind the body.
- */
-
 export const PIN_WIDTH = 36;
 export const PIN_HEIGHT = 46;
 
-/**
- * The visual tip of the rotated teardrop sits at y ≈ 38.2 inside the 36×46
- * footprint (body center 17 + half-diagonal 15√2). Markers should anchor at
- * "bottom" with an offset of [0, PIN_HEIGHT - PIN_TIP_Y] so the tip — not the
- * footprint bottom — marks the spot.
- */
 export const PIN_TIP_Y = 17 + 15 * Math.SQRT2;
 
-/** Tip offset from the footprint center — keeps the tip fixed while scaling. */
 const TIP_OFFSET_FROM_CENTER = PIN_TIP_Y - PIN_HEIGHT / 2;
 const SELECTED_SCALE = 1.3;
 
 export interface MapEventPinProps {
-  /** Category color filling the teardrop. */
   color: string;
   selected: boolean;
   onPress: () => void;
   accessibilityLabel: string;
   testID?: string;
-  /** What pressing it does, when the label alone does not say. */
   accessibilityHint?: string;
 }
 
@@ -101,8 +83,6 @@ const styles = StyleSheet.create({
     height: PIN_HEIGHT,
     alignItems: 'center',
   },
-  // 3pt selection ring around the body; transparent when idle so the body
-  // geometry (and the tip position) never shifts.
   halo: {
     position: 'absolute',
     top: -1,
@@ -133,7 +113,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 3 },
     elevation: 5,
   },
-  // The core is a circle, so no counter-rotation is needed.
   core: {
     width: 9,
     height: 9,

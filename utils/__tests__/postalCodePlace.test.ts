@@ -40,7 +40,6 @@ describe('pickPostalCodePlace', () => {
 
   it('shows the municipality when every place belongs to it', () => {
     expect(pickPostalCodePlace(leuven, '')).toBe('Leuven');
-    // A city in another language names no row, but the municipality still applies.
     expect(pickPostalCodePlace(leuven, 'Louvain')).toBe('Leuven');
   });
 

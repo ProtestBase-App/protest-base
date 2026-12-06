@@ -63,7 +63,6 @@ describe('useDebouncedValue', () => {
         jest.advanceTimersByTime(200);
       });
 
-      // Change value again before delay finishes — timer should reset
       value = 'third';
       rerender({});
 
@@ -71,14 +70,12 @@ describe('useDebouncedValue', () => {
         jest.advanceTimersByTime(200);
       });
 
-      // 200ms have passed since last change but delay is 300ms — still old value
       expect(result.current).toBe('first');
 
       act(() => {
         jest.advanceTimersByTime(100);
       });
 
-      // Now 300ms have passed since last change
       expect(result.current).toBe('third');
     });
 
@@ -104,14 +101,12 @@ describe('useDebouncedValue', () => {
         jest.advanceTimersByTime(100);
       });
 
-      // Only the initial value should be debounced so far
       expect(result.current).toBe('a');
 
       act(() => {
         jest.advanceTimersByTime(300);
       });
 
-      // After delay elapses from last update, final value should be set
       expect(result.current).toBe('d');
     });
   });
@@ -142,7 +137,6 @@ describe('useDebouncedValue', () => {
       let value = 'first';
       const { result, rerender } = renderHook(() => useDebouncedValue(value, delay));
 
-      // Change both value and delay
       value = 'second';
       delay = 100;
       rerender({});
@@ -226,7 +220,6 @@ describe('useDebouncedValue', () => {
 
       unmount();
 
-      // Verify clearTimeout was called during cleanup
       expect(clearTimeoutSpy).toHaveBeenCalled();
       clearTimeoutSpy.mockRestore();
     });

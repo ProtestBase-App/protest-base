@@ -10,10 +10,6 @@ import {
 } from '@/types/template.types';
 import { API_LIMITS } from '@/constants/ApiConfig';
 
-/**
- * Parse the event_data JSON string into an object.
- * Falls back to an empty object on parse failure.
- */
 const parseTemplate = (template: EventTemplate): ParsedEventTemplate => {
   let parsedEventData = {};
   try {
@@ -28,12 +24,6 @@ const parseTemplate = (template: EventTemplate): ParsedEventTemplate => {
   };
 };
 
-/**
- * Get all templates for the current user.
- *
- * @param query - Optional query parameters (limit, offset)
- * @returns Array of parsed templates
- */
 export async function getTemplates(query: GetTemplatesQuery = {}): Promise<ParsedEventTemplate[]> {
   try {
     const { limit = API_LIMITS.TEMPLATES_DEFAULT, offset = 0, organization_id } = query;
@@ -53,10 +43,6 @@ export async function getTemplates(query: GetTemplatesQuery = {}): Promise<Parse
       throw new Error('Failed to fetch templates');
     }
 
-    // Backend has historically returned templates under three shapes; accept all:
-    //   1. { success, data: [...] }
-    //   2. { success, data: { data: [...] } }
-    //   3. { success, data: { templates: [...] } }
     let templates: EventTemplate[] = [];
 
     if (Array.isArray(responseData.data)) {
@@ -83,12 +69,6 @@ export async function getTemplates(query: GetTemplatesQuery = {}): Promise<Parse
   }
 }
 
-/**
- * Get a single template by ID.
- *
- * @param templateId - The ID of the template to fetch
- * @returns The parsed template object
- */
 export async function getTemplate(templateId: string): Promise<ParsedEventTemplate> {
   try {
     const response = await api.get<GetTemplateResponse>(`/templates/${templateId}`);
@@ -113,12 +93,6 @@ export async function getTemplate(templateId: string): Promise<ParsedEventTempla
   }
 }
 
-/**
- * Create a new template.
- *
- * @param templateData - The template data to create
- * @returns The created parsed template
- */
 export async function createTemplate(
   templateData: CreateTemplateRequest
 ): Promise<ParsedEventTemplate> {
@@ -145,13 +119,6 @@ export async function createTemplate(
   }
 }
 
-/**
- * Update an existing template.
- *
- * @param templateId - The ID of the template to update
- * @param updates - The template data updates
- * @returns The updated parsed template
- */
 export async function updateTemplate(
   templateId: string,
   updates: UpdateTemplateRequest
@@ -185,11 +152,6 @@ export async function updateTemplate(
   }
 }
 
-/**
- * Delete a template.
- *
- * @param templateId - The ID of the template to delete
- */
 export async function deleteTemplate(templateId: string): Promise<void> {
   try {
     await api.delete(`/templates/${templateId}`);

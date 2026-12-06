@@ -1,14 +1,9 @@
-/**
- * Tests for permissionHelpers utility functions
- */
-
 import * as ImagePicker from 'expo-image-picker';
 import * as Calendar from 'expo-calendar/legacy';
 import * as Notifications from 'expo-notifications';
 import { Linking, Platform } from 'react-native';
 import { logger } from '../logger';
 
-// Mock dependencies
 jest.mock('expo-image-picker');
 jest.mock('expo-calendar/legacy');
 jest.mock('expo-notifications', () => ({
@@ -33,7 +28,6 @@ const mockCalendar = Calendar as jest.Mocked<typeof Calendar>;
 const mockNotifications = Notifications as jest.Mocked<typeof Notifications>;
 const mockLogger = logger as jest.Mocked<typeof logger>;
 
-// Import after mocks
 import {
   calendarNeedsPermission,
   getPhotoLibraryReadStatus,
@@ -44,7 +38,6 @@ import {
   PermissionStatus,
 } from '../permissionHelpers';
 
-// Default notification permission mock; individual tests override as needed.
 function mockNotificationPermission(
   overrides: Partial<Notifications.NotificationPermissionsStatus>
 ): void {
@@ -57,7 +50,6 @@ function mockNotificationPermission(
   } as Notifications.NotificationPermissionsStatus);
 }
 
-// Stands in for the device's platform and OS version; the returned function puts them back.
 function setPlatform(os: 'ios' | 'android', version: string | number): () => void {
   const saved = (['OS', 'Version'] as const).map(
     (key) => [key, Object.getOwnPropertyDescriptor(Platform, key)] as const
@@ -163,7 +155,6 @@ describe('permissionHelpers', () => {
   });
 
   describe('getCalendarStatus', () => {
-    // The permission is only real on iOS 16 (calendarNeedsPermission).
     let restorePlatform: () => void = () => {};
     beforeEach(() => {
       restorePlatform = setPlatform('ios', '16.4');
@@ -279,7 +270,6 @@ describe('permissionHelpers', () => {
   });
 
   describe('getAllPermissionStatuses', () => {
-    // iOS 16 reads all three; the Android case below overrides the platform.
     let restorePlatform: () => void = () => {};
     beforeEach(() => {
       restorePlatform = setPlatform('ios', '16.4');
@@ -331,7 +321,6 @@ describe('permissionHelpers', () => {
 
       await getAllPermissionStatuses();
 
-      // Verify all permission checks were called
       expect(mockImagePicker.getMediaLibraryPermissionsAsync).toHaveBeenCalledTimes(1);
       expect(mockCalendar.getCalendarPermissionsAsync).toHaveBeenCalledTimes(1);
       expect(mockNotifications.getPermissionsAsync).toHaveBeenCalledTimes(1);
@@ -380,7 +369,6 @@ describe('permissionHelpers', () => {
 
   describe('edge cases', () => {
     it('should handle unknown status values gracefully', async () => {
-      // Simulate an unknown status value that might come from a future API version
       mockImagePicker.getMediaLibraryPermissionsAsync.mockResolvedValue({
         status: 'some_future_status' as any,
         granted: false,

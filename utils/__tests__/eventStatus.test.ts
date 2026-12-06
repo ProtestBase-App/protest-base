@@ -37,7 +37,6 @@ describe('eventStatus utilities', () => {
 
   describe('isEventOngoing', () => {
     beforeEach(() => {
-      // Mock current time to 2025-01-15T11:00:00.000Z
       jest.useFakeTimers().setSystemTime(new Date('2025-01-15T11:00:00.000Z'));
     });
 
@@ -48,7 +47,7 @@ describe('eventStatus utilities', () => {
     it('should return true if event has not ended yet (using end_time)', () => {
       const event = {
         start_time: '2025-01-15T10:00:00.000Z',
-        end_time: '2025-01-15T15:00:00.000Z', // Ends at 15:00, current is 11:00
+        end_time: '2025-01-15T15:00:00.000Z',
       };
       expect(isEventOngoing(event)).toBe(true);
     });
@@ -56,30 +55,28 @@ describe('eventStatus utilities', () => {
     it('should return false if event has ended (using end_time)', () => {
       const event = {
         start_time: '2025-01-15T08:00:00.000Z',
-        end_time: '2025-01-15T10:00:00.000Z', // Ended at 10:00, current is 11:00
+        end_time: '2025-01-15T10:00:00.000Z',
       };
       expect(isEventOngoing(event)).toBe(false);
     });
 
     it('should return true if event is within 2 hours of start (no end_time)', () => {
       const event = {
-        start_time: '2025-01-15T10:00:00.000Z', // Started at 10:00, effective end 12:00
-        // No end_time
+        start_time: '2025-01-15T10:00:00.000Z',
       };
       expect(isEventOngoing(event)).toBe(true);
     });
 
     it('should return false if event started more than 2 hours ago (no end_time)', () => {
       const event = {
-        start_time: '2025-01-15T08:00:00.000Z', // Started at 08:00, effective end 10:00
-        // No end_time
+        start_time: '2025-01-15T08:00:00.000Z',
       };
       expect(isEventOngoing(event)).toBe(false);
     });
 
     it('should return true for future events', () => {
       const event = {
-        start_time: '2025-01-15T14:00:00.000Z', // Starts at 14:00, current is 11:00
+        start_time: '2025-01-15T14:00:00.000Z',
       };
       expect(isEventOngoing(event)).toBe(true);
     });
@@ -112,7 +109,6 @@ describe('eventStatus utilities', () => {
   });
 
   describe('explicit `now` argument', () => {
-    // No fake timers — the explicit argument bypasses the system clock.
     const event = {
       start_time: '2025-01-15T16:00:00.000Z',
       end_time: '2025-01-15T17:00:00.000Z',
@@ -141,17 +137,17 @@ describe('eventStatus utilities', () => {
 
     it('should return true for multi-day event that spans target date', () => {
       const event = {
-        start_time: '2025-01-14T10:00:00.000Z', // Started yesterday
-        end_time: '2025-01-16T18:00:00.000Z', // Ends tomorrow
+        start_time: '2025-01-14T10:00:00.000Z',
+        end_time: '2025-01-16T18:00:00.000Z',
       };
-      const targetDate = new Date('2025-01-15T00:00:00.000Z'); // Today
+      const targetDate = new Date('2025-01-15T00:00:00.000Z');
       expect(isEventActiveDuringDate(event, targetDate)).toBe(true);
     });
 
     it('should return true for event that started before and ends on target date', () => {
       const event = {
-        start_time: '2025-01-14T20:00:00.000Z', // Started yesterday
-        end_time: '2025-01-15T06:00:00.000Z', // Ends today morning
+        start_time: '2025-01-14T20:00:00.000Z',
+        end_time: '2025-01-15T06:00:00.000Z',
       };
       const targetDate = new Date('2025-01-15T00:00:00.000Z');
       expect(isEventActiveDuringDate(event, targetDate)).toBe(true);
@@ -160,7 +156,7 @@ describe('eventStatus utilities', () => {
     it('should return false for event that ended before target date', () => {
       const event = {
         start_time: '2025-01-13T10:00:00.000Z',
-        end_time: '2025-01-13T18:00:00.000Z', // Ended 2 days ago
+        end_time: '2025-01-13T18:00:00.000Z',
       };
       const targetDate = new Date('2025-01-15T00:00:00.000Z');
       expect(isEventActiveDuringDate(event, targetDate)).toBe(false);
@@ -168,7 +164,7 @@ describe('eventStatus utilities', () => {
 
     it('should return false for event that starts after target date', () => {
       const event = {
-        start_time: '2025-01-16T10:00:00.000Z', // Starts tomorrow
+        start_time: '2025-01-16T10:00:00.000Z',
       };
       const targetDate = new Date('2025-01-15T00:00:00.000Z');
       expect(isEventActiveDuringDate(event, targetDate)).toBe(false);
@@ -176,7 +172,7 @@ describe('eventStatus utilities', () => {
 
     it('should use start_time + 2 hours as effective end when no end_time', () => {
       const event = {
-        start_time: '2025-01-15T22:00:00.000Z', // Starts at 22:00, effective end 00:00 next day
+        start_time: '2025-01-15T22:00:00.000Z',
       };
       const targetDate = new Date('2025-01-15T00:00:00.000Z');
       expect(isEventActiveDuringDate(event, targetDate)).toBe(true);
@@ -197,7 +193,7 @@ describe('eventStatus utilities', () => {
     it('should return true for event that overlaps start of range', () => {
       const event = {
         start_time: '2025-01-13T20:00:00.000Z',
-        end_time: '2025-01-15T10:00:00.000Z', // Ends during range
+        end_time: '2025-01-15T10:00:00.000Z',
       };
       const rangeStart = new Date('2025-01-15T00:00:00.000Z');
       const rangeEnd = new Date('2025-01-17T23:59:59.999Z');
@@ -206,7 +202,7 @@ describe('eventStatus utilities', () => {
 
     it('should return true for event that overlaps end of range', () => {
       const event = {
-        start_time: '2025-01-16T20:00:00.000Z', // Starts during range
+        start_time: '2025-01-16T20:00:00.000Z',
         end_time: '2025-01-18T10:00:00.000Z',
       };
       const rangeStart = new Date('2025-01-15T00:00:00.000Z');
@@ -217,7 +213,7 @@ describe('eventStatus utilities', () => {
     it('should return true for event that spans entire range', () => {
       const event = {
         start_time: '2025-01-10T10:00:00.000Z',
-        end_time: '2025-01-25T18:00:00.000Z', // Spans entire range
+        end_time: '2025-01-25T18:00:00.000Z',
       };
       const rangeStart = new Date('2025-01-15T00:00:00.000Z');
       const rangeEnd = new Date('2025-01-17T23:59:59.999Z');
@@ -252,18 +248,16 @@ describe('eventStatus utilities', () => {
           start_time: '2025-01-15T10:00:00.000Z',
           end_time: '',
         };
-        // Empty string is falsy, so should use start_time + 2 hours
         const result = getEffectiveEndTime(event);
         expect(result.toISOString()).toBe('2025-01-15T12:00:00.000Z');
       });
 
       it('should handle dates without timezone indicator', () => {
         const event = {
-          start_time: '2025-01-15T10:00:00', // No 'Z' suffix
+          start_time: '2025-01-15T10:00:00',
           end_time: '2025-01-15T15:00:00',
         };
         const result = getEffectiveEndTime(event);
-        // parseAsUTC should add 'Z' suffix
         expect(result.toISOString()).toBe('2025-01-15T15:00:00.000Z');
       });
 
@@ -284,7 +278,7 @@ describe('eventStatus utilities', () => {
 
         const event = {
           start_time: '2025-01-15T10:00:00.000Z',
-          end_time: '2025-01-15T12:00:00.001Z', // Just 1ms after "now"
+          end_time: '2025-01-15T12:00:00.001Z',
         };
         expect(isEventOngoing(event)).toBe(true);
 
@@ -297,9 +291,8 @@ describe('eventStatus utilities', () => {
 
         const event = {
           start_time: '2025-01-15T10:00:00.000Z',
-          end_time: '2025-01-15T12:00:00.000Z', // Exactly at "now"
+          end_time: '2025-01-15T12:00:00.000Z',
         };
-        // end_time > now is false when they're equal
         expect(isEventOngoing(event)).toBe(false);
 
         jest.useRealTimers();
@@ -309,8 +302,8 @@ describe('eventStatus utilities', () => {
         jest.useFakeTimers().setSystemTime(new Date('2025-01-20T10:00:00.000Z'));
 
         const event = {
-          start_time: '2025-01-01T10:00:00.000Z', // Started 19 days ago
-          end_time: '2025-01-31T18:00:00.000Z', // Ends in 11 days
+          start_time: '2025-01-01T10:00:00.000Z',
+          end_time: '2025-01-31T18:00:00.000Z',
         };
         expect(isEventOngoing(event)).toBe(true);
 
@@ -322,9 +315,8 @@ describe('eventStatus utilities', () => {
 
         const event = {
           start_time: '2025-01-15T14:00:00.000Z',
-          end_time: '2025-01-15T10:00:00.000Z', // End before start (invalid)
+          end_time: '2025-01-15T10:00:00.000Z',
         };
-        // Should use end_time as-is, which is in the past
         expect(isEventOngoing(event)).toBe(false);
 
         jest.useRealTimers();
@@ -335,35 +327,33 @@ describe('eventStatus utilities', () => {
       it('should handle event that ends exactly at midnight of target date', () => {
         const event = {
           start_time: '2025-01-14T20:00:00.000Z',
-          end_time: '2025-01-15T00:00:00.000Z', // Ends at midnight
+          end_time: '2025-01-15T00:00:00.000Z',
         };
         const targetDate = new Date('2025-01-15T00:00:00.000Z');
-        // Event ends at start of target date, so it should be active
         expect(isEventActiveDuringDate(event, targetDate)).toBe(true);
       });
 
       it('should handle event that starts during target date', () => {
         const event = {
-          start_time: '2025-01-15T14:00:00.000Z', // Starts in the afternoon
+          start_time: '2025-01-15T14:00:00.000Z',
         };
-        // Use a date object with local time to match implementation behavior
-        const targetDate = new Date(2025, 0, 15); // Jan 15, 2025 local time
+        const targetDate = new Date(2025, 0, 15);
         expect(isEventActiveDuringDate(event, targetDate)).toBe(true);
       });
 
       it('should return false for event that ended well before target date', () => {
         const event = {
           start_time: '2025-01-13T10:00:00.000Z',
-          end_time: '2025-01-13T18:00:00.000Z', // Ended 2 days before target
+          end_time: '2025-01-13T18:00:00.000Z',
         };
-        const targetDate = new Date(2025, 0, 15); // Jan 15, 2025
+        const targetDate = new Date(2025, 0, 15);
         expect(isEventActiveDuringDate(event, targetDate)).toBe(false);
       });
 
       it('should handle single-minute event', () => {
         const event = {
           start_time: '2025-01-15T10:00:00.000Z',
-          end_time: '2025-01-15T10:01:00.000Z', // 1 minute event
+          end_time: '2025-01-15T10:01:00.000Z',
         };
         const targetDate = new Date('2025-01-15T00:00:00.000Z');
         expect(isEventActiveDuringDate(event, targetDate)).toBe(true);
@@ -374,11 +364,10 @@ describe('eventStatus utilities', () => {
       it('should handle event that touches range boundary', () => {
         const event = {
           start_time: '2025-01-14T23:59:59.999Z',
-          end_time: '2025-01-15T00:00:00.000Z', // Ends exactly at range start
+          end_time: '2025-01-15T00:00:00.000Z',
         };
         const rangeStart = new Date('2025-01-15T00:00:00.000Z');
         const rangeEnd = new Date('2025-01-17T23:59:59.999Z');
-        // Event ends exactly when range starts
         expect(isEventActiveDuringRange(event, rangeStart, rangeEnd)).toBe(true);
       });
 
@@ -406,21 +395,17 @@ describe('eventStatus utilities', () => {
 
   describe('Integration with DEFAULT_EVENT_DURATION', () => {
     it('should correctly use 2-hour default duration', () => {
-      // At 11:59:59, event starting at 10:00 should be ongoing (ends at 12:00)
       jest.useFakeTimers().setSystemTime(new Date('2025-01-15T11:59:59.000Z'));
 
       const event = {
         start_time: '2025-01-15T10:00:00.000Z',
-        // No end_time - should use start + 2 hours = 12:00
       };
 
       expect(isEventOngoing(event)).toBe(true);
 
-      // At exactly 12:00, event should not be ongoing (end time equals now, not > now)
       jest.setSystemTime(new Date('2025-01-15T12:00:00.000Z'));
       expect(isEventOngoing(event)).toBe(false);
 
-      // At 12:00:01, event should definitely not be ongoing
       jest.setSystemTime(new Date('2025-01-15T12:00:01.000Z'));
       expect(isEventOngoing(event)).toBe(false);
 
@@ -430,7 +415,6 @@ describe('eventStatus utilities', () => {
     it('should prefer explicit end_time over default duration', () => {
       jest.useFakeTimers().setSystemTime(new Date('2025-01-15T11:00:00.000Z'));
 
-      // Event with explicit end_time of 18:00 (6 hours, not 2)
       const event = {
         start_time: '2025-01-15T10:00:00.000Z',
         end_time: '2025-01-15T18:00:00.000Z',
@@ -438,11 +422,9 @@ describe('eventStatus utilities', () => {
 
       expect(isEventOngoing(event)).toBe(true);
 
-      // At 17:59, still ongoing
       jest.setSystemTime(new Date('2025-01-15T17:59:00.000Z'));
       expect(isEventOngoing(event)).toBe(true);
 
-      // At 18:01, not ongoing
       jest.setSystemTime(new Date('2025-01-15T18:01:00.000Z'));
       expect(isEventOngoing(event)).toBe(false);
 

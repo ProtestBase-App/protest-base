@@ -14,9 +14,7 @@ interface MonthYearPickerProps {
   year: number;
   month: number;
   userLanguage: string;
-  /** Earliest selectable year */
   minYear: number;
-  /** Earliest selectable month (0-based) when year === minYear */
   minMonth: number;
   onSelect: (year: number, month: number) => void;
   onClose: () => void;
@@ -43,7 +41,6 @@ export default function MonthYearPicker({
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable
-        // No close control here: VoiceOver leaves with the escape gesture.
         accessible={false}
         accessibilityRole="none"
         onAccessibilityEscape={onClose}
@@ -55,7 +52,6 @@ export default function MonthYearPicker({
           accessibilityRole="none"
           style={[styles.content, { backgroundColor: themeColors.cardBackground }]}
         >
-          {/* Year navigation */}
           <View style={styles.yearRow}>
             <Pressable
               onPress={() => canGoPrevYear && onSelect(year - 1, month)}
@@ -83,7 +79,6 @@ export default function MonthYearPicker({
             </Pressable>
           </View>
 
-          {/* Month grid (4 columns x 3 rows) */}
           <ScrollView bounces={false}>
             <View style={styles.monthGrid}>
               {MONTHS.map((m) => {
@@ -136,7 +131,6 @@ export default function MonthYearPicker({
             </View>
           </ScrollView>
 
-          {/* Today shortcut */}
           <Pressable
             accessibilityRole="button"
             style={({ pressed }) => [

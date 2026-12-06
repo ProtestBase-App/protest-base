@@ -24,33 +24,15 @@ export type DuplicateEventMode = 'create' | 'publish';
 
 export interface DuplicateEventModalProps {
   visible: boolean;
-  /** Drives the title, the intro and the confirm label. */
   mode: DuplicateEventMode;
-  /** The matches the backend refused on. Never empty — see useDuplicatePrompt. */
   duplicates: DuplicateSummary[];
-  /** From the 409 body — when false, no confirm button is offered at all. */
   canOverride: boolean;
-  /** UI language, for the matches' dates (`userLanguage` from GlobalProvider). */
   locale?: string;
   onDismiss: () => void;
-  /** Re-send with duplicate_override. Never called when canOverride is false. */
   onConfirm: () => void;
-  /** Open one match — the parent decides where (event detail vs draft editor). */
   onOpenDuplicate: (duplicate: DuplicateSummary) => void;
 }
 
-/**
- * Shown when the backend refuses a create or a publish with 409 DUPLICATE_EVENT.
- *
- * Lists the matching events so the organizer can see WHAT they are colliding
- * with, and offers exactly two ways out: open the existing event, or go through
- * anyway (which re-sends the identical request with `duplicate_override`). The
- * 409 is never retried automatically — that confirm button is the whole point.
- *
- * The explanatory line is per match rather than per dialog: one submission can
- * collide with the organizer's own draft AND with another organization's event,
- * and those need different copy.
- */
 export default function DuplicateEventModal({
   visible,
   mode,
@@ -119,7 +101,6 @@ export default function DuplicateEventModal({
                 onPress={() => onOpenDuplicate(duplicate)}
                 style={styles.openButton}
                 accessibilityRole="button"
-                // Named, so a screen reader can tell three matches apart.
                 accessibilityLabel={t('duplicates.accessibilityOpen', {
                   title: duplicateTitle(duplicate),
                 })}
@@ -145,8 +126,6 @@ export default function DuplicateEventModal({
 }
 
 const styles = StyleSheet.create({
-  // Capped so three or four matches stay scrollable instead of pushing the
-  // buttons off a small screen.
   list: {
     maxHeight: 280,
   },

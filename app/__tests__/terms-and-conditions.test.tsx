@@ -23,7 +23,6 @@ describe('Terms and Conditions screen', () => {
     setLocale('en');
   });
 
-  // The website's privacy policy (8 November 2026) says what guests' requests do reveal.
   it('agrees with the privacy policy and is dated unambiguously', () => {
     setLocale('en');
     const { getByText, queryByText } = renderWithProviders(<TermsAndConditionsScreen />);
@@ -38,7 +37,6 @@ describe('Terms and Conditions screen', () => {
     expect(queryByText(/Unlike guest users/)).toBeNull();
   });
 
-  // The in-app report screen isn't built yet, so the terms can't promise it.
   it('sends reports to the contact address instead of promising an in-app report', () => {
     setLocale('en');
     const { getByText, queryByText } = renderWithProviders(<TermsAndConditionsScreen />);

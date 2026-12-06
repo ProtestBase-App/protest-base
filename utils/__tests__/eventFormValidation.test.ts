@@ -23,7 +23,6 @@ describe('isValidEventUrl', () => {
     'https://example.com/path?x=1',
     'http://example.com',
     'www.example.com',
-    // Long TLDs: the regex this replaced refused these on the edit screens.
     'actie.brussels',
     'my.vlaanderen',
     'https://actie.brussels/nl',
@@ -70,7 +69,6 @@ describe('isTemplateDataTooLong', () => {
   });
 
   it('counts escaping, as the server does', () => {
-    // 8,000 characters of description fit the field but not once each newline is escaped.
     expect(isTemplateDataTooLong({ description: '\n'.repeat(8000) })).toBe(true);
   });
 });
@@ -349,7 +347,6 @@ describe('validateEventForm', () => {
     });
 
     it('compares moments, not the way they are written', () => {
-      // Later as text, an hour earlier as a moment.
       const issues = validateEventForm(
         { ...filled, end_time: '2099-01-02T11:00:00+02:00' },
         { intent: 'saveEdit' }

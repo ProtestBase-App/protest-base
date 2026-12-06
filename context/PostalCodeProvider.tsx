@@ -34,12 +34,6 @@ const isValidCountry = (country: string): country is Country => {
 };
 
 interface PostalCodeContextType {
-  /**
-   * Resolve a postal code to its localized municipality name from the bundled
-   * dataset. `fallbackCity` (e.g. the event's stored `city`) is returned when the
-   * code isn't in the static set — common for NL and edge OSM postcodes sourced
-   * from address autocomplete — so the location still displays instead of blank.
-   */
   getSubMunicipalityName: (
     postalCode: string,
     country: string,
@@ -47,29 +41,14 @@ interface PostalCodeContextType {
   ) => string;
   loading: boolean;
   loadPostalCodesForCountry: (country: string) => Promise<void>;
-  /** Bumped when the cache updates so consumers can re-render. */
   cacheVersion: number;
   getPostalCodeData: (country: string) => any[];
-  /**
-   * Administrative-hierarchy options (region/province/municipality) for the
-   * explore location filter, in the user's language. Empty until data loads.
-   */
   locationFilterOptions: LocationFilterOption[];
-  /** Expand hierarchy tokens (or raw codes) to deduped postal codes for the backend. */
   expandLocationTokens: (values: string[]) => { codes: string[]; truncated: boolean };
-  /** Resolve a token or raw postal code to a display label. */
   resolveLocationLabel: (value: string) => string;
-  /** True when a selection would expand past the backend-safe postal-code limit. */
   isLocationSelectionTooBroad: (values: string[]) => boolean;
-  /** Prepare a selection for matching events on the device (country-scoped, like the server). */
   buildLocationMatch: (values: string[]) => LocationMatch;
-  /**
-   * France is offered: the backend answered 200 to `probeFranceSupport` and the
-   * French area data has loaded. Every France feature waits on this, and it
-   * stays false whenever the backend has not answered 200.
-   */
   franceEnabled: boolean;
-  /** True until the backend's first answer about France (and its data, after a yes). */
   franceLoading: boolean;
 }
 
@@ -105,21 +84,16 @@ export const PostalCodeProvider: React.FC<PostalCodeProviderProps> = ({ children
   const [postalCodesCache, setPostalCodesCache] = useState<PostalCodesCache>({});
   const [loading, setLoading] = useState(true);
   const [cacheVersion, setCacheVersion] = useState(0);
-  // Ref-tracked so we can no-op without triggering a dependency change.
   const loadedCountriesRef = useRef<Set<Country>>(new Set());
-  // Luxembourg areas feed only the location options; display uses the stored city.
   const [luxembourgAreas, setLuxembourgAreas] = useState<{
     cantons: LuxembourgCanton[];
     communes: LuxembourgCommune[];
   } | null>(null);
   const luxembourgRequestedRef = useRef(false);
 
-  // The France gate. Separate from `loading`, which holds the splash and the
-  // screens' loaders: a slow answer must never block or re-show them.
   const { isOffline } = useConnectivity();
   const [franceStatus, setFranceStatus] = useState<'pending' | 'on' | 'off'>('pending');
   const [franceAreas, setFranceAreas] = useState<FranceAreas | null>(null);
-  // Settled once the backend answered either way; a failed request is asked again.
   const franceProbeRef = useRef({ inFlight: false, settled: false });
 
   const probeFrance = useCallback(async () => {
@@ -143,8 +117,6 @@ export const PostalCodeProvider: React.FC<PostalCodeProviderProps> = ({ children
     }
   }, []);
 
-  // Asked at start, and again after a failed request once back online or back
-  // in the foreground, so a backend that starts serving France is picked up.
   useEffect(() => {
     if (!isOffline) void probeFrance();
   }, [isOffline, probeFrance]);
@@ -202,7 +174,6 @@ export const PostalCodeProvider: React.FC<PostalCodeProviderProps> = ({ children
             const module = await import('@/constants/PostalCodes_BE_NL');
             postalCodes = module.POSTAL_CODES_NL;
           } else {
-            // Fall back to English for unsupported languages.
             const module = await import('@/constants/PostalCodes_BE_EN');
             postalCodes = module.POSTAL_CODES_EN;
           }
@@ -249,11 +220,9 @@ export const PostalCodeProvider: React.FC<PostalCodeProviderProps> = ({ children
       const codes = postalCodesCache[country];
       if (!codes || !postalCode) return fallback;
 
-      // Postal codes are stored as numbers in the data set.
       const postalCodeNum = Number.parseInt(postalCode, 10);
       if (Number.isNaN(postalCodeNum)) return fallback;
 
-      // Every row, not the first: one code can cover several places (3000 is Heverlee and Leuven).
       const rows = codes.filter((row: { post_code?: unknown }) => row.post_code === postalCodeNum);
       return pickPostalCodePlace(rows, fallback);
     },
@@ -271,16 +240,12 @@ export const PostalCodeProvider: React.FC<PostalCodeProviderProps> = ({ children
     [postalCodesCache]
   );
 
-  // Build hierarchy options + lookup maps once per (data, language) change.
-  // Tokens are language-independent, so building from the single loaded BE file
-  // is correct; the language only selects region/province display labels.
   const locationData = useMemo(() => {
     const lang: Lang = userLanguage === 'fr' || userLanguage === 'nl' ? userLanguage : 'en';
     return buildLocationFilterOptions({
       belgiumRows: postalCodesCache.belgium,
       netherlandsRows: postalCodesCache.netherlands,
       luxembourg: luxembourgAreas ?? undefined,
-      // Loaded only after the backend answered that it serves France.
       france: franceAreas ?? undefined,
       lang,
     });
@@ -288,8 +253,6 @@ export const PostalCodeProvider: React.FC<PostalCodeProviderProps> = ({ children
 
   const resolveRawCode = useCallback(
     (code: string): string => {
-      // The BE/NL lookup parses the code as a number, which would read a French
-      // "01000" as Brussels' 1000.
       if (code.length > 4) return code;
       const city =
         getSubMunicipalityName(code, 'belgium') || getSubMunicipalityName(code, 'netherlands');

@@ -1,7 +1,4 @@
 #!/bin/sh
-# Refuses a commit that would add a secret. Enabled by `npm install` (scripts/install-git-hooks.js).
-# Only for a false positive: git commit --no-verify. A real secret must be removed, and rotated if
-# it was ever pushed.
 
 fail() {
   printf 'pre-commit: %s\n' "$1" >&2
@@ -10,8 +7,6 @@ fail() {
 
 cd "$(git rev-parse --show-toplevel)" || fail 'cannot find the repository root'
 
-# 1. Files that hold credentials or test accounts, even when force-added past .gitignore.
-#    The Secret Scanning workflow runs the same pattern against every tracked file.
 blocked=$(git diff --cached --name-only --diff-filter=ACMR |
   grep -E '(^|/)(\.env[^/]*|credentials\.json)$|(^|/)credentials/|\.(p12|jks|key|pem)$|(^|/)\.maestro/' |
   grep -v -E '\.(example|sample)$')
@@ -20,7 +15,6 @@ if [ -n "$blocked" ]; then
   fail 'these files must stay out of git'
 fi
 
-# 2. Known secret patterns in the staged changes, printed redacted.
 GITLEAKS=$(command -v gitleaks 2>/dev/null)
 for candidate in /opt/homebrew/bin/gitleaks /usr/local/bin/gitleaks; do
   [ -z "$GITLEAKS" ] && [ -x "$candidate" ] && GITLEAKS=$candidate
@@ -29,9 +23,6 @@ done
 "$GITLEAKS" git --pre-commit --staged --redact --verbose --no-banner --log-level warn --config .gitleaks.toml ||
   fail 'gitleaks found a possible secret in the staged changes (redacted above)'
 
-# 3. Values from this machine's env files and credentials.json copied into the code. Values that
-#    are already in tracked files are public by design (the EAS project id in app.config.ts).
-#    Never prints a value: only the variable, where it came from and which staged files hold it.
 local_values() {
   for file in .env .env.* credentials.json; do
     [ -f "$file" ] || continue

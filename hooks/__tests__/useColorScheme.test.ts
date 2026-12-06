@@ -1,10 +1,3 @@
-/**
- * Tests for hooks/useColorScheme.ts
- *
- * The hook wraps react-native's useColorScheme and normalizes the return
- * value to always be 'light' or 'dark' (never null or 'unspecified').
- */
-
 let mockColorScheme: string | null = 'light';
 
 jest.mock('react-native', () => ({

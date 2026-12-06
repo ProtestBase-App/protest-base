@@ -54,15 +54,6 @@ function getShareStrings(language: string): ShareStrings {
   return strings[language] || strings.en;
 }
 
-/**
- * Generate a share message for an event
- *
- * The URL is always included in the message text: on iOS, share targets like
- * Signal and Telegram only consume the text activity item and drop the
- * separate `url` property, so the link must travel in the text itself.
- * Merge-style targets (iMessage, Mail) may show the URL twice — accepted
- * tradeoff for the link never being lost.
- */
 function createShareMessage(
   event: Event,
   universalLink: string,
@@ -78,8 +69,6 @@ function createShareMessage(
     locationLine ? `\n📍 ${locationLine}` : ''
   }`;
 
-  // Cancelled/past events stay shareable (the link spreads the word), but the
-  // "join" CTA would be misleading — swap it for a status note.
   const cta =
     event.status === 'cancelled'
       ? shareStrings.ctaCancelled
@@ -93,23 +82,9 @@ function createShareMessage(
 interface ShareContent {
   message: string;
   url: string;
-  // iOS only — shows in the share sheet header.
   title?: string;
 }
 
-/**
- * Share an event using the native share sheet
- *
- * The URL is always in the message text (see createShareMessage). On iOS the
- * separate `url` and `title` properties are also set: `url` powers the share
- * sheet header preview and system actions (Copy, AirDrop, Reading List);
- * Android ignores both.
- *
- * Enhanced for optimal sharing experience on:
- * - WhatsApp: Rich preview with OG tags from website
- * - Instagram: Link sticker preview in Stories, rich preview in DMs
- * - TikTok: Plain URL (no rich preview support)
- */
 export async function shareEvent(config: ShareEventConfig): Promise<ShareResult> {
   const {
     event,
@@ -133,7 +108,6 @@ export async function shareEvent(config: ShareEventConfig): Promise<ShareResult>
 
     const shareOptions: ShareContent = {
       message: shareMessage,
-      // iOS uses url for rich previews; Android ignores it.
       url: universalLink,
     };
 
@@ -145,7 +119,6 @@ export async function shareEvent(config: ShareEventConfig): Promise<ShareResult>
 
     return { success: true };
   } catch (error: any) {
-    // User cancelled — not an error.
     if (error.message === 'User did not share') {
       return { success: true };
     }
@@ -158,7 +131,6 @@ export async function shareEvent(config: ShareEventConfig): Promise<ShareResult>
   }
 }
 
-/** Convenience wrapper around shareEvent() that surfaces errors via Alert. */
 export async function shareEventWithAlert(
   event: Event,
   userLanguage: string = 'en',

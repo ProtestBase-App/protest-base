@@ -25,27 +25,15 @@ import { getThemeColors } from '@/utils/themeColors';
 export interface DraftListRowProps {
   event: Event;
   status: DraftStatus;
-  /** Pre-resolved "Edited 2 h ago" label; empty string hides it. */
   editedLabel: string;
   userLanguage: string;
-  /** Render-stable clock, so the "New" window doesn't drift mid-list. */
   now: Date;
-  /**
-   * Handlers receive the event so the list can pass stable callbacks — a fresh
-   * closure per row would defeat the memo below on every parent render.
-   */
   onEdit: (event: Event) => void;
   onPublish: (event: Event) => void;
   onDelete: (event: Event) => void;
-  /** Disables interaction while a publish/delete is in flight. */
   busy?: boolean;
   onSwipeOpen?: (methods: SwipeableMethods | null) => void;
-  /**
-   * One-shot teaching animation: opens the publish underlay ~96pt, holds, then
-   * springs closed. Only ever set on the first row of a first visit.
-   */
   demoSwipe?: boolean;
-  /** Fired once the teaching animation has finished. */
   onDemoSwipeDone?: () => void;
 }
 
@@ -55,16 +43,6 @@ const STATUS_ICON = {
   missing: 'ellipsis',
 } as const;
 
-/**
- * Compact drafts list row (~64pt, down from the ~230pt card it replaced). The
- * list's job is deciding, not editing, so the inline action pills are gone:
- * publish and delete are swipe actions, and the body opens the editor.
- *
- * Because there are no visible buttons, two things are load-bearing rather than
- * decorative — the one-shot `demoSwipe` teaching animation, and the
- * `accessibilityActions` below, which are the ONLY way a screen-reader user can
- * reach publish/delete.
- */
 function DraftListRowComponent({
   event,
   status,
@@ -98,15 +76,11 @@ function DraftListRowComponent({
   const dateLine = formatDraftDateLine(event.start_time, userLanguage, event.all_day);
   const missingList = status.missingFieldKeys.map((key) => t(key)).join(', ');
 
-  // Latest-ref for the completion callback so the teaching animation depends only
-  // on whether it should run — a new callback identity must not restart it.
   const onDemoSwipeDoneRef = useRef(onDemoSwipeDone);
   useEffect(() => {
     onDemoSwipeDoneRef.current = onDemoSwipeDone;
   });
 
-  // Teaching animation. Runs once, and only when this row is the designated
-  // first row of a first visit.
   useEffect(() => {
     if (!demoSwipe) return;
     const open = setTimeout(() => swipeableRef.current?.openLeft(), 420);
@@ -126,10 +100,6 @@ function DraftListRowComponent({
     action();
   };
 
-  // Underlays duplicate actions already exposed via accessibilityActions, so they
-  // stay out of the a11y tree — otherwise they read as phantom nodes while the row
-  // is closed. role="none" states that intent explicitly (and satisfies the a11y
-  // lint, which cannot tell a deliberately hidden control from a missing label).
   const renderDeleteAction = () => (
     <Pressable
       onPress={() => commit(() => onDelete(event))}
@@ -142,8 +112,6 @@ function DraftListRowComponent({
     </Pressable>
   );
 
-  // Returning undefined (not an empty view) means a non-ready row simply does
-  // not open that way — the gesture has nothing to reveal.
   const renderPublishAction = ready
     ? () => (
         <Pressable
@@ -244,8 +212,6 @@ function DraftListRowComponent({
               </View>
             )}
 
-            {/* "New" is a nudge for drafts the user just made; on an automation
-                drop it would light up the whole list and mean nothing. */}
             {event.created_via !== 'automation' && isNewDraft(event, now) && (
               <View style={[styles.newChip, { backgroundColor: themeColors.categoryBadgeBg }]}>
                 <ThemedText style={[styles.newChipText, { color: themeColors.tint }]}>
@@ -439,11 +405,6 @@ const styles = StyleSheet.create({
   },
 });
 
-/**
- * Memoized: every row owns a Swipeable (gesture handler + reanimated shared
- * values), so re-rendering all visible rows on an unrelated parent state change
- * — a toast appearing, a keystroke in the search field — was costing frames.
- */
 const DraftListRow = React.memo(DraftListRowComponent);
 DraftListRow.displayName = 'DraftListRow';
 

@@ -6,7 +6,6 @@ import { PublishCheckSurface } from '@/components/event-form/PublishCheckSurface
 import { Spacing } from '@/constants/DesignTokens';
 import { fireEvent, renderWithProviders } from '@/test-utils/render';
 
-// The safe area test-utils gives every render.
 const BOTTOM_INSET = 34;
 
 describe('PublishCheckSurface', () => {

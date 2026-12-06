@@ -19,14 +19,12 @@ export interface PublishCheckSurfaceProps {
   when: FormRowSummary | null;
   where: FormRowSummary | null;
   pin: { latitude: number; longitude: number } | null;
-  /** The sheet stops below it, and its details scroll on a short screen. */
   statusBarHeight: number;
   inSheet: boolean;
   onConfirm: () => void;
   onClose: () => void;
 }
 
-/** One look at the date and the place before an event goes public. */
 export function PublishCheckSurface({
   when,
   where,

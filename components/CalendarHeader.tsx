@@ -12,18 +12,13 @@ import { t } from '@/utils/i18n';
 import type { HomeViewMode } from '@/hooks/useHomeViewPreference';
 
 export interface CalendarHeaderProps {
-  /** Currently displayed year */
   year: number;
-  /** Currently displayed month (0-based) */
   month: number;
-  /** User language for localized month name */
   userLanguage: string;
   viewMode: HomeViewMode;
   onChangeViewMode: (mode: HomeViewMode) => void;
-  /** Hides the "Today" chip when the visible month/day is already today */
   isOnToday: boolean;
   onGoToToday: () => void;
-  /** Opens the month picker */
   onOpenPicker: () => void;
   onPrevMonth: () => void;
   onNextMonth: () => void;
@@ -189,7 +184,6 @@ const styles = StyleSheet.create({
   monthText: {
     fontFamily: Typography.families.extraBold,
     fontSize: 28,
-    // Default ThemedText lineHeight (24) clips 28px ascenders — pin to ~1.25×.
     lineHeight: 35,
     flexShrink: 1,
   },

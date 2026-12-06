@@ -58,7 +58,6 @@ describe('matchFranceLocalities', () => {
     expect(labels('01000')).toEqual(['Bourg-en-Bresse (01000)', 'Saint-Denis-lès-Bourg (01000)']);
     expect(labels('750')[0]).toBe('Paris (75001)');
     expect(labels('750').every((label) => label.includes('(750'))).toBe(true);
-    // "750" is inside 07500 and 17500, but never as their start.
     expect(labels('750').some((label) => /\((07500|17500)\)/.test(label))).toBe(false);
   });
 
@@ -90,7 +89,6 @@ describe('matchFranceLocalities', () => {
   });
 
   it('combines a name and digits anywhere in the postcode', () => {
-    // The whole name first; "Paris-l'Hôpital" only starts with it.
     expect(labels('paris 11')).toEqual([
       'Paris (75011)',
       'Paris (75116)',

@@ -23,8 +23,6 @@ describe('FiltersSheetShell', () => {
   });
 
   it('does not present the sheet body while visible is false', () => {
-    // BottomSheetModal is imperative: with visible=false the shell never calls
-    // present(), so nothing mounts.
     const { queryByText } = renderWithProviders(
       <FiltersSheetShell {...defaultProps} visible={false}>
         <Text>Sheet body</Text>
@@ -36,9 +34,6 @@ describe('FiltersSheetShell', () => {
   });
 
   it('does not fire onClose on first mount when never presented', () => {
-    // The presentedRef guard means dismiss() is only called if present() was
-    // called first. Mounting with visible=false must not trigger dismiss() →
-    // onDismiss → onClose, even though the effect runs on mount.
     const onClose = jest.fn();
     const { queryByText } = renderWithProviders(
       <FiltersSheetShell visible={false} onClose={onClose} title="Sheet Title">
@@ -62,10 +57,6 @@ describe('FiltersSheetShell', () => {
   });
 
   it('dismisses the sheet and funnels onClose when visible flips to false', () => {
-    // Flipping visible→false drives dismiss(); the sheet hides and the dismissal
-    // funnels back through onDismiss → onClose — the same path swipe-down /
-    // backdrop-tap / hardware-back take at runtime. The shell never calls
-    // onClose itself on hide, so this proves the onDismiss wiring.
     const onClose = jest.fn();
     const { getByText, queryByText, rerender } = renderWithProviders(
       <FiltersSheetShell {...defaultProps} onClose={onClose}>
@@ -99,9 +90,6 @@ describe('FiltersSheetShell', () => {
   });
 
   it('keeps the pinned footer current without remounting it', () => {
-    // gorhom memoizes the footer container: a new footerComponent per render
-    // would remount the footer (dropping screen-reader focus on Reset), and a
-    // stable one that ignores new props would keep showing the old count.
     const mounts = jest.fn();
     function FooterProbe({ label }: { label: string }) {
       React.useEffect(() => {

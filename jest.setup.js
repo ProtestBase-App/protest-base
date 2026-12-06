@@ -1,36 +1,13 @@
-// Jest setup file
-
-// ============================================================================
-// axios 1.15.0+ fetch adapter compatibility fix
-// ============================================================================
-// axios 1.15.0 prefers the fetch adapter when ReadableStream is globally available.
-// Expo's ReadableStream polyfill throws "Cannot cancel a stream that already has a reader"
-// during axios's adapter detection. Removing ReadableStream from globals forces axios
-// to fall back to the http adapter for all tests.
 delete global.ReadableStream;
 
-// ============================================================================
-// Extended matchers
-// ============================================================================
 require('@testing-library/jest-native/extend-expect');
 
-// ============================================================================
-// Async utility timeout
-// ============================================================================
-// waitFor/findBy give up after 1s, and a worker busy loading a module stalls for longer:
-// PostalCodes_FR.ts is 1.5 MB and loads inside a waitFor, which failed unrelated tests at
-// random on a cold cache. Configured in a factory rather than with a plain require so a
-// suite that never uses RNTL does not load it, and a suite that mocks react-native still
-// loads it after its own mock.
 jest.mock('@testing-library/react-native', () => {
   const actual = jest.requireActual('@testing-library/react-native');
   actual.configure({ asyncUtilTimeout: 5000 });
   return actual;
 });
 
-// ============================================================================
-// Expo module mocks
-// ============================================================================
 jest.mock('expo-font');
 jest.mock('expo-asset');
 
@@ -62,10 +39,6 @@ jest.mock('expo-image', () => {
   };
 });
 
-// expo-image-picker and expo-calendar are NOT globally mocked here because
-// utils/__tests__/permissionHelpers.test.ts uses jest.mock() auto-mock which
-// conflicts with manual factory mocks. Tests that need these should mock locally.
-
 jest.mock('expo-web-browser', () => ({
   openBrowserAsync: jest.fn().mockResolvedValue({ type: 'cancel' }),
 }));
@@ -76,8 +49,6 @@ jest.mock('expo-linking', () => ({
   canOpenURL: jest.fn().mockResolvedValue(true),
 }));
 
-// expo-network: default to fully-online so connectivity-aware screens render
-// normally. Tests simulate offline by overriding useNetworkState per-test.
 jest.mock('expo-network', () => ({
   useNetworkState: jest.fn(() => ({
     isConnected: true,
@@ -114,9 +85,6 @@ jest.mock('expo-constants', () => ({
   },
 }));
 
-// ============================================================================
-// Navigation mocks
-// ============================================================================
 jest.mock('expo-router', () => ({
   router: {
     push: jest.fn(),
@@ -148,14 +116,9 @@ jest.mock('expo-router', () => ({
     goBack: jest.fn(),
     navigate: jest.fn(),
     getParent: jest.fn(),
-    // Returns the unsubscribe function, like the real one.
     addListener: jest.fn(() => jest.fn()),
   }),
   useFocusEffect: jest.fn((callback) => {
-    // Faithful to @react-navigation: the focus callback runs as an effect
-    // after commit (never during render — a render-phase setState inside it
-    // would loop), re-runs when the callback identity changes, and its
-    // return value is treated as cleanup.
     const React = require('react');
     React.useEffect(() => callback(), [callback]);
   }),
@@ -176,15 +139,11 @@ jest.mock('expo-router', () => ({
   Tabs: {
     Screen: () => null,
   },
-  // expo-router 56 absorbed these react-navigation exports
   ThemeProvider: ({ children }) => children,
   DarkTheme: { dark: true, colors: {} },
   DefaultTheme: { dark: false, colors: {} },
 }));
 
-// ============================================================================
-// Native component mocks
-// ============================================================================
 jest.mock('react-native-worklets', () => ({
   __esModule: true,
   default: {},
@@ -213,7 +172,6 @@ jest.mock('react-native-reanimated', () => {
     elastic: jest.fn(() => identity),
     back: jest.fn(() => identity),
     bounce: identity,
-    // Real bezier returns an EasingFunctionFactory ({ factory() }) in v3+.
     bezier: jest.fn(() => ({ factory: () => identity })),
     in: jest.fn((e) => e || identity),
     out: jest.fn((e) => e || identity),
@@ -250,10 +208,6 @@ jest.mock('react-native-reanimated', () => {
     }),
     useDerivedValue: jest.fn((fn) => createMockSharedValue(fn())),
     useAnimatedGestureHandler: jest.fn(() => ({})),
-    // Required by react-native-gesture-handler's GestureDetector: its
-    // reanimatedWrapper sniffs for `useSharedValue` and, finding it, takes the
-    // "Reanimated is installed" path — which then calls these. Without them any
-    // component rendering a GestureDetector throws.
     useEvent: jest.fn(() => ({})),
     useHandler: jest.fn(() => ({ context: {}, doDependenciesDiffer: false, useWeb: false })),
     useComposedEventHandler: jest.fn(() => ({})),
@@ -280,7 +234,6 @@ jest.mock('react-native-reanimated', () => {
     FadeOut: { duration: jest.fn().mockReturnThis(), delay: jest.fn().mockReturnThis() },
     FadeInDown: { duration: jest.fn().mockReturnThis() },
     FadeOutUp: { duration: jest.fn().mockReturnThis() },
-    // Paired with FadeInDown for bottom-anchored surfaces (Toast).
     FadeOutDown: { duration: jest.fn().mockReturnThis() },
     SlideInRight: { duration: jest.fn().mockReturnThis() },
     SlideOutLeft: { duration: jest.fn().mockReturnThis() },
@@ -306,34 +259,16 @@ jest.mock('react-native-reanimated', () => {
   };
 });
 
-// ============================================================================
-// expo-file-system mock
-// ============================================================================
 jest.mock('expo-file-system', () => ({
   File: class {
     exists = true;
   },
 }));
 
-// ============================================================================
-// react-native-keyboard-controller mock
-// ============================================================================
-// The shipped mock is an exported object, not self-registering, so wire it up here.
 jest.mock('react-native-keyboard-controller', () =>
   require('react-native-keyboard-controller/jest')
 );
 
-// ============================================================================
-// @gorhom/bottom-sheet mock
-// ============================================================================
-// BottomSheetModal is imperative (no `visible` prop), so the mock tracks its
-// own shown state via present()/dismiss(): a sheet's visibility in tests then
-// mirrors the real open/close flow that FiltersSheetShell drives through the
-// ref. dismiss()/close()/forceClose() fire onDismiss, matching how swipe-down /
-// backdrop-tap / hardware-back funnel through onClose at runtime. The scrollable
-// and text input map to their RN equivalents; provider/backdrop pass through.
-// The footer container is memoized like gorhom's, so a footerComponent that
-// does not re-render itself shows stale content here too.
 jest.mock('@gorhom/bottom-sheet', () => {
   const React = require('react');
   const { View, ScrollView, TextInput } = require('react-native');
@@ -417,7 +352,6 @@ jest.mock('@maplibre/maplibre-react-native', () => {
       setAccessToken: jest.fn(),
     },
     MapView: mockMapView,
-    // What components/MapComponents.tsx imports from this package's current API.
     Map: mockMapView,
     Marker: ({ children, ...props }) =>
       React.createElement(View, { testID: 'map-marker', ...props }, children),
@@ -460,9 +394,19 @@ jest.mock('@react-native-community/datetimepicker', () => {
   };
 });
 
-// ============================================================================
-// Alert mock (must be after other RN mocks)
-// ============================================================================
+jest.mock('@/modules/device-integrity', () => ({
+  checkDeviceIntegrityAsync: jest.fn(() =>
+    Promise.resolve({ debuggerAttached: false, hooked: false, tampered: false, rooted: false })
+  ),
+}));
+
+jest.mock('@/modules/session-key', () => ({
+  createSessionKeyAsync: jest.fn(() => Promise.resolve()),
+  sessionKeyStateAsync: jest.fn(() => Promise.resolve('absent')),
+  createSessionKeyProofAsync: jest.fn(() => Promise.resolve(null)),
+  deleteSessionKeyAsync: jest.fn(() => Promise.resolve()),
+}));
+
 jest.mock('react-native-passkey', () => ({
   Passkey: {
     get: jest.fn(),
@@ -475,18 +419,12 @@ jest.mock('react-native/Libraries/Alert/Alert', () => ({
   alert: jest.fn(),
 }));
 
-// The mock above doesn't automatically flow to `import { Alert } from 'react-native'`
-// because react-native exposes Alert as a getter that returns undefined in test env.
-// Override the getter with a value property pointing to our mock.
 Object.defineProperty(require('react-native'), 'Alert', {
   configurable: true,
   writable: true,
   value: require('react-native/Libraries/Alert/Alert'),
 });
 
-// ============================================================================
-// Silence noisy warnings in test output
-// ============================================================================
 const originalWarn = console.warn;
 console.warn = (...args) => {
   const msg = typeof args[0] === 'string' ? args[0] : '';

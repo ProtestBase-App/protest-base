@@ -1,10 +1,3 @@
-/**
- * Routes Tests
- *
- * Validates all route constants and dynamic route builder functions
- * return the expected values for type-safe navigation.
- */
-
 import { Routes, DynamicRoutes, RelativeRoutes } from '@/constants/Routes';
 
 describe('Routes', () => {

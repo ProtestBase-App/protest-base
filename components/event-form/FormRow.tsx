@@ -15,14 +15,12 @@ export interface FormRowProps {
   tone?: keyof typeof TONE_CATEGORIES;
   title: string;
   subtitle?: string;
-  /** Leave out for a row that only informs. */
   onPress?: () => void;
   accessibilityHint?: string;
   testID?: string;
   rowRef?: React.Ref<ViewInstance>;
 }
 
-/** The tile, title and chevron row of the form's cards. */
 export function FormRow({
   icon,
   tone,

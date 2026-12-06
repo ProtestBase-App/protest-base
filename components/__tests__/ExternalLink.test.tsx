@@ -1,8 +1,6 @@
-// Mock dependencies BEFORE imports
 jest.mock('expo-router', () => ({
   Link: ({ children, onPress, ...props }: any) => {
     const React = require('react');
-    // Expose onPress so tests can invoke the handler directly
     return React.createElement('Link', { ...props, onPress, testID: 'external-link' }, children);
   },
 }));

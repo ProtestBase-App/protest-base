@@ -25,11 +25,9 @@ export interface ImagesSectionProps {
   images: EventImages;
   isTemplateMode: boolean;
   isDark: boolean;
-  /** Leave out the label where the screen is already titled Photos. */
   hideLabel?: boolean;
 }
 
-/** The cover photo and the images after it. */
 export function ImagesSection({
   form,
   images,
@@ -69,14 +67,12 @@ export function ImagesSection({
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        // Nested ScrollViews don't inherit this, and a first tap would only close the keyboard.
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.imageThumbRow}
       >
         {form.images.map((img, index) => {
           const uri = typeof img === 'string' ? img : img.uri;
           return (
-            // Plain Views: ThemedView would paint the theme background over the image.
             <View key={`${uri}-${index}`} style={styles.imageThumbWrapper}>
               <Image accessibilityIgnoresInvertColors source={{ uri }} style={styles.imageThumb} />
               {index === 0 && (
@@ -198,7 +194,6 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
-    // Constant dark overlay so the white xmark stays readable on any photo.
     backgroundColor: 'rgba(0,0,0,0.6)',
     alignItems: 'center',
     justifyContent: 'center',

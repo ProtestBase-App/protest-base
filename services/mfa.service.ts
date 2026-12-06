@@ -2,6 +2,7 @@ import * as SecureStore from 'expo-secure-store';
 import { SECURE_STORE_KEYS } from '@/constants/StorageConfig';
 import api from '@/services/api';
 import { storeSession } from '@/services/auth.service';
+import { startSessionKey } from '@/services/sessionKey';
 import type {
   AddFactorProof,
   EnrollPasskeyOptionsResponse,
@@ -35,7 +36,6 @@ import { logger } from '@/utils/logger';
 import { isNetworkError } from '@/utils/networkError';
 import { SECURE_STORE_OPTIONS } from '@/utils/secureStoreOptions';
 
-// A resumed setup with less time than this left would run out before the user could finish it.
 const MIN_RESUME_SECONDS = 30;
 
 interface PendingEnrollmentRecord {
@@ -43,8 +43,6 @@ interface PendingEnrollmentRecord {
   expiresAt: number;
 }
 
-// The interceptor's rate-limit and lockout errors (MFA_LOCKED with its `retryAfter`) and network
-// failures reach the screen as they are; anything else keeps the backend's code and body.
 function toMfaError(error: unknown, fallbackMessage: string): unknown {
   if ((error as { isRateLimited?: unknown })?.isRateLimited === true || isNetworkError(error)) {
     return error;
@@ -77,18 +75,17 @@ function signInResult(user: User, data: Partial<MfaSignInData> | undefined): Mfa
   };
 }
 
-/** The second step of a sign-in: a code from the authenticator app or a recovery code. */
 export async function verifyMfaCode(
   challengeId: string,
   method: MfaCodeMethod,
   code: string
 ): Promise<MfaSignInResult> {
   try {
-    const response = await api.post<MfaSignInResponse>('/auth/mfa/verify', {
-      challengeId,
-      method,
-      code,
-    });
+    const response = await api.post<MfaSignInResponse>(
+      '/auth/mfa/verify',
+      { challengeId, method, code },
+      { sessionKeyProof: true }
+    );
     const data = response.data?.data;
     const user = await storeSession(data);
     return signInResult(user, data);
@@ -117,11 +114,11 @@ export async function verifyMfaPasskey(
   response: PasskeyAssertion
 ): Promise<MfaSignInResult> {
   try {
-    const answer = await api.post<MfaSignInResponse>('/auth/mfa/verify', {
-      challengeId,
-      method: 'webauthn',
-      response,
-    });
+    const answer = await api.post<MfaSignInResponse>(
+      '/auth/mfa/verify',
+      { challengeId, method: 'webauthn', response },
+      { sessionKeyProof: true }
+    );
     const data = answer.data?.data;
     const user = await storeSession(data);
     return signInResult(user, data);
@@ -154,17 +151,18 @@ export async function signInWithPasskey(
   response: PasskeyAssertion
 ): Promise<User> {
   try {
-    const answer = await api.post<MfaSignInResponse>('/auth/mfa/passkey-sign-in/verify', {
-      challengeId,
-      response,
-    });
+    await startSessionKey();
+    const answer = await api.post<MfaSignInResponse>(
+      '/auth/mfa/passkey-sign-in/verify',
+      { challengeId, response },
+      { sessionKeyProof: true }
+    );
     return await storeSession(answer.data?.data);
   } catch (error) {
     throw toMfaError(error, 'Signing in with a passkey failed');
   }
 }
 
-/** Enrolment demanded at login: creates the authenticator entry to add to an app. */
 export async function startTotpEnrollment(enrollmentToken: string): Promise<TotpSetup> {
   try {
     const response = await api.post<TotpSetupResponse>('/auth/mfa/enroll/totp/setup', {
@@ -180,21 +178,17 @@ export async function startTotpEnrollment(enrollmentToken: string): Promise<Totp
   }
 }
 
-/**
- * Confirms the authenticator with its first code. The answer signs the user in and carries the
- * recovery codes; the caller stores the session (`storeSession`) once the codes are saved.
- */
 export async function confirmTotpEnrollment(
   enrollmentToken: string,
   methodId: string,
   code: string
 ): Promise<MfaSignInData> {
   try {
-    const response = await api.post<MfaSignInResponse>('/auth/mfa/enroll/totp/confirm', {
-      enrollmentToken,
-      methodId,
-      code,
-    });
+    const response = await api.post<MfaSignInResponse>(
+      '/auth/mfa/enroll/totp/confirm',
+      { enrollmentToken, methodId, code },
+      { sessionKeyProof: true }
+    );
     const data = response.data?.data;
     if (!isSignInData(data)) {
       throw new Error('Invalid login response from server');
@@ -205,7 +199,6 @@ export async function confirmTotpEnrollment(
   }
 }
 
-// Only the error's name: SecureStore messages can quote what they failed on.
 function logPendingEnrollmentError(action: 'save' | 'read' | 'clear', error: unknown): void {
   logger.warn('[MFA] Pending setup storage failed', {
     action,
@@ -229,12 +222,6 @@ function parsePendingEnrollment(raw: string): PendingEnrollmentRecord | null {
   return null;
 }
 
-/**
- * Keeps the setup demanded at sign-in across a restart. The setup sends the user to their
- * authenticator app, and Android may close ProtestBase meanwhile; signing in again would make a
- * new key, and the entry just added would stop working. Never throws: losing the record only
- * costs a new sign-in.
- */
 export async function savePendingEnrollment(enrollment: MfaEnrollment): Promise<void> {
   const record: PendingEnrollmentRecord = {
     enrollmentToken: enrollment.enrollmentToken,
@@ -259,7 +246,6 @@ export async function clearPendingEnrollment(): Promise<void> {
   }
 }
 
-/** The setup to resume, or null. Never throws, and drops a record it can't resume. */
 export async function loadPendingEnrollment(now = Date.now()): Promise<MfaEnrollment | null> {
   let raw: string | null;
   try {
@@ -280,7 +266,6 @@ export async function loadPendingEnrollment(now = Date.now()): Promise<MfaEnroll
   return { enrollmentToken: record.enrollmentToken, methods: ['totp'], expiresIn: secondsLeft };
 }
 
-/** Step-up proof for one sensitive action (deleting the account): the password and a code. */
 export async function reauthenticate(
   password: string,
   method?: MfaCodeMethod,
@@ -470,10 +455,11 @@ export async function confirmPasskeyEnrollment(
   response: PasskeyRegistration
 ): Promise<MfaSignInData> {
   try {
-    const answer = await api.post<MfaSignInResponse>('/auth/mfa/enroll/webauthn/register/verify', {
-      enrollmentToken,
-      response,
-    });
+    const answer = await api.post<MfaSignInResponse>(
+      '/auth/mfa/enroll/webauthn/register/verify',
+      { enrollmentToken, response },
+      { sessionKeyProof: true }
+    );
     const data = answer.data?.data;
     if (!isSignInData(data)) {
       throw new Error('Invalid login response from server');

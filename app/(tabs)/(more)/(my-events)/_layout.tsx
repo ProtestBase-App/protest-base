@@ -7,7 +7,6 @@ export const unstable_settings = {
 };
 
 export default function MyEventsLayout() {
-  // Opaque headers: SDK 58's iOS 26+ default would put content under them.
   return (
     <Stack screenOptions={{ headerTransparent: false }}>
       <Stack.Screen
@@ -18,7 +17,6 @@ export default function MyEventsLayout() {
           headerLeft: () => <HeaderBackButton />,
         }}
       />
-      {/* The upcoming timeline renders its own brand header (June 2026 redesign). */}
       <Stack.Screen name="upcoming" options={{ headerShown: false }} />
       <Stack.Screen
         name="past"

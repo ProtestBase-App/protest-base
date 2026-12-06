@@ -31,37 +31,18 @@ import { logger } from '@/utils/logger';
 import { openMap } from '@/utils/mapHelpers';
 import { compareStrings } from '@/utils/compareStrings';
 
-/**
- * Never schedule a trigger closer than this to "now": iOS rejects past (or
- * sub-second) dates with ERR_NOTIFICATIONS_FAILED_TO_SCHEDULE and Android
- * silently drops them.
- */
 const MIN_TRIGGER_MARGIN_MS = 5000;
 
-/**
- * Creates the Android channel used by all saved-event notifications, or
- * updates its localized name if it already exists. Importance and sound
- * freeze at the first creation per install — only name/description can
- * change afterwards.
- */
 export async function ensureAndroidNotificationChannel(language: string): Promise<void> {
   if (Platform.OS !== 'android') {
     return;
   }
-  // `sound` is intentionally omitted: omitting it keeps the system default
-  // sound, while `sound: null` would silence the channel entirely.
   await Notifications.setNotificationChannelAsync(NOTIFICATION_CHANNEL_ID, {
     name: t('notifications.channelName', { locale: language }),
     importance: Notifications.AndroidImportance.DEFAULT,
   });
 }
 
-/**
- * Registers both notification categories (action buttons). Re-registering
- * the same identifiers replaces the previous registration, so calling this
- * again after a language change refreshes the button labels. Labels only
- * apply to notifications presented after the call.
- */
 export async function registerNotificationCategories(language: string): Promise<void> {
   const locale = { locale: language };
 
@@ -97,11 +78,6 @@ export async function registerNotificationCategories(language: string): Promise<
   ]);
 }
 
-/**
- * Contextual permission ask, fired on the user's first save. Never throws and
- * never asks twice: after one answered prompt the user manages the permission
- * in system settings. Saving works regardless of the outcome.
- */
 export async function requestNotificationPermissionsOnFirstSave(): Promise<void> {
   try {
     const alreadyRequested = await AsyncStorage.getItem(
@@ -125,7 +101,6 @@ export async function requestNotificationPermissionsOnFirstSave(): Promise<void>
   }
 }
 
-/** "street, city" with null-tolerant fallbacks; null when neither exists. */
 function buildPlaceLabel(event: Event): string | null {
   const parts = [event.street_address, event.city].filter(
     (part): part is string => typeof part === 'string' && part.trim().length > 0
@@ -133,12 +108,6 @@ function buildPlaceLabel(event: Event): string | null {
   return parts.length > 0 ? parts.join(', ') : null;
 }
 
-/**
- * Builds the content of the 08:30 day-of notification for one Belgium-day's
- * saved events: single-event copy for one event, digest copy for 2+. Events
- * are sorted by start time ascending; a digest body longer than
- * DIGEST_BODY_MAX_CHARS lists the first 2 events plus "et {N} autres".
- */
 export function buildSavedDayContent(
   dateKey: string,
   events: Event[],
@@ -197,17 +166,10 @@ export function buildSavedDayContent(
   return { title, body, categoryIdentifier, data };
 }
 
-/**
- * Schedules the "remind 1 h before" follow-up for one event at start − 1h.
- * Returns false (without scheduling) when that moment is already past —
- * never fire a "starts in 1 hour" that is wrong. Never throws.
- */
 export async function scheduleRemind1hForSnapshot(
   snapshot: SavedDayEventSnapshot,
   language: string
 ): Promise<boolean> {
-  // Snapshots round-trip through OS notification payloads — guard against a
-  // diverged/older payload shape before doing date arithmetic on it.
   if (typeof snapshot.start !== 'string') {
     logger.warn('[Notifications] Invalid snapshot start in remind-1h request', {
       eventId: snapshot.id,
@@ -258,7 +220,6 @@ export async function scheduleRemind1hForSnapshot(
   }
 }
 
-/** Device-local 08:30 on the given Belgium day key (YYYY-MM-DD). */
 export function computeSavedDayTriggerDate(dateKey: string): Date {
   const [year, month, day] = dateKey.split('-').map(Number);
   return new Date(
@@ -281,11 +242,6 @@ export interface SavedDayReconcileParams {
 let pendingReconcile: SavedDayReconcileParams | null = null;
 let reconcileRunning = false;
 
-/**
- * Latest-wins, serialized entry point for the reconcile: rapid save/unsave
- * toggles and cache refreshes coalesce into at most one queued run behind the
- * in-flight one, so stale batches can never interleave with newer ones.
- */
 export function requestSavedDayReconcile(params: SavedDayReconcileParams): void {
   pendingReconcile = params;
   if (reconcileRunning) {
@@ -311,21 +267,6 @@ export function requestSavedDayReconcile(params: SavedDayReconcileParams): void 
   })();
 }
 
-/**
- * Source-of-truth sync between the saved-events state and the OS-scheduled
- * notifications (`getAllScheduledNotificationsAsync` — no parallel store):
- *
- * - cancels day-of notifications for days with no remaining saved events,
- *   past days, and orphaned "remind 1 h before" follow-ups;
- * - (re)schedules every desired day. Same-identifier scheduling replaces the
- *   pending request, which also refreshes content after event edits or
- *   language changes and re-anchors the iOS relative trigger after timezone
- *   changes.
- *
- * Days where it is already past 08:30 are skipped, never fired late. Saved
- * ids missing from the cache are skipped too; hydration upserts re-run the
- * reconcile once they arrive.
- */
 export async function reconcileSavedDayNotifications(
   params: SavedDayReconcileParams
 ): Promise<void> {
@@ -360,9 +301,6 @@ export async function reconcileSavedDayNotifications(
   for (const dateKey of dayKeys) {
     const triggerDate = computeSavedDayTriggerDate(dateKey);
     if (triggerDate.getTime() < minTriggerTime) {
-      // Too late to (re)schedule this day, but an already-pending request may
-      // be about to fire (or riding out an inexact-alarm delay on Android) —
-      // it must not be classified as stale and cancelled below.
       keepIdentifiers.add(`${SAVED_DAY_NOTIFICATION_PREFIX}${dateKey}`);
       continue;
     }
@@ -416,8 +354,6 @@ export async function reconcileSavedDayNotifications(
         },
       });
     } catch (error) {
-      // iOS rejects triggers that slipped into the past between the margin
-      // check and this call; Android drops them silently.
       logger.warn('[Notifications] Failed to schedule day-of reminder', {
         identifier,
         error: error instanceof Error ? error.message : String(error),
@@ -432,11 +368,6 @@ export async function reconcileSavedDayNotifications(
   });
 }
 
-/**
- * A pending "remind 1 h before" is orphaned when its event was unsaved or is
- * known to be cancelled/past. An event missing from the cache is kept — it
- * may simply not be hydrated yet.
- */
 function isReminderOrphaned(
   identifier: string,
   savedIdSet: Set<string>,
@@ -453,13 +384,6 @@ function isReminderOrphaned(
   return event.status === 'cancelled' || event.status === 'past';
 }
 
-/**
- * True when a pending day-of notification still references a saved event that
- * is missing from the cache (offline launch, failed bulk fetch, not yet
- * hydrated). Such requests must be kept: cancelling them would destroy
- * reminders the OS could fire with zero network. Hydration (or the 404
- * removal) re-runs the reconcile and settles the day properly later.
- */
 function referencesUnhydratedSavedEvent(
   request: Notifications.NotificationRequest,
   savedIdSet: Set<string>,
@@ -474,29 +398,13 @@ function referencesUnhydratedSavedEvent(
   );
 }
 
-/** How a notification response should navigate. Cold start replaces the
- * splash route; the warm-app listener pushes onto the existing stack. */
 export type NotificationNavigationMode = 'push' | 'replace';
 
-// Key + time of the last successfully handled response. The warm-app
-// listener and the cold-start check can both observe the same response;
-// recording the key only AFTER successful handling lets a too-early attempt
-// (navigator not mounted yet) be retried by the cold-start path.
 let lastHandledResponseKey: string | null = null;
 let lastHandledResponseAt = 0;
 
-// The double-observation always plays out around launch, so the dedupe is
-// time-boxed: notification.date is the DELIVERY timestamp, and on Android an
-// action tap doesn't dismiss the notification — a genuine re-tap later in
-// the session produces the same key and must route again.
 const RESPONSE_DEDUPE_WINDOW_MS = 10_000;
 
-/**
- * Routes a notification response (plain tap or action button) created by
- * this feature. Returns true when the response was recognized and handled —
- * callers then skip their own navigation fallbacks. Returns false for
- * foreign notifications and on handling errors.
- */
 export function handleNotificationResponse(
   response: Notifications.NotificationResponse,
   mode: NotificationNavigationMode
@@ -526,8 +434,6 @@ export function handleNotificationResponse(
     }
     lastHandledResponseKey = responseKey;
     lastHandledResponseAt = Date.now();
-    // Remove the handled notification from the Android shade — action taps
-    // don't auto-cancel there (iOS removes it on interaction by itself).
     Notifications.dismissNotificationAsync(response.notification.request.identifier).catch(
       (error) => {
         logger.debug('[Notifications] Could not dismiss handled notification', {
@@ -563,8 +469,6 @@ function handleSavedDayResponse(
       if (first && typeof first.lat === 'number' && typeof first.lng === 'number') {
         openMap(first.lat, first.lng, first.place ?? undefined);
       }
-      // Event Details underneath, so returning from the Maps app lands on
-      // the event rather than wherever the app happened to be.
       navigateToEvent(firstEventId, mode);
       return;
     case NOTIFICATION_ACTIONS.REMIND_1H:
@@ -586,7 +490,6 @@ function handleSavedDayResponse(
       navigateToEvent(firstEventId, mode);
       return;
     default:
-      // Plain tap (DEFAULT_ACTION_IDENTIFIER) and any unknown action id.
       if (isDigest) {
         navigateToCalendar(mode);
       } else {
@@ -621,12 +524,6 @@ function navigateToCalendar(mode: NotificationNavigationMode): void {
   }
 }
 
-/**
- * Cancels every pending notification created by this feature. Called when
- * user data is wiped (logout, account deletion, session invalidation) so
- * saved-event reminders don't keep firing for a signed-out user. Never
- * throws.
- */
 export async function cancelAllSavedEventNotifications(): Promise<void> {
   try {
     const scheduled = await Notifications.getAllScheduledNotificationsAsync();

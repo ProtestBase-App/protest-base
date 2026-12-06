@@ -2,23 +2,6 @@ import { Event } from '@/types/event.types';
 import { PastEventForTemplate, TemplateEventData } from '@/types/template.types';
 import { toPostalCodeString } from '@/utils/eventLocation';
 
-/**
- * Extracts template-compatible fields from an Event.
- *
- * INCLUDED fields:
- * - title, description
- * - street_address, city, region, country, postal_code
- * - website_url, categories, disclaimer
- * - co_organizers, help_needed, help_description
- *
- * EXCLUDED fields:
- * - $id, $createdAt, $updatedAt (metadata)
- * - start_time, end_time (event-specific timing)
- * - image (requires re-upload)
- * - organizer_id, organizer_name (auto-populated)
- * - view_count (analytics)
- * - geocod_status, geocod_lat, geocod_lng (derived from address)
- */
 export function extractTemplateData(event: Event): TemplateEventData {
   const templateData: TemplateEventData = {};
 
@@ -42,12 +25,6 @@ export function extractTemplateData(event: Event): TemplateEventData {
   return templateData;
 }
 
-/**
- * Formats a date string for display in past event cards.
- * @param isoDate - ISO date string (e.g., "2025-10-26T14:00:00Z")
- * @param locale - The app's language
- * @returns Formatted date (e.g., "Oct 26, 2025")
- */
 export function formatPastEventDate(isoDate: string, locale = 'en'): string {
   const date = new Date(isoDate);
   return date.toLocaleDateString(locale === 'en' ? 'en-US' : locale, {
@@ -57,7 +34,6 @@ export function formatPastEventDate(isoDate: string, locale = 'en'): string {
   });
 }
 
-/** A past event as the reuse rows show it. */
 export function toPastEventForTemplate(event: Event, locale?: string): PastEventForTemplate {
   return {
     $id: event.$id,
@@ -68,7 +44,6 @@ export function toPastEventForTemplate(event: Event, locale?: string): PastEvent
   };
 }
 
-/** What a form reusing a past event starts from: its details, not its dates. */
 export function templateStartFromEvent(event: Event) {
   return {
     event_data: { ...extractTemplateData(event), organization_id: event.organization_id },
@@ -100,7 +75,6 @@ const PART_FIELDS: Record<TemplatePart, (keyof TemplateEventData)[]> = {
   goodToKnow: ['disclaimer'],
 };
 
-/** The parts of an event kept in a new template. Never its dates. */
 export function templateFromEvent(event: Event, kept: readonly TemplatePart[]) {
   const data = extractTemplateData(event);
   const fields = kept.flatMap((part) => PART_FIELDS[part]);

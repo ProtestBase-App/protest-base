@@ -83,7 +83,6 @@ describe('recurrence', () => {
     });
 
     it('reads the Brussels date of an instant past UTC midnight', () => {
-      // 23:30 UTC on the 3rd is already 00:30 on the 4th in Brussels.
       expect(brusselsDateOf('2026-11-03T23:30:00.000Z')).toBe('2026-11-04');
     });
 

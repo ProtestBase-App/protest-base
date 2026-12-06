@@ -21,55 +21,47 @@ describe('eventFormatters', () => {
     });
 
     it('should display 17:00 UTC as 18:00 in Belgium (winter time, CET = UTC+1)', () => {
-      // January 15 is in winter, so Belgium is UTC+1 (CET)
-      // 17:00 UTC = 18:00 CET
       const winterEvent: Event = {
         $id: 'winter-event',
         id: 'winter-event',
         title: 'Winter Event',
         description: 'Test',
-        start_time: '2025-01-15T17:00:00Z', // 5 PM UTC
+        start_time: '2025-01-15T17:00:00Z',
         country: 'Belgium',
         organizer_name: 'Test',
       };
 
       const result = formatEventForList(winterEvent, 'fr');
-      // Should show 18:00 (Belgium time), not 17:00 (UTC)
       expect(result.start_time).toContain('18:00');
     });
 
     it('should display 17:00 UTC as 19:00 in Belgium (summer time, CEST = UTC+2)', () => {
-      // July 15 is in summer, so Belgium is UTC+2 (CEST)
-      // 17:00 UTC = 19:00 CEST
       const summerEvent: Event = {
         $id: 'summer-event',
         id: 'summer-event',
         title: 'Summer Event',
         description: 'Test',
-        start_time: '2025-07-15T17:00:00Z', // 5 PM UTC
+        start_time: '2025-07-15T17:00:00Z',
         country: 'Belgium',
         organizer_name: 'Test',
       };
 
       const result = formatEventForList(summerEvent, 'fr');
-      // Should show 19:00 (Belgium time), not 17:00 (UTC)
       expect(result.start_time).toContain('19:00');
     });
 
     it('should format event time in Belgium timezone regardless of date string format', () => {
-      // Test with a date string without Z suffix (the original bug)
       const eventWithoutZ: Event = {
         $id: 'no-z-event',
         id: 'no-z-event',
         title: 'No Z Event',
         description: 'Test',
-        start_time: '2025-01-15T17:00:00', // No Z suffix - this was causing the bug
+        start_time: '2025-01-15T17:00:00',
         country: 'Belgium',
         organizer_name: 'Test',
       };
 
       const result = formatEventForList(eventWithoutZ, 'fr');
-      // Should still show 18:00 (Belgium time) because we parse as UTC and convert
       expect(result.start_time).toContain('18:00');
     });
   });
@@ -98,18 +90,15 @@ describe('eventFormatters', () => {
 
     it('should parse ISO string with positive timezone offset correctly', () => {
       const date = parseAsUTC('2025-01-15T18:00:00+01:00');
-      // 18:00 +01:00 = 17:00 UTC
       expect(date.getUTCHours()).toBe(17);
     });
 
     it('should parse ISO string with negative timezone offset correctly', () => {
       const date = parseAsUTC('2025-01-15T12:00:00-05:00');
-      // 12:00 -05:00 = 17:00 UTC
       expect(date.getUTCHours()).toBe(17);
     });
 
     it('should append Z to ISO string without timezone indicator', () => {
-      // This is the key test - without the Z suffix, JS would interpret as local time
       const date = parseAsUTC('2025-01-15T17:00:00');
       expect(date.getUTCHours()).toBe(17);
       expect(date.getUTCMinutes()).toBe(0);
@@ -124,13 +113,12 @@ describe('eventFormatters', () => {
     it('should handle ISO string with just date (no time component)', () => {
       const date = parseAsUTC('2025-01-15');
       expect(date.getUTCFullYear()).toBe(2025);
-      expect(date.getUTCMonth()).toBe(0); // January = 0
+      expect(date.getUTCMonth()).toBe(0);
       expect(date.getUTCDate()).toBe(15);
       expect(date.getUTCHours()).toBe(0);
     });
 
     it('should handle ISO string with short timezone offset (+01)', () => {
-      // Some systems might output shortened timezone offsets
       const date = parseAsUTC('2025-01-15T18:00:00+01:00');
       expect(date.getUTCHours()).toBe(17);
     });
@@ -138,14 +126,14 @@ describe('eventFormatters', () => {
     it('should handle leap year dates', () => {
       const date = parseAsUTC('2024-02-29T12:00:00Z');
       expect(date.getUTCFullYear()).toBe(2024);
-      expect(date.getUTCMonth()).toBe(1); // February = 1
+      expect(date.getUTCMonth()).toBe(1);
       expect(date.getUTCDate()).toBe(29);
     });
 
     it('should handle end of year dates', () => {
       const date = parseAsUTC('2025-12-31T23:59:59Z');
       expect(date.getUTCFullYear()).toBe(2025);
-      expect(date.getUTCMonth()).toBe(11); // December = 11
+      expect(date.getUTCMonth()).toBe(11);
       expect(date.getUTCDate()).toBe(31);
       expect(date.getUTCHours()).toBe(23);
       expect(date.getUTCMinutes()).toBe(59);
@@ -160,7 +148,6 @@ describe('eventFormatters', () => {
     });
   });
 
-  // Mock event data
   const mockEvent: Event = {
     $id: 'event123',
     id: 'event123',
@@ -202,8 +189,6 @@ describe('eventFormatters', () => {
       expect(result.postal_code).toBe('1000');
     });
 
-    // The event page shows it; formatEventForDisplay copies fields one by one, so a missing
-    // line here would put the creating member's own name back on the page.
     it("carries the organization's name, or null without one", () => {
       const withOrganization = {
         ...mockEvent,
@@ -235,21 +220,18 @@ describe('eventFormatters', () => {
     it('should format start time in 12-hour format for English', () => {
       const result = formatEventForDisplay(mockEvent, 'en');
 
-      // Time should be in 12-hour format with AM/PM
       expect(result.start_time).toMatch(/\d{1,2}:\d{2}\s?(AM|PM)/i);
     });
 
     it('should format event with French locale', () => {
       const result = formatEventForDisplay(mockEvent, 'fr');
 
-      // Day before a lowercase month, not "Lundi, Juillet 14"
       expect(result.start_date).toBe('Lundi 14 juillet');
     });
 
     it('should format time in 24-hour format for French', () => {
       const result = formatEventForDisplay(mockEvent, 'fr');
 
-      // Time should be in 24-hour format (14:30)
       expect(result.start_time).toMatch(/\d{2}:\d{2}/);
       expect(result.start_time).not.toContain('AM');
       expect(result.start_time).not.toContain('PM');
@@ -350,7 +332,6 @@ describe('eventFormatters', () => {
 
       expect(result.start_date).toBe('Mardi 15 juillet');
       expect(result.end_date).toBe('17 juillet');
-      // Time should be in 24-hour format
       expect(result.start_time).toMatch(/^\d{2}:\d{2}$/);
       expect(result.end_time).toMatch(/^\d{2}:\d{2}$/);
     });
@@ -386,40 +367,34 @@ describe('eventFormatters', () => {
     });
 
     it('should format dates near DST transition (spring forward)', () => {
-      // DST transition in Europe typically happens last Sunday of March (2:00 AM -> 3:00 AM)
       const dstEvent: Event = {
         ...mockEvent,
-        start_time: '2025-03-30T01:00:00Z', // Before DST
-        end_time: '2025-03-30T02:00:00Z', // After DST
+        start_time: '2025-03-30T01:00:00Z',
+        end_time: '2025-03-30T02:00:00Z',
       };
 
       const result = formatEventForDisplay(dstEvent, 'en');
 
-      // Should handle DST transition correctly
       expect(result.start_date).toContain('March');
       expect(result.end_date).toContain('March');
     });
 
     it('should format dates near DST transition (fall back)', () => {
-      // DST transition in Europe typically happens last Sunday of October (3:00 AM -> 2:00 AM)
       const dstEvent: Event = {
         ...mockEvent,
-        start_time: '2025-10-26T01:00:00Z', // Before DST
-        end_time: '2025-10-26T02:00:00Z', // After DST
+        start_time: '2025-10-26T01:00:00Z',
+        end_time: '2025-10-26T02:00:00Z',
       };
 
       const result = formatEventForDisplay(dstEvent, 'en');
 
-      // Should handle DST transition correctly
       expect(result.start_date).toContain('October');
       expect(result.end_date).toContain('October');
     });
 
     it('should use default locale (en) when called without locale parameter', () => {
-      // Call without locale parameter to test default
       const result = formatEventForDisplay(mockEvent);
 
-      // Should default to English
       expect(result.start_date).toContain('Monday');
       expect(result.start_date).toContain('July');
       expect(result.start_time).toMatch(/\d{1,2}:\d{2}\s?(AM|PM)/i);
@@ -448,7 +423,6 @@ describe('eventFormatters', () => {
 
       const result = formatEventForDisplay(eventEmptyPostal);
 
-      // '' is falsy, so the code converts it to null (postal_code || null)
       expect(result.postal_code).toBeNull();
     });
   });
@@ -470,10 +444,8 @@ describe('eventFormatters', () => {
     it('should format start time in DD/MM - HH:MM format', () => {
       const result = formatEventForList(mockEvent);
 
-      // Format: "DayOfWeek DD/MM - HH:MM"
       expect(result.start_time).toContain('Monday');
       expect(result.start_time).toContain('14/07');
-      // Time will vary based on local timezone, just check format
       expect(result.start_time).toMatch(/\d{2}:\d{2}/);
     });
 
@@ -514,16 +486,14 @@ describe('eventFormatters', () => {
       };
       const result = formatEventForList(morningEvent);
 
-      // Should have leading zeros in date
       expect(result.start_time).toContain('05/03');
-      // Time will vary based on timezone, just check format with leading zeros
       expect(result.start_time).toMatch(/\d{2}:\d{2}/);
     });
 
     it('should format event for list in French locale', () => {
       const result = formatEventForList(mockEvent, 'fr');
 
-      expect(result.start_time).toContain('Lundi'); // Monday in French
+      expect(result.start_time).toContain('Lundi');
       expect(result.start_time).toContain('14/07');
       expect(result.start_time).toMatch(/\d{2}:\d{2}/);
     });
@@ -531,7 +501,7 @@ describe('eventFormatters', () => {
     it('should format event for list in Dutch locale', () => {
       const result = formatEventForList(mockEvent, 'nl');
 
-      expect(result.start_time).toContain('Maandag'); // Monday in Dutch
+      expect(result.start_time).toContain('Maandag');
       expect(result.start_time).toContain('14/07');
       expect(result.start_time).toMatch(/\d{2}:\d{2}/);
     });
@@ -569,7 +539,6 @@ describe('eventFormatters', () => {
     it('should handle unsupported locale by defaulting to en-US', () => {
       const result = formatEventForList(mockEvent, 'es');
 
-      // Should default to en-US for day of week
       expect(result.start_time).toContain('Monday');
       expect(result.start_time).toContain('14/07');
     });
@@ -582,7 +551,6 @@ describe('eventFormatters', () => {
       const result = formatEventForList(midnightEvent);
 
       expect(result.start_time).toContain('15/06');
-      // Time will be in Belgium timezone
       expect(result.start_time).toMatch(/\d{2}:\d{2}/);
     });
 
@@ -593,16 +561,13 @@ describe('eventFormatters', () => {
       };
       const result = formatEventForList(lateNightEvent);
 
-      // Date might shift to next day depending on timezone
       expect(result.start_time).toMatch(/\d{2}\/\d{2}/);
       expect(result.start_time).toMatch(/\d{2}:\d{2}/);
     });
 
     it('should use default locale (en) when called without locale parameter', () => {
-      // Call without locale parameter to test default
       const result = formatEventForList(mockEvent);
 
-      // Should default to English
       expect(result.start_time).toContain('Monday');
       expect(result.start_time).toContain('14/07');
       expect(result.start_time).toMatch(/\d{2}:\d{2}/);
@@ -615,7 +580,6 @@ describe('eventFormatters', () => {
       };
       const result = formatEventForList(eventEmptyPostal);
 
-      // postal_code is passed through directly in formatEventForList
       expect(result.postal_code).toBe('');
     });
 
@@ -664,11 +628,9 @@ describe('eventFormatters', () => {
     it('should default to English for unsupported locale', () => {
       const result = formatEventDateTime(testDateTime, 'es');
 
-      // Should default to en-US locale
       expect(result).toContain('Monday');
       expect(result).toContain('July');
-      // Check for either 'at' (English) or time connector
-      expect(result).toMatch(/at|om|à/); // connector word
+      expect(result).toMatch(/at|om|à/);
     });
 
     it('should handle morning times correctly', () => {
@@ -690,10 +652,8 @@ describe('eventFormatters', () => {
       const resultEn = formatEventDateTime(midnightTime, 'en');
       const resultFr = formatEventDateTime(midnightTime, 'fr');
 
-      // English: Should have AM/PM format (actual time depends on timezone)
       expect(resultEn).toMatch(/AM|PM/i);
 
-      // French: Should be 24-hour format
       expect(resultFr).toMatch(/\d{2}:\d{2}/);
     });
 
@@ -702,10 +662,8 @@ describe('eventFormatters', () => {
       const resultEn = formatEventDateTime(noonTime, 'en');
       const resultFr = formatEventDateTime(noonTime, 'fr');
 
-      // English: Should have AM/PM format (actual time depends on timezone)
       expect(resultEn).toMatch(/AM|PM/i);
 
-      // French: Should be 24-hour format
       expect(resultFr).toMatch(/\d{2}:\d{2}/);
     });
 
@@ -767,7 +725,6 @@ describe('eventFormatters', () => {
     it('should handle early morning times (1-6 AM)', () => {
       const earlyMorning = formatEventDateTime('2025-07-14T03:30:00Z', 'en');
 
-      // Should have time component
       expect(earlyMorning).toMatch(/\d{1,2}:\d{2}/);
       expect(earlyMorning).toContain('at');
     });
@@ -775,7 +732,6 @@ describe('eventFormatters', () => {
     it('should handle late evening times (9 PM-11:59 PM)', () => {
       const lateEvening = formatEventDateTime('2025-07-14T21:45:00Z', 'en');
 
-      // Should have time component
       expect(lateEvening).toMatch(/\d{1,2}:\d{2}/);
       expect(lateEvening).toContain('at');
     });
@@ -786,7 +742,6 @@ describe('eventFormatters', () => {
       expect(withSeconds).toContain('Monday');
       expect(withSeconds).toContain('July');
       expect(withSeconds).toContain('14');
-      // Minutes should still be displayed (seconds are ignored in display)
       expect(withSeconds).toMatch(/\d{1,2}:30/);
     });
 
@@ -839,10 +794,8 @@ describe('eventFormatters', () => {
     it('should use default locale (en) when called without locale parameter', () => {
       const testDate = '2025-07-14T14:30:00Z';
 
-      // Call without locale parameter to test default
       const result = formatEventDateTime(testDate);
 
-      // Should default to English
       expect(result).toContain('Monday');
       expect(result).toContain('July');
       expect(result).toContain('at');
@@ -860,10 +813,7 @@ describe('eventFormatters', () => {
     it('should handle edge case of last second of the day', () => {
       const lastSecond = formatEventDateTime('2025-07-14T23:59:59Z', 'en');
 
-      // 23:59:59 UTC will be converted to Belgium timezone (UTC+2 in summer)
-      // which shifts to the next day (July 15, Tuesday)
       expect(lastSecond).toContain('July');
-      // Date and day of week will depend on timezone conversion
       expect(lastSecond).toMatch(/\d{1,2}:\d{2}/);
     });
   });
@@ -931,46 +881,33 @@ describe('eventFormatters', () => {
   });
 
   describe('formatTodayDate', () => {
-    // Note: These tests use the actual current date, so we test the format pattern
-    // rather than specific dates to avoid test fragility
-
     it('should format date in English locale with "Month Day, Year" pattern', () => {
       const result = formatTodayDate('en');
 
-      // English format: "December 7, 2025"
-      // Should match pattern: Month Day, Year
       expect(result).toMatch(/^[A-Z][a-z]+ \d{1,2}, \d{4}$/);
     });
 
     it('should format date in French locale with "Day Month Year" pattern', () => {
       const result = formatTodayDate('fr');
 
-      // French format: "7 décembre 2025"
-      // Should match pattern: Day Month Year
       expect(result).toMatch(/^\d{1,2} [A-Z][a-zéû]+ \d{4}$/);
     });
 
     it('should format date in Dutch locale with "Day Month Year" pattern', () => {
       const result = formatTodayDate('nl');
 
-      // Dutch format: "7 december 2025"
-      // Should match pattern: Day Month Year
       expect(result).toMatch(/^\d{1,2} [A-Z][a-z]+ \d{4}$/);
     });
 
     it('should use en-US month names but non-English format for unsupported locale', () => {
       const result = formatTodayDate('es');
 
-      // Unsupported locales resolve to en-US for month names,
-      // but use the non-English format order ("Day Month Year") since locale !== 'en'
-      // This results in: "7 December 2025" format
       expect(result).toMatch(/^\d{1,2} [A-Z][a-z]+ \d{4}$/);
     });
 
     it('should default to English when no locale is provided', () => {
       const result = formatTodayDate();
 
-      // Should use English format: "Month Day, Year"
       expect(result).toMatch(/^[A-Z][a-z]+ \d{1,2}, \d{4}$/);
     });
 
@@ -984,7 +921,6 @@ describe('eventFormatters', () => {
     it('should capitalize month name in English', () => {
       const result = formatTodayDate('en');
 
-      // Month should start with capital letter
       const monthMatch = result.match(/^([A-Z][a-z]+)/);
       expect(monthMatch).toBeTruthy();
       expect(monthMatch![1][0]).toMatch(/[A-Z]/);
@@ -993,7 +929,6 @@ describe('eventFormatters', () => {
     it('should capitalize month name in French', () => {
       const result = formatTodayDate('fr');
 
-      // Month should be capitalized (after the day number)
       const monthMatch = result.match(/\d+ ([A-Z][a-zéû]+)/);
       expect(monthMatch).toBeTruthy();
       expect(monthMatch![1][0]).toMatch(/[A-Z]/);
@@ -1002,7 +937,6 @@ describe('eventFormatters', () => {
     it('should capitalize month name in Dutch', () => {
       const result = formatTodayDate('nl');
 
-      // Month should be capitalized (after the day number)
       const monthMatch = result.match(/\d+ ([A-Z][a-z]+)/);
       expect(monthMatch).toBeTruthy();
       expect(monthMatch![1][0]).toMatch(/[A-Z]/);
@@ -1013,10 +947,8 @@ describe('eventFormatters', () => {
       const frenchResult = formatTodayDate('fr');
       const dutchResult = formatTodayDate('nl');
 
-      // English has comma after day number
       expect(englishResult).toContain(',');
 
-      // French and Dutch don't have comma
       expect(frenchResult).not.toContain(',');
       expect(dutchResult).not.toContain(',');
     });
@@ -1062,14 +994,12 @@ describe('eventFormatters', () => {
     });
 
     it('should handle New Year transition in Belgium timezone', () => {
-      // 23:30 UTC on Dec 31 = 00:30 CET on Jan 1 (next day in Belgium)
       const newYearEvent: Event = {
         ...mockEvent,
         start_time: '2024-12-31T23:30:00Z',
       };
 
       const result = formatEventForDisplay(newYearEvent, 'en');
-      // In Belgium timezone, this will be Jan 1, 2025
       expect(result.start_date).toBeTruthy();
     });
 
@@ -1116,12 +1046,10 @@ describe('eventFormatters', () => {
       const frResult = formatEventDateTime(testDate, 'fr');
       const nlResult = formatEventDateTime(testDate, 'nl');
 
-      // Weekday, then month and day in each language's order
       expect(enResult).toMatch(/^\w+ \w+ \d{1,2} /);
       expect(frResult).toMatch(/^\w+ \d{1,2} \w+ /);
       expect(nlResult).toMatch(/^\w+ \d{1,2} \w+ /);
 
-      // All should have time component
       expect(enResult).toMatch(/\d{1,2}:\d{2}/);
       expect(frResult).toMatch(/\d{1,2}:\d{2}/);
       expect(nlResult).toMatch(/\d{1,2}:\d{2}/);
@@ -1146,23 +1074,17 @@ describe('eventFormatters', () => {
     });
 
     it('should handle mixed case locale strings', () => {
-      // Test that locale matching is case-sensitive
       const testDate = '2025-07-14T14:30:00Z';
 
-      // These should fall back to English since they don't match exactly
       const upperResult = formatEventDateTime(testDate, 'EN');
       const mixedResult = formatEventDateTime(testDate, 'En');
 
-      // Both should use en-US as fallback (since 'EN' !== 'en')
       expect(upperResult).toBeTruthy();
       expect(mixedResult).toBeTruthy();
     });
   });
 
   describe('all-day events', () => {
-    // Brussels 00:00 on 22 July 2026 is CEST (UTC+2), i.e. 21 July 22:00 UTC.
-    // The offset is what makes the naive UTC date comparison wrong, so the
-    // summer case is the one worth pinning.
     const SUMMER_DAY_START = '2026-07-21T22:00:00.000Z';
     const SUMMER_DAY_END = '2026-07-22T21:59:59.999Z';
 
@@ -1178,8 +1100,6 @@ describe('eventFormatters', () => {
       organizer_name: 'Test',
     };
 
-    // Byte-identical to the above except for the flag: a real vigil that starts
-    // at midnight. This pair is the whole point of branching on `all_day`.
     const midnightTimedEvent: Event = {
       ...allDayEvent,
       $id: 'midnight-vigil',
@@ -1203,9 +1123,6 @@ describe('eventFormatters', () => {
     });
 
     it('does NOT treat a single-day all-day event as multi-day', () => {
-      // Regression: startDateNoFormat/endDateNoFormat are UTC and read
-      // 2026-07-21 vs 2026-07-22 here, so comparing them would call every
-      // single-day all-day event multi-day.
       const result = formatEventForDisplay(allDayEvent, 'en');
 
       expect(result.startDateNoFormat).toBe('2026-07-21');
@@ -1275,13 +1192,11 @@ describe('eventFormatters', () => {
     describe('isBelgiumMidnight', () => {
       it('is true for the all-day storage convention, in both DST halves', () => {
         expect(isBelgiumMidnight(SUMMER_DAY_START)).toBe(true);
-        // January: CET (UTC+1), so Brussels midnight is 23:00 UTC the day before.
         expect(isBelgiumMidnight('2026-01-14T23:00:00.000Z')).toBe(true);
       });
 
       it('is false for a real clock time, and for UTC midnight in summer', () => {
         expect(isBelgiumMidnight('2026-07-22T12:00:00.000Z')).toBe(false);
-        // 00:00 UTC in July is 02:00 in Brussels — not midnight there.
         expect(isBelgiumMidnight('2026-07-22T00:00:00.000Z')).toBe(false);
       });
     });
@@ -1293,7 +1208,6 @@ describe('eventFormatters', () => {
 
       it('keeps the flag while the start is still Brussels midnight', () => {
         expect(allDaySubmitField(true, SUMMER_DAY_START)).toEqual({ all_day: true });
-        // A different DAY, still midnight — a reschedule, not a time being set.
         expect(allDaySubmitField(true, '2026-07-28T22:00:00.000Z')).toEqual({ all_day: true });
       });
 

@@ -57,9 +57,7 @@ import {
   triageReducer,
 } from '@/utils/triageQueue';
 
-/** How long the user has to undo a delete before it is sent. */
 const UNDO_WINDOW_MS = 5000;
-/** Card exit animation. */
 const EXIT_MS = 220;
 
 export default function DraftTriageScreen() {
@@ -81,12 +79,7 @@ export default function DraftTriageScreen() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [cardError, setCardError] = useState<string | null>(null);
-  // Warn-mode note about a draft that WAS published. It belongs to the card that
-  // just left, not the one on screen, so it goes in a toast rather than in
-  // cardError — and it must never block the deck's rhythm with an alert.
   const [publishNote, setPublishNote] = useState<string | null>(null);
-  // 409 DUPLICATE_EVENT: the deck stays on this card until the organizer either
-  // backs out or confirms the override.
   const duplicatePrompt = useDuplicatePrompt({ isOffline });
   const [datePickerOpen, setDatePickerOpen] = useState(false);
 
@@ -95,8 +88,6 @@ export default function DraftTriageScreen() {
   const decided = decidedCount(state);
   const summary = useMemo(() => summarizeDecisions(state), [state]);
 
-  // Render-stable clock: the status of every card is derived from one instant so
-  // a card can't change kind mid-session.
   const nowRef = useRef(new Date());
   const status = draft ? getDraftStatus(draft, nowRef.current) : null;
 
@@ -108,7 +99,6 @@ export default function DraftTriageScreen() {
     [draft, status?.kind, userLanguage]
   );
 
-  // --- Queue snapshot ------------------------------------------------------
   const organizationIds = useMemo(
     () => userOrganizations.map((org) => org.$id),
     [userOrganizations]
@@ -126,8 +116,6 @@ export default function DraftTriageScreen() {
           limit: API_LIMITS.EVENTS_MAX,
         });
         if (cancelled) return;
-        // The queue is the backlog: drafts that need a decision. Ready drafts are
-        // handled in one tap from the list and would only pad the deck.
         const queue = sortDrafts(response.events, 'lastEdited').filter(
           (event) => getDraftStatus(event, nowRef.current).kind !== 'ready'
         );
@@ -149,9 +137,6 @@ export default function DraftTriageScreen() {
     };
   }, [organizationIds]);
 
-  // --- Deferred delete ----------------------------------------------------
-  // The DELETE call is held for the undo window. It must never die with the
-  // screen, so the timer is mirrored into a ref that exit paths can flush.
   const deleteTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingDeleteIdRef = useRef<string | null>(null);
 
@@ -173,19 +158,15 @@ export default function DraftTriageScreen() {
     const id = pendingDeleteIdRef.current;
     pendingDeleteIdRef.current = null;
     if (id) {
-      // Fire and forget: the user has left this decision behind.
       void sendDelete(id);
       dispatch({ type: 'clearPendingDelete' });
     }
   }, [sendDelete]);
 
-  // Flush on unmount — leaving the screen commits a delete whose window ran out.
   useEffect(() => flushPendingDelete, [flushPendingDelete]);
 
-  // --- Exit / refresh -----------------------------------------------------
   const exitTriage = useCallback(() => {
     flushPendingDelete();
-    // One refresh for the whole session, not one per decision.
     if (decided > 0) {
       refetchEvents().catch(() => {});
       refreshUserEventCounts(organizationIds).catch(() => {});
@@ -193,7 +174,6 @@ export default function DraftTriageScreen() {
     router.back();
   }, [flushPendingDelete, decided, refetchEvents, refreshUserEventCounts, organizationIds]);
 
-  // --- Card animation -----------------------------------------------------
   const translateX = useSharedValue(0);
   const translateY = useSharedValue(0);
   const nextScale = useSharedValue(0.96);
@@ -232,8 +212,6 @@ export default function DraftTriageScreen() {
 
   const nextCardStyle = useAnimatedStyle(() => ({ transform: [{ scale: nextScale.value }] }));
 
-  // Pending commit for the card currently sliding out. Tracked so unmount can
-  // cancel it instead of dispatching into a dead component.
   const commitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
     () => () => {
@@ -242,15 +220,6 @@ export default function DraftTriageScreen() {
     []
   );
 
-  /**
-   * Slide the card off, then run the decision.
-   *
-   * The decision is committed by a plain timeout, NOT by the animation's
-   * completion callback. A publish has already hit the network by this point, so
-   * an interrupted or dropped animation callback would lose the decision while
-   * the server had already acted — the card would sit there as if nothing
-   * happened. The animation is presentation; the timeout is the contract.
-   */
   const animateOut = useCallback(
     (direction: 'left' | 'right' | 'up', after: () => void) => {
       const target =
@@ -272,7 +241,6 @@ export default function DraftTriageScreen() {
     [screenWidth, screenHeight, translateX, translateY, nextScale]
   );
 
-  // --- Decisions ----------------------------------------------------------
   const handleSkip = useCallback(() => {
     if (!draft) return;
     animateOut('up', () => {
@@ -284,7 +252,6 @@ export default function DraftTriageScreen() {
 
   const handleDelete = useCallback(() => {
     if (!draft) return;
-    // A second delete flushes the first — one pending delete at a time.
     flushPendingDelete();
     animateOut('left', () => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
@@ -319,20 +286,13 @@ export default function DraftTriageScreen() {
       setCardError(null);
 
       try {
-        // A rescheduled draft needs its new date persisted BEFORE publishing, or
-        // the backend would publish the stale (past) date straight into `past`.
-        // Skipped on a duplicate-override retry: that patch already committed.
         if (pendingDate && !duplicateOverride) {
           await patchEvent(draft.$id, { start_time: pendingDate });
         }
         await publishDraft(draft.$id, { duplicateOverride, report });
       } catch (err) {
-        // EVENT_NOT_DRAFT means it is already public — the intent is satisfied,
-        // so advance silently rather than making the user dismiss an alert
-        // mid-deck. DUPLICATE_EVENT shares the status but means the opposite.
         if (!(err instanceof EventNotDraftError)) {
           if (duplicatePrompt.capture(err)) {
-            // The prompt holds the matches; the card stays put.
           } else if (err instanceof EventIncompleteError) {
             const messages = err.fields.length
               ? err.fields.map((field) => t(publishFieldToMessageKey(field)))
@@ -349,8 +309,6 @@ export default function DraftTriageScreen() {
       }
 
       setBusy(false);
-      // Published, but the backend thinks it resembles something. Non-blocking:
-      // the deck advances either way.
       setPublishNote(duplicateWarningNote(report));
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       animateOut('right', () => {
@@ -373,7 +331,6 @@ export default function DraftTriageScreen() {
     await runPublish(false);
   }, [draft, isOffline, busy, runPublish]);
 
-  // --- Gestures -----------------------------------------------------------
   const pan = useMemo(() => {
     const horizontalThreshold = 0.3 * screenWidth;
     const verticalThreshold = 0.25 * screenHeight;
@@ -532,7 +489,6 @@ export default function DraftTriageScreen() {
             </View>
           ) : draft && status ? (
             <View style={styles.deck}>
-              {/* Ghost cards behind the active one, so the deck reads as a stack. */}
               <View
                 style={[
                   styles.ghost,
@@ -564,8 +520,6 @@ export default function DraftTriageScreen() {
                     errorMessage={cardError}
                   />
 
-                  {/* Stamps live INSIDE the card being acted on, never against
-                      the screen, so it is unambiguous what they apply to. */}
                   <Animated.View
                     style={[
                       styles.stamp,
@@ -667,8 +621,6 @@ export default function DraftTriageScreen() {
             iconColor={themeColors.warning}
             durationMs={5000}
             onTimeout={() => setPublishNote(null)}
-            // Stacked above the undo toast: a delete's 5s window can still be
-            // open when the next card is published.
             bottom={state.pendingDelete !== null ? 110 : 24}
             testID="triage-publish-note-toast"
           />

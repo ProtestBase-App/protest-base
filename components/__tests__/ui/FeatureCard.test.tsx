@@ -73,7 +73,6 @@ describe('FeatureCard', () => {
       />
     );
 
-    // Icon is rendered via IconSymbol, verify component renders without crash
     expect(getByText('Icon Feature')).toBeTruthy();
   });
 });

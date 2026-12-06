@@ -14,12 +14,10 @@ import { getThemeColors } from '@/utils/themeColors';
 
 export interface RecoveryCodesPanelProps {
   codes: string[];
-  /** The session is being stored. */
   saving: boolean;
   onSaved: () => void;
 }
 
-/** New recovery codes, shown once: the user leaves only by saying they saved them. */
 export default function RecoveryCodesPanel({ codes, saving, onSaved }: RecoveryCodesPanelProps) {
   const themeColors = getThemeColors(useColorScheme());
   const headingRef = useOverlayFocus();

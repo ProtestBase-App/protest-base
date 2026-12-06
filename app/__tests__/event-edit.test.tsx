@@ -1,4 +1,3 @@
-// Mock dependencies BEFORE imports
 jest.mock('@/hooks/useColorScheme', () => ({
   useColorScheme: jest.fn().mockReturnValue('light'),
 }));
@@ -47,7 +46,6 @@ import { fireEvent } from '@testing-library/react-native';
 import { renderWithProviders, createMockEvent, createMockUser } from '@/test-utils/render';
 import EditEvent from '../event-edit/[id]';
 
-// Import router and services for mock access
 const { useLocalSearchParams } = require('expo-router');
 const { getEventByIdBackend } = require('@/services/event.service');
 
@@ -133,8 +131,6 @@ describe('EditEvent', () => {
     });
 
     it('always fetches fresh and ignores a stale cached copy of the event', async () => {
-      // A stale (e.g. disk-hydrated) cache entry must never seed the edit form:
-      // submitting would write its outdated untouched fields back to the server.
       const staleEvent = { ...mockEvent, title: 'Stale Cached Title' };
 
       const { findByDisplayValue, queryByDisplayValue } = renderWithProviders(<EditEvent />, {
@@ -176,7 +172,6 @@ describe('EditEvent', () => {
         },
       });
 
-      // Redirect component renders text with href
       expect(getByText(/Redirect to.*more/)).toBeTruthy();
     });
   });
@@ -236,7 +231,6 @@ describe('EditEvent', () => {
         categories: ['protest', 'climate'],
         co_organizers: ['org-a', 'org-b'],
       };
-      // The edit screen always loads fresh from the backend (never the cache).
       getEventByIdBackend.mockResolvedValue(eventWithCategories);
 
       const { findByDisplayValue } = renderWithProviders(<EditEvent />, {
@@ -264,8 +258,6 @@ describe('EditEvent', () => {
     });
 
     it('pre-fills co-organizers from the event using IDs directly', async () => {
-      // co_organizers from the API are org IDs; the form uses them as-is (no
-      // name->ID lookup) and the dropdown resolves each ID to its label.
       const eventWithCoOrgs = {
         ...mockEvent,
         co_organizers: ['org-a', 'org-b'],
@@ -292,8 +284,6 @@ describe('EditEvent', () => {
         },
       });
 
-      // Selected co-organizer chips render the resolved labels, proving the IDs
-      // were placed into the form and matched against the org list.
       expect(await findByText('Org A')).toBeTruthy();
       expect(await findByText('Org B')).toBeTruthy();
     });
@@ -322,7 +312,6 @@ describe('EditEvent', () => {
         },
       });
 
-      // Wait for form to load - cancel button should work
       await findByText('common.cancel');
       expect(router.back).toBeDefined();
     });
@@ -593,7 +582,6 @@ describe('EditEvent', () => {
   });
 
   describe('all-day conversion', () => {
-    // Brussels 00:00 on 22 July 2026 (CEST, UTC+2) — the all-day convention.
     const BRUSSELS_MIDNIGHT = '2026-07-21T22:00:00.000Z';
     const { updateEvent } = require('@/services/event.service');
 
@@ -638,7 +626,6 @@ describe('EditEvent', () => {
     });
 
     it('clears the flag once the start carries a real clock time', async () => {
-      // What the organizer's 14:00 pick leaves in the form.
       const { getByTestId } = await renderAllDayEditor('2026-07-22T12:00:00.000Z');
 
       fireEvent.press(getByTestId('button-save'));

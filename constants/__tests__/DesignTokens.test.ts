@@ -1,10 +1,3 @@
-/**
- * DesignTokens Tests
- *
- * Validates all design token constants are correctly defined with their
- * expected values, ensuring the design system contract is enforced.
- */
-
 import { Typography, Spacing, BorderRadius, Shadows, IconSizes } from '@/constants/DesignTokens';
 
 describe('DesignTokens', () => {

@@ -84,7 +84,6 @@ describe('MfaChallengeStep', () => {
 
     expect(screen.getByText('mfa.challengeTitle')).toBeTruthy();
     expect(screen.getByTestId('mfa-challenge-passkey')).toBeTruthy();
-    // Recovery codes stay one tap away, as with ["totp"].
     expect(screen.getByTestId('mfa-challenge-switch')).toBeTruthy();
     enterCode('123456');
 
@@ -164,7 +163,6 @@ describe('MfaChallengeStep', () => {
     expect(screen.getByText('mfa.recoveryCodeLabel')).toBeTruthy();
   });
 
-  // methods: [] is a passkey-only account on a backend that can't run the passkey ceremony.
   it('goes straight to a recovery code when the backend lists no method', async () => {
     mockVerify.mockResolvedValueOnce({ user, recoveryCodesRemaining: 7 });
     const { onSignedIn } = renderStep({ methods: [] });
@@ -181,7 +179,6 @@ describe('MfaChallengeStep', () => {
     expect(mockVerify).toHaveBeenCalledWith(challenge.challengeId, 'recovery', 'ABCDE23456');
   });
 
-  // On a shared account the lock may come from someone else's codes; this person's code is fine.
   it('says how long the account is locked and sends nothing more meanwhile', async () => {
     mockVerify.mockRejectedValueOnce(
       Object.assign(new Error('Too many requests.'), {
@@ -227,7 +224,6 @@ describe('MfaChallengeStep', () => {
     expect(onBusyChange).toHaveBeenLastCalledWith(false);
   });
 
-  // The second step carries no session, so the global sign-out never sees this answer.
   it('says the account is disabled and goes back to the password', async () => {
     mockVerify.mockRejectedValueOnce(
       new AuthError('Account is disabled', { code: 'ACCOUNT_DISABLED', status: 403 })

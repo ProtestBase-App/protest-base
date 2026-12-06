@@ -31,7 +31,6 @@ describe('SectionHeader', () => {
   describe('Subtitle', () => {
     it('does not render subtitle when not provided', () => {
       render(<SectionHeader title="Section" />);
-      // Only one text element should be present (the title)
       expect(screen.getByText('Section')).toBeTruthy();
     });
 

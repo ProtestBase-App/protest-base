@@ -1,18 +1,5 @@
-/**
- * Pure helpers for retention-based cleanup of saved/liked event entries.
- *
- * Used by SavedEventsProvider and LikedEventsProvider on init to drop entries
- * whose `endsAt` is older than the retention window. Cleanup is purely
- * arithmetic on the stored timestamp, so it works regardless of whether the
- * referenced event is in the global events cache.
- */
-
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
-/**
- * Default retention window. Entries with `endsAt < now - RETENTION_DAYS * 1d`
- * are pruned.
- */
 export const RETENTION_DAYS = 20;
 
 export interface RetainableEntry {

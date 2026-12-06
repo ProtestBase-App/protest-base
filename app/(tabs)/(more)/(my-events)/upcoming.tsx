@@ -35,7 +35,6 @@ import {
   UpcomingSectionRow,
 } from '@/utils/upcomingTimelineUtils';
 
-/** While focused, re-derive the clock so NOW / Next-Up countdowns stay live. */
 const CLOCK_TICK_MS = 30 * 1000;
 
 export default function UpcomingEventsScreen() {
@@ -51,11 +50,6 @@ export default function UpcomingEventsScreen() {
     [userOrganizations]
   );
 
-  // Paginated not-yet-started events. The startDate baseline is captured once
-  // per refresh cycle (offset 0) and reused for load-more pages — a per-page
-  // `new Date()` would shrink the server window as events start, shifting
-  // offsets and silently skipping still-future events. The state mirror is
-  // for render-time reads (header count); the ref is for the fetch path.
   const [paginatedBaseline, setPaginatedBaseline] = useState(() => new Date().toISOString());
   const startDateRef = useRef(paginatedBaseline);
   const {
@@ -87,9 +81,6 @@ export default function UpcomingEventsScreen() {
     pageSize: 10,
   });
 
-  // Ongoing events started up to 20 days back (same lookback the More tab's
-  // counts use) — the paginated query above can't see them. Best-effort: a
-  // failure (null) keeps the previous list and never blocks the timeline.
   const [ongoingEvents, setOngoingEvents] = useState<Event[]>([]);
   const loadOngoing = useCallback(async (): Promise<Event[] | null> => {
     if (organizationIds.length === 0) return null;
@@ -119,9 +110,6 @@ export default function UpcomingEventsScreen() {
     };
   }, [loadOngoing]);
 
-  // Clock driving NOW / Next-Up / countdown states. Refreshes reset it; a 30s
-  // tick while focused keeps transitions (event starts, event ends) live per
-  // the design's behavior rules without waiting for a manual refresh.
   const [now, setNow] = useState(() => new Date());
 
   const refreshAll = useCallback(() => {
@@ -132,9 +120,6 @@ export default function UpcomingEventsScreen() {
     handleRefresh();
   }, [loadOngoing, handleRefresh]);
 
-  // Refetch when the screen regains focus (e.g. after editing or deleting an
-  // event). Latest-ref pattern so callback identity churn while focused
-  // (org refreshes) can't re-fire the effect — same gotcha as more.tsx.
   const refreshOnFocusRef = useRef(refreshAll);
   useEffect(() => {
     refreshOnFocusRef.current = refreshAll;
@@ -155,9 +140,6 @@ export default function UpcomingEventsScreen() {
     const allLoaded = [...ongoingEvents, ...futureEvents];
     const todayKey = getTodayDateKeyInBelgium();
     const { ongoing, nextUp, rest } = splitUpcomingEvents(allLoaded, now);
-    // Header count: the server total covers events starting on/after the
-    // paginated baseline, so only add ongoing events from before it —
-    // an event that started seconds ago can briefly live in both sets.
     const baselineMs = parseAsUTC(paginatedBaseline).getTime();
     const ongoingExtra = ongoing.filter(
       (event) => parseAsUTC(event.start_time).getTime() < baselineMs
@@ -207,7 +189,6 @@ export default function UpcomingEventsScreen() {
     );
   }, [loadingMore, themeColors.tint]);
 
-  // Redirect if not logged in
   if (!authLoading && !isLogged) {
     return <Redirect href="/(tabs)/(more)/more" />;
   }
@@ -223,9 +204,6 @@ export default function UpcomingEventsScreen() {
             subtitle={
               !showLoading && !error ? t('myEvents.eventCount', { count: totalCount }) : undefined
             }
-            // Positive gate so the button neither flashes during the initial
-            // load of an empty account nor renders on the empty artboard,
-            // which has no header create button (the card CTA is the entry).
             onCreatePress={
               timeline.nextUp.length > 0 || sections.length > 0
                 ? () => router.push(Routes.CREATE_EVENT_OPTIONS)

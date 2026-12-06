@@ -11,9 +11,7 @@ export interface InfoRowProps {
   style?: StyleProp<ViewStyle>;
   labelStyle?: StyleProp<TextStyle>;
   valueStyle?: StyleProp<TextStyle>;
-  /** Allow text selection for copying (useful for emails) */
   selectable?: boolean;
-  /** Number of lines before truncating (default: 1) */
   numberOfLines?: number;
 }
 
@@ -49,7 +47,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.xs,
-    minHeight: 44, // Touch target minimum
+    minHeight: 44,
   },
   label: {
     fontSize: Typography.sizes.sm,

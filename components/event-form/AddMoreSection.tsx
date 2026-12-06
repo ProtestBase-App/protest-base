@@ -40,7 +40,6 @@ export interface AddMoreSectionProps {
   scrollViewRef?: EventFormProps['scrollViewRef'];
 }
 
-/** The optional details: a chip each until used, so a short event stays short. */
 export function AddMoreSection({
   form,
   setForm,
@@ -51,7 +50,6 @@ export function AddMoreSection({
   const colorScheme = useColorScheme();
   const themeColors = getThemeColors(colorScheme);
   const [opened, setOpened] = useState<OptionalField[]>([]);
-  // The pressed chip goes away, and TalkBack would fall back to the top of the page.
   const [added, setAdded] = useState<OptionalField | null>(null);
   const addedLabelRef = useRef<TextInstance>(null);
   useFocusOnChange(added, addedLabelRef);

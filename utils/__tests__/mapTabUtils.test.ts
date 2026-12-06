@@ -17,12 +17,7 @@ import {
   sortEventsChronologically,
 } from '../mapTabUtils';
 
-// ============================================================================
-// Helpers
-// ============================================================================
-
 const TODAY_KEY = '2026-06-10';
-// 14:00 Belgium (CEST) on TODAY_KEY — the clock the ended cutoff runs against.
 const NOW = new Date('2026-06-10T12:00:00.000Z');
 
 function filtersWith(overrides: Partial<MapFilters> = {}): MapFilters {
@@ -44,10 +39,6 @@ function geocodedEvent(overrides: Parameters<typeof createMockEvent>[0] = {}) {
 }
 
 describe('mapTabUtils', () => {
-  // ==========================================================================
-  // hasMapCoordinates
-  // ==========================================================================
-
   describe('hasMapCoordinates', () => {
     it('accepts events with both coordinates', () => {
       expect(hasMapCoordinates(geocodedEvent())).toBe(true);
@@ -67,10 +58,6 @@ describe('mapTabUtils', () => {
     });
   });
 
-  // ==========================================================================
-  // addDaysToDateKey
-  // ==========================================================================
-
   describe('addDaysToDateKey', () => {
     it('shifts within the same month', () => {
       expect(addDaysToDateKey('2026-06-10', 7)).toBe('2026-06-17');
@@ -81,10 +68,6 @@ describe('mapTabUtils', () => {
       expect(addDaysToDateKey('2026-12-30', 7)).toBe('2027-01-06');
     });
   });
-
-  // ==========================================================================
-  // isNotEnded / matchesTimeWindow
-  // ==========================================================================
 
   describe('isNotEnded', () => {
     it('keeps events starting later today or in the future', () => {
@@ -99,7 +82,6 @@ describe('mapTabUtils', () => {
     });
 
     it('drops a today event whose end time has already passed', () => {
-      // 09:00–10:00 Belgium; "now" is 14:00 Belgium the same day.
       const endedToday = geocodedEvent({
         start_time: '2026-06-10T07:00:00.000Z',
         end_time: '2026-06-10T08:00:00.000Z',
@@ -108,7 +90,6 @@ describe('mapTabUtils', () => {
     });
 
     it('keeps a today event that is currently in progress', () => {
-      // 13:00–15:00 Belgium spans "now" (14:00 Belgium).
       const inProgress = geocodedEvent({
         start_time: '2026-06-10T11:00:00.000Z',
         end_time: '2026-06-10T13:00:00.000Z',
@@ -117,8 +98,6 @@ describe('mapTabUtils', () => {
     });
 
     it('uses the default duration for events without an end time', () => {
-      // Effective end = start + 2h: 11:00Z ends 13:00Z (after NOW), 09:00Z
-      // ends 11:00Z (before NOW).
       expect(isNotEnded(geocodedEvent({ start_time: '2026-06-10T11:00:00.000Z' }), NOW)).toBe(true);
       expect(isNotEnded(geocodedEvent({ start_time: '2026-06-10T09:00:00.000Z' }), NOW)).toBe(
         false
@@ -181,10 +160,6 @@ describe('mapTabUtils', () => {
     });
   });
 
-  // ==========================================================================
-  // postal tokens
-  // ==========================================================================
-
   describe('postalTokenForEvent', () => {
     it('prefixes the code with the country so BE/NL codes cannot collide', () => {
       expect(postalTokenForEvent(geocodedEvent())).toBe('belgium:1000');
@@ -230,10 +205,6 @@ describe('mapTabUtils', () => {
       expect(countryOfPostalToken('netherlands:1012')).toBe('netherlands');
     });
   });
-
-  // ==========================================================================
-  // matchesMapFilters
-  // ==========================================================================
 
   describe('matchesMapFilters', () => {
     it('matches everything with the default filters', () => {
@@ -373,10 +344,6 @@ describe('mapTabUtils', () => {
     });
   });
 
-  // ==========================================================================
-  // sortEventsChronologically
-  // ==========================================================================
-
   describe('sortEventsChronologically', () => {
     it('sorts soonest first without mutating the input', () => {
       const later = geocodedEvent({ start_time: '2026-06-20T10:00:00.000Z' });
@@ -394,10 +361,6 @@ describe('mapTabUtils', () => {
     });
   });
 
-  // ==========================================================================
-  // countActiveMapFilters / hasActiveMapFilters
-  // ==========================================================================
-
   describe('countActiveMapFilters', () => {
     it('returns 0 for the default filters', () => {
       expect(countActiveMapFilters(DEFAULT_MAP_FILTERS)).toBe(0);
@@ -413,15 +376,10 @@ describe('mapTabUtils', () => {
         savedOnly: true,
         helpNeeded: true,
       });
-      // 1 (categories) + 1 (country) + 2 (postals) + 1 (orgs) + 1 + 1
       expect(countActiveMapFilters(filters)).toBe(7);
       expect(hasActiveMapFilters(filters)).toBe(true);
     });
   });
-
-  // ==========================================================================
-  // option derivation
-  // ==========================================================================
 
   describe('buildPostalCodeOptions', () => {
     const resolveCommune = (code: string, country: string, fallbackCity?: string | null) => {
@@ -432,7 +390,7 @@ describe('mapTabUtils', () => {
     it('derives distinct "{code} · {commune}" options from the events', () => {
       const events = [
         geocodedEvent(),
-        geocodedEvent(), // duplicate postal code — deduped
+        geocodedEvent(),
         geocodedEvent({ country: 'netherlands', postal_code: '1012', city: 'Amsterdam' }),
       ];
       expect(buildPostalCodeOptions(events, resolveCommune)).toEqual([
@@ -491,10 +449,6 @@ describe('mapTabUtils', () => {
     });
   });
 
-  // ==========================================================================
-  // formatMapCardDateLabel
-  // ==========================================================================
-
   describe('formatMapCardDateLabel', () => {
     const TODAY_LABEL = "Aujourd'hui";
 
@@ -504,7 +458,6 @@ describe('mapTabUtils', () => {
     });
 
     it('formats single-day events as "Weekday day month"', () => {
-      // 2026-06-20 is a Saturday.
       const event = geocodedEvent({ start_time: '2026-06-20T12:00:00.000Z' });
       expect(formatMapCardDateLabel(event, 'fr', TODAY_KEY, TODAY_LABEL)).toBe('Sam. 20 juin');
       expect(formatMapCardDateLabel(event, 'en', TODAY_KEY, 'Today')).toBe('Sat 20 June');
@@ -535,7 +488,6 @@ describe('mapTabUtils', () => {
     });
 
     it('uses the Belgium day for events near midnight UTC', () => {
-      // 23:30 UTC on the 19th is 01:30 on the 20th in Brussels (summer, UTC+2).
       const event = geocodedEvent({ start_time: '2026-06-19T23:30:00.000Z' });
       expect(formatMapCardDateLabel(event, 'fr', TODAY_KEY, TODAY_LABEL)).toBe('Sam. 20 juin');
     });

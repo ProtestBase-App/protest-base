@@ -13,7 +13,6 @@ import {
   WeatherTipKey,
 } from '@/utils/weatherTips';
 
-// A mild, grey June afternoon in Brussels (CEST): 14:00–17:00 local, sunset 21:50 local.
 function day(overrides: Partial<WeatherDay> = {}): WeatherDay {
   return {
     date: '2026-06-11',
@@ -121,7 +120,6 @@ describe('getWeatherTips', () => {
       expect(keys(day({ condition: 'thunder', precip_probability_max: 80 }))).toEqual([
         'thunder_rain',
       ]);
-      // Showers alone are not enough for the combined wording.
       expect(keys(day({ condition: 'thunder', precip_probability_max: 40 }))).toEqual([
         'thunder',
         'showers',
@@ -239,8 +237,6 @@ describe('getWeatherTips', () => {
         for (const textKey of textKeys) {
           expect([textKey, typeof tips[textKey]]).toEqual([textKey, 'string']);
         }
-        // Stricter than locales.test.ts on purpose: these keys are built at runtime,
-        // so a missing wording would show the raw key on the card.
         expect(Object.keys(tips).sort()).toEqual([...textKeys].sort());
       }
     });
@@ -278,7 +274,6 @@ describe('getWeatherTips', () => {
   });
 
   describe('dark', () => {
-    // 19:00–23:00 Brussels crosses the 21:50 sunset.
     const evening = { window_start: '2026-06-11T17:00:00Z', window_end: '2026-06-11T21:00:00Z' };
 
     it('fires with the sunset time in the locale format when the window crosses sunset', () => {
@@ -343,7 +338,6 @@ describe('formatWeatherWindowDay', () => {
   });
 
   it('uses the Brussels date, not the UTC one', () => {
-    // 22:30Z on the 11th is 00:30 on the 12th in Brussels.
     expect(formatWeatherWindowDay(day({ window_start: '2026-06-11T22:30:00Z' }), 'en')).toBe(
       'Fri, Jun 12'
     );
@@ -355,7 +349,6 @@ describe('formatWeatherWindowDay', () => {
 });
 
 describe('getWeatherWindowNote', () => {
-  // The fixture window is 14:00–17:00 Brussels on Thu 11 June (12:00Z–15:00Z).
   const start = '2026-06-11T12:00:00Z';
   const end = '2026-06-11T15:00:00Z';
 
@@ -452,7 +445,6 @@ describe('buildWeatherMetrics', () => {
       key: 'temp',
       params: { min: '0', max: '3' },
     });
-    // -0.4 and 0.4 both round to 0, so the range collapses to one value.
     expect(buildWeatherMetrics(day({ temp_min: -0.4, temp_max: 0.4 })).temperature).toEqual({
       key: 'tempSingle',
       params: { value: '0' },

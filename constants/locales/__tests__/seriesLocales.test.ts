@@ -1,10 +1,3 @@
-/**
- * The recurring-events copy (`series.*`) and the two duplicate-guard strings that came
- * with it must say the same thing in the three languages: a key present in one locale
- * only renders as its raw path, and a missing `{{variable}}` silently drops a number or
- * a date from the sentence.
- */
-
 import fs from 'fs';
 import path from 'path';
 
@@ -22,7 +15,6 @@ const LOCALES: Record<'en' | 'fr' | 'nl', Tree> = {
 
 const OTHER_LOCALES = ['fr', 'nl'] as const;
 
-/** Every string leaf under a node, keyed by its dot path. */
 function leaves(node: string | Tree, prefix = ''): Record<string, string> {
   if (typeof node === 'string') return { [prefix]: node };
   return Object.entries(node).reduce<Record<string, string>>(
@@ -31,7 +23,6 @@ function leaves(node: string | Tree, prefix = ''): Record<string, string> {
   );
 }
 
-/** The `{one, other}` objects of a tree, keyed by the dot path of the object. */
 function pluralNodes(node: string | Tree, prefix = ''): Record<string, string[]> {
   if (typeof node === 'string') return {};
   const found: Record<string, string[]> = {};
@@ -44,7 +35,6 @@ function pluralNodes(node: string | Tree, prefix = ''): Record<string, string[]>
   return found;
 }
 
-/** The distinct `{{variables}}` of a string, sorted. */
 function variablesOf(text: string): string[] {
   return [...new Set([...text.matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((match) => match[1]))].sort();
 }
@@ -92,8 +82,6 @@ describe('series locales', () => {
       const mismatches = Object.keys(reference)
         .filter((key) => key in translated)
         .filter((key) => {
-          // A "1 event" singular may spell the number out instead of using {{count}}, in
-          // any language; the plural form below is the one that must always carry it.
           const isSingular = key.endsWith('.one');
           const expected = variablesOf(reference[key]);
           const actual = variablesOf(translated[key]);

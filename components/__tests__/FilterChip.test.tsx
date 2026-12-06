@@ -86,7 +86,6 @@ describe('FilterChip', () => {
     it('renders a trailing xmark icon without crashing', () => {
       const { UNSAFE_getAllByProps } = render(<FilterChip {...defaultProps} removable />);
 
-      // IconSymbol receives the SF Symbol name 'xmark' for the trailing icon.
       expect(UNSAFE_getAllByProps({ name: 'xmark' }).length).toBeGreaterThan(0);
       expect(screen.getByText('Climate')).toBeTruthy();
     });

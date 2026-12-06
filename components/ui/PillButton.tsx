@@ -6,22 +6,17 @@ import { IconSymbol, IconSymbolName } from '@/components/ui/IconSymbol';
 import { BorderRadius, IconSizes, Spacing, Typography } from '@/constants/DesignTokens';
 import { getThemeColors } from '@/utils/themeColors';
 
-// Accent alpha for the outline border. The tint (#F94460) is identical in both
-// themes, so this stays theme-independent (same convention as the maps tab's
-// ACCENT_* constants).
 const ACCENT_OUTLINE_BORDER = 'rgba(249, 68, 96, 0.35)';
 
 export interface PillButtonProps {
   label: string;
   onPress: () => void;
-  /** 'filled' renders a solid accent pill, 'outline' a transparent accent-bordered one. */
   variant?: 'filled' | 'outline';
   leftIcon?: IconSymbolName;
   height?: number;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
-  /** What pressing it does, when the label alone does not say. */
   accessibilityHint?: string;
 }
 

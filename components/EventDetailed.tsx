@@ -82,9 +82,7 @@ export interface EventDetailedProps {
   topInset: number;
   isEventLiked?: boolean;
   onLike?: () => void;
-  /** "Protest forecast" for this event; null or undefined hides the card. */
   weather?: EventWeather | null;
-  /** The badge of a date of a recurring series. Absent on a single event. */
   seriesBadge?: React.ReactNode;
 }
 
@@ -141,10 +139,6 @@ const EventDetailed: React.FC<EventDetailedProps> = ({
     event.geocod_lng !== null &&
     event.geocod_lng !== undefined;
 
-  // The address card must not depend on coordinates: the backend only geocodes
-  // events that have a street address, so postal-code-only events (and failed
-  // geocodes) have lat/lng null but still carry a displayable address. Only the
-  // map and its open-in-maps affordances require coordinates (hasMap).
   const streetAndPostal = [event.street_address, event.postal_code].filter(Boolean).join(', ');
   const hasAddress = !!(streetAndPostal || cityLabel || event.city);
   const locationSecondary = [streetAndPostal, hasMap ? t('events.viewOnMap') : '']
@@ -154,8 +148,6 @@ const EventDetailed: React.FC<EventDetailedProps> = ({
   const org = event.organization_id
     ? organizations.find((o) => o.$id === event.organization_id)
     : null;
-  // organizer_name is the creating member's own account name, so it only stands in for an
-  // event with no organization. The organization list is often not loaded on this screen.
   const ownerName = event.organization_id
     ? event.organization_name || org?.Name || ''
     : event.organizer_name;
@@ -172,11 +164,6 @@ const EventDetailed: React.FC<EventDetailedProps> = ({
       ? [...coOrganizerRows, ownerRow]
       : [ownerRow, ...coOrganizerRows];
 
-  // Tail of the calendar card's time line. An all-day event has no end clock
-  // time, so it keeps only the date range when it spans several days — and
-  // renders nothing at all on a single day, rather than a dangling separator.
-  // Driven by `isMultiDay` (compared in Belgium) and NOT by the UTC
-  // startDateNoFormat/endDateNoFormat pair, which straddles midnight.
   const endClause = event.all_day
     ? event.isMultiDay
       ? `  ›  ${event.end_date}`
@@ -199,8 +186,6 @@ const EventDetailed: React.FC<EventDetailedProps> = ({
     allDay: boolean
   ) => {
     try {
-      // Only iOS 16 needs calendar access for the add-event screen. Asking anywhere else
-      // would request access the app never uses (see calendarNeedsPermission).
       if (calendarNeedsPermission()) {
         const { status } = await Calendar.requestCalendarPermissionsAsync();
         if (status !== 'granted') {
@@ -219,8 +204,6 @@ const EventDetailed: React.FC<EventDetailedProps> = ({
       } else {
         endDateObj = parseAsUTC(endDate);
         if (Number.isNaN(endDateObj.getTime())) {
-          // An all-day event always carries a real end (23:59:59.999 of its
-          // last day), so this invented 2h window is unreachable for one.
           endDateObj = new Date(startDateObj.getTime() + 2 * 60 * 60 * 1000);
         }
       }
@@ -229,8 +212,6 @@ const EventDetailed: React.FC<EventDetailedProps> = ({
         startDate: startDateObj,
         endDate: endDateObj,
         timeZone,
-        // Without this an all-day event exports as a 00:00–23:59 busy bar
-        // instead of the day-header entry the OS has for exactly this case.
         allDay,
         location: [address, postalCode, city, countryLabel].filter(Boolean).join(', '),
         notes,
@@ -250,7 +231,6 @@ const EventDetailed: React.FC<EventDetailedProps> = ({
     if (isAddingToCalendar) return;
     setIsAddingToCalendar(true);
     try {
-      // The explanation before the system prompt only applies where there is a prompt.
       const currentPermission = calendarNeedsPermission()
         ? await Calendar.getCalendarPermissionsAsync()
         : null;
@@ -304,8 +284,6 @@ const EventDetailed: React.FC<EventDetailedProps> = ({
     }
   };
 
-  // images is normalized by formatEventForDisplay; the fallbacks keep partial
-  // objects (tests, older cache entries) from crashing the hero.
   const heroImages = event.images?.length ? event.images : event.image ? [event.image] : [];
   const hasMultipleImages = heroImages.length > 1;
   const viewerImages = heroImages.map((uri) => ({ uri }));
@@ -391,9 +369,6 @@ const EventDetailed: React.FC<EventDetailedProps> = ({
             </TouchableOpacity>
           )}
 
-          {/* Dark scrim behind the title — keeps white text readable on any
-            image regardless of theme (the fade-to-background gradient below
-            is white in light mode and would otherwise wash out the title). */}
           <LinearGradient
             colors={['transparent', 'rgba(0,0,0,0.55)']}
             style={styles.heroTitleScrim}
@@ -420,8 +395,6 @@ const EventDetailed: React.FC<EventDetailedProps> = ({
             </TouchableOpacity>
 
             <View style={styles.heroNavRightGroup}>
-              {/* Share is offered to every viewer, creator or not, so it stays
-                  outside the creator/visitor branch below. */}
               <TouchableOpacity
                 testID="event-share"
                 onPress={onShare}
@@ -519,8 +492,6 @@ const EventDetailed: React.FC<EventDetailedProps> = ({
                   key={index}
                   style={[
                     styles.heroDot,
-                    // Sits on the fade-to-background gradient, so the dots must
-                    // be theme-aware rather than white-on-image.
                     index === heroIndex
                       ? { backgroundColor: themeColors.tint }
                       : { backgroundColor: themeColors.subtleText, opacity: 0.45 },
@@ -532,7 +503,6 @@ const EventDetailed: React.FC<EventDetailedProps> = ({
         </View>
 
         <View style={styles.content}>
-          {/* The detail endpoint keeps cancelled events, so the banner shows. */}
           {event.status === 'cancelled' && (
             <View
               style={[
@@ -566,7 +536,6 @@ const EventDetailed: React.FC<EventDetailedProps> = ({
             </View>
           )}
 
-          {/* Past-event soft badge; nightly cron flips status after end_time. */}
           {event.status === 'past' && (
             <View
               style={[
@@ -584,9 +553,6 @@ const EventDetailed: React.FC<EventDetailedProps> = ({
             </View>
           )}
 
-          {/* Saved-event reminders can't fire while the permission is denied;
-              the contextual ask only happens once, so settings is the way back.
-              Past/cancelled events never get reminders — no notice for them. */}
           {isEventSaved &&
             notificationsDenied &&
             event.status !== 'past' &&
@@ -729,7 +695,6 @@ const EventDetailed: React.FC<EventDetailedProps> = ({
                   { backgroundColor: 'rgba(33,150,243,0.12)', borderColor: 'rgba(33,150,243,0.3)' },
                 ]}
               >
-                {/* #2196F3 is the constant location-pin blue — hardcoded by design. */}
                 <IconSymbol name="location.fill" size={IconSizes.lg} color="#2196F3" />
               </View>
               <View style={styles.actionCardText}>
@@ -889,9 +854,6 @@ const EventDetailed: React.FC<EventDetailedProps> = ({
         </View>
       </ScrollView>
       <ImageView
-        // The library keeps its current index in internal state that survives
-        // close (it stays mounted, returning null) — remount on every open so
-        // the footer counter starts at the tapped image, not the last-swiped one.
         key={`viewer-${viewerIndex}-${isImageViewerVisible}`}
         images={viewerImages}
         imageIndex={viewerIndex}
@@ -1129,7 +1091,6 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing['2xl'],
   },
   viewerCounter: {
-    // The viewer background is constant #000 regardless of theme.
     color: 'white',
     fontFamily: Typography.families.semiBold,
     fontSize: Typography.sizes.sm,

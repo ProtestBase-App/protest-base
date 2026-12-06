@@ -1,4 +1,3 @@
-// Mock dependencies BEFORE imports
 jest.mock('@/hooks/useColorScheme', () => ({
   useColorScheme: jest.fn(() => 'light'),
 }));
@@ -103,7 +102,6 @@ describe('PrivacyInfoModal', () => {
       const onClose = jest.fn();
       const { UNSAFE_root } = render(<PrivacyInfoModal {...defaultProps} onClose={onClose} />);
 
-      // Traverse the fiber tree to find the Pressable with stopPropagation
       const findPressableWithStopProp = (node: any): any => {
         if (node?.props?.onPress && node.props.onPress.toString().includes('stopPropagation')) {
           return node;
@@ -130,7 +128,6 @@ describe('PrivacyInfoModal', () => {
       const onClose = jest.fn();
       const { UNSAFE_root } = render(<PrivacyInfoModal {...defaultProps} onClose={onClose} />);
 
-      // The overlay Pressable has onClose as its onPress
       const findOverlayPressable = (node: any): any => {
         if (node?.props?.onPress === onClose) {
           return node;

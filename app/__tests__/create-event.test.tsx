@@ -1,4 +1,3 @@
-// Mock dependencies BEFORE imports
 jest.mock('@/hooks/useColorScheme', () => ({
   useColorScheme: jest.fn().mockReturnValue('light'),
 }));
@@ -11,8 +10,6 @@ jest.mock('@/services/event.service', () => ({
   createEventBackend: jest.fn(),
   createDraftEvent: jest.fn(),
   getEventByIdBackend: jest.fn(),
-  // The screen branches on `instanceof DuplicateEventError`; without it in this
-  // factory the import is undefined and `instanceof` throws a TypeError.
   DuplicateEventError: class DuplicateEventError extends Error {
     code = 'DUPLICATE_EVENT';
     duplicates: unknown[];
@@ -44,7 +41,6 @@ import { renderWithProviders, createMockUser } from '@/test-utils/render';
 import { DRAFT_CONFIG } from '@/constants/StorageConfig';
 import CreateEventModal from '../(tabs)/(more)/create-event';
 
-// Import router for mock access
 const { useLocalSearchParams } = require('expo-router');
 
 jest.mock('@/utils/localImages', () => ({
@@ -58,7 +54,6 @@ describe('CreateEventModal', () => {
     jest.clearAllMocks();
     useLocalSearchParams.mockReturnValue({});
 
-    // Reset localStorageService mocks
     const {
       getEventDraft,
       clearEventDraft,
@@ -233,7 +228,6 @@ describe('CreateEventModal', () => {
         },
       });
 
-      // During draft checking, we show ActivityIndicator
       expect(UNSAFE_root).toBeTruthy();
     });
 
@@ -291,7 +285,6 @@ describe('CreateEventModal', () => {
         },
       });
 
-      // Redirect component renders text with href
       expect(getByText(/Redirect to.*more/)).toBeTruthy();
     });
 
@@ -316,7 +309,6 @@ describe('CreateEventModal', () => {
         },
       });
 
-      // Redirect component renders text with href
       expect(getByText(/Redirect to.*become-organizer/)).toBeTruthy();
     });
 
@@ -341,7 +333,6 @@ describe('CreateEventModal', () => {
         },
       });
 
-      // Shows loading indicator
       expect(UNSAFE_root).toBeTruthy();
     });
   });
@@ -395,9 +386,6 @@ describe('CreateEventModal', () => {
       expect(await findByTestId('input-event-title')).toBeTruthy();
     });
   });
-  // The backend's duplicate guard in block mode: create is refused with 409
-  // DUPLICATE_EVENT before anything is geocoded or uploaded, so "Create anyway"
-  // simply re-sends the same form (images included) with the override.
   describe('duplicate-event guard', () => {
     const {
       DuplicateEventError,
@@ -422,8 +410,6 @@ describe('CreateEventModal', () => {
       organization_id: 'org-1',
       title: 'Climate March',
       description: 'A march for the climate',
-      // A picked file, not a URL: the refused create uploaded nothing, so the
-      // override retry has to carry the same file part again.
       images: [{ uri: 'file:///a.jpg', mimeType: 'image/jpeg', fileName: 'a.jpg' }],
       street_address: 'Rue de la Loi 1',
       city: 'Brussels',
@@ -470,11 +456,6 @@ describe('CreateEventModal', () => {
       },
     };
 
-    /**
-     * Renders the screen with a complete form by resuming the local autosave —
-     * far less brittle than driving every field through the UI, and it is the
-     * same FormState the submit handler reads either way.
-     */
     const renderWithFilledForm = async (
       formOverrides: Record<string, unknown> = {},
       features?: { recurringEvents: boolean; titleOnlyDrafts: boolean },
@@ -503,7 +484,6 @@ describe('CreateEventModal', () => {
         fireEvent.press(getByTestId('btn-create-event-submit'));
       });
 
-      // A valid form stops at the publish check first.
       let confirm;
       try {
         confirm = getByTestId('btn-publish-confirm');
@@ -879,7 +859,6 @@ describe('CreateEventModal', () => {
       expect(await findByText('duplicates.createTitle')).toBeTruthy();
       expect(await findByText('Existing March')).toBeTruthy();
       expect(await findByText('duplicates.relationshipOtherOrg')).toBeTruthy();
-      // The generic error alert must NOT fire for a duplicate.
       expect(alertSpy).not.toHaveBeenCalledWith('common.error', expect.anything());
 
       alertSpy.mockRestore();
@@ -901,8 +880,6 @@ describe('CreateEventModal', () => {
       const [secondPayload, secondOptions] = createEventBackend.mock.calls[1];
       expect(firstOptions).toMatchObject({ duplicateOverride: false });
       expect(secondOptions).toMatchObject({ duplicateOverride: true });
-      // The identical submission, re-sent — nothing was uploaded by the refused
-      // one, so the picked image file has to go along again.
       expect(secondPayload).toEqual(firstPayload);
       expect(secondPayload.images).toEqual([
         { uri: 'file:///a.jpg', mimeType: 'image/jpeg', fileName: 'a.jpg' },
@@ -927,10 +904,6 @@ describe('CreateEventModal', () => {
       alertSpy.mockRestore();
     });
 
-    // "Save as draft" runs the same guard (it is a create). The prompt records
-    // WHICH button was pressed, so the override must go back to createDraftEvent
-    // — routing it to createEventBackend would publish an event the organizer
-    // only meant to save.
     it('re-sends a refused DRAFT save through createDraftEvent, not the event create', async () => {
       createDraftEvent.mockRejectedValueOnce(new DuplicateEventError('dup', [duplicate], true));
 
@@ -953,7 +926,6 @@ describe('CreateEventModal', () => {
       alertSpy.mockRestore();
     });
 
-    // Warn mode (production today): the event is created, with a note attached.
     it('appends the warning note to the success alert', async () => {
       createEventBackend.mockImplementation(async (_data: unknown, options: any) => {
         options.report.possibleDuplicates = [duplicate];
@@ -975,7 +947,6 @@ describe('CreateEventModal', () => {
       alertSpy.mockRestore();
     });
 
-    // The "behaves exactly as today" clause: a plain 201 with no warnings.
     it('shows the unchanged success alert when there are no warnings', async () => {
       createEventBackend.mockResolvedValue({ $id: 'evt-new', title: 'Climate March' });
 

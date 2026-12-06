@@ -10,29 +10,13 @@ import { t } from '@/utils/i18n';
 import { logger } from '@/utils/logger';
 
 interface RemovableChipProps {
-  /** Display label for the chip */
   label: string;
-  /** Unique identifier for removal */
   value: string;
-  /** Callback when remove button is pressed */
   onRemove: (value: string) => void;
-  /** Whether the chip is disabled */
   disabled?: boolean;
-  /** Context for accessibility label (e.g., "co-organizers", "selected organizations") */
   accessibilityContext?: string;
 }
 
-/**
- * RemovableChip - A chip component with a remove button
- *
- * Features:
- * - Display label with truncation for long text
- * - X button to remove the chip
- * - Haptic feedback on press
- * - Supports light/dark mode
- * - Disabled state support
- * - Accessibility labels
- */
 const RemovableChipComponent: React.FC<RemovableChipProps> = ({
   label,
   value,

@@ -1,4 +1,3 @@
-// Mock dependencies BEFORE imports
 jest.mock('@/hooks/useColorScheme', () => ({
   useColorScheme: jest.fn().mockReturnValue('light'),
 }));
@@ -34,7 +33,6 @@ import { renderWithProviders, createMockUser } from '@/test-utils/render';
 import { createBlankForm } from '@/utils/eventFormData';
 import CreateTemplateScreen from '../(tabs)/(more)/create-template';
 
-// Import router for mock access
 const { useLocalSearchParams } = require('expo-router');
 
 describe('CreateTemplateScreen', () => {
@@ -136,7 +134,6 @@ describe('CreateTemplateScreen', () => {
         },
       });
 
-      // Redirect component renders text with href
       expect(getByText(/Redirect to.*more/)).toBeTruthy();
     });
 
@@ -161,7 +158,6 @@ describe('CreateTemplateScreen', () => {
         },
       });
 
-      // Redirect component renders text with href
       expect(getByText(/Redirect to.*become-organizer/)).toBeTruthy();
     });
   });

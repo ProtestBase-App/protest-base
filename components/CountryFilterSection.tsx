@@ -9,23 +9,12 @@ import { getCountryFilterOptions } from '@/utils/countryOptions';
 import { t } from '@/utils/i18n';
 
 export interface CountryFilterSectionProps {
-  /** Selected country, or null for all countries. */
   selected: EventCountry | null;
-  /** Called with the tapped chip's value; null for "All". */
   onSelect: (country: EventCountry | null) => void;
-  /** Language for the country labels. */
   userLanguage: string;
-  /** Whether France is offered (the backend serves it). Hidden by default. */
   franceEnabled?: boolean;
 }
 
-/**
- * Single-select country row shared by the Explore and Map filter sheets:
- * "All" plus every selectable country, labeled in the user's language.
- *
- * The language and the France gate are props because sheet content renders in
- * the BottomSheetModalProvider portal, which sits above the app's context providers.
- */
 export function CountryFilterSection({
   selected,
   onSelect,

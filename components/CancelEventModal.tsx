@@ -8,21 +8,11 @@ import { t } from '@/utils/i18n';
 interface CancelEventModalProps {
   visible: boolean;
   onDismiss: () => void;
-  /** Confirm the cancellation, of this event alone unless the series was chosen. */
   onConfirm: (scope: SeriesScope) => Promise<void> | void;
-  /** When true, the confirm button shows a spinner and is disabled. */
   submitting?: boolean;
-  /** One date of a recurring series: offers "this and all following events" too. */
   inSeries?: boolean;
 }
 
-/**
- * Confirmation dialog for cancelling an event.
- *
- * Kept deliberately simple — a centered card, not a full-screen route, so the
- * parent can handle the 409 "already cancelled" path without stacking
- * navigation state.
- */
 export default function CancelEventModal({
   visible,
   onDismiss,

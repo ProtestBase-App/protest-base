@@ -28,41 +28,19 @@ interface FormDateFieldProps {
   placeholder: string;
   handleChangeText: (text: string) => void;
   hasError?: boolean;
-  /** What is wrong, shown under the field. Marks the field too. */
   errorText?: string;
-  /** Earliest pickable date. A time-only field has no use for it. */
   minDate?: Date;
   otherStyles?: object;
-  /** Test ID for E2E testing (Maestro, etc.) */
   testID?: string;
-  /** Pick a date and a time (the default), or only one of them. */
   pickerMode?: 'datetime' | 'date' | 'time';
-  /** IANA zone the picker works in, instead of the device's. */
   timeZoneName?: string;
-  /** The text for the value, when the device-local date and time would be wrong for it. */
   formatValue?: (value: string) => string;
-  /**
-   * Localised "All day". When passed it replaces the clock time in the field —
-   * a date-only event has no time to show. The caller decides when that is
-   * true, because the answer depends on the START value (still at Brussels
-   * midnight?) while this field may be the end, which sits at 23:59:59.999.
-   */
   allDayLabel?: string;
-  /** Localised explanation shown under the field while `allDayLabel` is active. */
   allDayHint?: string;
-  /** Where the picker opens while the field is empty, instead of now. */
   openAt?: string;
-  /** The inline iOS picker opened or closed. It needs the full width. */
   onPickerToggle?: (open: boolean) => void;
 }
 
-/**
- * Device-local, deliberately: the picker below this field produces and consumes
- * device-local dates, so formatting only the display in Brussels would desync
- * the digits from the wheel the user is turning. On a non-Belgian device the
- * date shown can therefore be off by a day — pre-existing for timed events and
- * unchanged here.
- */
 function formatDayForDisplay(date: Date): string {
   const day = String(date.getDate()).padStart(2, '0');
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -75,7 +53,6 @@ function formatDateForDisplay(date: Date): string {
   return `${formatDayForDisplay(date)}, ${hours}:${minutes}`;
 }
 
-/** Safely parse a date string, returning a valid Date or the fallback. */
 function safeParseDate(dateString: string | undefined, fallback: Date = new Date()): Date {
   if (!dateString || dateString.trim() === '') {
     return fallback;
@@ -107,16 +84,12 @@ export default function FormDateField({
   const themeColors = getThemeColors(colorScheme);
   const [date, setDate] = useState<Date>(safeParseDate(value || openAt));
 
-  // An edit screen fills the form in after this field mounts: the picker has to open
-  // on that value, not on the moment the field appeared.
   useEffect(() => {
     const shown = value || openAt;
     if (shown) setDate(safeParseDate(shown));
   }, [value, openAt]);
   const [showDatePicker, setShowDatePicker] = useState<boolean>(false);
   const [isFocused, setIsFocused] = useState<boolean>(false);
-  // Clearing an error reflows the form as the Android dialog closes, and TalkBack loses the
-  // field. Without one it finds the field itself, and a second focus would read it twice.
   const fieldRef = useRef<TouchableOpacityInstance>(null);
   const [errorsCleared, setErrorsCleared] = useState(0);
   useFocusOnChange(errorsCleared || null, fieldRef);
@@ -131,8 +104,6 @@ export default function FormDateField({
     onPickerToggle?.(open);
   };
 
-  // iOS: keep the picker open during intermediate selection steps. Only push
-  // the value up and close on explicit 'set' / 'dismissed' events.
   const handleIOSChange = (event: DateTimePickerEvent, selectedDate?: Date) => {
     if (selectedDate) {
       const currentDate = selectedDate;
@@ -149,7 +120,6 @@ export default function FormDateField({
     }
   };
 
-  // Android uses the imperative DateTimePickerAndroid API.
   const showAndroidDatePicker = () => {
     DateTimePickerAndroid.open({
       value: date,
@@ -177,8 +147,6 @@ export default function FormDateField({
       value: currentDate,
       onChange: (event: DateTimePickerEvent, selectedTime?: Date) => {
         if (event.type === 'set' && selectedTime) {
-          // A time-only field runs in a named zone: the instant is the answer, and
-          // the local getters below would read the device's clock instead.
           if (pickerMode === 'time') {
             setDate(selectedTime);
             commitFromDialog(selectedTime.toISOString());
@@ -197,7 +165,6 @@ export default function FormDateField({
       mode: 'time',
       display: 'default',
       timeZoneName,
-      // A time-only field holds a rule's HH:MM, shown in 24 hours everywhere else.
       is24Hour: pickerMode === 'time',
     });
   };
@@ -210,13 +177,11 @@ export default function FormDateField({
         showAndroidDatePicker();
       }
     } else {
-      // iOS: toggle the picker. If it's already open, treat tap as "Done".
       if (showDatePicker) {
         handleChangeText(date.toISOString());
         togglePicker(false);
       } else {
         togglePicker(true);
-        // The wheel already shows a time, and it is one turn away from being sent.
         if (pickerMode === 'time' && !value) handleChangeText(date.toISOString());
       }
     }

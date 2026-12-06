@@ -33,7 +33,6 @@ export default function UpcomingEventsListItem({ event }: UpcomingEventsListItem
       activeOpacity={0.7}
     >
       <ThemedView style={[styles.cardContainer, { borderColor: themeColors.cardBorder }]}>
-        {/* Top Row: Image + Info */}
         <View style={styles.topRow}>
           <View style={styles.imageWrapper}>
             <Image
@@ -73,7 +72,6 @@ export default function UpcomingEventsListItem({ event }: UpcomingEventsListItem
           </View>
         </View>
 
-        {/* Bottom Row: Badges */}
         <View style={[styles.bottomRow, { borderTopColor: themeColors.cardBorder }]}>
           <View style={[styles.badge, { backgroundColor: themeColors.badgeBg }]}>
             <IconSymbol name="eye" size={IconSizes.xs} color={themeColors.subtleText} />

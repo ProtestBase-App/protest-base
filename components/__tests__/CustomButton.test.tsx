@@ -14,7 +14,6 @@ describe('CustomButton', () => {
     isLoading: false,
   };
 
-  // On Android a busy state with no label becomes the control's whole name.
   it('reads as disabled while loading, never as busy', () => {
     render(<CustomButton {...defaultProps} isLoading testID="button" />);
 

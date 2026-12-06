@@ -1,4 +1,3 @@
-// Mock dependencies BEFORE imports
 jest.mock('@expo/vector-icons/MaterialIcons', () => {
   const React = require('react');
   return {
@@ -7,8 +6,6 @@ jest.mock('@expo/vector-icons/MaterialIcons', () => {
   };
 });
 
-// expo-symbols is only used by the iOS variant (IconSymbol.ios.tsx).
-// Mock it so the import resolves cleanly in a non-iOS test environment.
 jest.mock('expo-symbols', () => ({
   SymbolView: (props: any) => {
     const React = require('react');
@@ -16,10 +13,6 @@ jest.mock('expo-symbols', () => ({
   },
 }));
 
-// NOTE: The jest-expo preset resolves imports with defaultPlatform='ios', so
-// `require('@/components/ui/IconSymbol')` loads IconSymbol.ios.tsx instead of
-// IconSymbol.tsx. We use the explicit .tsx extension to force the Android/web
-// fallback to be loaded for coverage and functional testing.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { IconSymbol } = require('../IconSymbol.tsx');
 

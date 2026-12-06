@@ -15,7 +15,6 @@ import { buildFranceLocalities, findFranceLocalityValue } from '@/utils/franceLo
 import { t } from '@/utils/i18n';
 import { logger } from '@/utils/logger';
 
-// Form country → the address endpoint's lowercase ISO code.
 const ADDRESS_COUNTRY_CODES: Record<string, AddressCountryCode> = {
   belgium: 'be',
   netherlands: 'nl',
@@ -29,36 +28,25 @@ export interface UseEventLocationOptions {
   userLanguage: string;
 }
 
-/**
- * Country, postal and address state. Lives above the view, so the postal lock survives
- * it closing, and out of `FormState`, which edit screens dirty-check.
- */
 export function useEventLocation({ form, setForm, userLanguage }: UseEventLocationOptions) {
   const userLang = userLanguage;
-  // Offered only once the backend serves it.
   const { franceEnabled } = usePostalCodes();
 
   const [postalCodesData, setPostalCodesData] = React.useState<any[]>([]);
   const [postalCodesLoading, setPostalCodesLoading] = React.useState(false);
-  // Luxembourg postal codes are per street, so its picker lists towns.
   const [luxembourgData, setLuxembourgData] = React.useState<{
     localities: LuxembourgLocality[];
     communes: LuxembourgCommune[];
     cantons: LuxembourgCanton[];
   } | null>(null);
-  // France, without its own address search yet: the picker lists its communes.
   const [franceData, setFranceData] = React.useState<FranceAreas | null>(null);
-  // A suggestion with a postcode was accepted this session, so the card credits the address.
   const [postalLocked, setPostalLocked] = React.useState(false);
-  // Re-picking a filled postal code: the picker shows instead of the card.
   const [postalManualOverride, setPostalManualOverride] = React.useState(false);
   const previousCountry = React.useRef<string | null>(null);
   const isInitialMount = React.useRef(true);
 
   React.useEffect(() => {
     const loadPostalCodes = async () => {
-      // Must stay a truthy check: edit screens mount with country '' and load the real one
-      // later, and treating that as a change would wipe the address just loaded.
       if (
         !isInitialMount.current &&
         previousCountry.current &&
@@ -171,7 +159,6 @@ export function useEventLocation({ form, setForm, userLanguage }: UseEventLocati
     return [];
   }, [postalCodesData, userLang, form.country]);
 
-  // Keyed by locality and commune: a few village names exist in two communes.
   const luxembourgEntries = useMemo(() => {
     const entries = new Map<
       string,
@@ -190,7 +177,6 @@ export function useEventLocation({ form, setForm, userLanguage }: UseEventLocati
           : locality.name;
       entries.set(value, {
         locality,
-        // Stored the way address search stores it, in every app language.
         region: canton ? `Canton ${canton.name}` : '',
         option: {
           value,
@@ -205,7 +191,6 @@ export function useEventLocation({ form, setForm, userLanguage }: UseEventLocati
   const isLuxembourg = form.country === 'luxembourg';
   const isFrance = form.country === 'france' && franceEnabled;
 
-  // About 35,000 entries, so they exist only while the form is set to France.
   const franceLocalities = useMemo(
     () => (isFrance && franceData ? buildFranceLocalities(franceData) : []),
     [isFrance, franceData]
@@ -225,7 +210,6 @@ export function useEventLocation({ form, setForm, userLanguage }: UseEventLocati
     [isLuxembourg, luxembourgEntries, isFrance, franceLocalities, listPostalCodes]
   );
 
-  // A commune from address search has no entry, so nothing then shows as picked.
   const selectedLuxembourgValue = useMemo(() => {
     if (!isLuxembourg || !form.postal_code) return null;
     for (const [value, entry] of luxembourgEntries) {
@@ -265,28 +249,21 @@ export function useEventLocation({ form, setForm, userLanguage }: UseEventLocati
     [listPostalCodes]
   );
 
-  // Falls back to the synced city for codes missing from the bundled data.
   const resolvePostalLabel = useCallback(
     (code: string) => postalLabelMap.get(code) ?? (form.city ? `${form.city} (${code})` : code),
     [postalLabelMap, form.city]
   );
 
-  // Null turns the autocomplete off.
   const addressCountryCode: AddressCountryCode | null =
     form.country === 'france' && !franceEnabled
       ? null
       : (ADDRESS_COUNTRY_CODES[form.country] ?? null);
 
-  // The endpoint answers 400 to any other language.
   const addressLang: AddressLang | undefined =
     userLang === 'en' || userLang === 'fr' || userLang === 'nl' ? userLang : undefined;
 
-  // The postal code drives the displayed city, so a suggestion replaces postal, city and
-  // region together. One without a postcode changes only the street.
   const handleAddressSelect = useCallback(
     (s: AddressSuggestion) => {
-      // The backend adopts this pin instead of re-geocoding.
-      // Leading digits only ("1234 AB"), as a string so no leading zero is lost.
       const trustedPostal = s.postal_code?.match(/^\s*(\d+)/)?.[1] ?? null;
       const hasTrustedPostal = trustedPostal !== null;
       setPostalLocked(hasTrustedPostal);
@@ -319,7 +296,6 @@ export function useEventLocation({ form, setForm, userLanguage }: UseEventLocati
     setForm((f) => ({ ...f, street_address: '', geocod_lat: null, geocod_lng: null }));
   }, [setForm]);
 
-  // Typing away from the accepted suggestion: its postcode no longer speaks for the street.
   const handleAddressEdit = useCallback(() => {
     setPostalLocked(false);
   }, []);
@@ -347,7 +323,6 @@ export function useEventLocation({ form, setForm, userLanguage }: UseEventLocati
       } else if (franceLocality) {
         setForm((f) => ({
           ...f,
-          // Already a 5-digit string: "01000" keeps its leading zero.
           postal_code: franceLocality.postalCode,
           city: franceLocality.city,
           region: franceLocality.region,
@@ -361,11 +336,9 @@ export function useEventLocation({ form, setForm, userLanguage }: UseEventLocati
   );
 
   const postalConfirmed = form.postal_code != null && !postalManualOverride;
-  // A picked Luxembourg locality shows by name: its code is only representative.
   const postalConfirmedLabel = selectedLuxembourgValue
     ? resolveLuxembourgLabel(selectedLuxembourgValue)
     : resolvePostalLabel(String(form.postal_code));
-  // Narrows address search, so never a Luxembourg locality's representative code.
   const addressPostalHint =
     form.postal_code && (!isLuxembourg || postalLocked) ? String(form.postal_code) : undefined;
 

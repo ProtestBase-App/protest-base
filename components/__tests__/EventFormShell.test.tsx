@@ -52,7 +52,7 @@ describe('EventFormShell', () => {
   });
 
   it('covers the status bar once the page has scrolled past the cover', () => {
-    const statusBar = 44; // test-utils' safe area
+    const statusBar = 44;
     const { UNSAFE_getByType, getByTestId, queryByTestId } = renderWithProviders(<Harness />);
     const scroll = (y: number) =>
       fireEvent.scroll(UNSAFE_getByType(ScrollView), { nativeEvent: { contentOffset: { y } } });
@@ -83,8 +83,6 @@ describe('EventFormShell', () => {
   });
 
   it('keeps the form under one native view whether busy, idle or behind a surface', () => {
-    // Guards the prop only: the race it prevents, a save re-parenting the form while the
-    // screen navigates away, happens in Fabric's native mounting, not in Jest.
     const utils = renderWithProviders(<Harness busy />);
     const pageWrappers = (pointerEvents: 'none' | 'auto') =>
       utils

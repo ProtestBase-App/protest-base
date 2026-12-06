@@ -1,4 +1,3 @@
-// Mock dependencies before imports
 jest.mock('@/services/api', () => ({
   __esModule: true,
   default: {
@@ -26,9 +25,6 @@ describe('storage.service', () => {
     jest.clearAllMocks();
   });
 
-  // ============================================================
-  // uploadImage
-  // ============================================================
   describe('uploadImage', () => {
     it('uploads the file as multipart and returns the hosted URL', async () => {
       mockApi.post.mockResolvedValueOnce({
@@ -87,9 +83,6 @@ describe('storage.service', () => {
     });
   });
 
-  // ============================================================
-  // resolveImageUrls
-  // ============================================================
   describe('resolveImageUrls', () => {
     it('keeps URL strings verbatim and uploads picked files in order', async () => {
       mockApi.post

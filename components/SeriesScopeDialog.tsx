@@ -14,14 +14,8 @@ export interface SeriesScopeDialogProps {
   visible: boolean;
   title: string;
   message?: string;
-  /** Said under "Only this event". */
   onlyHint?: string;
-  /** Said under "This and all following events". */
   followingHint?: string;
-  /**
-   * Why "This and all following events" cannot be chosen. Set, the option stays visible
-   * and greyed out with this reason, and the dialog can only act on the one event.
-   */
   followingDisabledReason?: string;
   dismissLabel: string;
   confirmLabel: string;
@@ -29,7 +23,6 @@ export interface SeriesScopeDialogProps {
   submitting?: boolean;
   onDismiss: () => void;
   onConfirm: (scope: SeriesScope) => void;
-  /** Prefix for E2E ids: `${testID}-only`, `${testID}-following` and the shell's own. */
   testID?: string;
 }
 
@@ -74,11 +67,6 @@ function ScopeOption({ label, hint, selected, disabled, onPress, testID }: Scope
   );
 }
 
-/**
- * "Only this event / This and all following events", in front of an action on one date
- * of a series. The confirm hands the choice back; the parent makes the call, since only
- * it knows which endpoint "only this" means.
- */
 export default function SeriesScopeDialog({
   visible,
   title,
@@ -97,7 +85,6 @@ export default function SeriesScopeDialog({
   const [scope, setScope] = useState<SeriesScope>('only');
   const followingDisabled = !!followingDisabledReason;
 
-  // Back to the narrow choice every time it opens: the wide one is the expensive mistake.
   useEffect(() => {
     if (visible) setScope('only');
   }, [visible]);

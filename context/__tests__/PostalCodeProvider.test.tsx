@@ -1,33 +1,5 @@
-/**
- * PostalCodeProvider Tests
- *
- * Tests control-flow branches in PostalCodeProvider:
- * - Hook returns valid context object
- * - Starts in loading=true
- * - getSubMunicipalityName returns '' for invalid country
- * - getSubMunicipalityName returns '' for empty postal code
- * - getSubMunicipalityName returns '' for non-numeric postal code
- * - getSubMunicipalityName returns '' when cache is empty (country not loaded)
- * - getPostalCodeData returns [] for invalid country
- * - getPostalCodeData returns [] when country not in cache
- * - loadPostalCodesForCountry ignores invalid country
- * - loadPostalCodesForCountry is idempotent (no-op if already loaded)
- * - default context function stubs return correct empty values
- * - context is accessible with default values outside the provider
- *
- * Note: The dynamic import() calls in loadPostalCodesForCountry cannot be
- * intercepted by jest.mock() in this Jest configuration (Babel CommonJS transform
- * does not convert import() to require()). Those branches (lines 67-88, 109,
- * 128-139, 148) require --experimental-vm-modules and are acknowledged as
- * untestable in this environment. Line 169 (throw guard) is unreachable dead
- * code because PostalCodeContext is created with a non-null default value.
- */
 import React from 'react';
 import { renderHook, act, waitFor } from '@testing-library/react-native';
-
-// ============================================
-// Mocks BEFORE imports
-// ============================================
 
 jest.mock('expo-secure-store', () => ({
   getItemAsync: jest.fn().mockResolvedValue(null),
@@ -52,7 +24,6 @@ jest.mock('@/services/auth.service', () => ({
 jest.mock('@/services/event.service', () => ({
   getEventsBackend: jest.fn().mockResolvedValue({ events: [], total: 0, limit: 100, offset: 0 }),
   fetchEventCounts: jest.fn().mockResolvedValue({ upcoming: 0, past: 0 }),
-  // Production today: a backend without France.
   probeFranceSupport: jest.fn().mockResolvedValue('unavailable'),
 }));
 
@@ -73,10 +44,6 @@ jest.mock('@/services/api', () => ({
 
 jest.mock('react-native/Libraries/Alert/Alert', () => ({ alert: jest.fn() }));
 
-// ============================================
-// Imports after mocks
-// ============================================
-
 import { AppState } from 'react-native';
 import GlobalProvider from '@/context/GlobalProvider';
 import { PostalCodeProvider, usePostalCodes } from '@/context/PostalCodeProvider';
@@ -84,17 +51,12 @@ import { probeFranceSupport } from '@/services/event.service';
 
 const mockProbeFranceSupport = probeFranceSupport as jest.Mock;
 
-/** Fires the AppState listeners the provider registered. */
 function emitAppState(state: string) {
   const spy = AppState.addEventListener as unknown as jest.Mock;
   spy.mock.calls.forEach(([event, handler]: [string, (s: string) => void]) => {
     if (event === 'change') handler(state);
   });
 }
-
-// ============================================
-// Helpers
-// ============================================
 
 function wrapper({ children }: { children: React.ReactNode }) {
   return (
@@ -103,10 +65,6 @@ function wrapper({ children }: { children: React.ReactNode }) {
     </GlobalProvider>
   );
 }
-
-// ============================================
-// Tests
-// ============================================
 
 describe('PostalCodeProvider', () => {
   afterEach(() => jest.clearAllMocks());
@@ -172,13 +130,11 @@ describe('PostalCodeProvider', () => {
       const { result } = renderHook(() => usePostalCodes(), { wrapper });
       await waitFor(() => expect(result.current.loading).toBe(false));
 
-      // 99999 doesn't exist in Belgian postal codes
       expect(result.current.getSubMunicipalityName('99999', 'belgium')).toBe('');
     });
 
     it('should return empty string when country data not in cache yet', async () => {
       const { result } = renderHook(() => usePostalCodes(), { wrapper });
-      // Don't wait for load — cache is empty
       expect(result.current.getSubMunicipalityName('1000', 'belgium')).toBe('');
     });
   });
@@ -195,7 +151,6 @@ describe('PostalCodeProvider', () => {
       const { result } = renderHook(() => usePostalCodes(), { wrapper });
       await waitFor(() => expect(result.current.loading).toBe(false));
 
-      // 99999 doesn't exist in the dataset — e.g. an NL/edge OSM code from a suggestion.
       expect(result.current.getSubMunicipalityName('99999', 'belgium', 'Mystery Town')).toBe(
         'Mystery Town'
       );
@@ -221,7 +176,6 @@ describe('PostalCodeProvider', () => {
       const { result } = renderHook(() => usePostalCodes(), { wrapper });
       await waitFor(() => expect(result.current.loading).toBe(false));
 
-      // 1000 is a real Belgian code; the dataset name must win over the fallback.
       const name = result.current.getSubMunicipalityName('1000', 'belgium', 'WRONG_FALLBACK');
       expect(name).not.toBe('WRONG_FALLBACK');
       expect(name.length).toBeGreaterThan(0);
@@ -302,22 +256,18 @@ describe('PostalCodeProvider', () => {
       const { result } = renderHook(() => usePostalCodes(), { wrapper });
       await waitFor(() => expect(result.current.loading).toBe(false));
 
-      // After preload on mount, belgium is already in loadedCountriesRef
       const versionBefore = result.current.cacheVersion;
 
       await act(async () => {
         await result.current.loadPostalCodesForCountry('belgium');
       });
 
-      // No additional cache version increment since country was already loaded
       expect(result.current.cacheVersion).toBe(versionBefore);
     });
   });
 
   describe('default context values (outside provider)', () => {
     it('should return default context without throwing when used outside provider', () => {
-      // PostalCodeContext has a non-null default value, so usePostalCodes() does not
-      // throw outside the provider (unlike contexts created with undefined default).
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       let ctx: ReturnType<typeof usePostalCodes> | undefined;
       expect(() => {
@@ -333,7 +283,6 @@ describe('PostalCodeProvider', () => {
     });
 
     it('should invoke the default getSubMunicipalityName stub and return empty string', () => {
-      // Exercises the inline arrow function at lines 29-30 of the default context value
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       const { result } = renderHook(() => usePostalCodes());
       consoleSpy.mockRestore();
@@ -342,7 +291,6 @@ describe('PostalCodeProvider', () => {
     });
 
     it('should invoke the default getPostalCodeData stub and return empty array', () => {
-      // Exercises the inline arrow function at line 33 of the default context value
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       const { result } = renderHook(() => usePostalCodes());
       consoleSpy.mockRestore();
@@ -351,7 +299,6 @@ describe('PostalCodeProvider', () => {
     });
 
     it('should invoke the default loadPostalCodesForCountry stub without throwing', async () => {
-      // Exercises the inline async function at line 31-32 of the default context value
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       const { result } = renderHook(() => usePostalCodes());
       consoleSpy.mockRestore();
@@ -381,7 +328,6 @@ describe('PostalCodeProvider', () => {
     });
   });
 
-  // France is offered only once GET /events?country=france answers 200.
   describe('France gate', () => {
     const isFrenchToken = (value: string) => /^[cpr]:fr(:|$)/.test(value);
 

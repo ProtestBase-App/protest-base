@@ -29,7 +29,6 @@ const PART_LABEL_KEYS: Record<TemplatePart, string> = {
   goodToKnow: 'createEvent.disclaimer',
 };
 
-// It opens as the menu's window closes, and TalkBack takes longer to settle on that.
 const AFTER_MENU_FOCUS_DELAY_MS = 1000;
 
 export interface SaveAsTemplateDialogProps {
@@ -37,7 +36,6 @@ export interface SaveAsTemplateDialogProps {
   onClose: () => void;
 }
 
-/** Turns a published event into a template, keeping only the parts ticked. */
 export function SaveAsTemplateDialog({ event, onClose }: SaveAsTemplateDialogProps) {
   const themeColors = getThemeColors(useColorScheme());
   const { bottom } = useSafeAreaInsets();

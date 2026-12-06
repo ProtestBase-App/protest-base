@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   badgeText: {
-    color: '#FFFFFF', // White text for maximum contrast on colored badge backgrounds (not theme-dependent)
+    color: '#FFFFFF',
     fontSize: Typography.sizes.xs,
     fontFamily: Typography.families.semiBold,
   },

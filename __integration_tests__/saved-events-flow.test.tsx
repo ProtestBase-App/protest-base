@@ -1,10 +1,3 @@
-/**
- * Saved Events Flow Integration Tests
- *
- * Wires real GlobalProvider + SavedEventsProvider with mocked SecureStore +
- * AsyncStorage boundaries. Verifies persistence, migration from legacy
- * AsyncStorage data, retention-based cleanup, and optimistic updates.
- */
 import React from 'react';
 import { renderHook, act } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -18,10 +11,6 @@ import {
   resetTestState,
   waitFor as waitForCondition,
 } from './test-utils';
-
-// ============================================
-// Mock ONLY the API/storage boundary
-// ============================================
 
 jest.mock('expo-secure-store', () => ({
   getItemAsync: jest.fn(() => Promise.resolve(null)),
@@ -66,8 +55,6 @@ jest.mock('@/services/api', () => ({
   setTokenExpirationCallback: jest.fn(),
 }));
 
-// Keep GlobalProvider's snapshot persistence inert so fire-and-forget writes
-// can't leak state between tests via the shared stateful AsyncStorage mock.
 jest.mock('@/services/eventsCacheStorage', () => ({
   loadPersistedEvents: jest.fn(() => Promise.resolve(null)),
   persistEvents: jest.fn(() => Promise.resolve()),
@@ -87,10 +74,6 @@ jest.mock('react-native/Libraries/Alert/Alert', () => ({
   default: { alert: jest.fn() },
 }));
 
-// ============================================
-// Tests
-// ============================================
-
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 describe('Saved Events Flow Integration', () => {
@@ -101,10 +84,6 @@ describe('Saved Events Flow Integration', () => {
     resetTestState();
     secureStoreMem = new Map();
     mockGetEventByIdBackend.mockReset();
-    // Default: hydration fetches reject with a generic error so existing tests
-    // (which don't care about hydration) keep their saved entries intact —
-    // SavedEventsProvider only deletes entries on `EventNotFoundError`. Tests
-    // that need 404 or success behavior override per-call.
     mockGetEventByIdBackend.mockImplementation(async () => {
       throw new Error('hydration disabled for this test');
     });
@@ -185,8 +164,6 @@ describe('Saved Events Flow Integration', () => {
   it('keeps guest saved events across an app restart (no launch wipe)', async () => {
     mockGetEventsBackend.mockResolvedValue({ events: [], total: 0, limit: 100, offset: 0 });
 
-    // A guest (no access token in SecureStore) saved two events in a previous
-    // session.
     secureStoreMem.set(
       SECURE_LIST_KEYS.SAVED_EVENT_IDS,
       JSON.stringify([
@@ -195,19 +172,14 @@ describe('Saved Events Flow Integration', () => {
       ])
     );
 
-    // Launch 1.
     const first = renderHook(() => useTestHook(), { wrapper });
     await act(async () => {
       await flushPromises();
     });
     expect(first.result.current.saved.savedEventIds).toEqual(['saved-1', 'saved-2']);
-    // The backing storage survives the launch (regression: validateUserSession
-    // used to clearAllUserData for guests, silently wiping this key while the
-    // in-memory list still looked intact for the rest of the session).
     expect(secureStoreMem.has(SECURE_LIST_KEYS.SAVED_EVENT_IDS)).toBe(true);
     first.unmount();
 
-    // Launch 2 (app restart): the saved events are still there.
     const second = renderHook(() => useTestHook(), { wrapper });
     await act(async () => {
       await flushPromises();
@@ -235,10 +207,8 @@ describe('Saved Events Flow Integration', () => {
       expect.arrayContaining(['legacy-1', 'legacy-2'])
     );
 
-    // Legacy AsyncStorage key was removed
     expect(AsyncStorage.removeItem).toHaveBeenCalledWith(STORAGE_KEYS.SAVED_EVENT_IDS);
 
-    // Data is now in SecureStore (upgraded to entry shape)
     const stored = JSON.parse(secureStoreMem.get(SECURE_LIST_KEYS.SAVED_EVENT_IDS)!);
     expect(stored).toHaveLength(2);
     expect(stored[0]).toHaveProperty('endsAt');
@@ -260,7 +230,6 @@ describe('Saved Events Flow Integration', () => {
     expect(result.current.saved.savedEventIds).toContain('new-event-1');
     expect(result.current.saved.isSaved('new-event-1')).toBe(true);
 
-    // Persisted to SecureStore as a SavedEntry
     const stored = JSON.parse(secureStoreMem.get(SECURE_LIST_KEYS.SAVED_EVENT_IDS)!);
     expect(stored).toEqual(
       expect.arrayContaining([expect.objectContaining({ id: 'new-event-1' })])
@@ -316,8 +285,8 @@ describe('Saved Events Flow Integration', () => {
   it('cleans up entries with endsAt older than the 20-day retention window', async () => {
     mockGetEventsBackend.mockResolvedValue({ events: [], total: 0, limit: 100, offset: 0 });
 
-    const fresh = { id: 'fresh-event', endsAt: Date.now() - 5 * DAY_MS }; // ended 5d ago, within window
-    const stale = { id: 'stale-event', endsAt: Date.now() - 21 * DAY_MS }; // ended 21d ago, prune
+    const fresh = { id: 'fresh-event', endsAt: Date.now() - 5 * DAY_MS };
+    const stale = { id: 'stale-event', endsAt: Date.now() - 21 * DAY_MS };
 
     secureStoreMem.set(SECURE_LIST_KEYS.SAVED_EVENT_IDS, JSON.stringify([fresh, stale]));
 
@@ -364,9 +333,6 @@ describe('Saved Events Flow Integration', () => {
   });
 
   it('hydrates a saved event missing from the global cache', async () => {
-    // Bulk fetch returns nothing — simulates explore-pagination beyond the
-    // cache window or a first session where the saved ID isn't in the recent
-    // window.
     mockGetEventsBackend.mockResolvedValue({ events: [], total: 0, limit: 100, offset: 0 });
 
     secureStoreMem.set(

@@ -23,22 +23,18 @@ export default function EmptyMyUpcomingEvents() {
 
   return (
     <ThemedView style={[styles.container, { borderColor }]}>
-      {/* Calendar Icon Container */}
       <View style={[styles.iconContainer, { backgroundColor: iconContainerBg }]}>
         <IconSymbol name="calendar" size={IconSizes['2xl']} color={iconColor} />
       </View>
 
-      {/* Title */}
       <ThemedText type="subtitleBold" style={styles.title}>
         No upcoming events
       </ThemedText>
 
-      {/* Subtitle */}
       <ThemedText type="default" style={[styles.subtitle, { color: subtitleColor }]}>
         Ready to organize your next event? Create one now and start engaging with your community.
       </ThemedText>
 
-      {/* CTA Button */}
       <TouchableOpacity
         accessibilityRole="button"
         style={[styles.ctaButton, { backgroundColor: themeColors.cta }]}

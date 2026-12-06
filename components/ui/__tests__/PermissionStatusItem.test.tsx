@@ -180,7 +180,6 @@ describe('PermissionStatusItem', () => {
           onOpenSettings={jest.fn()}
         />
       );
-      // No button text to find without the label
       expect(screen.getByText('Denied')).toBeTruthy();
     });
 

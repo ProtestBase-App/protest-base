@@ -1,4 +1,3 @@
-// Mock dependencies BEFORE imports
 jest.mock('@/utils/mapHelpers', () => ({ openMap: jest.fn() }));
 jest.mock('@/hooks/useColorScheme', () => ({
   useColorScheme: jest.fn().mockReturnValue('light'),
@@ -9,8 +8,6 @@ jest.mock('@/utils/i18n', () => ({
 }));
 
 jest.mock('@/services/event.service', () => {
-  // Real error classes so the screen's `instanceof` branching works against
-  // rejections created in these tests.
   class EventNotFoundError extends Error {}
   class EventNetworkError extends Error {}
   class EventAlreadyCancelledError extends Error {}
@@ -32,8 +29,6 @@ jest.mock('@/hooks/useEventWeather', () => ({
   useEventWeather: jest.fn(() => ({ weather: null, refresh: jest.fn() })),
 }));
 
-// The real card needs the full formatter module, which this file stubs down
-// to nothing — a marker is enough to prove the screen passes the forecast on.
 jest.mock('@/components/EventWeatherCard', () => {
   const React = require('react');
   const { Text } = require('react-native');
@@ -82,8 +77,6 @@ jest.mock('@/utils/logger', () => ({
   },
 }));
 
-// Records every render of the full-screen loader, so the cache-first tests can
-// assert the spinner frame is gone rather than just that content arrives.
 const mockBrandLoaderRender = jest.fn();
 jest.mock('@/components/ui/loaders/BrandLoader', () => ({
   BrandLoader: (props: Record<string, unknown>) => {
@@ -101,7 +94,6 @@ import {
 } from '@/test-utils/render';
 import EventDetails from '../event/[id]';
 
-// Import router and services for mock access
 const { useLocalSearchParams, router } = require('expo-router');
 const {
   getEventByIdBackend,
@@ -306,7 +298,6 @@ describe('EventDetails', () => {
 
       const { getByText } = renderWithCache();
 
-      // Present on the very first commit — no spinner frame, no await.
       expect(getByText('Cached title')).toBeTruthy();
       expect(mockBrandLoaderRender).not.toHaveBeenCalled();
     });
@@ -346,7 +337,6 @@ describe('EventDetails', () => {
 
       const { findByText, queryByText } = renderWithCache();
 
-      // The screen the user is already reading must not blank out.
       expect(await findByText('Cached title')).toBeTruthy();
       expect(queryByText('common.error')).toBeNull();
     });
@@ -434,7 +424,6 @@ describe('EventDetails', () => {
         },
       });
 
-      // Wait for event to load - back button should work
       await findByText(mockEvent.title);
       expect(router.back).toBeDefined();
     });
@@ -461,7 +450,6 @@ describe('EventDetails', () => {
         },
       });
 
-      // Wait for event to load
       await findByText(mockEvent.title);
       expect(router.push).toBeDefined();
     });
@@ -487,7 +475,6 @@ describe('EventDetails', () => {
         },
       });
 
-      // Wait for event to load
       await findByText(mockEvent.title);
       expect(router.push).toBeDefined();
     });
@@ -522,7 +509,6 @@ describe('EventDetails', () => {
         },
       });
 
-      // Wait for event to load - save functionality should work
       await findByText(mockEvent.title);
       expect(mockSaveEvent).toBeDefined();
     });
@@ -550,7 +536,6 @@ describe('EventDetails', () => {
         },
       });
 
-      // Wait for event to load
       await findByText(mockEvent.title);
 
       expect(getEventByIdBackend).toHaveBeenCalledWith('event-1', true);

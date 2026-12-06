@@ -1,15 +1,3 @@
-/**
- * Recurring events: the Repeat control's values and the words for a series.
- *
- * Everything here is in Brussels terms and independent of the device's timezone: a
- * rule travels as `HH:MM` and `YYYY-MM-DD`, never as a picker instant, so nothing
- * below reads a local getter or `toISOString()` for a date.
- *
- * What this never does is compute a series date. The backend expands every rule (DST,
- * "the last Tuesday", the 3-month cap) and the preview is the only place the app gets
- * series dates from. The checks here are the ones a form can make on its own.
- */
-
 import { t } from '@/utils/i18n';
 import type { EventStatus } from '@/types/event.types';
 import type {
@@ -29,7 +17,6 @@ import {
   parseAsUTC,
 } from '@/utils/eventFormatters';
 
-/** Monday first, the order of the app's calendar. */
 export const WEEKDAYS: readonly Weekday[] = [
   'monday',
   'tuesday',
@@ -42,7 +29,6 @@ export const WEEKDAYS: readonly Weekday[] = [
 
 export const WEEKS_OF_MONTH: readonly WeekOfMonth[] = [1, 2, 3, 4, -1];
 
-/** `count` bounds, the first date included (backend `recurrence.ts`). */
 export const RECURRENCE_MIN_COUNT = 2;
 export const RECURRENCE_MAX_COUNT = 31;
 
@@ -56,39 +42,28 @@ const WEEK_OF_MONTH_KEYS: Record<string, string> = {
 
 const LOCAL_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-/** A calendar date as a UTC midnight, so its weekday and day never shift with a timezone. */
 function utcDate(dateKey: string): Date {
   const [year, month, day] = dateKey.split('-').map(Number);
   return new Date(Date.UTC(year, month - 1, day));
 }
 
-/** The weekday of a calendar date. */
 export function weekdayOfDate(dateKey: string): Weekday {
-  // getUTCDay: 0 = Sunday. WEEKDAYS starts on Monday.
   return WEEKDAYS[(utcDate(dateKey).getUTCDay() + 6) % 7];
 }
 
-/** Which `<weekday>` of its month a date is: 1 to 4, or -1 for a fifth, always the last. */
 export function weekOfMonthOfDate(dateKey: string): WeekOfMonth {
   const ordinal = Math.ceil(utcDate(dateKey).getUTCDate() / 7);
   return ordinal >= 5 ? -1 : (ordinal as WeekOfMonth);
 }
 
-/** The Brussels calendar date of an instant, `YYYY-MM-DD`. */
 export function brusselsDateOf(isoString: string): string {
   return getEventDateKeyInBelgium(isoString);
 }
 
-/** The Brussels wall clock of an instant, `HH:MM`. */
 export function brusselsTimeOf(isoString: string): string {
-  // Some engines write midnight as 24:00 with hour12: false.
   return formatEventTime24h(isoString).replace(/^24/, '00');
 }
 
-/**
- * The instant Brussels calls this date and time, to seed a picker running in the
- * Brussels zone. Never sent: the rule goes out as the date and the time themselves.
- */
 export function brusselsInstant(dateKey: string, time: string): string {
   const [year, month, day] = dateKey.split('-').map(Number);
   const [hour, minute] = time.split(':').map(Number);
@@ -104,15 +79,10 @@ export function brusselsInstant(dateKey: string, time: string): string {
   return new Date(asIfUtc - (shownAsUtc - asIfUtc)).toISOString();
 }
 
-/** True when the Repeat control is on anything but Once. */
 export function isRepeating(repeat: RepeatFormState | undefined): repeat is RepeatFormState {
   return !!repeat && repeat.frequency !== 'once';
 }
 
-/**
- * The Repeat control's starting values. A date picked before turning Repeat on seeds
- * the day and the times; that is a convenience only, the user can change them all.
- */
 export function createRepeatForm(
   seed: { startTime?: string; endTime?: string } = {},
   today: string = getTodayDateKeyInBelgium()
@@ -134,20 +104,11 @@ export function createRepeatForm(
   };
 }
 
-/** A Repeat field the form can flag by itself. */
 export type RepeatField = 'start_local' | 'end_local' | 'starts_on' | 'until' | 'count';
 
 export type RecurrenceRuleResult =
   { rule: RecurrenceInput; errors: [] } | { rule: null; errors: RepeatField[] };
 
-/**
- * The wire rule from the Repeat control's values, or the fields to flag.
- *
- * `requireEnd: false` builds the rule for the "up to N events" preview while no end is
- * picked yet: an empty end is left out instead of flagged, a filled one is still
- * checked. Optional keys are left out rather than nulled: the backend's schema has no
- * null for them. Whether the dates fit the 3-month window is the backend's to say.
- */
 export function buildRecurrenceRule(
   repeat: RepeatFormState,
   options: { requireEnd?: boolean; today?: string } = {}
@@ -157,7 +118,6 @@ export function buildRecurrenceRule(
   const errors: RepeatField[] = [];
 
   if (!LOCAL_TIME.test(repeat.startLocal)) errors.push('start_local');
-  // Earlier than the start means "ends the next day"; the same time is no duration at all.
   if (repeat.endLocal !== '' && repeat.endLocal === repeat.startLocal) errors.push('end_local');
   if (repeat.startsOn < today) errors.push('starts_on');
 
@@ -211,17 +171,10 @@ const REPEAT_ERROR_KEYS: Record<RepeatField, string> = {
   count: 'series.repeat.errors.count',
 };
 
-/** The message for a Repeat field the form flagged. */
 export function repeatFieldMessage(field: RepeatField): string {
   return t(REPEAT_ERROR_KEYS[field]);
 }
 
-/**
- * The `start_local` / `end_local` of a "this and following" edit from the form's two
- * instants, or null when the form asks for something a series cannot do: the schedule
- * is immutable, so a moved date, or an end more than a day out (the wire format only
- * has "the same day" or "the next day"), can only apply to the one event.
- */
 export function seriesTimesFromForm(
   form: { start_time: string; end_time: string },
   loadedStartTime: string
@@ -238,10 +191,8 @@ export function seriesTimesFromForm(
   return { start_local, end_local };
 }
 
-/** Day before month in English too, as the app's audience writes dates. */
 const dateLocale = (locale: string): string => (locale === 'en' ? 'en-GB' : locale);
 
-/** "Tue 3 Nov" in Brussels time: one date of a preview or a series list. */
 export function formatOccurrenceDate(isoString: string, locale: string): string {
   return getDateFormatter(dateLocale(locale), {
     timeZone: EVENT_TIMEZONE,
@@ -251,7 +202,6 @@ export function formatOccurrenceDate(isoString: string, locale: string): string 
   }).format(parseAsUTC(isoString));
 }
 
-/** "17 Nov" for a calendar date, never shifted by a timezone. */
 export function formatCalendarDate(dateKey: string, locale: string): string {
   return getDateFormatter(dateLocale(locale), {
     timeZone: 'UTC',
@@ -260,7 +210,6 @@ export function formatCalendarDate(dateKey: string, locale: string): string {
   }).format(utcDate(dateKey));
 }
 
-/** "Saturday 14 November". */
 export function formatLongDate(dateKey: string, locale: string): string {
   return getDateFormatter(dateLocale(locale), {
     timeZone: 'UTC',
@@ -270,7 +219,6 @@ export function formatLongDate(dateKey: string, locale: string): string {
   }).format(utcDate(dateKey));
 }
 
-/** "November 2026", with `month` counted from 0. */
 export function formatMonthYear(year: number, month: number, locale: string): string {
   return getDateFormatter(dateLocale(locale), {
     timeZone: 'UTC',
@@ -279,7 +227,6 @@ export function formatMonthYear(year: number, month: number, locale: string): st
   }).format(new Date(Date.UTC(year, month, 1)));
 }
 
-/** "19:00–21:00", "19:00", or '' for an all-day series. Accepts `HH:MM:SS`. */
 export function formatLocalTimeRange(
   startLocal: string | null | undefined,
   endLocal: string | null | undefined
@@ -292,7 +239,6 @@ export function formatLocalTimeRange(
 
 type SeriesDayRule = Pick<EventSeries, 'frequency' | 'weekday' | 'week_of_month'>;
 
-/** "Every Tuesday", "Every 1st Tuesday of the month". */
 export function describeSeriesDay(rule: SeriesDayRule, locale?: string): string {
   const options = locale ? { locale } : {};
   const weekday = t(`series.weekdays.${rule.weekday}`, options);
@@ -308,7 +254,6 @@ export function describeSeriesDay(rule: SeriesDayRule, locale?: string): string 
   return t(key, { ...options, weekday });
 }
 
-/** "Every 1st Tuesday of the month · 19:00 · until 17 Nov": the series screen's summary. */
 export function describeSeries(series: EventSeries, locale: string): string {
   return [
     describeSeriesDay(series, locale),
@@ -325,7 +270,6 @@ const BADGE_KEYS: Record<EventSeries['frequency'], string> = {
   monthly: 'series.badge.monthly',
 };
 
-/** "Repeats weekly · 14 events", counting the dates this viewer may see. */
 export function seriesBadgeText(
   series: Pick<EventSeries, 'frequency' | 'occurrences'>,
   locale: string
@@ -351,11 +295,6 @@ const SERIES_ERROR_KEYS: Record<string, string> = {
   NOT_ORGANIZATION_MEMBER: 'series.errors.notMember',
 };
 
-/**
- * Localized copy for anything a series call threw. The backend's messages are
- * English-only, so this keys on `code`, and only falls back to the message for what
- * the code cannot tell: a VALIDATION_ERROR names its own field, like a single edit's.
- */
 export function seriesErrorMessage(error: unknown, locale: string): string {
   const failure = (error ?? {}) as {
     code?: string;
@@ -382,7 +321,6 @@ export function seriesErrorMessage(error: unknown, locale: string): string {
 const isUpcoming = (occurrence: EventSeriesOccurrence, now: Date): boolean =>
   parseAsUTC(occurrence.start_time).getTime() > now.getTime();
 
-/** The dates a series action can still touch, in date order. */
 export function upcomingOccurrences(
   series: Pick<EventSeries, 'occurrences'>,
   now: Date = new Date()
@@ -394,7 +332,6 @@ export function upcomingOccurrences(
 
 const EDITABLE_STATUSES: readonly EventStatus[] = ['active', 'draft'];
 
-/** The dates a series edit writes to: upcoming, and not cancelled. */
 export function editableOccurrences(
   series: Pick<EventSeries, 'occurrences'>,
   now: Date = new Date()
@@ -404,10 +341,6 @@ export function editableOccurrences(
   );
 }
 
-/**
- * The date whose details stand for the series, whose GET has no title or organization:
- * the next published one, else the latest published one, else a draft.
- */
 export function representativeOccurrence(
   series: Pick<EventSeries, 'occurrences'>,
   now: Date = new Date()
@@ -422,12 +355,6 @@ export function representativeOccurrence(
   return nextActive ?? published.at(-1) ?? byStart[0] ?? null;
 }
 
-/**
- * Whether deleting from this date on would only remove drafts. A series delete takes
- * every upcoming date in scope whatever its status, and the app only deletes drafts,
- * so a published date later in the series rules the choice out. Without `fromEventId`
- * the scope is every upcoming date.
- */
 export function isDraftsOnlyScope(
   series: Pick<EventSeries, 'occurrences'>,
   fromEventId?: string,

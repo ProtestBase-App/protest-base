@@ -25,8 +25,6 @@ function makeEvent(id: string, startOffsetMs: number, endOffsetMs?: number): Eve
   } as Event;
 }
 
-// The official async-storage mock is stateful and in-memory. We reset the store
-// (not the jest.fns — clearAllMocks would wipe the mock's own implementations).
 beforeEach(async () => {
   await AsyncStorage.clear();
 });
@@ -55,8 +53,6 @@ describe('eventsCacheStorage', () => {
   });
 
   it('withholds the ETag when the fetch behind the cache was truncated', async () => {
-    // A 304 would pin the app to this subset, so the snapshot must not offer a
-    // validator it cannot stand behind.
     await persistEvents([makeEvent('e1', DAY_MS)], { etag: 'W/"abc123"', coversWindow: false });
 
     expect((await loadPersistedEvents())!.etag).toBeUndefined();
@@ -86,9 +82,6 @@ describe('eventsCacheStorage', () => {
     await persistEvents([endedLongAgo, endedRecently, upcoming], { coversWindow: true });
 
     const loaded = await loadPersistedEvents();
-    // Upcoming first (that's what the first paint needs), then in-window ended
-    // events as filler. Anything before the 20-day lookback is outside the
-    // window the cold-start fetch asks for, so it is not part of the snapshot.
     expect(loaded!.events.map((e) => e.$id)).toEqual(['upcoming', 'ended-recent']);
   });
 
@@ -141,8 +134,6 @@ describe('eventsCacheStorage', () => {
   });
 
   it('drops events that start before the fetch window', async () => {
-    // Deep-linked past events live in the in-memory cache but are outside the
-    // window the cold-start fetch asks for, so they are not part of the snapshot.
     const outsideWindow = makeEvent('old', -25 * DAY_MS, -24 * DAY_MS);
     const upcoming = makeEvent('upcoming', DAY_MS);
 
@@ -153,7 +144,6 @@ describe('eventsCacheStorage', () => {
   });
 
   it('caps the snapshot to 200 events, soonest first', async () => {
-    // 250 future events in reverse order so persist must sort them.
     const events = Array.from({ length: 250 }, (_, i) =>
       makeEvent(`evt-${String(250 - i).padStart(3, '0')}`, (250 - i) * HOUR_MS)
     );
@@ -162,7 +152,6 @@ describe('eventsCacheStorage', () => {
     const loaded = await loadPersistedEvents();
 
     expect(loaded!.events.length).toBe(200);
-    // Soonest kept is +1h; the far-future tail (201h..250h) is dropped.
     expect(loaded!.events[0].$id).toBe('evt-001');
     expect(loaded!.events.some((e) => e.$id === 'evt-250')).toBe(false);
   });
@@ -216,7 +205,6 @@ describe('eventsCacheStorage', () => {
   });
 
   it('shrinks the persisted slice when the payload would exceed the byte cap', async () => {
-    // ~12KB per event: 200 × 12KB ≈ 2.4MB (over the cap) but 100 × 12KB ≈ 1.2MB fits.
     const bigDescription = 'x'.repeat(12_000);
     const events = Array.from({ length: 250 }, (_, i) => ({
       ...makeEvent(`evt-${String(i + 1).padStart(3, '0')}`, (i + 1) * HOUR_MS),
@@ -234,7 +222,6 @@ describe('eventsCacheStorage', () => {
   it('does not clobber an existing snapshot when nothing upcoming is passed', async () => {
     await persistEvents([makeEvent('keep-me', DAY_MS)]);
 
-    // Everything ended → persist must be a no-op, not an empty overwrite.
     await persistEvents([makeEvent('ended', -2 * DAY_MS, -1 * DAY_MS)]);
 
     const loaded = await loadPersistedEvents();

@@ -1,10 +1,3 @@
-/**
- * Countries Tests
- *
- * Validates the countries constant is correctly structured with
- * multilingual labels and unique values for each country.
- */
-
 import { countries } from '@/constants/Countries';
 
 describe('Countries', () => {

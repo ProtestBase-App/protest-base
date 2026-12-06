@@ -5,8 +5,6 @@ import { render, fireEvent } from '@testing-library/react-native';
 import { CountryFilterSection } from '@/components/CountryFilterSection';
 
 describe('CountryFilterSection', () => {
-  // Sheet content renders in the BottomSheetModalProvider portal, above every
-  // app context provider, so the row must render with none of them mounted.
   it('renders without any app context provider', () => {
     const { getByLabelText } = render(
       <CountryFilterSection selected={null} onSelect={jest.fn()} userLanguage="fr" />

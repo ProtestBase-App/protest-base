@@ -1,20 +1,5 @@
-/**
- * SavedEventsProvider Tests
- *
- * Focuses on branches NOT covered by the saved-events-flow integration tests:
- * - hook guard (useSavedEvents outside provider)
- * - fetchSavedEntriesLocally error path
- * - saveEvent rollback on error
- * - unsaveEvent rollback on error
- * - cleanup writes back when items are removed
- * - cleanup is purely arithmetic on stored endsAt (no eventsCache dependency)
- */
 import React from 'react';
 import { renderHook, act, waitFor } from '@testing-library/react-native';
-
-// ============================================
-// Mocks BEFORE imports
-// ============================================
 
 jest.mock('expo-secure-store', () => ({
   getItemAsync: jest.fn().mockResolvedValue(null),
@@ -62,7 +47,6 @@ jest.mock('@/services/api', () => ({
 
 jest.mock('react-native/Libraries/Alert/Alert', () => ({ alert: jest.fn() }));
 
-// Mock localStorageService — only the entry-based functions used by the provider.
 const mockFetchSavedEntriesLocally = jest.fn();
 const mockWriteSavedEntriesLocally = jest.fn();
 const mockAddSavedEntryLocally = jest.fn();
@@ -78,16 +62,8 @@ jest.mock('@/services/localStorageService', () => ({
   clearAllUserData: jest.fn().mockResolvedValue(undefined),
 }));
 
-// ============================================
-// Imports after mocks
-// ============================================
-
 import GlobalProvider, { useGlobalContext } from '@/context/GlobalProvider';
 import { SavedEventsProvider, useSavedEvents } from '@/context/SavedEventsProvider';
-
-// ============================================
-// Helpers
-// ============================================
 
 function wrapper({ children }: { children: React.ReactNode }) {
   return (
@@ -99,17 +75,10 @@ function wrapper({ children }: { children: React.ReactNode }) {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// ============================================
-// Tests
-// ============================================
-
 describe('SavedEventsProvider', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockGetEventsBackend.mockResolvedValue({ events: [], total: 0, limit: 100, offset: 0 });
-    // Default: hydration fetches reject so existing tests (which never set up a
-    // hydration scenario) leave saved entries intact. SavedEventsProvider only
-    // removes entries on `EventNotFoundError`, so a generic rejection is safe.
     mockGetEventByIdBackend.mockRejectedValue(new Error('hydration disabled for this test'));
     mockFetchSavedEntriesLocally.mockResolvedValue([]);
     mockWriteSavedEntriesLocally.mockResolvedValue(undefined);
@@ -118,8 +87,6 @@ describe('SavedEventsProvider', () => {
     mockClaimLocalData.mockResolvedValue(false);
   });
 
-  // Another account's data is wiped at sign-in while the app is signed in, so no isLogged
-  // change marks it: the list reloads on localDataGeneration instead.
   it("reloads the saved list when another account's data is wiped at sign-in", async () => {
     mockFetchSavedEntriesLocally.mockResolvedValue([
       { id: 'event-1', endsAt: Date.now() + 7 * DAY_MS },
@@ -206,7 +173,6 @@ describe('SavedEventsProvider', () => {
   });
 
   it('should keep entries with far-future endsAt (covers the "not in cache" use case)', async () => {
-    // The 1-year fallback ensures deep-linked far-future events survive cleanup.
     const farFuture = { id: 'far-event', endsAt: Date.now() + 365 * DAY_MS };
     mockFetchSavedEntriesLocally.mockResolvedValue([farFuture]);
 
@@ -259,7 +225,6 @@ describe('SavedEventsProvider', () => {
         await result.current.saveEvent('new-event', 100);
       });
 
-      // After rollback, savedEventIds reflects what storage returned
       expect(result.current.savedEventIds).toContain('existing-event');
       expect(result.current.savedEventIds).not.toContain('new-event');
     });
@@ -377,7 +342,6 @@ describe('SavedEventsProvider', () => {
 
       await waitFor(() => expect(result.current.saved.loading).toBe(false));
       await waitFor(() => expect(mockGetEventByIdBackend).toHaveBeenCalled());
-      // Saved entry NOT removed, eventsCache NOT seeded.
       expect(mockRemoveSavedIdLocally).not.toHaveBeenCalledWith('flaky-event');
       expect(result.current.saved.savedEventIds).toContain('flaky-event');
     });

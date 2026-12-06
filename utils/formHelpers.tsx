@@ -15,7 +15,6 @@ interface HelperTextProps {
   isDark: boolean;
 }
 
-// Helper component for section headers
 export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, isDark }) => {
   const themeColors = getThemeColors(isDark ? 'dark' : 'light');
   return (
@@ -26,7 +25,6 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, isDark }) =
   );
 };
 
-// Helper component for field helper text
 export const HelperText: React.FC<HelperTextProps> = ({ text, isDark }) => {
   const themeColors = getThemeColors(isDark ? 'dark' : 'light');
   return (
@@ -35,7 +33,6 @@ export const HelperText: React.FC<HelperTextProps> = ({ text, isDark }) => {
 };
 
 const styles = StyleSheet.create({
-  // Section Header Styles
   sectionHeaderContainer: {
     marginTop: 32,
     marginBottom: 16,
@@ -51,7 +48,6 @@ const styles = StyleSheet.create({
     opacity: 0.3,
   },
 
-  // Helper Text Styles
   helperText: {
     fontSize: 13,
     fontFamily: Typography.families.regular,

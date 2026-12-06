@@ -1,14 +1,9 @@
-// This file is a fallback for using MaterialIcons on Android and web.
-
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { SymbolWeight } from 'expo-symbols';
 import React from 'react';
 import { ColorValue, NativeColorValue, StyleProp, TextStyle } from 'react-native';
 
-// Add your SFSymbol to MaterialIcons mappings here.
 const MAPPING = {
-  // See MaterialIcons here: https://icons.expo.fyi
-  // See SF Symbols in the SF Symbols app on Mac.
   'house.fill': 'home',
   'paperplane.fill': 'send',
   'chevron.left.forwardslash.chevron.right': 'code',
@@ -102,17 +97,11 @@ const MAPPING = {
   'mappin.and.ellipse': 'place',
   person: 'person',
   minus: 'remove',
-  // Drafts redesign (Aug 2026): triage mode + list rows.
   'calendar.badge.exclamationmark': 'event-busy',
   'calendar.badge.checkmark': 'event-available',
   'arrow.uturn.backward': 'undo',
   'chevron.up': 'keyboard-arrow-up',
-  // Outline bolt for the Automation label — 'bolt.fill' reads as an alert.
   bolt: 'bolt',
-  // Event weather card (Sep 2026): conditions and tips. Every SF name exists on
-  // the iOS floor (SF Symbols 4.0 / iOS 16 or earlier). The header condition
-  // and the tip rows can show side by side, so each pair keeps distinct
-  // Material glyphs (rain header vs umbrella tip, thermometer header vs heat tip).
   'sun.max.fill': 'wb-sunny',
   'moon.stars.fill': 'nights-stay',
   'cloud.sun.fill': 'wb-cloudy',
@@ -140,11 +129,6 @@ const MAPPING = {
 
 export type IconSymbolName = keyof typeof MAPPING;
 
-/**
- * An icon component that uses native SFSymbols on iOS, and MaterialIcons on Android and web. This ensures a consistent look across platforms, and optimal resource usage.
- *
- * Icon `name`s are based on SFSymbols and require manual mapping to MaterialIcons.
- */
 export function IconSymbol({
   name,
   size = 24,
@@ -157,7 +141,6 @@ export function IconSymbol({
   style?: StyleProp<TextStyle>;
   weight?: SymbolWeight;
 }) {
-  // vector-icons types `color` narrower than RN's ColorValue; it is only a Text color.
   const iconColor = color as string | NativeColorValue;
   return <MaterialIcons color={iconColor} size={size} name={MAPPING[name]} style={style} />;
 }

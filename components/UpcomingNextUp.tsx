@@ -27,14 +27,11 @@ import { shareEventWithAlert } from '@/utils/shareHelpers';
 import { ThemeColors, getThemeColors } from '@/utils/themeColors';
 import { getStartsIn } from '@/utils/upcomingTimelineUtils';
 
-/** Design: card width 330 with the next card peeking; 16 left pad + 10 gap. */
 const CAROUSEL_CARD_GAP = 10;
 const CAROUSEL_PEEK = 37;
 
 export interface UpcomingNextUpProps {
-  /** The soonest not-yet-started event(s); 2+ render as a swipeable carousel. */
   events: Event[];
-  /** Render-stable clock value from the screen's last data refresh. */
   now: Date;
   userLanguage: string;
 }
@@ -145,11 +142,6 @@ interface NextUpCarouselProps {
   themeColors: ThemeColors;
 }
 
-/**
- * Swipeable card rail with pager dots. The parent remounts it (keyed by the
- * event ids) whenever the next-up set changes, resetting the scroll offset
- * and active dot together.
- */
 function NextUpCarousel({ events, cardWidth, userLanguage, themeColors }: NextUpCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const snapInterval = cardWidth + CAROUSEL_CARD_GAP;
@@ -197,12 +189,6 @@ function NextUpCarousel({ events, cardWidth, userLanguage, themeColors }: NextUp
   );
 }
 
-/**
- * The Next-Up block at the top of the upcoming timeline: a pink countdown
- * label and the soonest event as a raised card with quick actions. Two or
- * more events with the same start time become a swipeable carousel with
- * pager dots.
- */
 export default function UpcomingNextUp({ events, now, userLanguage }: UpcomingNextUpProps) {
   const colorScheme = useColorScheme();
   const themeColors = getThemeColors(colorScheme);

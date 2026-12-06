@@ -1,24 +1,11 @@
-/**
- * Pure helpers for the calendar tab's "browse all protests" redesign:
- * filter matching, multi-day expansion into per-day entries, next-event
- * lookup, and compact count formatting.
- *
- * All day keys are Belgium-timezone YYYY-MM-DD strings, consistent with
- * `utils/calendarUtils.ts` (events display in Europe/Brussels regardless of
- * device timezone).
- */
-
 import { Event } from '@/types/event.types';
 import { getEventDateKeyInBelgium } from '@/utils/calendarUtils';
 import { parseAsUTC } from '@/utils/eventFormatters';
 import { matchesLocationFilter, type LocationMatch } from '@/utils/locationFilterOptions';
 
 export interface CalendarFilters {
-  /** Backend category values, e.g. ['Protest', 'Strike']. Empty = all. */
   categories: string[];
-  /** Administrative-hierarchy location tokens (same scheme as explore). Empty = all. */
   locations: string[];
-  /** Organization IDs. Empty = all. */
   organizations: string[];
   savedOnly: boolean;
   helpNeeded: boolean;
@@ -32,10 +19,6 @@ export const DEFAULT_CALENDAR_FILTERS: CalendarFilters = {
   helpNeeded: false,
 };
 
-/**
- * Active-filter count shown on the filter button badge. Categories count as a
- * single group; locations and organizations count one per selection.
- */
 export function countActiveCalendarFilters(filters: CalendarFilters): number {
   return (
     (filters.categories.length > 0 ? 1 : 0) +
@@ -52,18 +35,9 @@ export function hasActiveCalendarFilters(filters: CalendarFilters): boolean {
 
 export interface CalendarFilterContext {
   isSaved: (eventId: string) => boolean;
-  /**
-   * `filters.locations` prepared by `buildLocationMatch`, or null when no
-   * location filter is active.
-   */
   locationMatch: LocationMatch | null;
 }
 
-/**
- * Client-side equivalent of the explore filters for the calendar tab. Location
- * matching follows the backend's `areas` rule (country-scoped, see
- * `matchesLocationFilter`); organization matching uses `organization_id`.
- */
 export function matchesCalendarFilters(
   event: Event,
   filters: CalendarFilters,
@@ -100,20 +74,16 @@ export function matchesCalendarFilters(
 
 export interface CalendarDayEntry {
   event: Event;
-  /** 1-based day position within a multi-day event ("Day 2/4"). */
   dayIndex: number;
-  /** Total days the event spans (1 for single-day events). */
   totalDays: number;
 }
 
 export type EventsByDay = Record<string, CalendarDayEntry[]>;
 
-/** Safety cap for malformed end dates — longer spans are clamped. */
 const MAX_MULTI_DAY_SPAN = 60;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Parse a YYYY-MM-DD key into a local-midnight Date (for display formatting). */
 export function dateKeyToDate(dateKey: string): Date {
   const [year, month, day] = dateKey.split('-').map(Number);
   return new Date(year, month - 1, day);
@@ -125,12 +95,6 @@ function dateToKey(date: Date): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
-/**
- * Expand events into one entry per Belgium-TZ calendar day they span, keyed
- * by YYYY-MM-DD. Multi-day events (with `end_time` on a later day) appear on
- * every day in range carrying dayIndex/totalDays. Each day's entries are
- * sorted by start time.
- */
 export function expandEventsByDay(events: Event[]): EventsByDay {
   const byDay: EventsByDay = {};
 
@@ -168,17 +132,6 @@ export function expandEventsByDay(events: Event[]): EventsByDay {
   return byDay;
 }
 
-/**
- * Whether an event is currently in progress: it started on an earlier
- * Belgium-TZ day and ends today or later. Single-day events today never
- * qualify (their start day IS today), so only multi-day events can show the
- * "in progress" badge — which states a fact about NOW, not about the
- * displayed day.
- *
- * All-day events are the exception, and deliberately so: having no clock time,
- * one cannot be "not started yet" on its own day, so it is in progress for every
- * day it spans — the first included.
- */
 export function isEventInProgress(event: Event, todayKey: string): boolean {
   if (!event.start_time) return false;
   const startKey = getEventDateKeyInBelgium(event.start_time);
@@ -187,10 +140,6 @@ export function isEventInProgress(event: Event, todayKey: string): boolean {
   return startKey < todayKey && endKey >= todayKey;
 }
 
-/**
- * Find the next day key with events strictly after (or from, when
- * `inclusive`) the given key. Returns null when none exists.
- */
 export function findNextEventDayKey(
   byDay: EventsByDay,
   fromKey: string,
@@ -205,10 +154,6 @@ export function findNextEventDayKey(
   return next;
 }
 
-/**
- * Count events matching the filters that have not ended before today —
- * powers the filter sheet's live "See N protests" apply label.
- */
 export function countUpcomingCalendarMatches(
   events: Event[],
   filters: CalendarFilters,
@@ -227,10 +172,6 @@ export function countUpcomingCalendarMatches(
   return count;
 }
 
-/**
- * Compact attendee count: below 1000 the plain number, above formatted as
- * "1.2k" (en) / "1,2 k" (fr/nl), trailing zero trimmed.
- */
 export function formatCompactCount(count: number, locale: string): string {
   if (count < 1000) return String(count);
   const compact = (count / 1000).toFixed(1).replace(/\.0$/, '');

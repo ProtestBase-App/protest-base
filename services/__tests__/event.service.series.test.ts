@@ -1,4 +1,3 @@
-// Mock dependencies before imports
 jest.mock('@/services/api', () => ({
   __esModule: true,
   default: {
@@ -131,9 +130,6 @@ describe('event.service recurring series', () => {
     jest.clearAllMocks();
   });
 
-  // ============================================================
-  // Create
-  // ============================================================
   describe('createEventBackend with recurrence', () => {
     it('sends the rule as a JSON object, and no times, on the JSON path', async () => {
       mockApi.post.mockResolvedValueOnce(created());
@@ -332,9 +328,6 @@ describe('event.service recurring series', () => {
     });
   });
 
-  // ============================================================
-  // A single event stays exactly what it was
-  // ============================================================
   describe('createEventBackend without recurrence', () => {
     const single = {
       organization_id: 'org-1',
@@ -380,9 +373,6 @@ describe('event.service recurring series', () => {
     });
   });
 
-  // ============================================================
-  // Preview
-  // ============================================================
   describe('previewRecurrence', () => {
     const preview = {
       occurrences: [{ start_time: '2026-11-03T18:00:00.000Z', end_time: null }],
@@ -440,9 +430,6 @@ describe('event.service recurring series', () => {
     });
   });
 
-  // ============================================================
-  // Read
-  // ============================================================
   describe('getSeries', () => {
     it('returns the series', async () => {
       mockApi.get.mockResolvedValueOnce({ data: { success: true, data: series } });
@@ -468,9 +455,6 @@ describe('event.service recurring series', () => {
     });
   });
 
-  // ============================================================
-  // Edit
-  // ============================================================
   describe('editSeries', () => {
     const edited = { data: { success: true, data: { updated: 2, series } } };
 
@@ -557,9 +541,6 @@ describe('event.service recurring series', () => {
     });
   });
 
-  // ============================================================
-  // Cancel and delete
-  // ============================================================
   describe('cancelSeries', () => {
     it('sends an empty object and no reason, with the scope', async () => {
       mockApi.post.mockResolvedValueOnce({
@@ -609,9 +590,6 @@ describe('event.service recurring series', () => {
     });
   });
 
-  // ============================================================
-  // Publish and add dates
-  // ============================================================
   describe('publishSeries', () => {
     it('posts an empty object, never an empty body', async () => {
       mockApi.post.mockResolvedValueOnce({

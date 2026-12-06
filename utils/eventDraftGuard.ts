@@ -3,10 +3,6 @@ import { Alert } from 'react-native';
 import { clearEventDraft, getEventDraft } from '@/services/localStorageService';
 import { t } from '@/utils/i18n';
 
-/**
- * Runs `proceed` once the local draft may be replaced. There is one slot, and a new
- * form would autosave over it, so anything but Resume asks first.
- */
 export async function confirmReplaceDraft(proceed: () => void): Promise<void> {
   const draft = await getEventDraft();
   if (!draft) {

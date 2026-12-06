@@ -1,10 +1,3 @@
-/**
- * Event CRUD Flow Integration Tests
- *
- * Wires real GlobalProvider with mocked API responses.
- * Tests: events cache initialization, refetch updates cache,
- * verifies the data flow that would have caught the race condition bug.
- */
 import React from 'react';
 import { renderHook, act } from '@testing-library/react-native';
 import GlobalProvider, { useGlobalContext } from '@/context/GlobalProvider';
@@ -16,10 +9,6 @@ import {
   resetTestState,
 } from './test-utils';
 import type { Event } from '@/types/event.types';
-
-// ============================================
-// Mock ONLY the API/storage boundary
-// ============================================
 
 const mockSecureStore: Record<string, string> = {};
 jest.mock('expo-secure-store', () => ({
@@ -53,9 +42,6 @@ jest.mock('@/services/event.service', () => ({
   fetchEventCounts: jest.fn(() => Promise.resolve({ upcoming: 0, past: 0 })),
 }));
 
-// Persistence is exercised by eventsCacheStorage.test.ts + the GlobalProvider
-// unit test. Stub it here so these cache-flow assertions stay deterministic and
-// no fire-and-forget snapshot leaks between tests via the shared AsyncStorage mock.
 jest.mock('@/services/eventsCacheStorage', () => ({
   loadPersistedEvents: jest.fn(() => Promise.resolve(null)),
   persistEvents: jest.fn(() => Promise.resolve()),
@@ -71,10 +57,6 @@ jest.mock('react-native/Libraries/Alert/Alert', () => ({
   __esModule: true,
   default: { alert: jest.fn() },
 }));
-
-// ============================================
-// Tests
-// ============================================
 
 describe('Event CRUD Flow Integration', () => {
   let event1: Event;
@@ -109,7 +91,6 @@ describe('Event CRUD Flow Integration', () => {
       await flushPromises();
     });
 
-    // Cache should be a map with O(1) lookups
     expect(result.current.eventsCache['e1']).toBeDefined();
     expect(result.current.eventsCache['e2']).toBeDefined();
     expect(result.current.eventsCache['e1'].title).toBe('Climate March');
@@ -118,7 +99,6 @@ describe('Event CRUD Flow Integration', () => {
   });
 
   it('should replace entire cache on refetch (no stale data)', async () => {
-    // Initial fetch: 2 events
     mockGetEventsBackend.mockResolvedValueOnce({
       events: [event1, event2],
       total: 2,
@@ -134,7 +114,6 @@ describe('Event CRUD Flow Integration', () => {
 
     expect(Object.keys(result.current.eventsCache)).toHaveLength(2);
 
-    // After deletion on backend, refetch returns only 1 event
     mockGetEventsBackend.mockResolvedValueOnce({
       events: [event1],
       total: 1,
@@ -146,14 +125,12 @@ describe('Event CRUD Flow Integration', () => {
       await result.current.refetchEvents();
     });
 
-    // Cache should ONLY have event1 - event2 should be gone (no stale data)
     expect(Object.keys(result.current.eventsCache)).toHaveLength(1);
     expect(result.current.eventsCache['e1']).toBeDefined();
     expect(result.current.eventsCache['e2']).toBeUndefined();
   });
 
   it('should handle new events appearing after refetch', async () => {
-    // Initial fetch: 2 events
     mockGetEventsBackend.mockResolvedValueOnce({
       events: [event1, event2],
       total: 2,
@@ -167,7 +144,6 @@ describe('Event CRUD Flow Integration', () => {
       await flushPromises();
     });
 
-    // After creating a new event on backend, refetch returns 3 events
     mockGetEventsBackend.mockResolvedValueOnce({
       events: [event1, event2, event3],
       total: 3,
@@ -199,7 +175,6 @@ describe('Event CRUD Flow Integration', () => {
 
     expect(result.current.eventsCache['e1'].title).toBe('Climate March');
 
-    // After edit on backend, refetch returns updated event
     const updatedEvent1 = { ...event1, title: 'Climate March (Updated)' };
     mockGetEventsBackend.mockResolvedValueOnce({
       events: [updatedEvent1],
@@ -229,7 +204,6 @@ describe('Event CRUD Flow Integration', () => {
       await flushPromises();
     });
 
-    // Refetch fails
     mockGetEventsBackend.mockRejectedValueOnce(new Error('Network error'));
 
     await expect(
@@ -238,7 +212,6 @@ describe('Event CRUD Flow Integration', () => {
       })
     ).rejects.toThrow('Network error');
 
-    // eventsLoading should be false after error
     expect(result.current.eventsLoading).toBe(false);
   });
 
@@ -270,10 +243,8 @@ describe('Event CRUD Flow Integration', () => {
 
     const { result } = renderHook(() => useGlobalContext(), { wrapper });
 
-    // eventsLoading should be true while fetch is pending
     expect(result.current.eventsLoading).toBe(true);
 
-    // Resolve the fetch
     await act(async () => {
       resolveEvents!({ events: [event1], total: 1, limit: 100, offset: 0 });
       await flushPromises();
@@ -292,7 +263,6 @@ describe('Event CRUD Flow Integration', () => {
       await flushPromises();
     });
 
-    // Cache should be empty, loading should be false
     expect(result.current.eventsCache).toEqual({});
     expect(result.current.eventsLoading).toBe(false);
   });

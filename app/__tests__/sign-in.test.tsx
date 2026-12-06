@@ -43,7 +43,6 @@ import { Routes, SIGN_IN_RETURN_TO_MORE } from '@/constants/Routes';
 import { AuthError } from '@/utils/authError';
 import { getPasskeyAssertion } from '@/utils/passkey';
 
-// Helper: wait for email validation debounce (300ms) to complete
 const waitForDebounce = () =>
   act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 400));
@@ -104,8 +103,6 @@ describe('SignIn Screen', () => {
 
   describe('Rendering without redirect (auth guard handled by layout)', () => {
     it('renders the sign-in form regardless of auth state', () => {
-      // Auth guarding is now handled by Stack.Protected in _layout.tsx,
-      // so the sign-in component always renders the form
       const { queryByText } = renderWithProviders(<SignIn />, {
         providerOverrides: {
           globalContext: {
@@ -156,8 +153,6 @@ describe('SignIn Screen', () => {
       const passwordInput = getByPlaceholderText('auth.passwordPlaceholder');
       fireEvent.changeText(passwordInput, 'password123');
 
-      // Button should be disabled (isLoading=true) because no valid email is entered
-      // Find the TouchableOpacity that contains the sign-in button text and is disabled
       const signInButton = getByText('auth.signInButton');
       let node = signInButton;
       while (node.parent) {
@@ -170,7 +165,6 @@ describe('SignIn Screen', () => {
     it('disables submit button when no fields are filled', () => {
       const { getByText } = renderWithProviders(<SignIn />);
 
-      // Button should be disabled because canSubmit is false
       const signInButton = getByText('auth.signInButton');
       let node = signInButton;
       while (node.parent) {
@@ -186,10 +180,8 @@ describe('SignIn Screen', () => {
       const emailInput = getByPlaceholderText('auth.emailPlaceholder');
       fireEvent.changeText(emailInput, 'test@example.com');
 
-      // Wait for debounce to validate email
       await waitForDebounce();
 
-      // Button should now be enabled
       const signInButton = getByText('auth.signInButton');
       const touchable = signInButton.parent?.parent;
       expect(touchable?.props.disabled).toBeFalsy();
@@ -218,7 +210,6 @@ describe('SignIn Screen', () => {
       fireEvent.changeText(emailInput, 'test@example.com');
       fireEvent.changeText(passwordInput, 'password123');
 
-      // Wait for email validation debounce to enable the button
       await waitForDebounce();
 
       const signInButton = getByText('auth.signInButton');
@@ -401,7 +392,6 @@ describe('SignIn Screen', () => {
         );
       });
 
-      // Not a wrong password: the button stays available and no nudge appears, even twice.
       expect(queryByText('auth.tryAgainIn')).toBeNull();
       fireEvent.press(getByText('auth.signInButton'));
       await waitFor(() => expect(login).toHaveBeenCalledTimes(2));
@@ -415,7 +405,6 @@ describe('SignIn Screen', () => {
 
       const { getByText, queryByText, getByPlaceholderText } = renderWithProviders(<SignIn />);
 
-      // Hidden before any failed attempt.
       expect(queryByText('auth.troubleSigningInBody')).toBeNull();
 
       const emailInput = getByPlaceholderText('auth.emailPlaceholder');
@@ -424,28 +413,21 @@ describe('SignIn Screen', () => {
       fireEvent.changeText(passwordInput, 'wrongpassword');
       await waitForDebounce();
 
-      // 1st failed attempt — nudge still hidden.
       fireEvent.press(getByText('auth.signInButton'));
       await waitFor(() => expect(login).toHaveBeenCalledTimes(1));
       expect(queryByText('auth.troubleSigningInBody')).toBeNull();
 
-      // The button enters a short cooldown (text flips to tryAgainIn); wait for it
-      // to start — the label reads signInButton for a render before the cooldown
-      // ticks — then until it re-enables before the second press.
       await waitFor(() => expect(getByText('auth.tryAgainIn')).toBeTruthy());
       await waitFor(() => expect(getByText('auth.signInButton')).toBeTruthy(), {
         timeout: 5000,
         interval: 200,
       });
 
-      // 2nd failed attempt.
       fireEvent.press(getByText('auth.signInButton'));
       await waitFor(() => expect(login).toHaveBeenCalledTimes(2));
 
-      // Nudge now visible.
       const nudge = await waitFor(() => getByText('auth.troubleSigningInBody'));
 
-      // Tapping the nudge opens the forgot-password modal.
       fireEvent.press(nudge);
       expect(getByText('auth.resetPasswordTitle')).toBeTruthy();
     }, 15000);
@@ -458,7 +440,6 @@ describe('SignIn Screen', () => {
       const forgotPasswordLink = getByText('auth.forgotPassword');
       fireEvent.press(forgotPasswordLink);
 
-      // Modal should be visible with reset password elements
       expect(getByText('auth.resetPasswordTitle')).toBeTruthy();
       expect(getByText('auth.resetPasswordHowItWorks')).toBeTruthy();
       expect(getByText('auth.resetPasswordStep1')).toBeTruthy();
@@ -476,7 +457,6 @@ describe('SignIn Screen', () => {
       const cancelButton = getByText('common.cancel');
       fireEvent.press(cancelButton);
 
-      // Modal should close (title should disappear)
       waitFor(() => {
         expect(queryByText('auth.resetPasswordTitle')).toBeNull();
       });
@@ -491,7 +471,6 @@ describe('SignIn Screen', () => {
       const emailInput = getByPlaceholderText('auth.resetPasswordPlaceholder');
       fireEvent.changeText(emailInput, 'invalid-email');
 
-      // Send button should be disabled (loading state)
       await waitFor(() => {
         const sendButton = getByText('auth.resetPasswordSend');
         expect(sendButton).toBeTruthy();
@@ -512,7 +491,6 @@ describe('SignIn Screen', () => {
       const emailInput = getByPlaceholderText('auth.resetPasswordPlaceholder');
       fireEvent.changeText(emailInput, 'test@example.com');
 
-      // Wait for debounce so send button becomes enabled
       await waitForDebounce();
 
       const sendButton = getByText('auth.resetPasswordSend');
@@ -573,9 +551,6 @@ describe('SignIn Screen', () => {
     });
 
     it('shows the rate-limit message when the password reset is rate limited', async () => {
-      // Mock the exact shape the interceptor now produces (code + isRateLimited,
-      // no `.response`) that forgotPassword() forwards intact — this proves the
-      // previously-dead forgotPasswordMessage branch is now reachable.
       const rateLimitError = Object.assign(new Error('Too many requests'), {
         code: 'RATE_LIMIT_EXCEEDED',
         isRateLimited: true,
@@ -634,8 +609,6 @@ describe('SignIn Screen', () => {
       fireEvent.press(utils.getByText('auth.signInButton'));
     }
 
-    // With passkeys configured, the backend lists "webauthn" next to "totp". The app offers
-    // only the authenticator, so both steps must look exactly as with ["totp"].
     it('shows the usual code step when the backend also lists passkeys', async () => {
       (login as jest.Mock).mockRejectedValue(
         secondStepError('MFA_REQUIRED', {
@@ -740,7 +713,6 @@ describe('SignIn Screen', () => {
       expect(router.push).toHaveBeenCalledWith(Routes.TWO_STEP);
     });
 
-    // Its only other method is a passkey, which this app can't use: new codes come from the website.
     it('points an account without an authenticator to the website when few codes are left', async () => {
       (login as jest.Mock).mockRejectedValue(
         secondStepError('MFA_REQUIRED', {
@@ -1033,7 +1005,6 @@ describe('SignIn Screen', () => {
         expect(clearPendingEnrollment).toHaveBeenCalled();
       });
 
-      // Otherwise whoever opens sign-in next on this phone lands in that account's setup.
       it('forgets the stored setup when the screen is removed, as by the iOS swipe back', async () => {
         const navigation = jest.mocked(useNavigation);
         const defaultNavigation = navigation.getMockImplementation();
@@ -1052,7 +1023,6 @@ describe('SignIn Screen', () => {
         expect(await utils.findByText('AAAABBBBCCCCDDDD')).toBeTruthy();
         expect(clearPendingEnrollment).not.toHaveBeenCalled();
 
-        // The router sends the event after the screen's effects are cleaned up.
         utils.unmount();
         listeners.removed();
 

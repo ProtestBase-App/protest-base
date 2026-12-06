@@ -1,16 +1,8 @@
-/**
- * Locale Tests
- *
- * Tests to ensure all translation files are properly structured,
- * have matching keys across languages, and export correctly.
- */
-
 import { en } from '../en';
 import { fr } from '../fr';
 import { nl } from '../nl';
 import translations, { translations as namedTranslations } from '../index';
 
-// Helper to get all keys from a nested object (flattened with dot notation)
 function getAllKeys(obj: Record<string, any>, prefix = ''): string[] {
   const keys: string[] = [];
 
@@ -27,7 +19,6 @@ function getAllKeys(obj: Record<string, any>, prefix = ''): string[] {
   return keys.sort();
 }
 
-// Helper to get a value by dot-notated key
 function getValueByKey(obj: Record<string, any>, key: string): any {
   const parts = key.split('.');
   let current = obj;
@@ -203,7 +194,6 @@ describe('Locales', () => {
       expect(nl.tabs.home).toBeDefined();
       expect(nl.tabs.explore).toBeDefined();
       expect(nl.tabs.more).toBeDefined();
-      // Verify they are translated (not empty)
       expect(nl.tabs.home.length).toBeGreaterThan(0);
     });
 
@@ -219,19 +209,16 @@ describe('Locales', () => {
     const nlKeys = getAllKeys(nl);
 
     it('should have reasonable number of keys in all locales', () => {
-      // Each locale should have a substantial number of translations
       const enCount = enKeys.length;
       const frCount = frKeys.length;
       const nlCount = nlKeys.length;
 
-      // Each locale should have at least 200 keys
       expect(enCount).toBeGreaterThan(200);
       expect(frCount).toBeGreaterThan(200);
       expect(nlCount).toBeGreaterThan(200);
     });
 
     it('should have essential top-level sections in all locales', () => {
-      // Essential sections required for app functionality
       const essentialSections = [
         'tabs',
         'filters',
@@ -259,28 +246,23 @@ describe('Locales', () => {
     it('should have similar structure in French (within tolerance)', () => {
       const missingInFr = enKeys.filter((key) => !frKeys.includes(key));
 
-      // Log for debugging but don't fail for minor differences
       if (missingInFr.length > 0 && missingInFr.length <= 20) {
-        // Small number of missing keys is acceptable during development
       } else if (missingInFr.length > 20) {
         console.warn(`French locale missing ${missingInFr.length} keys`);
       }
 
-      // Allow flexibility but French should be mostly complete
       expect(missingInFr.length).toBeLessThan(50);
     });
 
     it('should have similar structure in Dutch (within tolerance)', () => {
       const missingInNl = enKeys.filter((key) => !nlKeys.includes(key));
 
-      // Dutch may have more differences as it's potentially less complete
       if (missingInNl.length > 50) {
         console.warn(
           `Dutch locale missing ${missingInNl.length} keys - consider updating translations`
         );
       }
 
-      // More lenient for Dutch, but should have core functionality
       expect(missingInNl.length).toBeLessThan(100);
     });
 
@@ -294,8 +276,6 @@ describe('Locales', () => {
     });
 
     it('should have home section matching exactly across all locales', () => {
-      // The calendar tab redesign rebuilt the home section identically in all
-      // 3 locales (including nested plural objects like dayEventCount).
       const enHomeKeys = getAllKeys(en.home);
       const frHomeKeys = getAllKeys(fr.home);
       const nlHomeKeys = getAllKeys(nl.home);
@@ -329,7 +309,6 @@ describe('Locales', () => {
     });
 
     it('should have core categories in all locales', () => {
-      // Core categories that must exist in all locales
       const coreCategories = ['protest', 'act', 'learn', 'support', 'strike'];
 
       for (const category of coreCategories) {
@@ -340,7 +319,6 @@ describe('Locales', () => {
     });
 
     it('should have core common keys in all locales', () => {
-      // Core common keys that must exist in all locales
       const coreCommonKeys = [
         'ok',
         'cancel',
@@ -403,8 +381,6 @@ describe('Locales', () => {
     });
 
     it('should have translated values (not same as English) for critical French keys', () => {
-      // Check that translations are actually translated, not just copied
-      // Note: Some words like "OK" are universal and may be the same
       expect(fr.common.cancel).not.toBe(en.common.cancel);
       expect(fr.common.save).not.toBe(en.common.save);
       expect(fr.common.loading).not.toBe(en.common.loading);
@@ -419,12 +395,10 @@ describe('Locales', () => {
 
   describe('Interpolation Placeholders', () => {
     it('should have matching placeholders in myEvents.eventsScheduled', () => {
-      // Check that interpolation keys match across languages
       const enValue = en.myEvents.eventsScheduled;
       const frValue = fr.myEvents.eventsScheduled;
       const nlValue = nl.myEvents.eventsScheduled;
 
-      // All should contain {{count}}
       expect(enValue).toContain('{{count}}');
       expect(frValue).toContain('{{count}}');
       expect(nlValue).toContain('{{count}}');
@@ -500,7 +474,6 @@ describe('Locales', () => {
       'home.openFilters',
       'home.previousMonth',
       'home.nextMonth',
-      // Nested plural objects — assert both plural forms resolve to strings
       'home.dayEventCount.one',
       'home.dayEventCount.other',
       'home.multiDayBadge.one',
@@ -536,7 +509,6 @@ describe('Locales', () => {
       }
     });
   });
-  // The terms must agree with the website's privacy policy (8 November 2026).
   describe('Terms and Conditions', () => {
     const locales = { en, fr, nl };
 
@@ -554,8 +526,6 @@ describe('Locales', () => {
       expect(locales[locale].termsAndConditions.lastUpdated).toBe(lastUpdated);
     });
 
-    // Our servers see guests' IP addresses, and the app talks to Expo's update service and to
-    // OpenFreeMap: "no personal data" is no longer true.
     it.each([
       ['en', /do not collect any personal data/i],
       ['fr', /ne collectons aucune donnée/i],
@@ -564,7 +534,6 @@ describe('Locales', () => {
       expect(JSON.stringify(locales[locale].termsAndConditions)).not.toMatch(claim);
     });
 
-    // The in-app report screen isn't built yet: reports go by e-mail.
     it.each([
       ['en', /directly through the App/i],
       ['fr', /directement via l'Application/i],

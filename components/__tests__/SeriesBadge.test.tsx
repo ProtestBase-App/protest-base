@@ -32,7 +32,6 @@ describe('SeriesBadge', () => {
     jest.clearAllMocks();
   });
 
-  // renderWithProviders spies on the hooks and never lets go of them.
   afterEach(() => {
     jest.restoreAllMocks();
   });

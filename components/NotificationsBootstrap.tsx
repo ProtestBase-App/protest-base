@@ -9,13 +9,6 @@ import {
 } from '@/services/notifications.service';
 import { logger } from '@/utils/logger';
 
-/**
- * Invisible bridge component that keeps the notification channel and
- * action-button categories registered in the user's language, and routes
- * notification taps while the app is running. Launch-by-tap (cold start) is
- * handled by app/index.tsx via getLastNotificationResponse(); the handler's
- * dedupe key keeps the two paths from double-routing.
- */
 export function NotificationsBootstrap() {
   const { userLanguage } = useGlobalContext();
 
@@ -38,10 +31,6 @@ export function NotificationsBootstrap() {
 
   useEffect(() => {
     const subscription = Notifications.addNotificationResponseReceivedListener((response) => {
-      // Deliberately NOT clearing the last response here: if this fires while
-      // the boot splash is still mounted, app/index.tsx must still observe
-      // the response to skip its Explore fallback (the handler's dedupe
-      // prevents double-routing); only the cold-start path clears it.
       handleNotificationResponse(response, 'push');
     });
     return () => subscription.remove();

@@ -1,13 +1,3 @@
-/**
- * Tests for the confidence/sort/reschedule helpers added to
- * utils/draftStatusUtils.ts by the drafts redesign.
- *
- * The rules pinned here are the ones that are easy to get subtly wrong and
- * impossible to notice: null vs a scored 0, band boundaries, "undated last in
- * BOTH directions", "unscored last, never treated as 0", and a reschedule
- * shortcut that must keep the original weekday and clock time.
- */
-
 import { CONFIDENCE_BANDS } from '@/constants/EventConfig';
 import { Event } from '@/types/event.types';
 import {
@@ -32,8 +22,6 @@ function event(overrides: Partial<Event> = {}): Event {
 }
 
 describe('hasConfidenceScore', () => {
-  // The whole point of the rule: absent/null means never scored and must render
-  // nothing, while a scored 0 means nothing corroborated and must render.
   it('is false for null and undefined', () => {
     expect(hasConfidenceScore(event({ confidence_score: null }))).toBe(false);
     expect(hasConfidenceScore(event())).toBe(false);
@@ -82,7 +70,6 @@ describe('getConfidenceChecks', () => {
     expect(checks.find((c) => c.field === 'city')?.state).toBe('notFound');
   });
 
-  // A numeric title value is a word-overlap ratio, not a verdict.
   it('reads a partial ratio as partial and keeps the raw value', () => {
     const check = getConfidenceChecks({ title: 0.6 }).find((c) => c.field === 'title');
     expect(check?.state).toBe('partial');
@@ -108,8 +95,6 @@ describe('getConfidenceChecks', () => {
     );
   });
 
-  // confidence_details is free-form by backend design (the automation workflow
-  // owns its shape), so anything unrecognised must degrade, never throw.
   it('degrades unknown shapes and missing details to notChecked', () => {
     expect(getConfidenceChecks(undefined).every((c) => c.state === 'notChecked')).toBe(true);
     expect(getConfidenceChecks(null).every((c) => c.state === 'notChecked')).toBe(true);
@@ -163,8 +148,6 @@ describe('sortDrafts', () => {
       expect(sortDrafts([a, b], 'date', 'desc').map((e) => e.$id)).toEqual(['b', 'a']);
     });
 
-    // An undated draft is not "the oldest" — it has no date at all, so it goes
-    // last whichever way the arrow points.
     it('puts undated drafts last in BOTH directions', () => {
       expect(sortDrafts([undated, a, b], 'date', 'asc').map((e) => e.$id)).toEqual(['a', 'b', 'u']);
       expect(sortDrafts([undated, a, b], 'date', 'desc').map((e) => e.$id)).toEqual([
@@ -203,8 +186,6 @@ describe('sortDrafts', () => {
       expect(rows.map((e) => e.$id)).toEqual(['low', 'high']);
     });
 
-    // An unscored draft must never be sorted as if it scored 0 — that would rank
-    // every human draft as the worst-corroborated thing in the list.
     it('puts unscored drafts last in BOTH directions, not as zero', () => {
       const rows = [scored('unscored', null), scored('zero', 0), scored('high', 90)];
       expect(sortDrafts(rows, 'confidence', 'asc').map((e) => e.$id)).toEqual([
@@ -240,9 +221,6 @@ describe('sortDrafts', () => {
     });
   });
 
-  // Each key answers a different question, so picking a key implies a direction:
-  // newest edits first, soonest dates first, and least-corroborated first — the
-  // triage order the website uses.
   describe('DEFAULT_SORT_DIRECTION', () => {
     it('pairs each key with the direction that key means', () => {
       expect(DEFAULT_SORT_DIRECTION).toEqual({
@@ -275,7 +253,6 @@ describe('sortDrafts', () => {
 });
 
 describe('getRescheduleOptions', () => {
-  // 2026-08-08 is a Saturday; the original draft below is a Saturday 14:00 UTC.
   const now = new Date('2026-08-08T12:00:00.000Z');
 
   it('offers the next two occurrences of the same weekday', () => {
@@ -284,7 +261,6 @@ describe('getRescheduleOptions', () => {
     expect(options).toHaveLength(2);
     const first = new Date(options[0].isoDate);
     const second = new Date(options[1].isoDate);
-    // Saturday, like the original.
     expect(first.getUTCDay()).toBe(6);
     expect(second.getUTCDay()).toBe(6);
     expect(second.getTime() - first.getTime()).toBe(7 * 24 * 3600 * 1000);
@@ -304,23 +280,16 @@ describe('getRescheduleOptions', () => {
     });
   });
 
-  // A draft abandoned for a year should not produce 52 weeks of arithmetic drift
-  // or a past date.
   it('handles a start time more than a year old', () => {
     const options = getRescheduleOptions('2025-03-01T09:00:00.000Z', 'en', now);
     expect(options).toHaveLength(2);
     const first = new Date(options[0].isoDate);
     expect(first.getTime()).toBeGreaterThan(now.getTime());
-    // 2025-03-01 was a Saturday.
     expect(first.getUTCDay()).toBe(6);
     expect(first.getUTCHours()).toBe(9);
   });
 
-  // Whole-week UTC arithmetic is what makes this safe: adding calendar days in a
-  // DST-observing zone would shift the wall-clock time by an hour.
   it('does not shift the clock time across a DST boundary', () => {
-    // Late-October start, "now" before it in a year where Europe/Brussels ends
-    // DST on 25 October 2026.
     const options = getRescheduleOptions(
       '2026-10-17T10:00:00.000Z',
       'en',

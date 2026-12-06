@@ -16,7 +16,6 @@ const CONTACT_EMAIL = 'info@protestbase.be';
 export default function TermsAndConditionsScreen() {
   const colorScheme = useColorScheme();
   const themeColors = getThemeColors(colorScheme);
-  // The policy page in the language these terms are shown in.
   const privacyPolicyUrl =
     ExternalLinks.PRIVACY_POLICY[getCurrentLocale()] ?? ExternalLinks.PRIVACY_POLICY.en;
 
@@ -66,7 +65,6 @@ export default function TermsAndConditionsScreen() {
 
             <ThemedView style={styles.divider} />
 
-            {/* Section 1: Acceptance of Terms */}
             <ThemedView style={styles.section}>
               <ThemedText style={styles.sectionTitle}>
                 {t('termsAndConditions.section1Title')}
@@ -90,7 +88,6 @@ export default function TermsAndConditionsScreen() {
 
             <ThemedView style={styles.divider} />
 
-            {/* Section 2: Your Rights as an EU Citizen */}
             <ThemedView style={styles.section}>
               <ThemedText style={styles.sectionTitle}>
                 {t('termsAndConditions.section2Title')}
@@ -121,7 +118,6 @@ export default function TermsAndConditionsScreen() {
 
             <ThemedView style={styles.divider} />
 
-            {/* Section 3: For Users (Without Log-In) */}
             <ThemedView style={styles.section}>
               <ThemedText style={styles.sectionTitle}>
                 {t('termsAndConditions.section3Title')}
@@ -187,7 +183,6 @@ export default function TermsAndConditionsScreen() {
 
             <ThemedView style={styles.divider} />
 
-            {/* Section 4: For Organisations (With Log-In) */}
             <ThemedView style={styles.section}>
               <ThemedText style={styles.sectionTitle}>
                 {t('termsAndConditions.section4Title')}
@@ -316,7 +311,6 @@ export default function TermsAndConditionsScreen() {
 
             <ThemedView style={styles.divider} />
 
-            {/* Section 5: Disclaimer of Responsibility */}
             <ThemedView style={styles.section}>
               <ThemedText style={styles.sectionTitle}>
                 {t('termsAndConditions.section5Title')}
@@ -349,7 +343,6 @@ export default function TermsAndConditionsScreen() {
 
             <ThemedView style={styles.divider} />
 
-            {/* Section 6: Safety First */}
             <ThemedView style={styles.section}>
               <ThemedText style={styles.sectionTitle}>
                 {t('termsAndConditions.section6Title')}
@@ -379,7 +372,6 @@ export default function TermsAndConditionsScreen() {
 
             <ThemedView style={styles.divider} />
 
-            {/* Section 7: Changes to These Terms */}
             <ThemedView style={styles.section}>
               <ThemedText style={styles.sectionTitle}>
                 {t('termsAndConditions.section7Title')}
@@ -391,7 +383,6 @@ export default function TermsAndConditionsScreen() {
 
             <ThemedView style={styles.divider} />
 
-            {/* Section 8: Governing Law */}
             <ThemedView style={styles.section}>
               <ThemedText style={styles.sectionTitle}>
                 {t('termsAndConditions.section8Title')}
@@ -403,7 +394,6 @@ export default function TermsAndConditionsScreen() {
 
             <ThemedView style={styles.divider} />
 
-            {/* Section 9: Contact Us */}
             <ThemedView style={styles.section}>
               <ThemedText style={styles.sectionTitle}>
                 {t('termsAndConditions.section9Title')}
@@ -496,7 +486,6 @@ const styles = StyleSheet.create({
     fontSize: Typography.sizes.base,
     lineHeight: 24,
   },
-  // A bullet whose text is followed by a link: the column takes the row's remaining width.
   bulletBody: {
     flex: 1,
   },

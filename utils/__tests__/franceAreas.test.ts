@@ -1,9 +1,3 @@
-/**
- * France area data: the app's copy of the backend's datasets, and the tokens it
- * builds from them. For France the backend is the source, so these tests pin the
- * copies by sha256 and check that every France token the app can send, save or
- * match on the device is the backend's token with the backend's members.
- */
 import fs from 'fs';
 import path from 'path';
 import { createHash } from 'crypto';
@@ -23,14 +17,11 @@ import {
   matchesLocationFilter,
 } from '@/utils/locationFilterOptions';
 
-// The handoff's pins: fr-areas-client.v1.json and areas.fr.v1.json.
 const CLIENT_DATASET_SHA256 = 'b444b4d61a383dab9658ef2831115caa5997048086458576b75046fd1b520f95';
 const AREAS_FILE_SHA256 = '7d5099cc7e01789fd72d79a3afdca12a2a22c55f0d387dfb76013205db8988ca';
 
 const sha256 = (text: string) => createHash('sha256').update(text).digest('hex');
 
-// The backend's token table (src/data/areas.fr.v1.json), vendored. Prettier
-// reformats the fixture, so its sha256 is checked on the form the backend writes.
 const areasFile: { areas: Record<string, { country: string; codes: string[] }> } = JSON.parse(
   fs.readFileSync(path.join(__dirname, 'fixtures', 'areas.fr.v1.json'), 'utf8')
 );
@@ -93,7 +84,6 @@ describe('France tokens equal the backend table', () => {
   it('builds membership from communes, as the server does: shared codes in both départements', () => {
     expect(tokenToCodes.get('p:fr:04')).toContain('05110');
     expect(tokenToCodes.get('p:fr:05')).toContain('05110');
-    // Corsica's 20xxx codes split by commune, not by prefix.
     expect(tokenToCodes.get('p:fr:2a')).toContain('20000');
     expect(tokenToCodes.get('p:fr:2b')).toContain('20200');
   });
@@ -168,8 +158,8 @@ describe('France home area', () => {
     const rhone = buildHomeAreaMatch('p:fr:69', options, expand)!;
     const event = (country: string, postalCode: string) =>
       createMockEvent({ country, postal_code: postalCode });
-    expect(rankEventByHomeArea(event('france', '69003'), rhone)).toBe(1); // Lyon
-    expect(rankEventByHomeArea(event('france', '38000'), rhone)).toBe(2); // Grenoble
+    expect(rankEventByHomeArea(event('france', '69003'), rhone)).toBe(1);
+    expect(rankEventByHomeArea(event('france', '38000'), rhone)).toBe(2);
     expect(rankEventByHomeArea(event('france', '75011'), rhone)).toBe(3);
     expect(rankEventByHomeArea(event('belgium', '6900'), rhone)).toBe(3);
   });
@@ -190,7 +180,6 @@ describe('France home area', () => {
     expect(homeAreaZoomForToken('p:fr:34')).toBe(8.5);
     expect(homeAreaZoomForToken('p:fr:75')).toBe(11);
     expect(homeAreaZoomForToken('p:fr:93')).toBe(10);
-    // Below a Belgian province's 9: a région is several provinces wide.
     expect(homeAreaZoomForToken('r:fr:occitanie')!).toBeLessThan(
       homeAreaZoomForToken('p:be:hainaut')!
     );

@@ -30,7 +30,6 @@ export interface MfaReauthStepProps {
   passkey?: MfaReauthPasskey;
 }
 
-/** The second factor a sensitive action asks for after the password (deleting the account). */
 export default function MfaReauthStep({
   submitting,
   failure,

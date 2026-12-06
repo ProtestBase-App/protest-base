@@ -1,10 +1,3 @@
-/**
- * CategoryColors Tests
- *
- * Validates the category color resolution helpers and the filter-aware
- * display-category selection used by the map and calendar tabs.
- */
-
 import {
   formatCategoryLabel,
   getCategoryColors,
@@ -43,8 +36,6 @@ describe('CategoryColors', () => {
     });
 
     it('returns the first matching category when the primary does not match', () => {
-      // A ['Strike', 'Learn'] event matched the "Learn" filter through its
-      // secondary category — it must surface as Learn, not Strike.
       expect(getDisplayCategory(['Strike', 'Learn'], ['Learn'])).toBe('Learn');
       expect(getDisplayCategory(['Protest', 'Support', 'Act'], ['Act', 'Support'])).toBe('Support');
     });
@@ -74,8 +65,6 @@ describe('CategoryColors', () => {
     });
 
     it('returns the raw value for categories outside the canonical list', () => {
-      // Backend data can carry imported values (e.g. 'Betoging') that have no
-      // translation — the badge must not render "categories.betoging".
       expect(formatCategoryLabel('Betoging')).toBe('Betoging');
       expect(formatCategoryLabel('Manifestation')).toBe('Manifestation');
     });

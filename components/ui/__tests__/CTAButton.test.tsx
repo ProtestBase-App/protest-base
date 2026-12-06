@@ -54,7 +54,6 @@ describe('CTAButton', () => {
   describe('Badge', () => {
     it('does not show badge when badge prop is undefined', () => {
       render(<CTAButton {...defaultProps} />);
-      // No badge text should render
       expect(screen.queryByText('5')).toBeNull();
     });
 
@@ -75,7 +74,6 @@ describe('CTAButton', () => {
 
     it('does not show badge when value is 0', () => {
       render(<CTAButton {...defaultProps} badge={0} />);
-      // badge=0 means showBadge is false
       expect(screen.queryByText('0')).toBeNull();
     });
 

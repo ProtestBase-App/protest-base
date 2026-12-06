@@ -7,7 +7,6 @@ import { MAP_STYLE_URLS } from '@/constants/MapStyles';
 const mockColorScheme = jest.fn<'light' | 'dark', []>(() => 'light');
 jest.mock('@/hooks/useColorScheme', () => ({ useColorScheme: () => mockColorScheme() }));
 
-// The preview loads MapLibre once, at import, and only when its native module exists.
 const realGet = TurboModuleRegistry.get;
 jest
   .spyOn(TurboModuleRegistry, 'get')
@@ -22,7 +21,6 @@ describe('EventMapPreview', () => {
 
     render(<EventMapPreview latitude={50.8466} longitude={4.3528} />);
 
-    // The preview is aria-hidden, so the query has to include hidden elements.
     const map = screen.getByTestId('map-view', { includeHiddenElements: true });
     expect(map.props.mapStyle).toBe(MAP_STYLE_URLS[scheme]);
   });

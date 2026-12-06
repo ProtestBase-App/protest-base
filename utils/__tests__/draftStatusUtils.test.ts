@@ -1,15 +1,3 @@
-/**
- * Tests for utils/draftStatusUtils.ts
- *
- * Fixed "now" anchor: 2026-06-12T10:00:00Z (UTC).
- * In Belgium (UTC+2 in June) that is 2026-06-12 12:00:00 local time.
- *
- * getDraftStatus delegates to getPublishIssues, which calls Date.now()
- * internally for the future-start check. Any test that exercises start_time
- * behaviour uses jest.useFakeTimers().setSystemTime() so the faked wall clock
- * matches the explicit `now` argument we pass.
- */
-
 import { createMockEvent } from '@/test-utils/render';
 import {
   getDraftStatus,
@@ -18,25 +6,13 @@ import {
   sortDraftsByLastEdited,
 } from '../draftStatusUtils';
 
-// ============================================================================
-// Shared constants
-// ============================================================================
-
-/** Fixed UTC instant used as `now` throughout every test group. */
 const NOW = new Date('2026-06-12T10:00:00Z');
 
-/** One minute before NOW — parse-safe past date. */
 const PAST_START = '2026-06-12T09:59:00Z';
 
-/** One minute after NOW — a valid future start. */
 const FUTURE_START = '2026-06-12T10:01:00Z';
 
-// ============================================================================
-// getDraftStatus
-// ============================================================================
-
 describe('getDraftStatus', () => {
-  // Anchor the fake clock so getPublishIssues' Date.now() check aligns with NOW.
   beforeEach(() => {
     jest.useFakeTimers();
     jest.setSystemTime(NOW);
@@ -45,10 +21,6 @@ describe('getDraftStatus', () => {
   afterEach(() => {
     jest.useRealTimers();
   });
-
-  // --------------------------------------------------------------------------
-  // Happy path — kind: 'ready'
-  // --------------------------------------------------------------------------
 
   describe("kind: 'ready'", () => {
     it('returns ready when all required fields are present and start_time is in the future', () => {
@@ -98,7 +70,7 @@ describe('getDraftStatus', () => {
         description: 'Valid description',
         categories: ['Rally'],
         city: 'Ghent',
-        start_time: FUTURE_START, // NOW + 1 min
+        start_time: FUTURE_START,
       });
 
       const result = getDraftStatus(event, NOW);
@@ -106,10 +78,6 @@ describe('getDraftStatus', () => {
       expect(result.kind).toBe('ready');
     });
   });
-
-  // --------------------------------------------------------------------------
-  // kind: 'missing'
-  // --------------------------------------------------------------------------
 
   describe("kind: 'missing'", () => {
     it('returns missing when description is absent', () => {
@@ -154,8 +122,6 @@ describe('getDraftStatus', () => {
       expect(result.missingFieldKeys).toContain('drafts.fieldCategory');
     });
 
-    // Location is not a publish-blocking rule (backend gates description +
-    // categories only), so a locationless draft is publishable.
     it('returns ready when both city and street_address are absent', () => {
       const event = createMockEvent({
         description: 'Valid description',
@@ -186,7 +152,6 @@ describe('getDraftStatus', () => {
     });
 
     it('returns missing with drafts.fieldDate when start_time is absent (undefined)', () => {
-      // start_time is required by the Event type, so we cast
       const event = createMockEvent({
         description: 'Valid description',
         categories: ['Strike'],
@@ -224,7 +189,6 @@ describe('getDraftStatus', () => {
 
       const result = getDraftStatus(event, NOW);
 
-      // Blank/unparseable start counts as missing field, not pastDate
       expect(result.kind).toBe('missing');
       expect(result.missingFieldKeys).toContain('drafts.fieldDate');
     });
@@ -246,14 +210,9 @@ describe('getDraftStatus', () => {
         'drafts.fieldCategory',
         'drafts.fieldDate',
       ]);
-      // Location is not a publish rule, so it never appears in the line.
       expect(result.missingFieldKeys).not.toContain('drafts.fieldLocation');
     });
   });
-
-  // --------------------------------------------------------------------------
-  // kind: 'pastDate'
-  // --------------------------------------------------------------------------
 
   describe("kind: 'pastDate'", () => {
     it('returns pastDate when start_time is before now', () => {
@@ -296,7 +255,6 @@ describe('getDraftStatus', () => {
     });
 
     it('takes pastDate precedence even when other fields are also missing', () => {
-      // description and categories are missing, but past start_time takes precedence
       const event = createMockEvent({
         description: '',
         categories: [],
@@ -310,7 +268,6 @@ describe('getDraftStatus', () => {
     });
 
     it('lists other missing fields in missingFieldKeys alongside pastDate kind', () => {
-      // description and categories are missing; start_time is past
       const event = createMockEvent({
         description: '',
         categories: [],
@@ -320,9 +277,7 @@ describe('getDraftStatus', () => {
 
       const result = getDraftStatus(event, NOW);
 
-      // start_time field is suppressed from missingFieldKeys
       expect(result.missingFieldKeys).not.toContain('drafts.fieldDate');
-      // other missing fields are still listed
       expect(result.missingFieldKeys).toContain('drafts.fieldDescription');
       expect(result.missingFieldKeys).toContain('drafts.fieldCategory');
     });
@@ -343,10 +298,6 @@ describe('getDraftStatus', () => {
   });
 });
 
-// ============================================================================
-// getEditedAgoParts
-// ============================================================================
-
 describe('getEditedAgoParts', () => {
   describe('null when no timestamps', () => {
     it('returns null when both $updatedAt and $createdAt are absent', () => {
@@ -358,7 +309,6 @@ describe('getEditedAgoParts', () => {
     it('returns null when $updatedAt is an empty string and $createdAt is absent', () => {
       const event = createMockEvent({ $updatedAt: '', $createdAt: undefined });
 
-      // empty string is falsy, so falls through to $createdAt which is also absent
       expect(getEditedAgoParts(event, NOW)).toBeNull();
     });
 
@@ -371,20 +321,19 @@ describe('getEditedAgoParts', () => {
 
   describe('timestamp fallback: $updatedAt takes precedence over $createdAt', () => {
     it('uses $updatedAt when both are present', () => {
-      const updatedAt = new Date(NOW.getTime() - 5 * 60000).toISOString(); // 5 min ago
-      const createdAt = new Date(NOW.getTime() - 60 * 60000).toISOString(); // 60 min ago
+      const updatedAt = new Date(NOW.getTime() - 5 * 60000).toISOString();
+      const createdAt = new Date(NOW.getTime() - 60 * 60000).toISOString();
 
       const event = createMockEvent({ $updatedAt: updatedAt, $createdAt: createdAt });
 
       const result = getEditedAgoParts(event, NOW);
 
-      // 5 minutes → editedMinutesAgo
       expect(result?.key).toBe('drafts.editedMinutesAgo');
       expect(result?.count).toBe(5);
     });
 
     it('falls back to $createdAt when $updatedAt is absent', () => {
-      const createdAt = new Date(NOW.getTime() - 3 * 60000).toISOString(); // 3 min ago
+      const createdAt = new Date(NOW.getTime() - 3 * 60000).toISOString();
 
       const event = createMockEvent({ $updatedAt: undefined, $createdAt: createdAt });
 
@@ -395,7 +344,7 @@ describe('getEditedAgoParts', () => {
     });
 
     it('uses $createdAt when $updatedAt is absent and $createdAt is present', () => {
-      const createdAt = new Date(NOW.getTime() - 25 * 60000).toISOString(); // 25 min ago
+      const createdAt = new Date(NOW.getTime() - 25 * 60000).toISOString();
 
       const event = createMockEvent({ $updatedAt: undefined, $createdAt: createdAt });
 
@@ -572,15 +521,7 @@ describe('getEditedAgoParts', () => {
   });
 });
 
-// ============================================================================
-// formatDraftDateLine
-// ============================================================================
-
 describe('formatDraftDateLine', () => {
-  /**
-   * Reference instant: 2026-06-27T11:00:00Z
-   * Belgium (UTC+2 in June summer time) → local date is Saturday 27 June at 13:00.
-   */
   const SATURDAY_JUN_27_UTC = '2026-06-27T11:00:00Z';
 
   describe('null for missing / blank / unparseable start times', () => {
@@ -677,19 +618,13 @@ describe('formatDraftDateLine', () => {
 
   describe('midnight boundary — no timezone is applied on the wrong day', () => {
     it("renders the correct Belgium day for '2026-06-26T22:00:00Z' (UTC+2 → 00:00 Jun 27)", () => {
-      // 22:00 UTC = 00:00 Brussels next day
       const result = formatDraftDateLine('2026-06-26T22:00:00Z', 'en');
 
-      // The day rendered must be 27 June, not 26
       expect(result).toMatch(/27/);
       expect(result).toContain('00:00');
     });
   });
 });
-
-// ============================================================================
-// sortDraftsByLastEdited
-// ============================================================================
 
 describe('sortDraftsByLastEdited', () => {
   describe('basic ordering', () => {
@@ -729,12 +664,10 @@ describe('sortDraftsByLastEdited', () => {
 
   describe('$updatedAt vs $createdAt fallback', () => {
     it('uses $updatedAt when present, ignoring $createdAt for ordering', () => {
-      // A was created earlier but updated later
       const a = createMockEvent({
         $createdAt: '2026-06-05T10:00:00Z',
         $updatedAt: '2026-06-12T10:00:00Z',
       });
-      // B was created later but never updated
       const b = createMockEvent({
         $createdAt: '2026-06-11T10:00:00Z',
         $updatedAt: undefined,
@@ -790,7 +723,6 @@ describe('sortDraftsByLastEdited', () => {
 
       const result = sortDraftsByLastEdited([b, a, c]);
 
-      // a must be first; b and c (both 0) may be in any order relative to each other
       expect(result[0].$id).toBe(a.$id);
       expect([result[1].$id, result[2].$id]).toEqual(expect.arrayContaining([b.$id, c.$id]));
     });
@@ -804,12 +736,9 @@ describe('sortDraftsByLastEdited', () => {
 
       const result = sortDraftsByLastEdited(original);
 
-      // Input order should be unchanged
       expect(original[0].$id).toBe(a.$id);
       expect(original[1].$id).toBe(b.$id);
-      // Result is a new reference
       expect(result).not.toBe(original);
-      // Result is sorted
       expect(result[0].$id).toBe(b.$id);
     });
   });
@@ -822,7 +751,6 @@ describe('sortDraftsByLastEdited', () => {
 
       const result = sortDraftsByLastEdited([a, b]);
 
-      // Both should be present; order between equal timestamps is stable but not specified
       expect(result).toHaveLength(2);
       expect(result.map((e) => e.$id)).toEqual(expect.arrayContaining([a.$id, b.$id]));
     });

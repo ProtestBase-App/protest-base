@@ -1,18 +1,8 @@
-/**
- * Integration Test Utilities
- *
- * Provides real provider wrappers and mock helpers for integration tests.
- * These tests wire real providers together, mocking ONLY at the API/storage boundary.
- */
 import React, { ReactNode } from 'react';
 import { renderHook, act, RenderHookResult } from '@testing-library/react-native';
 import type { Event } from '@/types/event.types';
 import type { User } from '@/types/auth.types';
 import type { ParsedEventTemplate } from '@/types/template.types';
-
-// ============================================
-// Mock Data Factories
-// ============================================
 
 let eventIdCounter = 0;
 
@@ -26,7 +16,7 @@ export function createMockEvent(overrides: Partial<Event> = {}): Event {
     description: 'A test event',
     organizer_name: 'Test Organizer',
     country: 'BE',
-    start_time: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(), // tomorrow
+    start_time: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
     ...overrides,
   };
 }
@@ -77,23 +67,12 @@ export function createMockSession(userId: string, sessionId: string) {
   };
 }
 
-// ============================================
-// Async Test Helpers
-// ============================================
-
-/**
- * Wait for all pending promises/timers to resolve.
- * Useful after triggering state updates in providers.
- */
 export async function flushPromises(): Promise<void> {
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
   });
 }
 
-/**
- * Wait for a condition to become true (with timeout).
- */
 export async function waitFor(
   condition: () => boolean,
   { timeout = 5000, interval = 50 } = {}
@@ -107,7 +86,6 @@ export async function waitFor(
   }
 }
 
-// Reset counters between tests
 export function resetTestState(): void {
   eventIdCounter = 0;
 }

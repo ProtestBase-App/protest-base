@@ -51,7 +51,6 @@ function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-/** "Mercredi 10 juin" / "Wednesday, June 10" — heading above the day list. */
 function formatSelectedDayHeading(dateKey: string, locale: string): string {
   const resolvedLocale = LOCALE_MAP[locale] || 'en-US';
   const formatted = dateKeyToDate(dateKey).toLocaleDateString(resolvedLocale, {
@@ -62,7 +61,6 @@ function formatSelectedDayHeading(dateKey: string, locale: string): string {
   return capitalize(formatted);
 }
 
-/** "MER. 10 JUIN" / "WED, JUNE 10" — agenda day-group label (uppercased). */
 function formatAgendaDayLabel(dateKey: string, locale: string): string {
   const resolvedLocale = LOCALE_MAP[locale] || 'en-US';
   return dateKeyToDate(dateKey)
@@ -70,14 +68,10 @@ function formatAgendaDayLabel(dateKey: string, locale: string): string {
     .toUpperCase();
 }
 
-/** Today's calendar date in Belgium time — all month math uses this, not the
- * device-local date, so floors/agenda stay correct for non-CET users. */
 function getBelgiumToday(): Date {
   return dateKeyToDate(getTodayDateKeyInBelgium());
 }
 
-/** True when year/month is before the current Belgium month (the navigation
- * floor — the events cache only reaches ~20 days back). */
 function isMonthBeforeCurrent(year: number, month: number): boolean {
   const belgiumToday = getBelgiumToday();
   return (
@@ -86,7 +80,6 @@ function isMonthBeforeCurrent(year: number, month: number): boolean {
   );
 }
 
-/** The handoff's day-list entrance: fade + slide up 10pt over 0.28s. */
 function fadeSlideIn() {
   'worklet';
   return {
@@ -116,11 +109,6 @@ export default function HomeTab() {
   const todayKey = getTodayDateKeyInBelgium();
   const belgiumToday = dateKeyToDate(todayKey);
 
-  // Clock value the ended-event cutoff is evaluated against. Refreshed when
-  // the tab regains focus (and on pull-to-refresh) so events that ended in
-  // the meantime drop off the list. The functional updater keeps the previous
-  // Date when the time hasn't advanced (also protects tests, where the focus
-  // callback runs during render under fake timers).
   const [now, setNow] = useState(() => new Date());
   useFocusEffect(
     useCallback(() => {
@@ -132,8 +120,6 @@ export default function HomeTab() {
   );
   const [displayYear, setDisplayYear] = useState(() => getBelgiumToday().getFullYear());
   const [displayMonth, setDisplayMonth] = useState(() => getBelgiumToday().getMonth());
-  // Belgium-TZ selection key so the highlight lines up with event keys (also
-  // Belgium TZ) for users outside CET.
   const [selectedDateKey, setSelectedDateKey] = useState(getTodayDateKeyInBelgium);
   const [filters, setFilters] = useState<CalendarFilters>(DEFAULT_CALENDAR_FILTERS);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -142,9 +128,6 @@ export default function HomeTab() {
 
   const allEvents = useMemo(() => Object.values(eventsCache), [eventsCache]);
 
-  // Time-granular cutoff: an event is gone as soon as its effective end time
-  // passes (a 6–7 PM event disappears at 7 PM, not at midnight), matching the
-  // explore feed's includeEnded=false semantics.
   const upcomingEvents = useMemo(
     () => allEvents.filter((event) => !hasEventEnded(event, now)),
     [allEvents, now]
@@ -162,11 +145,8 @@ export default function HomeTab() {
     [upcomingEvents, filters, filterContext]
   );
 
-  // One entry per Belgium-TZ day each event spans (multi-day events expand).
   const eventsByDay = useMemo(() => expandEventsByDay(filteredEvents), [filteredEvents]);
 
-  // Category dot colors per day for the month grid markers (filter-matched
-  // category when category filters are active, primary otherwise).
   const dayMarkers = useMemo(() => {
     const markers: Record<string, string[]> = {};
     for (const [dateKey, entries] of Object.entries(eventsByDay)) {
@@ -191,15 +171,12 @@ export default function HomeTab() {
   const monthPrefix = `${displayYear}-${String(displayMonth + 1).padStart(2, '0')}`;
   const isCurrentMonthDisplayed = todayKey.startsWith(monthPrefix);
 
-  // Agenda is scoped to the displayed month; on the current month it starts
-  // from today.
   const agendaDayKeys = useMemo(() => {
     return Object.keys(eventsByDay)
       .filter((key) => key.startsWith(monthPrefix) && (!isCurrentMonthDisplayed || key >= todayKey))
       .sort(compareStrings);
   }, [eventsByDay, monthPrefix, isCurrentMonthDisplayed, todayKey]);
 
-  // Next event relative to the displayed month (agenda empty state).
   const agendaNextDayKey = useMemo(() => {
     const monthStartKey = `${monthPrefix}-01`;
     const fromKey = monthStartKey < todayKey ? todayKey : monthStartKey;
@@ -253,8 +230,6 @@ export default function HomeTab() {
   const handleSelectDay = useCallback((day: CalendarDay) => {
     setSelectedDateKey(day.dateKey);
     if (!day.isCurrentMonth) {
-      // Page to the tapped day's month, but never below the current-month
-      // floor (the events cache only reaches ~20 days back).
       const target = day.date;
       if (!isMonthBeforeCurrent(target.getFullYear(), target.getMonth())) {
         setDisplayYear(target.getFullYear());
@@ -278,7 +253,6 @@ export default function HomeTab() {
   }, []);
 
   const onRefresh = useCallback(async () => {
-    // Offline: don't spin a doomed refetch — the cache is still browsable.
     if (isOffline) {
       Alert.alert(t('common.error'), t('connectivity.cannotRefreshOffline'), [
         { text: t('common.ok') },
@@ -349,8 +323,6 @@ export default function HomeTab() {
     (draft: CalendarFilters) => {
       const draftLocationMatch =
         draft.locations.length > 0 ? buildLocationMatch(draft.locations) : null;
-      // upcomingEvents (not allEvents) so the "See N protests" label matches
-      // the time-granular cutoff applied to the rendered list.
       return countUpcomingCalendarMatches(
         upcomingEvents,
         draft,
@@ -390,8 +362,6 @@ export default function HomeTab() {
     []
   );
 
-  // Splash only on the very first cache load; refetches keep the screen
-  // visible and use the RefreshControl indicator instead.
   const isInitialEventsLoad = eventsLoading && Object.keys(eventsCache).length === 0;
   if (isInitialEventsLoad || savedEventsLoading || postalCodesLoading || !viewPreferenceReady) {
     return (
@@ -464,7 +434,6 @@ export default function HomeTab() {
             }
           >
             {viewMode === 'month' ? (
-              // Keyed by view mode so switching cross-fades per the handoff.
               <Animated.View key="month-view" entering={FadeIn.duration(280)}>
                 <CalendarGrid
                   year={displayYear}
@@ -481,7 +450,6 @@ export default function HomeTab() {
 
                 <View style={[styles.separator, { backgroundColor: themeColors.separator }]} />
 
-                {/* Keyed by day so each selection re-runs the fade/slide-in. */}
                 <Animated.View
                   key={selectedDateKey}
                   entering={fadeSlideIn}

@@ -10,7 +10,6 @@ import { ParsedEventTemplate } from '@/types/template.types';
 import { t } from '@/utils/i18n';
 import { getThemeColors } from '@/utils/themeColors';
 
-/** Window-coordinate frame of a tile's ··· button, anchoring the popover. */
 export interface TemplateMenuAnchor {
   x: number;
   y: number;
@@ -20,20 +19,12 @@ export interface TemplateMenuAnchor {
 
 export interface TemplateLaunchTileProps {
   template: ParsedEventTemplate;
-  /** Pre-resolved "Edited 2 h ago" recency; empty string hides the line. */
   editedLabel: string;
-  /** Tap on the tile body — launches Create Event pre-filled. */
   onLaunch: () => void;
-  /** Tap on the ··· button, with its measured window frame. No button without it. */
   onOpenMenu?: (anchor: TemplateMenuAnchor) => void;
   disabled?: boolean;
 }
 
-/**
- * Launchpad grid tile for a saved template: category squircle (solid border =
- * saved, vs the drafts screen's dashed), 2-line name, recency meta and a
- * "⚡ New event" affordance. The body launches creation; ··· opens management.
- */
 export function TemplateLaunchTile({
   template,
   editedLabel,
@@ -129,7 +120,6 @@ export interface TemplateNewTileProps {
   onPress: () => void;
 }
 
-/** Dashed "New template" tile — always the first grid cell. */
 export function TemplateNewTile({ onPress }: TemplateNewTileProps) {
   const colorScheme = useColorScheme();
   const themeColors = getThemeColors(colorScheme);
@@ -168,7 +158,6 @@ export function TemplateNewTile({ onPress }: TemplateNewTileProps) {
   );
 }
 
-/** Passive empty-state cell so the grid never collapses to a lone tile. */
 export function TemplatePlaceholderTile() {
   const colorScheme = useColorScheme();
   const themeColors = getThemeColors(colorScheme);
@@ -196,8 +185,6 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
   },
-  // Compact tile padding (14/14/12). On the launch tile it lives on the body
-  // Pressable so the whole tile — padding ring included — is the tap target.
   tilePad: {
     paddingTop: 14,
     paddingHorizontal: 14,
@@ -225,7 +212,6 @@ const styles = StyleSheet.create({
     fontSize: 14.5,
     fontFamily: Typography.families.semiBold,
     lineHeight: 18,
-    // Two-line slot keeps tile heights aligned across a grid row.
     minHeight: 36,
   },
   note: {
@@ -247,7 +233,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    // Stays level across a row where only one tile has a note.
     marginTop: 'auto',
   },
   launchText: {

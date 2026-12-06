@@ -212,11 +212,9 @@ describe('CalendarFiltersSheet', () => {
         <CalendarFiltersSheet {...defaultProps} onApply={onApply} />
       );
 
-      // Edit the draft, then close without applying.
       fireEvent.press(getByText('categories.protest'));
       rerender(<CalendarFiltersSheet {...defaultProps} visible={false} onApply={onApply} />);
 
-      // Reopen and apply immediately — the draft must be back to the defaults.
       rerender(<CalendarFiltersSheet {...defaultProps} visible={true} onApply={onApply} />);
       fireEvent.press(getByText('home.filterApplyCount'));
 

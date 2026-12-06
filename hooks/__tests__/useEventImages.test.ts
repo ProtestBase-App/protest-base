@@ -1,11 +1,3 @@
-/**
- * Tests for hooks/useEventImages.ts
- *
- * A picked photo is re-encoded before it joins the form, which strips its EXIF/GPS metadata.
- * Saving uploads whatever is in `form.images`, so the property that matters is that a photo
- * the optimizer can't process never enters `form.images` as its original.
- */
-
 jest.mock('expo-image-picker', () => ({
   launchImageLibraryAsync: jest.fn(),
 }));
@@ -54,7 +46,6 @@ function stripped(image: { uri: string; fileName?: string | null }) {
   };
 }
 
-/** Runs pickImage and returns the URIs of the images the form ends up with. */
 async function pick(): Promise<string[]> {
   const form = { images: [] } as unknown as FormState;
   const setForm = jest.fn();
@@ -63,7 +54,6 @@ async function pick(): Promise<string[]> {
     await result.current.pickImage();
   });
   const update = setForm.mock.calls.at(-1)?.[0] as ((prev: FormState) => FormState) | undefined;
-  // A form image is a picked file, or the URL string of a photo already saved.
   return (update ? update(form).images : form.images).map((image) =>
     typeof image === 'string' ? image : image.uri
   );
@@ -102,7 +92,6 @@ describe('useEventImages pickImage', () => {
     const uris = await pick();
 
     expect(uris).toEqual(['file:///stripped/a.jpg', 'file:///stripped/c.jpg']);
-    // No original, with its metadata, reaches the form and so the upload.
     expect(uris.some((uri) => uri.includes('/original/'))).toBe(false);
     expect(alertSpy).toHaveBeenCalledTimes(1);
     expect(alertSpy).toHaveBeenCalledWith(

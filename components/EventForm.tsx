@@ -30,7 +30,6 @@ const EventForm: React.FC<EventFormProps> = ({
 }) => {
   const isDark = useColorScheme() === 'dark';
   const isTemplateMode = mode === 'create-template' || mode === 'edit-template';
-  // A series has a rule instead of the two date fields.
   const repeat = showRepeat && isRepeating(form.repeat) ? form.repeat : null;
   const location = useEventLocation({ form, setForm, userLanguage });
   const images = useEventImages({ form, setForm });

@@ -1,8 +1,5 @@
-// Mocks (must be hoisted before imports)
 jest.mock('@/hooks/useColorScheme', () => ({ useColorScheme: jest.fn().mockReturnValue('light') }));
 
-// Keys come back verbatim, with any interpolation params appended, so the
-// assertions can see both what was asked for and with which values.
 jest.mock('@/utils/i18n', () => ({
   t: jest.fn((key: string, params?: Record<string, unknown>) =>
     params ? `${key}|${JSON.stringify(params)}` : key
@@ -14,7 +11,6 @@ jest.mock('@expo/vector-icons/MaterialIcons', () => {
   return (props: any) => React.createElement('MaterialIcons', props);
 });
 
-// jest-expo resolves IconSymbol to its iOS variant, which renders SymbolView.
 jest.mock('expo-symbols', () => ({
   SymbolView: (props: any) => {
     const React = require('react');
@@ -30,7 +26,6 @@ import { EventWeather, WeatherDay } from '@/types/weather.types';
 import { t } from '@/utils/i18n';
 import { getThemeColors } from '@/utils/themeColors';
 
-// Sunday 20 Sep 2026, 17:00–21:00 Brussels (CEST); sunset 19:32 local.
 const rainyEvening: WeatherDay = {
   date: '2026-09-20',
   window_start: '2026-09-20T15:00:00Z',
@@ -82,12 +77,10 @@ describe('EventWeatherCard', () => {
     expect(
       screen.getByText('weather.conditions.rain, weather.metrics.temp|{"min":"14","max":"17"}')
     ).toBeTruthy();
-    // The details line is capitalised, hence the case-insensitive lookups.
     const details = screen.getByText(/weather\.metrics\.feels/i);
     expect(details.props.children).toMatch(/^Weather\.metrics\.feels\|\{"min":"12","max":"16"\}/);
     expect(details.props.children).toContain('weather.metrics.rain|{"value":"70"}');
     expect(details.props.children).toContain('weather.metrics.gusts|{"value":"48"}');
-    // The event's date and time live on the calendar card above; none here.
     expect(screen.queryByText(/Sep 20/)).toBeNull();
     expect(t).not.toHaveBeenCalledWith('weather.windowFromNow', expect.anything());
     expect(t).not.toHaveBeenCalledWith('weather.windowForDay', expect.anything());

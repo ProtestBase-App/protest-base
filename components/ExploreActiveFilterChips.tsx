@@ -12,11 +12,8 @@ import { getThemeColors } from '@/utils/themeColors';
 
 export interface ExploreActiveFilterChipsProps {
   filters: ExploreAppliedFilters;
-  /** Maps a canonical country value to its display label. */
   resolveCountryLabel: (country: string) => string;
-  /** Maps a location token to its display label. */
   resolveLocationLabel: (token: string) => string;
-  /** Maps an organization ID to its display name. */
   resolveOrganizationLabel: (id: string) => string;
   onRemoveCategory: () => void;
   onRemoveDate: () => void;
@@ -25,10 +22,6 @@ export interface ExploreActiveFilterChipsProps {
   onRemoveOrganization: (id: string) => void;
 }
 
-/**
- * Horizontal summary row of the explore tab's active filters. Each chip is
- * removable — tapping it clears that filter.
- */
 export function ExploreActiveFilterChips({
   filters,
   resolveCountryLabel,

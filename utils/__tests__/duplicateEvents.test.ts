@@ -24,7 +24,6 @@ import {
 const summary = (overrides: Partial<DuplicateSummary> = {}): DuplicateSummary => ({
   id: 'dup-1',
   title: 'Climate March',
-  // 12:00 UTC = 14:00 Brussels in summer — not midnight, so a timed event.
   start_time: '2026-07-22T12:00:00.000Z',
   city: 'Brussels',
   status: 'active',
@@ -52,9 +51,6 @@ describe('duplicateEvents', () => {
       expect(duplicateHref(summary({ status: 'past' })).pathname).toBe('/event/[id]');
     });
 
-    // A draft match can only ever be the submitter's own — the backend never
-    // puts another organization's draft in a human path's candidate set — so
-    // the draft editor is always reachable.
     it('routes a draft match to the draft editor', () => {
       expect(duplicateHref(summary({ status: 'draft' }))).toEqual({
         pathname: '/draft-edit/[id]',
@@ -83,8 +79,6 @@ describe('duplicateEvents', () => {
       expect(formatDuplicateWhen(summary())).toBe('Wednesday July 22 at 2:00 PM');
     });
 
-    // DuplicateSummary carries no `all_day`, so Brussels midnight stands in for
-    // it — otherwise every scraped date-only match reads "at 12:00 AM".
     it('renders a Brussels-midnight match as all-day', () => {
       const midnight = summary({ start_time: '2026-07-21T22:00:00.000Z' });
       expect(formatDuplicateWhen(midnight)).toContain('Wednesday July 22 · events.allDay');
@@ -94,8 +88,6 @@ describe('duplicateEvents', () => {
       expect(formatDuplicateWhen(summary({ start_time: null }))).toBeNull();
     });
 
-    // start_time is free-form on the wire; Intl throws on an Invalid Date, and
-    // this runs inside the modal's render.
     it('returns null instead of throwing on an unparseable start time', () => {
       expect(formatDuplicateWhen(summary({ start_time: 'not-a-date' }))).toBeNull();
       expect(formatDuplicateMeta(summary({ start_time: 'not-a-date' }))).toBe('Brussels');
@@ -143,8 +135,6 @@ describe('duplicateEvents', () => {
       expect(note).toContain('Climate March');
     });
 
-    // The plural form matters: with exactly two matches the count is 1, which
-    // must not read "and 1 other events".
     it('uses the singular form for exactly two matches', () => {
       const note = duplicateWarningNote({
         possibleDuplicates: [summary(), summary({ id: 'dup-2' })],
@@ -162,8 +152,6 @@ describe('duplicateEvents', () => {
     });
   });
 
-  // On a recurring series one existing event can clash with several of the submitted
-  // dates, so the backend lists it once per date, each with the date it clashed on.
   describe('series matches', () => {
     const NOV_3 = '2026-11-03T18:00:00.000Z';
     const NOV_10 = '2026-11-10T18:00:00.000Z';
@@ -209,7 +197,6 @@ describe('duplicateEvents', () => {
         expect(formatDuplicateYourDate(summary({ occurrence_start_time: '' }))).toBeNull();
       });
 
-      // Intl throws on an Invalid Date, and this runs inside the modal's render.
       it('is null instead of throwing on an unparseable date', () => {
         expect(
           formatDuplicateYourDate(summary({ occurrence_start_time: 'not-a-date' }))
@@ -223,7 +210,6 @@ describe('duplicateEvents', () => {
       });
 
       it('reads the date in Brussels time, not UTC', () => {
-        // 23:30 UTC on the 3rd is already the 4th in Brussels.
         expect(
           formatDuplicateYourDate(summary({ occurrence_start_time: '2026-11-03T23:30:00.000Z' }))
         ).toBe('duplicates.yourDate:{"date":"Wed 4 Nov"}');

@@ -1,4 +1,3 @@
-// Mock dependencies BEFORE imports
 jest.mock('@/hooks/useColorScheme', () => ({
   useColorScheme: jest.fn().mockReturnValue('light'),
 }));
@@ -30,7 +29,6 @@ jest.mock('@/services/event.service', () => {
   };
 });
 
-// A field the test can type an instant into, to move a date without a picker.
 jest.mock('@/components/FormDateField', () => {
   const React = require('react');
   const { TextInput } = require('react-native');
@@ -63,7 +61,6 @@ const {
   EventSeriesError,
 } = require('@/services/event.service');
 
-// A Tuesday evening in winter: 19:00 to 21:00 in Brussels.
 const START = '2099-12-01T18:00:00.000Z';
 const END = '2099-12-01T20:00:00.000Z';
 
@@ -119,8 +116,6 @@ describe('EditEvent recurring events', () => {
       },
     });
     await utils.findByTestId('button-save');
-    // The form is filled from the loaded event by an effect of its own, a beat after the
-    // Save button is there; a press before that would validate an empty form.
     await utils.findByDisplayValue('Every Tuesday evening');
     return utils;
   };
@@ -157,7 +152,6 @@ describe('EditEvent recurring events', () => {
     getByTestId(`series-edit-scope-${option}`).props.accessibilityState;
 
   describe('a date of a series, with the feature on', () => {
-    // The schedule of a series cannot change, so no edit form offers a rule.
     it('offers no Repeat control: the form keeps the date fields of the one event', async () => {
       const { getByTestId, queryByTestId } = await renderEdit();
 
@@ -316,7 +310,6 @@ describe('EditEvent recurring events', () => {
         expect(scopeState(getByTestId, 'following')).toMatchObject({ disabled: false });
         await confirmScope(getByTestId, 'following');
 
-        // The end moves with the start, so the event keeps its length.
         expect(editSeries.mock.calls[0][1]).toMatchObject({
           start_local: '19:30',
           end_local: '21:30',
@@ -342,7 +335,6 @@ describe('EditEvent recurring events', () => {
       });
 
       it('sends no times for an all-day series, which has none', async () => {
-        // Midnight in Brussels: the shape of a date-only event.
         getEventByIdBackend.mockResolvedValue(
           seriesEvent({
             start_time: '2099-12-01T23:00:00.000Z',
@@ -446,7 +438,6 @@ describe('EditEvent recurring events', () => {
       expect(editSeries).toHaveBeenCalledTimes(1);
       const [seriesId, payload, options] = editSeries.mock.calls[0];
       expect(seriesId).toBe('series-1');
-      // No `fromEventId`: the scope is every upcoming date, not this one onwards.
       expect(options).toBeUndefined();
       expect(payload).toMatchObject({ start_local: '19:00', end_local: '21:00' });
       expect(payload).not.toHaveProperty('start_time');

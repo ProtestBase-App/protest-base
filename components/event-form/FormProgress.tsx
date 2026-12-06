@@ -17,7 +17,6 @@ export interface FormProgressProps {
   repeat: RepeatFormState | null;
 }
 
-/** How much of what the form requires is filled in, and what is left. */
 export function FormProgress({ form, mode, repeat }: FormProgressProps) {
   const colorScheme = useColorScheme();
   const themeColors = getThemeColors(colorScheme);

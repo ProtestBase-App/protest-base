@@ -15,18 +15,11 @@ export interface DashedEmptyStateProps {
   helper: string;
   ctaLabel: string;
   onCtaPress: () => void;
-  /** Optional underlined accent link below the CTA. */
   linkLabel?: string;
   onLinkPress?: () => void;
-  /** What pressing it does, when the label alone does not say. */
   accessibilityHint?: string;
 }
 
-/**
- * Dashed empty-state card from the C2 design system (upcoming/drafts
- * redesigns): centered icon tile, title, helper copy, a full-width accent CTA
- * pill and an optional underlined link.
- */
 export function DashedEmptyState({
   icon,
   iconSize = 34,

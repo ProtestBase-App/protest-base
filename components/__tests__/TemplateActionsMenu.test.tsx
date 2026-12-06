@@ -1,5 +1,3 @@
-// Mock dependencies BEFORE imports
-
 jest.mock('@/hooks/useColorScheme', () => ({
   useColorScheme: jest.fn().mockReturnValue('light'),
 }));
@@ -28,10 +26,6 @@ import { render, screen, fireEvent } from '@testing-library/react-native';
 import TemplateActionsMenu from '@/components/TemplateActionsMenu';
 import type { TemplateActionsMenuProps } from '@/components/TemplateActionsMenu';
 import type { TemplateMenuAnchor } from '@/components/TemplateTiles';
-
-// ---------------------------------------------------------------------------
-// Fixtures
-// ---------------------------------------------------------------------------
 
 const makeAnchor = (overrides: Partial<TemplateMenuAnchor> = {}): TemplateMenuAnchor => ({
   x: 100,
@@ -63,10 +57,6 @@ describe('TemplateActionsMenu', () => {
     jest.clearAllMocks();
   });
 
-  // -------------------------------------------------------------------------
-  // Null anchor guard
-  // -------------------------------------------------------------------------
-
   describe('when anchor is null', () => {
     it('renders nothing (returns null)', () => {
       const { toJSON } = render(
@@ -79,7 +69,6 @@ describe('TemplateActionsMenu', () => {
           onDelete={jest.fn()}
         />
       );
-      // Component returns null when anchor is null — nothing to render.
       expect(toJSON()).toBeNull();
     });
 
@@ -97,10 +86,6 @@ describe('TemplateActionsMenu', () => {
       expect(toJSON()).toBeNull();
     });
   });
-
-  // -------------------------------------------------------------------------
-  // Menu row rendering
-  // -------------------------------------------------------------------------
 
   describe('when visible with a valid anchor', () => {
     it('renders the Edit template row with i18n label templates.editTemplate', () => {
@@ -120,16 +105,11 @@ describe('TemplateActionsMenu', () => {
 
     it('renders exactly 3 menu rows', () => {
       renderMenu();
-      // All three labels must exist
       expect(screen.getByText('templates.editTemplate')).toBeTruthy();
       expect(screen.getByText('templates.duplicate')).toBeTruthy();
       expect(screen.getByText('common.delete')).toBeTruthy();
     });
   });
-
-  // -------------------------------------------------------------------------
-  // Row callbacks
-  // -------------------------------------------------------------------------
 
   describe('row press callbacks', () => {
     it('calls onEdit when the Edit template row is pressed', () => {
@@ -154,15 +134,10 @@ describe('TemplateActionsMenu', () => {
     });
   });
 
-  // -------------------------------------------------------------------------
-  // Backdrop callback
-  // -------------------------------------------------------------------------
-
   describe('backdrop press', () => {
     it('calls onClose when the backdrop is pressed', () => {
       const onClose = jest.fn();
       renderMenu({ onClose });
-      // The backdrop has accessibilityLabel 'common.cancel'
       fireEvent.press(screen.getByLabelText('common.cancel'));
       expect(onClose).toHaveBeenCalledTimes(1);
     });
@@ -180,10 +155,6 @@ describe('TemplateActionsMenu', () => {
     });
   });
 
-  // -------------------------------------------------------------------------
-  // Anchor position edge cases
-  // -------------------------------------------------------------------------
-
   describe('anchor position variations', () => {
     it('renders correctly when anchor is at top-left corner of screen', () => {
       renderMenu({ anchor: makeAnchor({ x: 0, y: 0 }) });
@@ -191,7 +162,6 @@ describe('TemplateActionsMenu', () => {
     });
 
     it('renders correctly when anchor is near bottom of screen (menu flips up)', () => {
-      // y near the bottom forces the fitsBelow check to be false
       renderMenu({ anchor: makeAnchor({ x: 100, y: 750, height: 30 }) });
       expect(screen.getByText('templates.editTemplate')).toBeTruthy();
     });
@@ -202,15 +172,8 @@ describe('TemplateActionsMenu', () => {
     });
   });
 
-  // -------------------------------------------------------------------------
-  // visible=false with valid anchor
-  // -------------------------------------------------------------------------
-
   describe('when visible is false with a valid anchor', () => {
     it('the Modal is present but not visible (does not crash)', () => {
-      // Component returns the Modal (because anchor is non-null), but Modal has
-      // visible=false so content may not be in the accessibility tree. Either
-      // way the component must not throw.
       expect(() => renderMenu({ visible: false })).not.toThrow();
     });
   });

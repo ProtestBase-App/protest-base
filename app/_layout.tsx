@@ -22,6 +22,8 @@ import { UserOrganizationsProvider } from '@/context/UserOrganizationsProvider';
 import { ExploreTabProvider } from '@/context/ExploreTabProvider';
 import { VersionCheckProvider } from '@/context/VersionCheckProvider';
 import { VersionGate } from '@/components/version';
+import { DeviceIntegrityGate } from '@/components/integrity';
+import { DeviceIntegrityProvider } from '@/context/DeviceIntegrityProvider';
 import { ConnectionGate, OfflineBanner } from '@/components/connection';
 import { ConnectivityProvider } from '@/context/ConnectivityProvider';
 import { NotificationsBootstrap } from '@/components/NotificationsBootstrap';
@@ -38,7 +40,6 @@ SplashScreen.preventAutoHideAsync().catch((error: unknown) => {
   });
 });
 
-// Foreground notifications: silent banner (iOS) + notification list, no sound/badge.
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowBanner: true,
@@ -89,63 +90,57 @@ export default function RootLayout() {
   }
 
   return (
-    // Required ancestor for react-native-gesture-handler gestures (e.g. the
-    // drafts list's swipe-to-delete); renders as a plain View otherwise.
     <GestureHandlerRootView style={styles.gestureRoot}>
       <SafeAreaProvider>
-        {/* Wraps BottomSheetModalProvider so the sheets and forms share one
-            keyboard source of truth. */}
         <KeyboardProvider>
-          {/* Provides the modal host for @gorhom/bottom-sheet filter sheets;
-            pure UI context, so it wraps the data providers harmlessly. */}
           <BottomSheetModalProvider>
-            {/* Starts the events fetch here, outside VersionGate: it renders a
-                spinner instead of its children while /app/config is in flight, so
-                GlobalProvider would otherwise not even mount — let alone fetch —
-                until the version check is done. */}
             <EventsPrefetch />
-            {/* VersionCheckProvider MUST be outermost - before GlobalProvider */}
-            {/* This ensures version check happens BEFORE authentication */}
-            <VersionCheckProvider>
-              <VersionGate>
-                <GlobalProvider>
-                  <ConnectionGate>
-                    <ConnectivityProvider>
-                      <UserOrganizationsProvider>
-                        <SavedEventsProvider>
-                          <LikedEventsProvider>
-                            <FollowedOrgsProvider>
-                              <PastEventsProvider>
-                                <TemplatesProvider>
-                                  <OrganizationsProvider>
-                                    <PostalCodeProvider>
-                                      <HomeAreaProvider>
-                                        <ThemeProvider
-                                          value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}
-                                        >
-                                          <ExploreTabProvider>
-                                            <NotificationsBootstrap />
-                                            <RootNavigator />
-                                            <OfflineBanner />
-                                            <StatusBar
-                                              style={colorScheme === 'dark' ? 'light' : 'dark'}
-                                            />
-                                          </ExploreTabProvider>
-                                        </ThemeProvider>
-                                      </HomeAreaProvider>
-                                    </PostalCodeProvider>
-                                  </OrganizationsProvider>
-                                </TemplatesProvider>
-                              </PastEventsProvider>
-                            </FollowedOrgsProvider>
-                          </LikedEventsProvider>
-                        </SavedEventsProvider>
-                      </UserOrganizationsProvider>
-                    </ConnectivityProvider>
-                  </ConnectionGate>
-                </GlobalProvider>
-              </VersionGate>
-            </VersionCheckProvider>
+            <DeviceIntegrityProvider>
+              <VersionCheckProvider>
+                <VersionGate>
+                  <DeviceIntegrityGate>
+                    <GlobalProvider>
+                      <ConnectionGate>
+                        <ConnectivityProvider>
+                          <UserOrganizationsProvider>
+                            <SavedEventsProvider>
+                              <LikedEventsProvider>
+                                <FollowedOrgsProvider>
+                                  <PastEventsProvider>
+                                    <TemplatesProvider>
+                                      <OrganizationsProvider>
+                                        <PostalCodeProvider>
+                                          <HomeAreaProvider>
+                                            <ThemeProvider
+                                              value={
+                                                colorScheme === 'dark' ? DarkTheme : DefaultTheme
+                                              }
+                                            >
+                                              <ExploreTabProvider>
+                                                <NotificationsBootstrap />
+                                                <RootNavigator />
+                                                <OfflineBanner />
+                                                <StatusBar
+                                                  style={colorScheme === 'dark' ? 'light' : 'dark'}
+                                                />
+                                              </ExploreTabProvider>
+                                            </ThemeProvider>
+                                          </HomeAreaProvider>
+                                        </PostalCodeProvider>
+                                      </OrganizationsProvider>
+                                    </TemplatesProvider>
+                                  </PastEventsProvider>
+                                </FollowedOrgsProvider>
+                              </LikedEventsProvider>
+                            </SavedEventsProvider>
+                          </UserOrganizationsProvider>
+                        </ConnectivityProvider>
+                      </ConnectionGate>
+                    </GlobalProvider>
+                  </DeviceIntegrityGate>
+                </VersionGate>
+              </VersionCheckProvider>
+            </DeviceIntegrityProvider>
           </BottomSheetModalProvider>
         </KeyboardProvider>
       </SafeAreaProvider>
@@ -162,39 +157,27 @@ const styles = StyleSheet.create({
 function RootNavigator() {
   const { isLogged } = useGlobalContext();
 
-  // SDK 58 makes iOS 26+ native headers transparent with content scrolling under
-  // them; keep them opaque so screens lay out below the header as before.
   return (
     <Stack screenOptions={{ headerTransparent: false }}>
-      {/* Auth screens: only accessible when NOT logged in */}
       <Stack.Protected guard={!isLogged}>
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       </Stack.Protected>
 
-      {/* Edit screens: only accessible when logged in. gestureEnabled is off so
-          the iOS swipe-back can't bypass the unsaved-changes guard (which only
-          intercepts the buttons and the Android back). */}
       <Stack.Protected guard={isLogged}>
         <Stack.Screen
           name="event-edit/[id]"
           options={{ headerShown: false, gestureEnabled: false }}
         />
-        {/* gestureEnabled: false so a swipe-back cannot bypass the
-            unsaved-changes guard (mirrors event-edit above). */}
         <Stack.Screen
           name="draft-edit/[id]"
           options={{ headerShown: false, gestureEnabled: false }}
         />
-        {/* Triage deck: presented modally and outside the tabs, so the tab bar
-            is hidden and the deck owns the whole screen. gestureEnabled: false
-            because a swipe-back would fight the card's own pan gesture. */}
         <Stack.Screen
           name="draft-triage"
           options={{ headerShown: false, presentation: 'modal', gestureEnabled: false }}
         />
       </Stack.Protected>
 
-      {/* Public routes: always accessible */}
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="event/[id]" options={{ headerShown: false }} />
