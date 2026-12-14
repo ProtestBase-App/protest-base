@@ -83,13 +83,13 @@ export default function DraftEdit() {
   );
   const platformOrganization = usePlatformOrganization(form.organization_id);
 
+  const wasAllDayRef = useRef(false);
   const validation = useEventFormValidation((intent) =>
-    validateEventForm(form, { intent, existingDraft: true })
+    validateEventForm(form, { intent, existingDraft: true, allDay: wasAllDayRef.current })
   );
 
   const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
   const initialFormRef = useRef<FormState | null>(null);
-  const wasAllDayRef = useRef(false);
 
   useEffect(() => {
     const loadDraft = async () => {

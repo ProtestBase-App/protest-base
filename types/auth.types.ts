@@ -1,3 +1,9 @@
+import type { InstagramImportFeature } from '@/types/instagramImport.types';
+
+export interface UserFeatures {
+  instagramImport?: InstagramImportFeature;
+}
+
 export interface User {
   $id: string;
   email: string;
@@ -5,6 +11,7 @@ export interface User {
   emailVerification: boolean;
   status: boolean;
   registration: string;
+  features?: UserFeatures;
 }
 
 export type AuthErrorCode =

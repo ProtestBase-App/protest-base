@@ -13,6 +13,7 @@ export interface FormState {
   country: string;
   start_time: string;
   end_time: string;
+  all_day?: boolean;
   organizer_name: string;
   website_url: string;
   categories: string;

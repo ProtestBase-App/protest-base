@@ -14,6 +14,7 @@ import { Routes } from '@/constants/Routes';
 import { useGlobalContext } from '@/context/GlobalProvider';
 import { usePastEvents } from '@/context/PastEventsProvider';
 import { useTemplates } from '@/context/TemplatesProvider';
+import { useUserFeatures } from '@/context/UserFeaturesProvider';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { getEventDraft } from '@/services/localStorageService';
 import type { FormState } from '@/types/eventForm.types';
@@ -35,10 +36,11 @@ interface OptionRowProps {
   subtitle: string;
   icon: IconSymbolName;
   onPress: () => void;
+  disabled?: boolean;
   testID?: string;
 }
 
-function OptionRow({ title, subtitle, icon, onPress, testID }: OptionRowProps) {
+function OptionRow({ title, subtitle, icon, onPress, disabled = false, testID }: OptionRowProps) {
   const colorScheme = useColorScheme();
   const themeColors = getThemeColors(colorScheme);
 
@@ -50,21 +52,35 @@ function OptionRow({ title, subtitle, icon, onPress, testID }: OptionRowProps) {
         pressed && styles.pressed,
       ]}
       onPress={onPress}
+      disabled={disabled}
       accessibilityRole="button"
-      accessibilityLabel={title}
-      accessibilityHint={subtitle}
+      accessibilityLabel={disabled ? `${title}. ${subtitle}` : title}
+      accessibilityHint={disabled ? undefined : subtitle}
       testID={testID}
     >
-      <View style={[styles.iconCircle, { backgroundColor: themeColors.categoryBadgeBg }]}>
-        <IconSymbol name={icon} size={IconSizes.lg} color={themeColors.tint} />
+      <View
+        style={[
+          styles.iconCircle,
+          { backgroundColor: disabled ? themeColors.badgeBg : themeColors.categoryBadgeBg },
+        ]}
+      >
+        <IconSymbol
+          name={icon}
+          size={IconSizes.lg}
+          color={disabled ? themeColors.secondaryText : themeColors.tint}
+        />
       </View>
       <View style={styles.textContent}>
-        <ThemedText style={styles.optionTitle}>{title}</ThemedText>
+        <ThemedText style={[styles.optionTitle, disabled && { color: themeColors.secondaryText }]}>
+          {title}
+        </ThemedText>
         <ThemedText style={[styles.optionSubtitle, { color: themeColors.secondaryText }]}>
           {subtitle}
         </ThemedText>
       </View>
-      <IconSymbol name="chevron.forward" size={IconSizes.sm} color={themeColors.chevron} />
+      {!disabled && (
+        <IconSymbol name="chevron.forward" size={IconSizes.sm} color={themeColors.chevron} />
+      )}
     </Pressable>
   );
 }
@@ -130,6 +146,7 @@ export default function CreateEventOptionsScreen() {
   const themeColors = getThemeColors(colorScheme);
   const { templates, isStale: isTemplatesStale, refreshTemplates } = useTemplates();
   const { pastEvents, isStale: isPastEventsStale, refreshPastEvents } = usePastEvents();
+  const { instagramImport, refreshFeatures } = useUserFeatures();
   const [draft, setDraft] = useState<LocalDraft | null>(null);
 
   useFocusEffect(
@@ -137,7 +154,8 @@ export default function CreateEventOptionsScreen() {
       void getEventDraft().then(setDraft);
       if (isTemplatesStale()) void refreshTemplates();
       if (isPastEventsStale()) void refreshPastEvents();
-    }, [isTemplatesStale, isPastEventsStale, refreshTemplates, refreshPastEvents])
+      void refreshFeatures();
+    }, [isTemplatesStale, isPastEventsStale, refreshTemplates, refreshPastEvents, refreshFeatures])
   );
 
   const recentTemplates = useMemo(
@@ -170,6 +188,10 @@ export default function CreateEventOptionsScreen() {
     void confirmReplaceDraft(() => openForm({ fromEventId: event.$id, source: 'past' }));
   };
 
+  const handleImportFromInstagram = () => {
+    void confirmReplaceDraft(() => router.push(Routes.IMPORT_INSTAGRAM));
+  };
+
   return (
     <ThemedView style={styles.wrapper}>
       <SafeAreaView style={styles.safeArea} edges={['bottom', 'left', 'right']}>
@@ -197,6 +219,20 @@ export default function CreateEventOptionsScreen() {
               icon="doc.on.doc"
               onPress={() => router.push(Routes.EVENT_TEMPLATES)}
             />
+            {instagramImport !== null && (
+              <OptionRow
+                testID="btn-import-instagram"
+                title={t('instagramImport.title')}
+                subtitle={
+                  instagramImport === 'available'
+                    ? t('instagramImport.entrySubtitle')
+                    : t('instagramImport.entryUnavailable')
+                }
+                icon="arrow.down.to.line"
+                onPress={handleImportFromInstagram}
+                disabled={instagramImport !== 'available'}
+              />
+            )}
           </View>
 
           {recentTemplates.length > 0 && (

@@ -2,6 +2,9 @@ if (typeof jest === 'undefined') {
   require('react-native-url-polyfill/auto');
 }
 
+const APP_LINK_SCHEMES = ['protest-base', 'protest-base-prev', 'protest-base-dev', 'protestbase'];
+const HAS_SCHEME = /^[a-z][a-z0-9+.-]*:/i;
+
 export function isValidEventId(eventId: string): boolean {
   if (!eventId) {
     return false;
@@ -88,8 +91,7 @@ export function parseEventDeepLink(url: string): {
       if (schemeLower === 'http' || schemeLower === 'https') {
         urlToParse = url;
       } else {
-        const allowedCustomSchemes = ['protest-base', 'protestbase'];
-        if (allowedCustomSchemes.includes(schemeLower)) {
+        if (APP_LINK_SCHEMES.includes(schemeLower)) {
           urlToParse = `https://protestbase.be/${remainder}`;
         } else {
           return {
@@ -195,4 +197,15 @@ export function buildEventDeepLinkPath(eventId: string): string | null {
   }
 
   return `/event/${eventId}`;
+}
+
+export function eventPathFromLink(link: unknown): string | null {
+  if (typeof link !== 'string' || link === '') {
+    return null;
+  }
+
+  const eventId = HAS_SCHEME.test(link)
+    ? parseEventDeepLink(link).eventId
+    : validateEventDeepLink(link);
+  return eventId ? buildEventDeepLinkPath(eventId) : null;
 }

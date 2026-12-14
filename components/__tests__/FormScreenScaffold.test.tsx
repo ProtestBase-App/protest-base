@@ -344,4 +344,63 @@ describe('FormScreenScaffold footer in a sheet', () => {
     Platform.OS = 'ios';
     expect(renderFooter(false)).toEqual({ marginBottom: 0, bottomEdge: 'additive', lift: -300 });
   });
+
+  it('rides the keyboard from above the tab bar on a pushed iOS screen', () => {
+    Platform.OS = 'ios';
+    expect(renderFooter(false, 83)).toEqual({ marginBottom: 0, bottomEdge: 'off', lift: -217 });
+  });
+});
+
+describe('FormScreenScaffold under a floating tab bar', () => {
+  const realOS = Platform.OS;
+
+  afterEach(() => {
+    Platform.OS = realOS;
+  });
+
+  const screenBottomPadding = ({
+    inSheet = false,
+    footer = true,
+    tabBarHeight = 83,
+  }: { inSheet?: boolean; footer?: boolean; tabBarHeight?: number } = {}) => {
+    const { getByTestId } = renderWithProviders(
+      <BottomTabBarHeightContext.Provider value={tabBarHeight}>
+        <FormScreenScaffold inSheet={inSheet} footer={footer ? <Text>Footer</Text> : undefined}>
+          <Text>Form body</Text>
+        </FormScreenScaffold>
+      </BottomTabBarHeightContext.Provider>
+    );
+    return StyleSheet.flatten(getByTestId('form-screen').props.style).paddingBottom;
+  };
+
+  it('ends the screen above the tab bar on iOS, where the bar floats over the screen', () => {
+    Platform.OS = 'ios';
+    expect(screenBottomPadding()).toBe(83);
+  });
+
+  it('leaves the screen alone on Android, where the bar sits below the screen', () => {
+    Platform.OS = 'android';
+    expect(screenBottomPadding()).toBe(0);
+  });
+
+  it('leaves an iOS sheet alone, since the sheet covers the tab bar', () => {
+    Platform.OS = 'ios';
+    expect(screenBottomPadding({ inSheet: true })).toBe(0);
+  });
+
+  it('leaves a screen without a footer alone', () => {
+    Platform.OS = 'ios';
+    expect(screenBottomPadding({ footer: false })).toBe(0);
+  });
+
+  it('leaves a screen outside the tabs alone', () => {
+    Platform.OS = 'ios';
+    const { getByTestId } = renderWithProviders(
+      <FormScreenScaffold footer={<Text>Footer</Text>}>
+        <Text>Form body</Text>
+      </FormScreenScaffold>
+    );
+
+    expect(StyleSheet.flatten(getByTestId('form-screen').props.style).paddingBottom).toBe(0);
+  });
 });

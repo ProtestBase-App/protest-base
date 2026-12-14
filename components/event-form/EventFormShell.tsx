@@ -43,6 +43,7 @@ type PassedToPage = Pick<
   | 'coverActions'
   | 'whenPrompt'
   | 'highlightWhen'
+  | 'rowNotes'
   | 'scrollViewRef'
 >;
 
@@ -71,6 +72,7 @@ export function EventFormShell({
   coverActions,
   whenPrompt,
   highlightWhen,
+  rowNotes,
   scrollViewRef,
   userLanguage,
   onBack,
@@ -177,6 +179,7 @@ export function EventFormShell({
             when={when}
             whenPrompt={whenPrompt}
             highlightWhen={highlightWhen}
+            rowNotes={rowNotes}
             onClose={onBack}
             onOpenWhen={() => setSurface(repeat ? 'repeat' : 'when')}
             onOpenWhere={() => setSurface('where')}

@@ -143,7 +143,9 @@ async function fetchEventWeather(
   fallback: EventWeather | null
 ): Promise<EventWeather | null> {
   try {
-    const response = await api.get<unknown>(`/events/${eventId}/weather`, { skipAuth: true });
+    const response = await api.get<unknown>(`/events/${encodeURIComponent(eventId)}/weather`, {
+      skipAuth: true,
+    });
     const normalized = normalizeEventWeather(response.data);
     if (!normalized.ok) {
       logger.warn('[Weather] Unexpected response shape', { eventId, reason: normalized.reason });

@@ -596,6 +596,7 @@ export default function TwoStepScreen() {
                 setPasswordError(null);
               }}
               isPassword
+              maxLength={128}
               textContentType="password"
               autoComplete="current-password"
               errorText={passwordError ?? undefined}

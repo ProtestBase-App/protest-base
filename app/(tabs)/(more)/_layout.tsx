@@ -24,6 +24,15 @@ export default function MoreLayout() {
           }}
         />
         <Stack.Screen
+          name="import-instagram"
+          options={{
+            headerShown: true,
+            headerBackVisible: true,
+            headerBackButtonDisplayMode: 'minimal',
+            headerTitle: t('instagramImport.title'),
+          }}
+        />
+        <Stack.Screen
           name="create-event"
           options={{
             presentation: 'modal',

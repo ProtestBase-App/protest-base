@@ -71,7 +71,9 @@ export async function getTemplates(query: GetTemplatesQuery = {}): Promise<Parse
 
 export async function getTemplate(templateId: string): Promise<ParsedEventTemplate> {
   try {
-    const response = await api.get<GetTemplateResponse>(`/templates/${templateId}`);
+    const response = await api.get<GetTemplateResponse>(
+      `/templates/${encodeURIComponent(templateId)}`
+    );
 
     if (!response.data.success) {
       throw new Error('Failed to fetch template');
@@ -124,7 +126,10 @@ export async function updateTemplate(
   updates: UpdateTemplateRequest
 ): Promise<ParsedEventTemplate> {
   try {
-    const response = await api.put<GetTemplateResponse>(`/templates/${templateId}`, updates);
+    const response = await api.put<GetTemplateResponse>(
+      `/templates/${encodeURIComponent(templateId)}`,
+      updates
+    );
 
     if (!response.data.success) {
       throw new Error('Failed to update template');
@@ -154,7 +159,7 @@ export async function updateTemplate(
 
 export async function deleteTemplate(templateId: string): Promise<void> {
   try {
-    await api.delete(`/templates/${templateId}`);
+    await api.delete(`/templates/${encodeURIComponent(templateId)}`);
   } catch (error: any) {
     if (error.response?.status === 404) {
       throw new Error('Template not found');

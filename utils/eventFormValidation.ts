@@ -62,6 +62,7 @@ export interface EventFormCheck {
   requireDraftContent?: boolean;
   existingDraft?: boolean;
   templateName?: string;
+  allDay?: boolean;
   now?: Date;
 }
 
@@ -71,8 +72,16 @@ function endsBeforeStart({ start_time, end_time }: FormState): boolean {
 }
 
 export function validateEventForm(form: FormState, check: EventFormCheck): EventFormIssue[] {
-  const { intent, organizationId, repeat, requireDraftContent, existingDraft, templateName, now } =
-    check;
+  const {
+    intent,
+    organizationId,
+    repeat,
+    requireDraftContent,
+    existingDraft,
+    templateName,
+    allDay = form.all_day === true,
+    now,
+  } = check;
   const isTemplate = intent === 'saveTemplate';
   const messages = new Map<EventFormField, string>();
 
@@ -85,7 +94,7 @@ export function validateEventForm(form: FormState, check: EventFormCheck): Event
   }
 
   if (intent === 'publish') {
-    for (const issue of getPublishIssues(form, now)) {
+    for (const issue of getPublishIssues({ ...form, all_day: allDay }, now)) {
       if (repeat && issue.field === 'start_time') continue;
       messages.set(issue.field as EventFormField, t(issue.messageKey));
     }
@@ -107,7 +116,7 @@ export function validateEventForm(form: FormState, check: EventFormCheck): Event
   }
 
   const websiteUrl = form.website_url?.trim();
-  if (!isTemplate && websiteUrl) {
+  if (websiteUrl) {
     if (!isValidEventUrl(websiteUrl)) {
       messages.set('website_url', t('createEvent.invalidUrlFormat'));
     } else if (websiteUrl.length > EVENT_TEXT_LIMITS.websiteUrl) {

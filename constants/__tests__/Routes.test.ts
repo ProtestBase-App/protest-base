@@ -60,6 +60,10 @@ describe('Routes', () => {
       expect(Routes.CREATE_EVENT_OPTIONS).toBe('/create-event-options');
     });
 
+    it('should define IMPORT_INSTAGRAM as /import-instagram', () => {
+      expect(Routes.IMPORT_INSTAGRAM).toBe('/import-instagram');
+    });
+
     it('should define EVENT_TEMPLATES as /event-templates', () => {
       expect(Routes.EVENT_TEMPLATES).toBe('/event-templates');
     });
@@ -96,8 +100,8 @@ describe('Routes', () => {
       expect(Routes.DRAFT_TRIAGE).toBe('/draft-triage');
     });
 
-    it('should have 24 static route definitions', () => {
-      expect(Object.keys(Routes)).toHaveLength(24);
+    it('should have 25 static route definitions', () => {
+      expect(Object.keys(Routes)).toHaveLength(25);
     });
 
     it('should have all route values starting with /', () => {

@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 
 import { EventFormShell } from '@/components/event-form/EventFormShell';
 import { FormByline } from '@/components/event-form/FormByline';
+import { ImportReviewBanner } from '@/components/event-form/ImportReviewBanner';
 import { OwnerCoOrganizerQuestion } from '@/components/event-form/OwnerCoOrganizerQuestion';
 import { EVENT_FORM_SHELL } from '@/constants/EventFormFlags';
 import { FormFieldAnchor, FormScreenScaffold } from '@/components/FormScreenScaffold';
@@ -16,6 +17,7 @@ import {
   createDraftEvent,
   getEventByIdBackend,
 } from '@/services/event.service';
+import { getInstagramImport, InstagramImportError } from '@/services/instagramImport.service';
 import { getTemplate } from '@/services/template.service';
 import { saveEventDraft, getEventDraft, clearEventDraft } from '@/services/localStorageService';
 import CustomButton from '@/components/CustomButton';
@@ -24,6 +26,8 @@ import { ThemedView } from '@/components/ThemedView';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import { BrandLoader } from '@/components/ui/loaders/BrandLoader';
 import { useGlobalContext } from '@/context/GlobalProvider';
+import { usePostalCodes } from '@/context/PostalCodeProvider';
+import { useUserFeatures } from '@/context/UserFeaturesProvider';
 import { usePlatformOrganization, useUserOrganizations } from '@/context/UserOrganizationsProvider';
 import { useConnectivity } from '@/context/ConnectivityProvider';
 import {
@@ -50,6 +54,7 @@ import { keepExistingImages } from '@/utils/localImages';
 import { templateStartFromEvent } from '@/utils/templateUtils';
 import { stillNeededFields, validateEventForm } from '@/utils/eventFormValidation';
 import { t } from '@/utils/i18n';
+import { importMarks, importToFormStart, type ImportFormStart } from '@/utils/instagramImport';
 import { logger } from '@/utils/logger';
 import { assertOnlineOrAlert } from '@/utils/offlineGuard';
 import { toPostalCodeString } from '@/utils/eventLocation';
@@ -132,6 +137,7 @@ const hasFormChanges = (current: FormState, initial: FormState): boolean => {
     current.country !== initial.country ||
     current.start_time !== initial.start_time ||
     current.end_time !== initial.end_time ||
+    (current.all_day ?? false) !== (initial.all_day ?? false) ||
     current.website_url !== initial.website_url ||
     current.categories !== initial.categories ||
     current.disclaimer !== initial.disclaimer ||
@@ -171,6 +177,8 @@ export default function CreateEventModal() {
     fromEventId?: string;
     resume?: string;
     source?: string;
+    importId?: string;
+    occurrence?: string;
   }>();
 
   const [isSubmitting, setSubmitting] = useState(false);
@@ -180,6 +188,17 @@ export default function CreateEventModal() {
   const [isResuming, setIsResuming] = useState(params.resume === '1');
   const [publishCheckOpen, setPublishCheckOpen] = useState(false);
   const [startingTemplate, setStartingTemplate] = useState<TemplateStart | null>(null);
+  const { instagramImport: importAccess } = useUserFeatures();
+  const [importId] = useState(() => (importAccess === null ? undefined : params.importId));
+  const [isLoadingImport, setIsLoadingImport] = useState(!!importId);
+  const [importAttempt, setImportAttempt] = useState(0);
+  const [importStart, setImportStart] = useState<ImportFormStart | null>(null);
+  const [importChecked, setImportChecked] = useState(false);
+  const { franceEnabled } = usePostalCodes();
+  const franceEnabledRef = useRef(franceEnabled);
+  useEffect(() => {
+    franceEnabledRef.current = franceEnabled;
+  }, [franceEnabled]);
 
   const duplicatePrompt = useDuplicatePrompt<'event' | 'draft'>({ isOffline });
 
@@ -316,6 +335,62 @@ export default function CreateEventModal() {
     void loadStart();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.templateId, params.fromEventId]);
+
+  const importOccurrence = params.occurrence;
+  useEffect(() => {
+    if (!importId) return;
+
+    let active = true;
+    const loadImport = async () => {
+      setIsLoadingImport(true);
+      try {
+        const { view } = await getInstagramImport(importId);
+        if (!active) return;
+        if (view.status !== 'done') throw new InstagramImportError('not_found');
+        const start = importToFormStart(
+          view.result,
+          importOccurrence === undefined ? null : Number(importOccurrence),
+          { franceEnabled: franceEnabledRef.current }
+        );
+        setForm((prevForm) => ({ ...prevForm, ...start.values }));
+        setImportStart(start);
+        setIsLoadingImport(false);
+      } catch (error) {
+        if (!active) return;
+        const kind = error instanceof InstagramImportError ? error.kind : 'unknown';
+        logger.warn('Failed to load the imported details', { kind });
+        const gone = kind === 'not_found';
+        const message = gone
+          ? t('instagramImport.expired')
+          : kind === 'rate_limited'
+            ? t('errors.rateLimit.message')
+            : kind === 'network'
+              ? t('errors.network')
+              : kind === 'timeout'
+                ? t('errors.timeout')
+                : t('errors.generic');
+        Alert.alert(
+          t('common.error'),
+          message,
+          gone
+            ? [{ text: t('common.ok'), onPress: () => router.back() }]
+            : [
+                { text: t('common.back'), style: 'cancel', onPress: () => router.back() },
+                {
+                  text: t('common.tryAgain'),
+                  onPress: () => setImportAttempt((attempt) => attempt + 1),
+                },
+              ],
+          { cancelable: false }
+        );
+      }
+    };
+
+    void loadImport();
+    return () => {
+      active = false;
+    };
+  }, [importId, importOccurrence, importAttempt]);
 
   const handleBackPress = () => {
     handleCloseAttempt();
@@ -462,12 +537,15 @@ export default function CreateEventModal() {
     return <Redirect href="/(tabs)/(more)/become-organizer?from=create-event" />;
   }
 
-  if (isLoadingTemplate || isResuming || userOrgsLoading) {
+  if (isLoadingTemplate || isLoadingImport || isResuming || userOrgsLoading) {
     return (
       <ThemedView style={styles.splashContainer}>
         <BrandLoader />
         {isLoadingTemplate && (
           <ThemedText style={styles.loadingText}>{t('templates.loadingTemplate')}</ThemedText>
+        )}
+        {isLoadingImport && (
+          <ThemedText style={styles.loadingText}>{t('instagramImport.loading')}</ThemedText>
         )}
         {isResuming && (
           <ThemedText style={styles.loadingText}>{t('draft.checkingDraft')}</ThemedText>
@@ -479,6 +557,8 @@ export default function CreateEventModal() {
   if (EVENT_FORM_SHELL.createEvent) {
     const onlyDateLeft =
       !!startingTemplate && stillNeededFields(form, 'create', activeRepeat()).join() === 'date';
+    const noImportedDate = !!importStart && !form.start_time && !activeRepeat();
+    const marks = importStart && !importChecked ? importMarks(importStart, form) : null;
 
     return (
       <>
@@ -490,6 +570,7 @@ export default function CreateEventModal() {
           userLanguage={userLanguage}
           inSheet
           busy={isSending}
+          isAllDay={form.all_day === true}
           showRepeat={recurringEnabled}
           scrollViewRef={scrollViewRef}
           closeLabel={t('createEvent.closeAccessibilityLabel')}
@@ -498,17 +579,31 @@ export default function CreateEventModal() {
             return true;
           }}
           intro={
-            !!startingTemplate?.name && (
-              <View style={styles.fromTemplate}>
-                <IconSymbol
-                  name="doc.on.doc"
-                  size={IconSizes.xs}
-                  color={themeColors.secondaryText}
-                />
-                <ThemedText style={[styles.fromTemplateText, { color: themeColors.secondaryText }]}>
-                  {t('createEvent.fromTemplate', { name: startingTemplate.name })}
-                </ThemedText>
-              </View>
+            importStart ? (
+              <ImportReviewBanner
+                review={{
+                  ...importStart.review,
+                  noImage: importStart.review.noImage && form.images.length === 0,
+                }}
+                unverified={marks?.fields ?? []}
+                dismissed={importChecked}
+                onDismiss={() => setImportChecked(true)}
+              />
+            ) : (
+              !!startingTemplate?.name && (
+                <View style={styles.fromTemplate}>
+                  <IconSymbol
+                    name="doc.on.doc"
+                    size={IconSizes.xs}
+                    color={themeColors.secondaryText}
+                  />
+                  <ThemedText
+                    style={[styles.fromTemplateText, { color: themeColors.secondaryText }]}
+                  >
+                    {t('createEvent.fromTemplate', { name: startingTemplate.name })}
+                  </ThemedText>
+                </View>
+              )
             )
           }
           byline={
@@ -539,9 +634,26 @@ export default function CreateEventModal() {
                   title: t('createEvent.pickTheDate'),
                   subtitle: t('createEvent.onlyThingLeft'),
                 }
+              : noImportedDate
+                ? {
+                    title: t('createEvent.pickTheDate'),
+                    subtitle: t('instagramImport.noDate'),
+                  }
+                : undefined
+          }
+          highlightWhen={onlyDateLeft || noImportedDate}
+          rowNotes={
+            marks
+              ? {
+                  when: marks.when ? t('instagramImport.rowCheck') : undefined,
+                  where: marks.where
+                    ? t('instagramImport.rowCheck')
+                    : marks.needsCountry
+                      ? t('instagramImport.rowPickCountry')
+                      : undefined,
+                }
               : undefined
           }
-          highlightWhen={onlyDateLeft}
           publishCheck={{
             open: publishCheckOpen,
             onConfirm: () => {
@@ -655,6 +767,7 @@ export default function CreateEventModal() {
             errors={validation.errors}
             userLanguage={userLanguage}
             scrollViewRef={scrollViewRef}
+            isAllDay={form.all_day === true}
             showRepeat={recurringEnabled}
           />
 

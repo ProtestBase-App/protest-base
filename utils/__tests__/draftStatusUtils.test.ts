@@ -214,6 +214,53 @@ describe('getDraftStatus', () => {
     });
   });
 
+  describe('an all day draft', () => {
+    const complete = { description: 'Valid description', categories: ['Strike'], city: 'Brussels' };
+
+    it('is ready on its own day, although its start has passed', () => {
+      const event = createMockEvent({
+        ...complete,
+        start_time: '2026-06-11T22:00:00.000Z',
+        end_time: '2026-06-12T21:59:59.999Z',
+        all_day: true,
+      });
+
+      expect(getDraftStatus(event, NOW)).toEqual({ kind: 'ready', missingFieldKeys: [] });
+    });
+
+    it('is ready while a later day of it is still to come', () => {
+      const event = createMockEvent({
+        ...complete,
+        start_time: '2026-06-10T22:00:00.000Z',
+        end_time: '2026-06-13T21:59:59.999Z',
+        all_day: true,
+      });
+
+      expect(getDraftStatus(event, NOW).kind).toBe('ready');
+    });
+
+    it('has a past date once its last day is over', () => {
+      const event = createMockEvent({
+        ...complete,
+        start_time: '2026-06-10T22:00:00.000Z',
+        end_time: '2026-06-11T21:59:59.999Z',
+        all_day: true,
+      });
+
+      expect(getDraftStatus(event, NOW).kind).toBe('pastDate');
+    });
+
+    it('keeps the timed rule for a draft that is not all day', () => {
+      const event = createMockEvent({
+        ...complete,
+        start_time: '2026-06-11T22:00:00.000Z',
+        all_day: false,
+      });
+
+      expect(getDraftStatus(event, NOW).kind).toBe('pastDate');
+    });
+  });
+
   describe("kind: 'pastDate'", () => {
     it('returns pastDate when start_time is before now', () => {
       const event = createMockEvent({

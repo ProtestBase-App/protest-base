@@ -131,6 +131,13 @@ describe('SignIn Screen', () => {
       });
     });
 
+    it('caps the email at the length an account can have and the password at the limit of the server', () => {
+      const { getByTestId } = renderWithProviders(<SignIn />);
+
+      expect(getByTestId('input-sign-in-email').props.maxLength).toBe(255);
+      expect(getByTestId('input-sign-in-password').props.maxLength).toBe(128);
+    });
+
     it('keeps both values when a password manager fills the two fields at once', () => {
       const { getByTestId } = renderWithProviders(<SignIn />);
       const email = getByTestId('input-sign-in-email');
@@ -444,6 +451,7 @@ describe('SignIn Screen', () => {
       expect(getByText('auth.resetPasswordHowItWorks')).toBeTruthy();
       expect(getByText('auth.resetPasswordStep1')).toBeTruthy();
       expect(getByPlaceholderText('auth.resetPasswordPlaceholder')).toBeTruthy();
+      expect(getByPlaceholderText('auth.resetPasswordPlaceholder').props.maxLength).toBe(255);
     });
 
     it('closes modal when cancel button is pressed', () => {

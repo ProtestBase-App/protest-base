@@ -19,6 +19,7 @@ import { PastEventsProvider } from '@/context/PastEventsProvider';
 import { TemplatesProvider } from '@/context/TemplatesProvider';
 import { OrganizationsProvider } from '@/context/OrganizationsProvider';
 import { UserOrganizationsProvider } from '@/context/UserOrganizationsProvider';
+import { UserFeaturesProvider } from '@/context/UserFeaturesProvider';
 import { ExploreTabProvider } from '@/context/ExploreTabProvider';
 import { VersionCheckProvider } from '@/context/VersionCheckProvider';
 import { VersionGate } from '@/components/version';
@@ -117,12 +118,16 @@ export default function RootLayout() {
                                               }
                                             >
                                               <ExploreTabProvider>
-                                                <NotificationsBootstrap />
-                                                <RootNavigator />
-                                                <OfflineBanner />
-                                                <StatusBar
-                                                  style={colorScheme === 'dark' ? 'light' : 'dark'}
-                                                />
+                                                <UserFeaturesProvider>
+                                                  <NotificationsBootstrap />
+                                                  <RootNavigator />
+                                                  <OfflineBanner />
+                                                  <StatusBar
+                                                    style={
+                                                      colorScheme === 'dark' ? 'light' : 'dark'
+                                                    }
+                                                  />
+                                                </UserFeaturesProvider>
                                               </ExploreTabProvider>
                                             </ThemeProvider>
                                           </HomeAreaProvider>

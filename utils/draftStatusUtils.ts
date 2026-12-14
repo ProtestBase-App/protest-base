@@ -36,12 +36,15 @@ export function getDraftStatus(event: Event, now: Date): DraftStatus {
       city: event.city,
       street_address: event.street_address,
       start_time: event.start_time,
+      end_time: event.end_time,
+      all_day: event.all_day,
     },
     now
   );
 
-  const startMs = parseStartMs(event.start_time);
-  const hasPastDate = Number.isFinite(startMs) && startMs <= now.getTime();
+  const hasPastDate =
+    Number.isFinite(parseStartMs(event.start_time)) &&
+    issues.some((issue) => issue.field === 'start_time');
 
   const missingFieldKeys = issues
     .filter((issue) => !(issue.field === 'start_time' && hasPastDate))

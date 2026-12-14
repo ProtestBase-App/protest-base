@@ -3,7 +3,66 @@ import {
   isValidEventId,
   validateEventDeepLink,
   buildEventDeepLinkPath,
+  eventPathFromLink,
 } from '../deepLinkValidation';
+
+const LEGACY_ID = '691b875c00055a6a124e';
+const UUID = '3f2b8c1e-9d4a-4b6f-8a1c-5e7d9f0a2b3c';
+
+describe('eventPathFromLink', () => {
+  it.each([
+    ['the production scheme', `protest-base://event/${UUID}`],
+    ['the preview scheme', `protest-base-prev://event/${UUID}`],
+    ['the development scheme', `protest-base-dev://event/${UUID}`],
+    ['the old scheme', `protestbase://event/${UUID}`],
+    ['a scheme link with an empty host', `protest-base:///event/${UUID}`],
+    ['a website link', `https://protestbase.be/event/${UUID}`],
+    ['a website link on www', `https://www.protestbase.be/event/${UUID}`],
+    ['a link with a trailing slash', `https://protestbase.be/event/${UUID}/`],
+    ['a path', `/event/${UUID}`],
+    ['a path with no leading slash', `event/${UUID}`],
+  ])('reads the event out of %s', (_label, link) => {
+    expect(eventPathFromLink(link)).toBe(`/event/${UUID}`);
+  });
+
+  it('reads an event with an old style id', () => {
+    expect(eventPathFromLink(`protest-base://event/${LEGACY_ID}`)).toBe(`/event/${LEGACY_ID}`);
+  });
+
+  it.each([
+    ['the root of the app', 'protest-base://'],
+    ['the root with an empty host', 'protest-base:///'],
+    ['the development client link', 'exp+protest-base://expo-development-client/?url=x'],
+    ['another screen', 'protest-base://about'],
+    ['the create form', `protest-base://create-event?fromEventId=${UUID}`],
+    ['the create form with an import', 'protest-base://create-event?importId=x&source=instagram'],
+    ['an edit form', `protest-base://event-edit/${UUID}?allUpcoming=true`],
+    ['a draft', `protest-base://draft-edit/${UUID}`],
+    ['a template', `protest-base://edit-template/${UUID}`],
+    ['an organizer', `protest-base://organizer/${UUID}`],
+    ['a series', `protest-base://series/${UUID}`],
+    ['the sign in screen', 'protest-base://sign-in?returnTo=more'],
+    ['an event link with a parameter', `protest-base://event/${UUID}?isCreated=true`],
+    ['an event link with a fragment', `protest-base://event/${UUID}#top`],
+    ['an event link with more path', `protest-base://event/${UUID}/edit`],
+    ['an id that walks out of its segment', 'protest-base://event/..%2F..%2Fapp%2Fconfig'],
+    ['an id that is not an id', 'protest-base://event/lt-e-12'],
+    ['a website link to another page', 'https://protestbase.be/explore'],
+    ['a link to another site', `https://example.org/event/${UUID}`],
+    ['a link over plain http', `http://protestbase.be/event/${UUID}`],
+    ['a scheme the app does not own', `other-app://event/${UUID}`],
+    ['a scheme with no slashes', `protest-base:event/${UUID}`],
+    ['a path to another screen', '/create-event'],
+    ['a path with a parameter', `/event/${UUID}?isCreated=true`],
+    ['an empty link', ''],
+  ])('refuses %s', (_label, link) => {
+    expect(eventPathFromLink(link)).toBeNull();
+  });
+
+  it.each([[null], [undefined], [42], [{}]])('refuses %p', (link) => {
+    expect(eventPathFromLink(link)).toBeNull();
+  });
+});
 
 describe('Deep Link Security Tests', () => {
   describe('Valid URLs', () => {

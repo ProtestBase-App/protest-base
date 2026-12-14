@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { AccessibilityInfo, Keyboard, ScrollView, Text } from 'react-native';
 
-import { COVER_HEIGHT } from '@/components/event-form/EventFormPage';
+import { COVER_HEIGHT, type FormRowNotes } from '@/components/event-form/EventFormPage';
 import { EventFormShell } from '@/components/event-form/EventFormShell';
 import { useEventFormValidation } from '@/hooks/useEventFormValidation';
 import { OVERLAY_FOCUS_DELAY_MS } from '@/hooks/useOverlayFocus';
@@ -17,12 +17,16 @@ function Harness({
   onBack = () => true,
   publishOpen = false,
   busy = false,
+  isAllDay = false,
+  rowNotes,
 }: {
   kind?: EventFormKind;
   initial?: Partial<FormState>;
   onBack?: () => boolean;
   publishOpen?: boolean;
   busy?: boolean;
+  isAllDay?: boolean;
+  rowNotes?: FormRowNotes;
 }) {
   const [form, setForm] = useState(() => createBlankForm(initial));
   const validation = useEventFormValidation(() => []);
@@ -38,6 +42,8 @@ function Harness({
       closeTestID="btn-close"
       onBack={onBack}
       busy={busy}
+      isAllDay={isAllDay}
+      rowNotes={rowNotes}
       publishCheck={{ open: publishOpen, onConfirm: () => {}, onClose: () => {} }}
       footer={<Text>Footer</Text>}
     />
@@ -49,6 +55,53 @@ describe('EventFormShell', () => {
     const { getByText } = renderWithProviders(<Harness initial={{ title: 'Rally' }} />);
 
     expect(getByText('Still needed: category, date, description')).toBeTruthy();
+  });
+
+  it('shows a note under the date and the place rows, and reads it with the row', () => {
+    const { getByTestId, getByText } = renderWithProviders(
+      <Harness
+        initial={{ start_time: '2099-06-13T12:00:00.000Z', street_address: 'Rue Haute 1' }}
+        rowNotes={{ when: 'From an image. Please check.', where: 'Choose the country.' }}
+      />
+    );
+
+    expect(getByText('From an image. Please check.')).toBeTruthy();
+    expect(getByText('Choose the country.')).toBeTruthy();
+    expect(getByTestId('row-event-when').props.accessibilityLabel).toBe(
+      'Saturday 13 June. 14:00. From an image. Please check.'
+    );
+    expect(getByTestId('row-event-where').props.accessibilityLabel).toBe(
+      'Rue Haute 1. Choose the country.'
+    );
+  });
+
+  it('shows no note on a row that has none', () => {
+    const { getByTestId, queryByText } = renderWithProviders(
+      <Harness initial={{ start_time: '2099-06-13T12:00:00.000Z' }} rowNotes={{}} />
+    );
+
+    expect(queryByText('From an image. Please check.')).toBeNull();
+    expect(getByTestId('row-event-when').props.accessibilityLabel).toBe('Saturday 13 June. 14:00');
+  });
+
+  it('says all day for an all day event, with its last day when it spans several', () => {
+    const oneDay = renderWithProviders(
+      <Harness initial={{ start_time: '2099-06-12T22:00:00.000Z' }} isAllDay />
+    );
+    expect(oneDay.getByTestId('row-event-when').props.accessibilityLabel).toBe(
+      'Saturday 13 June. All day'
+    );
+    oneDay.unmount();
+
+    const span = renderWithProviders(
+      <Harness
+        initial={{ start_time: '2099-06-12T22:00:00.000Z', end_time: '2099-06-13T22:00:00.000Z' }}
+        isAllDay
+      />
+    );
+    expect(span.getByTestId('row-event-when').props.accessibilityLabel).toBe(
+      'Saturday 13 June. All day, until Sunday 14 June'
+    );
   });
 
   it('covers the status bar once the page has scrolled past the cover', () => {

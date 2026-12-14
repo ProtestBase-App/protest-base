@@ -1,6 +1,7 @@
 import type { FormState } from '@/types/eventForm.types';
 import type { RecurrenceInput } from '@/types/eventSeries.types';
 import type { TemplateEventData } from '@/types/template.types';
+import { allDaySubmitField } from '@/utils/eventFormatters';
 
 export function createBlankForm(overrides: Partial<FormState> = {}): FormState {
   return {
@@ -58,6 +59,7 @@ export function buildEventRequest(
       : {
           start_time: trimmed.start_time || undefined,
           end_time: trimmed.end_time || undefined,
+          ...allDaySubmitField(form.all_day === true, trimmed.start_time),
         }),
     street_address: trimmed.street_address || undefined,
     city: trimmed.city || undefined,

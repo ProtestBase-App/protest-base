@@ -1,4 +1,5 @@
-import { parseAsUTC } from '@/utils/eventFormatters';
+import { getEventDateKeyInBelgium } from '@/utils/calendarUtils';
+import { isBelgiumMidnight, parseAsUTC } from '@/utils/eventFormatters';
 
 export type PublishIssueCode =
   | 'DESCRIPTION_REQUIRED'
@@ -19,6 +20,8 @@ export interface PublishReadinessInput {
   city?: string | null;
   street_address?: string | null;
   start_time?: string | null;
+  end_time?: string | null;
+  all_day?: boolean | null;
 }
 
 const CODE_TO_MESSAGE_KEY: Record<PublishIssueCode, string> = {
@@ -39,11 +42,22 @@ function hasCategory(categories?: string | string[] | null): boolean {
   return hasNonEmpty(categories);
 }
 
-function isFutureStart(startTime: string | null | undefined, now: Date): boolean {
-  if (!hasNonEmpty(startTime)) return false;
-  const date = parseAsUTC(startTime as string);
-  if (Number.isNaN(date.getTime())) return false;
-  return date.getTime() > now.getTime();
+function lastAllDayDate(startTime: string, endTime: string | null | undefined): string {
+  const startDay = getEventDateKeyInBelgium(startTime);
+  if (!hasNonEmpty(endTime)) return startDay;
+  if (Number.isNaN(parseAsUTC(endTime as string).getTime())) return startDay;
+  const endDay = getEventDateKeyInBelgium(endTime as string);
+  return endDay > startDay ? endDay : startDay;
+}
+
+function isUpcoming(input: PublishReadinessInput, now: Date): boolean {
+  if (!hasNonEmpty(input.start_time)) return false;
+  const startTime = input.start_time as string;
+  const start = parseAsUTC(startTime);
+  if (Number.isNaN(start.getTime())) return false;
+  if (start.getTime() > now.getTime()) return true;
+  if (input.all_day !== true || !isBelgiumMidnight(startTime)) return false;
+  return lastAllDayDate(startTime, input.end_time) >= getEventDateKeyInBelgium(now.toISOString());
 }
 
 export function getPublishIssues(
@@ -68,7 +82,7 @@ export function getPublishIssues(
     });
   }
 
-  if (!isFutureStart(input.start_time, now)) {
+  if (!isUpcoming(input, now)) {
     issues.push({
       field: 'start_time',
       code: 'START_TIME_FUTURE_REQUIRED',
