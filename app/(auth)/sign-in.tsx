@@ -466,6 +466,7 @@ export default function SignIn() {
                     placeholder={t('auth.emailPlaceholder')}
                     handleChangeText={handleLoginEmailChange}
                     otherStyles={styles.margintop}
+                    maxLength={255}
                     keyboardType="email-address"
                     textContentType="username"
                     hasError={emptyFields.email}
@@ -663,6 +664,7 @@ export default function SignIn() {
                           }
                           value={emailResetPassword}
                           onChangeText={handleResetEmailChange}
+                          maxLength={255}
                           autoCapitalize="none"
                           keyboardType="email-address"
                           textContentType="emailAddress"

@@ -105,6 +105,33 @@ describe('whenSummary', () => {
 
     expect(whenSummary(midnight, 'en', true)?.subtitle).toBe('events.allDay');
   });
+
+  it('says all day for a stored all-day event, which ends that same evening', () => {
+    const stored = {
+      start_time: '2026-11-13T23:00:00.000Z',
+      end_time: '2026-11-14T22:59:59.999Z',
+    };
+
+    expect(whenSummary(stored, 'en', true)?.subtitle).toBe('events.allDay');
+  });
+
+  it('names the last day of an all-day event that spans several days', () => {
+    const span = { start_time: '2026-11-13T23:00:00.000Z', end_time: '2026-11-14T23:00:00.000Z' };
+
+    expect(whenSummary(span, 'en', true)).toEqual({
+      title: 'Saturday 14 November',
+      subtitle: 'events.allDayUntil:{"date":"Sunday 15 November"}',
+    });
+    expect(whenSummary(span, 'en', true, true)?.subtitle).toBe(
+      'events.allDayUntil:{"date":"Sunday 15 November 2026"}'
+    );
+  });
+
+  it('shows the times of a spanning event once it has a time', () => {
+    const timed = { start_time: '2026-11-14T13:00:00.000Z', end_time: '2026-11-15T13:00:00.000Z' };
+
+    expect(whenSummary(timed, 'en', true)?.subtitle).toContain('createEvent.whenRange');
+  });
 });
 
 describe('formPin', () => {

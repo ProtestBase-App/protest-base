@@ -122,6 +122,7 @@ jest.mock('expo-router', () => ({
     const React = require('react');
     React.useEffect(() => callback(), [callback]);
   }),
+  useIsFocused: jest.fn().mockReturnValue(true),
   Redirect: ({ href }) => {
     const React = require('react');
     const { Text } = require('react-native');

@@ -204,6 +204,75 @@ const nl = {
     templateSubtitle: 'Vooraf invullen met opgeslagen evenementdetails',
   },
 
+  instagramImport: {
+    title: 'Importeren uit Instagram',
+    entrySubtitle: 'Begin met de link van een bericht',
+    entryUnavailable: 'Tijdelijk niet beschikbaar. Probeer het later opnieuw.',
+    intro:
+      'Plak de link van een Instagrambericht. ProtestBase vult het evenement in zodat je het kunt nalezen. Er wordt niets gepubliceerd tot jij publiceert.',
+    linkLabel: 'Link van het bericht',
+    linkPlaceholder: 'https://www.instagram.com/p/…',
+    postsOnly: 'Alleen berichten. Reels, stories en profielen kunnen niet worden geïmporteerd.',
+    paste: 'Plakken',
+    start: 'Importeren',
+    errorInvalidLink: 'Dit lijkt geen link van een Instagrambericht.',
+    errorOnlyPosts:
+      'Alleen berichten kunnen worden geïmporteerd. Deze link gaat naar iets anders, zoals een reel of een profiel.',
+    errorLinkRefused: 'Deze link kan niet worden geïmporteerd.',
+    stageFetching: 'Bericht ophalen…',
+    stageReading: 'Bericht lezen…',
+    progressHint: 'Dit duurt meestal minder dan een minuut.',
+    progressLeaveHint:
+      'Je kunt dit scherm verlaten. Plak dezelfde link binnen 24 uur om verder te gaan.',
+    slowTitle: 'Dit duurt langer dan normaal',
+    slowBody: 'De import loopt nog. Kijk zo meteen opnieuw.',
+    checkAgain: 'Opnieuw kijken',
+    failedPostTitle: 'We konden dit bericht niet openen',
+    failedPostBody:
+      'Het is misschien privé of verwijderd. Controleer de link of probeer een ander bericht.',
+    failedTimeoutTitle: 'De import duurde te lang',
+    failedTimeoutBody: 'Er is niets geïmporteerd. Probeer het opnieuw.',
+    rateLimitedTitle: 'Te veel verzoeken op dit moment',
+    rateLimitedBody:
+      'Je verbinding heeft te veel verzoeken naar ProtestBase gestuurd. De import is niet verloren. Kijk opnieuw na {{time}}.',
+    rateLimitedStartBody:
+      'Je verbinding heeft te veel verzoeken naar ProtestBase gestuurd. Probeer het opnieuw na {{time}}.',
+    unavailableTitle: 'Importeren is tijdelijk niet beschikbaar',
+    unavailableBody: 'Probeer het later opnieuw. Je kunt het evenement nog steeds zelf aanmaken.',
+    expired: 'Deze import is niet meer beschikbaar. Plak de link opnieuw.',
+    revoked: 'Importeren uit Instagram is niet meer beschikbaar voor je account.',
+    tryAnotherLink: 'Andere link proberen',
+    existingTitle: 'Dit bericht lijkt al een evenement te zijn',
+    existingBody:
+      'Een evenement op ProtestBase verwijst al naar dit bericht. Bekijk het voordat je er nog een aanmaakt.',
+    existingView: 'Dat evenement bekijken',
+    existingContinue: 'Toch doorgaan',
+    pickTitle: 'Welke datum?',
+    pickBody:
+      'Dit bericht kondigt meerdere data aan. Een evenement heeft één datum. Kies de datum voor dit evenement.',
+    pickOtherDates: 'Plak voor een andere datum daarna dezelfde link opnieuw.',
+    pickFromImage: 'Gelezen van de afbeelding',
+    loading: 'Geïmporteerde gegevens laden…',
+    reviewTitle: 'Geïmporteerd uit Instagram',
+    reviewBody: 'Controleer elk detail met het bericht voordat je publiceert.',
+    reviewNotAnEvent: 'Dit bericht kondigt misschien geen evenement aan.',
+    reviewFromImage: 'Gelezen van een afbeelding, controleer: {{fields}}',
+    fieldDate: 'datum',
+    fieldTime: 'tijd',
+    fieldStreet: 'straat',
+    fieldPostalCode: 'postcode',
+    fieldCity: 'plaats',
+    reviewPastDropped: 'Een datum die al voorbij is, is weggelaten.',
+    reviewCountryUnsupported:
+      'De plaats ligt buiten de landen die ProtestBase dekt en is leeg gelaten.',
+    reviewNoImage:
+      'Het bericht had geen bruikbare afbeelding. Voeg een foto toe, anders krijgt het evenement de standaardafbeelding.',
+    reviewDismiss: 'Ik heb het gecontroleerd',
+    noDate: 'Het bericht geeft geen bruikbare datum',
+    rowCheck: 'Van een afbeelding. Controleer dit.',
+    rowPickCountry: 'Kies het land om de plaats aan te vullen.',
+  },
+
   eventEdit: {
     title: 'Evenement bewerken',
     successMessage: 'Evenement succesvol bewerkt!',
@@ -567,6 +636,7 @@ const nl = {
     date: 'Datum',
     time: 'Tijd',
     allDay: 'Hele dag',
+    allDayUntil: 'Hele dag, tot {{date}}',
     location: 'Locatie',
     organizer: 'Organisator',
     organizedBy: 'Georganiseerd door',
@@ -1055,6 +1125,8 @@ const nl = {
     unknown: 'Onbekende fout',
     unknownError: 'Er is een onbekende fout opgetreden.',
     organizationsLoadFailed: 'Kon organisaties niet laden. Probeer het opnieuw.',
+    refusedText:
+      'Een deel van de tekst lijkt op code, bijvoorbeeld ${ of <script, en kan niet worden verzonden. Verwijder het en probeer het opnieuw.',
     tryAgain: 'Probeer het opnieuw',
     contactSupport: 'Neem contact op met ondersteuning',
     rateLimit: {
@@ -2230,6 +2302,15 @@ const nl = {
       addLocation: 'Opent de editor om de locatie toe te voegen',
       repeatOnDay: 'Herhaalt het evenement op deze dag',
       createEvent: 'Start een nieuw evenement',
+      pasteLink: 'Plakt de link die je hebt gekopieerd',
+      startImport: 'Haalt het bericht op en vult het evenement in',
+      cancelImport: 'Stopt met wachten en gaat terug naar de link',
+      checkImportAgain: 'Controleert of de import klaar is',
+      viewExistingEvent: 'Opent het evenement dat al naar dit bericht verwijst',
+      continueImport: 'Gaat verder naar het evenementformulier',
+      pickImportDate: 'Kiest deze datum voor het evenement',
+      dismissImportReview: 'Verbergt deze melding en de controlepunten',
+      tryAnotherImportLink: 'Wist de link zodat je een andere kunt plakken',
     },
   },
 };

@@ -14,7 +14,7 @@ import { SECURE_STORE_KEYS, STORAGE_KEYS } from '@/constants/StorageConfig';
 import { SECURE_STORE_OPTIONS } from '@/utils/secureStoreOptions';
 import { isNetworkError } from '@/utils/networkError';
 import { getInstalledAppVersion } from '@/utils/appVersion';
-import { getCurrentLocale } from '@/utils/i18n';
+import { getCurrentLocale, t } from '@/utils/i18n';
 import {
   deleteSessionKey,
   ensureSessionKey,
@@ -548,6 +548,12 @@ api.interceptors.response.use(
       });
 
       return Promise.reject(rateLimitError);
+    }
+
+    if (backendCode === 'SUSPICIOUS_CONTENT' && error.response?.data) {
+      const refusedText = t('errors.refusedText');
+      error.response.data.error = refusedText;
+      error.message = refusedText;
     }
 
     return Promise.reject(error);

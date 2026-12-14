@@ -247,6 +247,7 @@ describe('TwoStepScreen', () => {
 
     expect(await utils.findByText('account.incorrectPassword')).toBeTruthy();
     expect(utils.getByTestId('two-step-password')).toBeTruthy();
+    expect(utils.getByTestId('two-step-password').props.maxLength).toBe(128);
     expect(startTotpSetup).not.toHaveBeenCalled();
   });
 

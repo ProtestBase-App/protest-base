@@ -33,6 +33,7 @@ import type {
 } from '@/types/eventSeries.types';
 import { API_LIMITS } from '@/constants/ApiConfig';
 import { MAX_EVENT_LOOKBACK_MS } from '@/constants/EventConfig';
+import { parseAsUTC } from '@/utils/eventFormatters';
 import { isEventOngoing } from '@/utils/eventStatus';
 import { isNetworkError } from '@/utils/networkError';
 import { logger } from '@/utils/logger';
@@ -309,7 +310,7 @@ export async function getOrganizationUpcomingEvents(
         total: number;
       };
       message: string;
-    }>(`/organizations/${organizationId}/events`, { params });
+    }>(`/organizations/${encodeURIComponent(organizationId)}/events`, { params });
 
     if (!response.data.success) {
       throw new Error('Failed to fetch organization events');
@@ -348,7 +349,7 @@ export async function getOrganizationPastEvents(
         total: number;
       };
       message: string;
-    }>(`/organizations/${organizationId}/events`, { params });
+    }>(`/organizations/${encodeURIComponent(organizationId)}/events`, { params });
 
     if (!response.data.success) {
       throw new Error('Failed to fetch organization past events');
@@ -378,6 +379,21 @@ export class EventNetworkError extends Error {
   }
 }
 
+const isEventInstant = (value: unknown): boolean =>
+  typeof value === 'string' && value !== '' && !Number.isNaN(parseAsUTC(value).getTime());
+
+function isEventShaped(value: unknown): value is Event {
+  if (typeof value !== 'object' || value === null) return false;
+  const { $id, title, start_time: start, end_time: end } = value as Record<string, unknown>;
+  return (
+    typeof $id === 'string' &&
+    $id !== '' &&
+    typeof title === 'string' &&
+    isEventInstant(start) &&
+    (end === undefined || end === null || end === '' || isEventInstant(end))
+  );
+}
+
 export async function getEventByIdBackend(
   eventId: string,
   includeAvatars: boolean = false
@@ -388,9 +404,9 @@ export async function getEventByIdBackend(
     const response = await api.get<{
       success: boolean;
       data: Event;
-    }>(`/events/${eventId}`, config);
+    }>(`/events/${encodeURIComponent(eventId)}`, config);
 
-    if (!response.data.success || !response.data.data) {
+    if (!response.data.success || !isEventShaped(response.data.data)) {
       throw new Error('Failed to fetch event');
     }
 
@@ -772,7 +788,7 @@ export async function updateEvent(eventId: string, eventData: UpdateEventRequest
       success: boolean;
       data: Event;
       message: string;
-    }>(`/events/${eventId}`, payload, {
+    }>(`/events/${encodeURIComponent(eventId)}`, payload, {
       headers,
       timeout: 60000,
     });
@@ -815,7 +831,7 @@ export async function cancelEvent(eventId: string, reason?: string): Promise<Can
     const response = await api.post<{
       success: boolean;
       data: CancelEventResponse;
-    }>(`/events/${eventId}/cancel`, body);
+    }>(`/events/${encodeURIComponent(eventId)}/cancel`, body);
 
     if (!response.data.success || !response.data.data) {
       throw new Error('Failed to cancel event');
@@ -840,7 +856,7 @@ export async function cancelEvent(eventId: string, reason?: string): Promise<Can
 
 export async function deleteEvent(eventId: string): Promise<void> {
   try {
-    await api.delete(`/events/${eventId}`);
+    await api.delete(`/events/${encodeURIComponent(eventId)}`);
   } catch (error: any) {
     if (error.response?.status === 404) {
       throw new Error('Event not found');
@@ -998,7 +1014,7 @@ export async function getDraftEventPreview(eventId: string): Promise<Event> {
     const response = await api.get<{
       success: boolean;
       data: Event;
-    }>(`/events/${eventId}/preview`);
+    }>(`/events/${encodeURIComponent(eventId)}/preview`);
 
     if (!response.data.success || !response.data.data) {
       throw new Error('Failed to load draft');
@@ -1031,7 +1047,7 @@ export async function patchEvent(eventId: string, partial: UpdateEventRequest): 
       success: boolean;
       data: Event;
       message: string;
-    }>(`/events/${eventId}`, normalized, {
+    }>(`/events/${encodeURIComponent(eventId)}`, normalized, {
       headers: { 'Content-Type': 'application/json' },
       timeout: 60000,
     });
@@ -1079,7 +1095,7 @@ export async function publishDraft(
     const response = await api.post<{
       success: boolean;
       data: PublishDraftResponse;
-    }>(`/events/${eventId}/publish`, body);
+    }>(`/events/${encodeURIComponent(eventId)}/publish`, body);
 
     if (!response.data.success || !response.data.data) {
       throw new Error('Failed to publish draft');
@@ -1137,7 +1153,7 @@ export async function previewRecurrence(recurrence: RecurrenceInput): Promise<Re
 export async function getSeries(seriesId: string): Promise<EventSeries> {
   try {
     const response = await api.get<{ success: boolean; data: EventSeries }>(
-      `/events/series/${seriesId}`
+      `/events/series/${encodeURIComponent(seriesId)}`
     );
 
     if (!response.data.success || !response.data.data) {
@@ -1185,7 +1201,7 @@ export async function editSeries(
     }
 
     const response = await api.put<{ success: boolean; data: SeriesEditResult }>(
-      `/events/series/${seriesId}`,
+      `/events/series/${encodeURIComponent(seriesId)}`,
       payload,
       { headers, params: seriesScopeParams(options?.fromEventId), timeout: 60000 }
     );
@@ -1205,7 +1221,7 @@ export async function cancelSeries(
 ): Promise<SeriesCancelResult> {
   try {
     const response = await api.post<{ success: boolean; data: SeriesCancelResult }>(
-      `/events/series/${seriesId}/cancel`,
+      `/events/series/${encodeURIComponent(seriesId)}/cancel`,
       {},
       { params: seriesScopeParams(options?.fromEventId) }
     );
@@ -1225,7 +1241,7 @@ export async function deleteSeriesOccurrences(
 ): Promise<SeriesDeleteResult> {
   try {
     const response = await api.delete<{ success: boolean; data: SeriesDeleteResult }>(
-      `/events/series/${seriesId}`,
+      `/events/series/${encodeURIComponent(seriesId)}`,
       { params: seriesScopeParams(options?.fromEventId) }
     );
 
@@ -1245,7 +1261,7 @@ export async function publishSeries(
   try {
     const body = options?.duplicateOverride ? { duplicate_override: true } : {};
     const response = await api.post<{ success: boolean; data: SeriesPublishResult }>(
-      `/events/series/${seriesId}/publish`,
+      `/events/series/${encodeURIComponent(seriesId)}/publish`,
       body,
       { timeout: 60000 }
     );
@@ -1270,7 +1286,7 @@ export async function addSeriesDates(
   try {
     const body = options?.duplicateOverride ? { ...dates, duplicate_override: true } : dates;
     const response = await api.post<{ success: boolean; data: SeriesAddDatesResult }>(
-      `/events/series/${seriesId}/dates`,
+      `/events/series/${encodeURIComponent(seriesId)}/dates`,
       body
     );
 

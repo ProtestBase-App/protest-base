@@ -290,6 +290,8 @@ export default function DraftEventsScreen() {
         city: event.city,
         street_address: event.street_address,
         start_time: event.start_time,
+        end_time: event.end_time,
+        all_day: event.all_day,
       });
       if (issues.length > 0) {
         Alert.alert(t('drafts.publishIssuesTitle'), issues.map((i) => t(i.messageKey)).join('\n'));

@@ -188,6 +188,76 @@ const fr: LocaleData = {
     templateSubtitle: "Partir des détails d'un événement enregistré",
   },
 
+  instagramImport: {
+    title: 'Importer depuis Instagram',
+    entrySubtitle: "Partir du lien d'une publication",
+    entryUnavailable: 'Indisponible pour le moment. Réessayez plus tard.',
+    intro:
+      "Collez le lien d'une publication Instagram. ProtestBase remplit l'événement pour que vous puissiez le relire. Rien n'est publié tant que vous ne publiez pas.",
+    linkLabel: 'Lien de la publication',
+    linkPlaceholder: 'https://www.instagram.com/p/…',
+    postsOnly:
+      'Publications uniquement. Les reels, stories et profils ne peuvent pas être importés.',
+    paste: 'Coller',
+    start: 'Importer',
+    errorInvalidLink: "Ce lien ne ressemble pas à celui d'une publication Instagram.",
+    errorOnlyPosts:
+      'Seules les publications peuvent être importées. Ce lien mène à autre chose, comme un reel ou un profil.',
+    errorLinkRefused: 'Ce lien ne peut pas être importé.',
+    stageFetching: 'Récupération de la publication…',
+    stageReading: 'Lecture de la publication…',
+    progressHint: "Cela prend généralement moins d'une minute.",
+    progressLeaveHint:
+      'Vous pouvez quitter cet écran. Collez le même lien dans les 24 heures pour reprendre.',
+    slowTitle: "Cela prend plus de temps que d'habitude",
+    slowBody: "L'import est toujours en cours. Vérifiez à nouveau dans un instant.",
+    checkAgain: 'Vérifier à nouveau',
+    failedPostTitle: "Impossible d'ouvrir cette publication",
+    failedPostBody:
+      'Elle a pu être supprimée ou rendue privée. Vérifiez le lien ou essayez une autre publication.',
+    failedTimeoutTitle: "L'import a pris trop de temps",
+    failedTimeoutBody: "Rien n'a été importé. Réessayez.",
+    rateLimitedTitle: 'Trop de requêtes pour le moment',
+    rateLimitedBody:
+      "Votre connexion a envoyé trop de requêtes à ProtestBase. L'import n'est pas perdu. Vérifiez à nouveau après {{time}}.",
+    rateLimitedStartBody:
+      'Votre connexion a envoyé trop de requêtes à ProtestBase. Réessayez après {{time}}.',
+    unavailableTitle: "L'import est indisponible pour le moment",
+    unavailableBody: "Réessayez plus tard. Vous pouvez toujours créer l'événement à la main.",
+    expired: "Cet import n'est plus disponible. Collez à nouveau le lien.",
+    revoked: "L'import depuis Instagram n'est plus disponible pour votre compte.",
+    tryAnotherLink: 'Essayer un autre lien',
+    existingTitle: 'Cette publication ressemble déjà à un événement',
+    existingBody:
+      "Un événement sur ProtestBase renvoie déjà vers cette publication. Consultez cet événement avant d'en créer un autre.",
+    existingView: 'Voir cet événement',
+    existingContinue: 'Continuer quand même',
+    pickTitle: 'Quelle date ?',
+    pickBody:
+      "Cette publication annonce plusieurs dates. Un événement n'a qu'une date. Choisissez celle de cet événement.",
+    pickOtherDates: 'Pour une autre date, collez à nouveau le même lien ensuite.',
+    pickFromImage: "Lu sur l'image",
+    loading: 'Chargement des détails importés…',
+    reviewTitle: 'Importé depuis Instagram',
+    reviewBody: 'Vérifiez chaque détail avec la publication avant de publier.',
+    reviewNotAnEvent: "Cette publication n'annonce pas forcément un événement.",
+    reviewFromImage: 'Lu sur une image, à vérifier : {{fields}}',
+    fieldDate: 'date',
+    fieldTime: 'heure',
+    fieldStreet: 'rue',
+    fieldPostalCode: 'code postal',
+    fieldCity: 'ville',
+    reviewPastDropped: 'Une date déjà passée a été écartée.',
+    reviewCountryUnsupported:
+      'Le lieu se trouve hors des pays couverts par ProtestBase. Il a été laissé vide.',
+    reviewNoImage:
+      "La publication n'avait pas d'image utilisable. Ajoutez une photo, sinon l'événement reçoit l'image par défaut.",
+    reviewDismiss: "J'ai vérifié",
+    noDate: 'La publication ne donne pas de date utilisable',
+    rowCheck: 'Lu sur une image. À vérifier.',
+    rowPickCountry: 'Choisissez le pays pour compléter le lieu.',
+  },
+
   eventEdit: {
     title: "Modifier l'événement",
     successMessage: 'Événement modifié avec succès !',
@@ -549,6 +619,7 @@ const fr: LocaleData = {
     date: 'Date',
     time: 'Heure',
     allDay: 'Toute la journée',
+    allDayUntil: "Toute la journée, jusqu'au {{date}}",
     location: 'Lieu',
     organizer: 'Organisateur',
     organizedBy: 'Organisé par',
@@ -967,6 +1038,8 @@ const fr: LocaleData = {
     permissionDenied: 'Permission refusée.',
     unknownError: "Une erreur inconnue s'est produite.",
     organizationsLoadFailed: 'Échec du chargement des organisations. Veuillez réessayer.',
+    refusedText:
+      'Une partie du texte ressemble à du code, par exemple ${ ou <script, et ne peut pas être envoyée. Veuillez la supprimer et réessayer.',
     rateLimit: {
       title: 'Trop de requêtes',
       message: 'Vous avez effectué trop de requêtes. Veuillez patienter un moment et réessayer.',
@@ -1962,6 +2035,15 @@ const fr: LocaleData = {
       addLocation: "Ouvre l'éditeur pour ajouter le lieu",
       repeatOnDay: "Répète l'événement ce jour",
       createEvent: 'Commence un nouvel événement',
+      pasteLink: 'Colle le lien que vous avez copié',
+      startImport: "Récupère la publication et remplit l'événement",
+      cancelImport: "Arrête l'attente et revient au lien",
+      checkImportAgain: "Vérifie si l'import est terminé",
+      viewExistingEvent: "Ouvre l'événement qui renvoie déjà vers cette publication",
+      continueImport: "Passe au formulaire de l'événement",
+      pickImportDate: "Choisit cette date pour l'événement",
+      dismissImportReview: 'Masque cet avis et les rappels de vérification',
+      tryAnotherImportLink: 'Efface le lien pour en coller un autre',
     },
   },
 };

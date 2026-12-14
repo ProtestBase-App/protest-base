@@ -168,6 +168,12 @@ export interface MockVersionCheckContext {
   refreshConfig?: jest.Mock;
 }
 
+export interface MockUserFeaturesContext {
+  instagramImport?: 'available' | 'temporarily_unavailable' | null;
+  refreshFeatures?: jest.Mock;
+  markInstagramImportUnavailable?: jest.Mock;
+}
+
 export interface ProviderOverrides {
   globalContext?: MockGlobalContext;
   savedEventsContext?: MockSavedEventsContext;
@@ -182,6 +188,7 @@ export interface ProviderOverrides {
   templatesContext?: MockTemplatesContext;
   pastEventsContext?: MockPastEventsContext;
   versionCheckContext?: MockVersionCheckContext;
+  userFeaturesContext?: MockUserFeaturesContext;
 }
 
 const defaultGlobalContext: Required<MockGlobalContext> = {
@@ -347,6 +354,12 @@ const defaultVersionCheckContext: Required<MockVersionCheckContext> = {
   refreshConfig: jest.fn().mockResolvedValue(undefined),
 };
 
+const defaultUserFeaturesContext: Required<MockUserFeaturesContext> = {
+  instagramImport: null,
+  refreshFeatures: jest.fn().mockResolvedValue(null),
+  markInstagramImportUnavailable: jest.fn(),
+};
+
 function applyContextMocks(overrides: ProviderOverrides = {}) {
   const global = { ...defaultGlobalContext, ...overrides.globalContext };
   const saved = { ...defaultSavedEventsContext, ...overrides.savedEventsContext };
@@ -361,6 +374,7 @@ function applyContextMocks(overrides: ProviderOverrides = {}) {
   const templates = { ...defaultTemplatesContext, ...overrides.templatesContext };
   const pastEvents = { ...defaultPastEventsContext, ...overrides.pastEventsContext };
   const version = { ...defaultVersionCheckContext, ...overrides.versionCheckContext };
+  const userFeatures = { ...defaultUserFeaturesContext, ...overrides.userFeaturesContext };
 
   jest
     .spyOn(require('@/context/GlobalProvider'), 'useGlobalContext')
@@ -435,6 +449,9 @@ function applyContextMocks(overrides: ProviderOverrides = {}) {
   jest
     .spyOn(require('@/context/VersionCheckProvider'), 'useDeviceChecksOff')
     .mockReturnValue(version.features.deviceChecksOff === true);
+  jest
+    .spyOn(require('@/context/UserFeaturesProvider'), 'useUserFeatures')
+    .mockReturnValue(userFeatures as any);
 }
 
 function TestWrapper({ children }: { children: React.ReactNode }) {

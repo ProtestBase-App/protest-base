@@ -130,6 +130,7 @@ export function FormScreenScaffold({
   const iosSheetInset = inSheet && Platform.OS === 'ios' ? bottomInset : 0;
   const tabBarBelow = useTabBarBelowForm(inSheet);
   const aboveTabBar = tabBarBelow > 0;
+  const floatingTabBar = footer && Platform.OS === 'ios' ? tabBarBelow : 0;
   const viewportRef = useRef<ViewInstance>(null);
   const contentRef = useRef<ViewInstance>(null);
   const fieldsRef = useRef(new Map<string, ViewInstance>());
@@ -250,7 +251,7 @@ export function FormScreenScaffold({
 
   return (
     <FormKeyboardContext.Provider value={keyboardContext}>
-      <ThemedView style={styles.wrapper}>
+      <ThemedView style={[styles.wrapper, { paddingBottom: floatingTabBar }]} testID="form-screen">
         <SafeAreaView style={styles.safeArea} edges={edges}>
           <View
             ref={viewportRef}

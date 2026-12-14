@@ -110,7 +110,7 @@ export async function getOrganizationById(organizationId: string): Promise<Organ
     const response = await api.get<{
       success: boolean;
       data: OrganizationDetail;
-    }>(`/organizations/${organizationId}`);
+    }>(`/organizations/${encodeURIComponent(organizationId)}`);
 
     if (!response.data.success || !response.data.data) {
       throw new Error('Failed to fetch organization');
@@ -165,7 +165,7 @@ export async function getMyOrganizations(): Promise<{
 export async function getOrganizationMemberCount(organizationId: string): Promise<number> {
   try {
     const response = await api.get<GetOrganizationMembersResponse>(
-      `/organizations/${organizationId}/members`
+      `/organizations/${encodeURIComponent(organizationId)}/members`
     );
 
     if (!response.data.success || !Array.isArray(response.data.data)) {

@@ -31,7 +31,9 @@ const handleEngagementError = (action: string, error: any): never => {
 
 export async function saveEventOnServer(eventId: string): Promise<number> {
   try {
-    const response = await api.post<EventSaveCountResponse>(`/events/${eventId}/save`);
+    const response = await api.post<EventSaveCountResponse>(
+      `/events/${encodeURIComponent(eventId)}/save`
+    );
     if (!response.data.success) {
       throw new Error('Failed to save event');
     }
@@ -44,7 +46,9 @@ export async function saveEventOnServer(eventId: string): Promise<number> {
 
 export async function unsaveEventOnServer(eventId: string): Promise<number> {
   try {
-    const response = await api.delete<EventSaveCountResponse>(`/events/${eventId}/save`);
+    const response = await api.delete<EventSaveCountResponse>(
+      `/events/${encodeURIComponent(eventId)}/save`
+    );
     if (!response.data.success) {
       throw new Error('Failed to unsave event');
     }
@@ -57,7 +61,9 @@ export async function unsaveEventOnServer(eventId: string): Promise<number> {
 
 export async function likeEventOnServer(eventId: string): Promise<number> {
   try {
-    const response = await api.post<EventLikeCountResponse>(`/events/${eventId}/like`);
+    const response = await api.post<EventLikeCountResponse>(
+      `/events/${encodeURIComponent(eventId)}/like`
+    );
     if (!response.data.success) {
       throw new Error('Failed to like event');
     }
@@ -70,7 +76,9 @@ export async function likeEventOnServer(eventId: string): Promise<number> {
 
 export async function unlikeEventOnServer(eventId: string): Promise<number> {
   try {
-    const response = await api.delete<EventLikeCountResponse>(`/events/${eventId}/like`);
+    const response = await api.delete<EventLikeCountResponse>(
+      `/events/${encodeURIComponent(eventId)}/like`
+    );
     if (!response.data.success) {
       throw new Error('Failed to unlike event');
     }
@@ -84,7 +92,7 @@ export async function unlikeEventOnServer(eventId: string): Promise<number> {
 export async function followOrganizationOnServer(organizationId: string): Promise<number> {
   try {
     const response = await api.post<OrgFollowerCountResponse>(
-      `/organizations/${organizationId}/follow`
+      `/organizations/${encodeURIComponent(organizationId)}/follow`
     );
     if (!response.data.success) {
       throw new Error('Failed to follow organization');
@@ -102,7 +110,7 @@ export async function followOrganizationOnServer(organizationId: string): Promis
 export async function unfollowOrganizationOnServer(organizationId: string): Promise<number> {
   try {
     const response = await api.delete<OrgFollowerCountResponse>(
-      `/organizations/${organizationId}/follow`
+      `/organizations/${encodeURIComponent(organizationId)}/follow`
     );
     if (!response.data.success) {
       throw new Error('Failed to unfollow organization');

@@ -55,6 +55,52 @@ describe('buildEventRequest', () => {
     expect(request).not.toHaveProperty('start_time');
   });
 
+  describe('all day', () => {
+    const midnight = '2099-01-01T23:00:00.000Z';
+
+    it('is sent for a flagged form that is still at Brussels midnight', () => {
+      const request = buildEventRequest(
+        { ...form, start_time: midnight, all_day: true },
+        'org-1',
+        null
+      );
+
+      expect(request).toMatchObject({ start_time: midnight, all_day: true });
+    });
+
+    it('is sent as false once the flagged form has a time', () => {
+      expect(buildEventRequest({ ...form, all_day: true }, 'org-1', null)).toMatchObject({
+        all_day: false,
+      });
+    });
+
+    it('is left out for a form without the flag, as before', () => {
+      expect(
+        buildEventRequest({ ...form, start_time: midnight }, 'org-1', null)
+      ).not.toHaveProperty('all_day');
+      expect(
+        buildEventRequest({ ...form, start_time: midnight, all_day: false }, 'org-1', null)
+      ).not.toHaveProperty('all_day');
+      expect(buildEventRequest(form, 'org-1', null)).toEqual(
+        buildEventRequest({ ...form, all_day: false }, 'org-1', null)
+      );
+    });
+
+    it('is left out with a rule', () => {
+      const rule = { frequency: 'weekly' } as RecurrenceInput;
+
+      expect(
+        buildEventRequest({ ...form, start_time: midnight, all_day: true }, 'org-1', rule)
+      ).not.toHaveProperty('all_day');
+    });
+
+    it('is false for a flagged form with no date', () => {
+      expect(
+        buildEventRequest({ ...form, start_time: '', all_day: true }, 'org-1', null)
+      ).toMatchObject({ all_day: false });
+    });
+  });
+
   it('sends volunteer text only with the toggle on', () => {
     const withText = { ...form, help_description: 'Bring water' };
 

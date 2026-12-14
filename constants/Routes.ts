@@ -18,6 +18,7 @@ export const Routes = {
 
   CREATE_EVENT: '/create-event',
   CREATE_EVENT_OPTIONS: '/create-event-options',
+  IMPORT_INSTAGRAM: '/import-instagram',
   EVENT_TEMPLATES: '/event-templates',
   CREATE_TEMPLATE: '/create-template',
 

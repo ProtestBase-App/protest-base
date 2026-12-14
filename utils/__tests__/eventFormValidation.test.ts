@@ -168,6 +168,31 @@ describe('validateEventForm', () => {
 
       expect(messageOf(issues, 'help_description')).toBe('template.volunteerDescMissing');
     });
+
+    it('lets an all day event dated today through', () => {
+      const today = { ...filled, start_time: '2026-10-31T23:00:00.000Z' };
+
+      expect(
+        validateEventForm({ ...today, all_day: true }, { intent: 'publish', now: NOW })
+      ).toEqual([]);
+      expect(fields(validateEventForm(today, { intent: 'publish', now: NOW }))).toEqual([
+        'start_time',
+      ]);
+    });
+
+    it('takes the all day value from the screen when the form does not hold it', () => {
+      const today = { ...filled, start_time: '2026-10-31T23:00:00.000Z' };
+
+      expect(validateEventForm(today, { intent: 'publish', allDay: true, now: NOW })).toEqual([]);
+      expect(
+        fields(
+          validateEventForm(
+            { ...today, all_day: true },
+            { intent: 'publish', allDay: false, now: NOW }
+          )
+        )
+      ).toEqual(['start_time']);
+    });
   });
 
   describe('publishing a draft that already exists', () => {
@@ -302,10 +327,35 @@ describe('validateEventForm', () => {
       expect(fields(issues)).toEqual(['organization', 'template_name']);
     });
 
-    it('leaves a link for the event to check', () => {
+    it('checks its link like an event does, because the server refuses a template with a bad one', () => {
+      const check = { intent: 'saveTemplate' as const, templateName: 'Weekly' };
+
+      const notALink = validateEventForm({ ...template, website_url: 'not a url' }, check);
+      expect(fields(notALink)).toEqual(['website_url']);
+      expect(messageOf(notALink, 'website_url')).toBe('createEvent.invalidUrlFormat');
+
+      const tooLong = validateEventForm(
+        {
+          ...template,
+          website_url: `https://example.com/${'x'.repeat(EVENT_TEXT_LIMITS.websiteUrl)}`,
+        },
+        check
+      );
+      expect(messageOf(tooLong, 'website_url')).toBe(
+        `createEvent.linkTooLong:{"max":${EVENT_TEXT_LIMITS.websiteUrl}}`
+      );
+    });
+
+    it.each([
+      ['a full link', 'https://example.org/page'],
+      ['a link with no scheme', 'example.org/page'],
+      ['a profile link with an at sign in its path', 'https://www.youtube.com/@protestgroup'],
+      ['no link', ''],
+      ['only spaces', '   '],
+    ])('accepts a template with %s', (_label, website_url) => {
       expect(
         validateEventForm(
-          { ...template, website_url: 'not a url' },
+          { ...template, website_url },
           { intent: 'saveTemplate', templateName: 'Weekly' }
         )
       ).toEqual([]);

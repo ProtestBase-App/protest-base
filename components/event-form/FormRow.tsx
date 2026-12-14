@@ -15,6 +15,7 @@ export interface FormRowProps {
   tone?: keyof typeof TONE_CATEGORIES;
   title: string;
   subtitle?: string;
+  note?: string;
   onPress?: () => void;
   accessibilityHint?: string;
   testID?: string;
@@ -26,6 +27,7 @@ export function FormRow({
   tone,
   title,
   subtitle,
+  note,
   onPress,
   accessibilityHint,
   testID,
@@ -42,7 +44,7 @@ export function FormRow({
       disabled={!onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       accessibilityRole={onPress ? 'button' : 'text'}
-      accessibilityLabel={subtitle ? `${title}. ${subtitle}` : title}
+      accessibilityLabel={[title, subtitle, note].filter(Boolean).join('. ')}
       accessibilityHint={accessibilityHint}
       testID={testID}
     >
@@ -59,6 +61,16 @@ export function FormRow({
           <ThemedText style={[styles.subtitle, { color: themeColors.secondaryText }]}>
             {subtitle}
           </ThemedText>
+        )}
+        {!!note && (
+          <View style={styles.note}>
+            <IconSymbol
+              name="exclamationmark.triangle"
+              size={IconSizes.xs}
+              color={themeColors.warning}
+            />
+            <ThemedText style={styles.noteText}>{note}</ThemedText>
+          </View>
         )}
       </View>
       {!!onPress && (
@@ -98,6 +110,18 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 13,
     fontFamily: Typography.families.regular,
+    lineHeight: 18,
+  },
+  note: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+    marginTop: 2,
+  },
+  noteText: {
+    flexShrink: 1,
+    fontSize: 13,
+    fontFamily: Typography.families.medium,
     lineHeight: 18,
   },
 });

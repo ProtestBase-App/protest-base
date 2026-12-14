@@ -2,7 +2,12 @@ import React from 'react';
 import { Alert } from 'react-native';
 import { router } from 'expo-router';
 
-import { fireEvent, renderWithProviders, waitFor } from '@/test-utils/render';
+import {
+  fireEvent,
+  renderWithProviders,
+  waitFor,
+  type MockUserFeaturesContext,
+} from '@/test-utils/render';
 import { getEventDraft } from '@/services/localStorageService';
 import CreateEventOptionsScreen from '../(tabs)/(more)/create-event-options';
 
@@ -32,11 +37,12 @@ const draft = {
   savedAt: Date.now() - 2 * 60 * 60 * 1000,
 };
 
-function renderScreen() {
+function renderScreen(userFeaturesContext: MockUserFeaturesContext = {}) {
   return renderWithProviders(<CreateEventOptionsScreen />, {
     providerOverrides: {
       templatesContext: { templates: [template], isStale: jest.fn(() => false) },
       pastEventsContext: { pastEvents: [pastEvent], isStale: jest.fn(() => false) },
+      userFeaturesContext,
     },
   });
 }
@@ -144,5 +150,84 @@ describe('CreateEventOptionsScreen', () => {
     fireEvent.press(await findByTestId('btn-use-template'));
 
     expect(router.push).toHaveBeenCalledWith('/event-templates');
+  });
+
+  describe('Import from Instagram', () => {
+    it('shows nothing at all to a user without the grant', async () => {
+      const { findByTestId, queryByTestId, queryByText } = renderScreen({ instagramImport: null });
+
+      await findByTestId('btn-create-from-scratch');
+
+      expect(queryByTestId('btn-import-instagram')).toBeNull();
+      expect(queryByText(/instagram/i)).toBeNull();
+    });
+
+    it('asks the server again each time the screen opens', async () => {
+      const refreshFeatures = jest.fn().mockResolvedValue(null);
+      const { findByTestId } = renderScreen({ refreshFeatures });
+
+      await findByTestId('btn-create-from-scratch');
+
+      expect(refreshFeatures).toHaveBeenCalledTimes(1);
+      expect(refreshFeatures).toHaveBeenCalledWith();
+    });
+
+    it('offers the import to a granted user, under the two other ways to start', async () => {
+      const { findByTestId, getByText } = renderScreen({ instagramImport: 'available' });
+
+      const row = await findByTestId('btn-import-instagram');
+
+      expect(getByText('Import from Instagram')).toBeTruthy();
+      expect(getByText('Start from the link of a post')).toBeTruthy();
+      expect(row.props.accessibilityLabel).toBe('Import from Instagram');
+      expect(row.props.accessibilityHint).toBe('Start from the link of a post');
+      expect(row.props.accessibilityState.disabled).toBe(false);
+    });
+
+    it('opens the import screen', async () => {
+      const { findByTestId } = renderScreen({ instagramImport: 'available' });
+
+      fireEvent.press(await findByTestId('btn-import-instagram'));
+
+      await waitFor(() => expect(router.push).toHaveBeenCalledWith('/import-instagram'));
+      expect(alertSpy).not.toHaveBeenCalled();
+    });
+
+    it('asks before the import replaces the local draft', async () => {
+      (getEventDraft as jest.Mock).mockResolvedValue(draft);
+      const { findByTestId } = renderScreen({ instagramImport: 'available' });
+
+      fireEvent.press(await findByTestId('btn-import-instagram'));
+
+      await waitFor(() => expect(alertSpy).toHaveBeenCalled());
+      expect(router.push).not.toHaveBeenCalled();
+    });
+
+    it('greys the row out and says why while the import is unavailable', async () => {
+      const { findByTestId, getByText } = renderScreen({
+        instagramImport: 'temporarily_unavailable',
+      });
+
+      const row = await findByTestId('btn-import-instagram');
+      fireEvent.press(row);
+
+      expect(getByText('Temporarily unavailable. Try again later.')).toBeTruthy();
+      expect(row.props.accessibilityLabel).toBe(
+        'Import from Instagram. Temporarily unavailable. Try again later.'
+      );
+      expect(row.props.accessibilityHint).toBeUndefined();
+      expect(row.props.accessibilityState.disabled).toBe(true);
+      expect(router.push).not.toHaveBeenCalled();
+    });
+
+    it('keeps the two other rows working as before', async () => {
+      const { findByTestId } = renderScreen({ instagramImport: 'available' });
+
+      const blank = await findByTestId('btn-create-from-scratch');
+
+      expect(blank.props.accessibilityLabel).toBe('Plan a new action');
+      expect(blank.props.accessibilityHint).toBe('Start from a blank event');
+      expect(blank.props.accessibilityState.disabled).toBe(false);
+    });
   });
 });

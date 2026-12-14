@@ -44,6 +44,11 @@ const DATE_FIELDS = [
   'count',
 ] as const;
 
+export interface FormRowNotes {
+  when?: string;
+  where?: string;
+}
+
 export interface EventFormPageProps {
   kind: EventFormKind;
   form: FormState;
@@ -61,6 +66,7 @@ export interface EventFormPageProps {
   when: FormRowSummary | null;
   whenPrompt?: FormRowSummary;
   highlightWhen?: boolean;
+  rowNotes?: FormRowNotes;
   onClose: () => void;
   onOpenWhen: () => void;
   onOpenWhere: () => void;
@@ -88,6 +94,7 @@ export function EventFormPage({
   when,
   whenPrompt,
   highlightWhen = false,
+  rowNotes,
   onClose,
   onOpenWhen,
   onOpenWhere,
@@ -126,6 +133,7 @@ export function EventFormPage({
         tone="red"
         title={when?.title ?? whenPrompt?.title ?? t('createEvent.addDateTime')}
         subtitle={when?.subtitle ?? whenPrompt?.subtitle}
+        note={rowNotes?.when}
         onPress={onOpenWhen}
         rowRef={whenRowRef}
         accessibilityHint={t('a11y.hints.openWhen')}
@@ -141,6 +149,7 @@ export function EventFormPage({
       tone="blue"
       title={where?.title ?? t('createEvent.addPlace')}
       subtitle={where?.subtitle}
+      note={rowNotes?.where}
       onPress={onOpenWhere}
       rowRef={whereRowRef}
       accessibilityHint={t('a11y.hints.openWhere')}

@@ -579,6 +579,48 @@ describe('event.service', () => {
       await expect(getEventByIdBackend('evt-1')).rejects.toThrow('Failed to fetch event');
     });
 
+    it.each([
+      ['the answer of another endpoint', { minimumVersion: '1.2.18', features: { mfa: true } }],
+      ['an event with no id', { ...makeEvent(), $id: undefined }],
+      ['an event with an empty id', { ...makeEvent(), $id: '' }],
+      ['an event with no title', { ...makeEvent(), title: undefined }],
+      ['an event with no start', { ...makeEvent(), start_time: undefined }],
+      ['an event with a start that is not a date', { ...makeEvent(), start_time: 'soon' }],
+      ['an event with a number as start', { ...makeEvent(), start_time: 1781258400000 }],
+      ['an event with an end that is not a date', { ...makeEvent(), end_time: 'later' }],
+      ['a list', [makeEvent()]],
+      ['a text', 'ok'],
+    ])('refuses %s as an event', async (_label, data) => {
+      mockApi.get.mockResolvedValueOnce({ data: { success: true, data } });
+
+      const failure = await getEventByIdBackend('evt-1').catch((error: unknown) => error);
+
+      expect(failure).toBeInstanceOf(Error);
+      expect(failure).not.toBeInstanceOf(EventNotFoundError);
+      expect(failure).not.toBeInstanceOf(EventNetworkError);
+      expect((failure as Error).message).toBe('Failed to fetch event');
+    });
+
+    it.each([
+      ['no end', { end_time: undefined }],
+      ['an empty end', { end_time: '' }],
+      ['a null end', { end_time: null }],
+      ['a start with no time zone', { start_time: '2027-06-12T12:00:00.000' }],
+      ['a start with an offset', { start_time: '2027-06-12T14:00:00+02:00' }],
+      ['an empty title', { title: '' }],
+    ])('accepts an event with %s', async (_label, fields) => {
+      const event = { ...makeEvent(), ...fields };
+      mockApi.get.mockResolvedValueOnce({ data: { success: true, data: event } });
+
+      await expect(getEventByIdBackend('evt-1')).resolves.toEqual(event);
+    });
+
+    it('refuses an answer with no body', async () => {
+      mockApi.get.mockResolvedValueOnce({ data: null });
+
+      await expect(getEventByIdBackend('evt-1')).rejects.toBeInstanceOf(Error);
+    });
+
     it('throws "Event not found" error on 404', async () => {
       mockApi.get.mockRejectedValueOnce({
         response: { status: 404, data: { error: 'Not found' } },

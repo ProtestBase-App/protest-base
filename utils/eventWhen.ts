@@ -66,7 +66,12 @@ export function whenSummary(
   };
   const title = longDate(dates.start_time);
   if (isAllDay && isBelgiumMidnight(dates.start_time)) {
-    return { title, subtitle: t('events.allDay') };
+    return {
+      title,
+      subtitle: endsOnAnotherDay(dates)
+        ? t('events.allDayUntil', { date: longDate(dates.end_time) })
+        : t('events.allDay'),
+    };
   }
 
   const start = brusselsTimeOf(dates.start_time);

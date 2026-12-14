@@ -135,6 +135,38 @@ describe('services/api.ts with real axios', () => {
     expect(onSessionEnd).not.toHaveBeenCalled();
   });
 
+  it('words a 400 SUSPICIOUS_CONTENT refusal for the user, whatever the server wrote', async () => {
+    const refusedText =
+      "Part of the text looks like code, for example ${ or <script, and can't be sent. Remove it and try again.";
+    api.defaults.adapter = (config) =>
+      reply(config, 400, {
+        success: false,
+        code: 'SUSPICIOUS_CONTENT',
+        error: 'Request contains suspicious content',
+      });
+
+    const failure = await api
+      .post('/events', { description: 'x' })
+      .catch((error: unknown) => error);
+
+    expect(failure).toMatchObject({
+      message: refusedText,
+      response: { status: 400, data: { code: 'SUSPICIOUS_CONTENT', error: refusedText } },
+    });
+  });
+
+  it('leaves another 400 as the server wrote it', async () => {
+    api.defaults.adapter = (config) =>
+      reply(config, 400, { success: false, code: 'VALIDATION_ERROR', error: 'Validation error' });
+
+    const failure = await api.post('/events', {}).catch((error: unknown) => error);
+
+    expect(failure).toMatchObject({
+      message: 'Request failed with status code 400',
+      response: { status: 400, data: { code: 'VALIDATION_ERROR', error: 'Validation error' } },
+    });
+  });
+
   it('passes a wrong password at step-up to the caller once, keeping the session', async () => {
     await seedSession('access-1', 'refresh-1');
     const onSessionEnd = jest.fn();

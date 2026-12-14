@@ -19,7 +19,7 @@ export const trackEventView = async (eventId: string): Promise<EventViewResponse
       data?: {
         view_count: number;
       };
-    }>(`/events/${eventId}/view`, {}, { skipAuth: true });
+    }>(`/events/${encodeURIComponent(eventId)}/view`, {}, { skipAuth: true });
 
     if (!response.data.success) {
       logger.warn('Event view tracking returned unsuccessful response', {

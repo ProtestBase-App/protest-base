@@ -78,6 +78,73 @@ describe('getPublishIssues', () => {
   });
 });
 
+describe('getPublishIssues for an all day event', () => {
+  const NOW = new Date('2026-06-12T10:00:00Z');
+  const TODAY = '2026-06-11T22:00:00.000Z';
+  const YESTERDAY = '2026-06-10T22:00:00.000Z';
+  const TWO_DAYS_AGO = '2026-06-09T22:00:00.000Z';
+  const codesAt = (input: PublishReadinessInput) =>
+    getPublishIssues(input, NOW).map((issue) => issue.code);
+
+  it('is accepted on its own day, although its start has passed', () => {
+    expect(codesAt({ ...validInput, start_time: TODAY, all_day: true })).toEqual([]);
+  });
+
+  it('is refused once its day is over', () => {
+    expect(codesAt({ ...validInput, start_time: YESTERDAY, all_day: true })).toEqual([
+      'START_TIME_FUTURE_REQUIRED',
+    ]);
+  });
+
+  it('is accepted while its last day is today or later', () => {
+    expect(
+      codesAt({ ...validInput, start_time: YESTERDAY, end_time: TODAY, all_day: true })
+    ).toEqual([]);
+    expect(
+      codesAt({
+        ...validInput,
+        start_time: TWO_DAYS_AGO,
+        end_time: '2026-06-12T21:59:59.999Z',
+        all_day: true,
+      })
+    ).toEqual([]);
+  });
+
+  it('is refused when its last day is over', () => {
+    expect(
+      codesAt({ ...validInput, start_time: TWO_DAYS_AGO, end_time: YESTERDAY, all_day: true })
+    ).toEqual(['START_TIME_FUTURE_REQUIRED']);
+  });
+
+  it('counts only its first day when the end is unreadable or earlier', () => {
+    expect(
+      codesAt({ ...validInput, start_time: YESTERDAY, end_time: 'later', all_day: true })
+    ).toEqual(['START_TIME_FUTURE_REQUIRED']);
+    expect(
+      codesAt({ ...validInput, start_time: TODAY, end_time: TWO_DAYS_AGO, all_day: true })
+    ).toEqual([]);
+  });
+
+  it('follows the timed rule once it has a time', () => {
+    expect(
+      codesAt({ ...validInput, start_time: '2026-06-12T08:00:00.000Z', all_day: true })
+    ).toEqual(['START_TIME_FUTURE_REQUIRED']);
+  });
+
+  it('still refuses a midnight start today without the all day value', () => {
+    expect(codesAt({ ...validInput, start_time: TODAY })).toEqual(['START_TIME_FUTURE_REQUIRED']);
+    expect(codesAt({ ...validInput, start_time: TODAY, all_day: false })).toEqual([
+      'START_TIME_FUTURE_REQUIRED',
+    ]);
+  });
+
+  it('is accepted in the future like any event', () => {
+    expect(
+      codesAt({ ...validInput, start_time: '2026-06-12T22:00:00.000Z', all_day: true })
+    ).toEqual([]);
+  });
+});
+
 describe('publishFieldToMessageKey', () => {
   it('maps known backend field names to their message keys', () => {
     expect(publishFieldToMessageKey('description')).toBe('drafts.issueDescription');
