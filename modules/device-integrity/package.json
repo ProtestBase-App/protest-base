@@ -1,0 +1,15 @@
+{
+  "name": "device-integrity",
+  "version": "1.0.0",
+  "description": "Checks on the device for an attached debugger, hooking frameworks, a tampered build and root or jailbreak",
+  "main": "index.ts",
+  "types": "index.ts",
+  "private": true,
+  "keywords": [
+    "expo",
+    "android",
+    "ios"
+  ],
+  "author": "ProtestBase",
+  "license": "UNLICENSED"
+}

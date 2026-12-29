@@ -1,0 +1,22 @@
+export const WEATHER_HORIZON_DAYS = 7;
+
+export const WEATHER_MEMORY_TTL_MS = 30 * 60 * 1000;
+
+export const WEATHER_MAX_TIPS = 3;
+
+export const WEATHER_NO_LOCATION_SENTINEL = { lat: 50.850346, lng: 4.351721 } as const;
+
+export const WEATHER_UPDATED_AGO_MAX_HOURS = 12;
+
+export const WEATHER_TIP_THRESHOLDS = {
+  HEAT_FEELS_C: 30,
+  WARM_FEELS_C: 25,
+  FREEZING_FEELS_C: 0,
+  COLD_FEELS_C: 8,
+  WIND_STRONG_KMH: 60,
+  WIND_KMH: 40,
+  RAIN_PROBABILITY_PCT: 60,
+  SHOWERS_PROBABILITY_PCT: 30,
+  RAIN_MM: 1,
+  UV_HIGH: 6,
+} as const;
